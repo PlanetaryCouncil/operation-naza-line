@@ -1,0 +1,21 @@
+// ---------- the game without a mouse ----------
+// window.Game plays by the same rules as the page: same cards, prices, locks. Used by tests/play.js and play.py.
+// Every call returns plain data. An action returns {ok, why, state}.
+window.Game=(()=>{ const r1=x=>Math.round(x*10)/10, find=n=>{ const q=String(n).toLowerCase(); for(const eq of [1,0]) for(let i=0;i<CATS.length;i++){ const j=CATS[i].L.findIndex(c=>eq?c.n.toLowerCase()===q:c.n.toLowerCase().startsWith(q)); if(j>=0) return [i,j,CATS[i].L[j]]; } throw new Error('There is no card called '+n); };
+  const byX=()=>builds.slice().sort((a,b)=>(a.x-a.w/2)-(b.x-b.w/2)), bld=n=>{ const b=typeof n==='number'?builds.find(b=>b.n===n):n==='next'||n===undefined?frontier():null; if(!b) throw new Error('There is no building '+n); return b; }, weap=n=>{ const i=WEAP.findIndex(w=>w.id===n||w.name.toLowerCase()===String(n).toLowerCase()); if(i<0) throw new Error('There is no weapon called '+n); return i; };
+  const state_=()=>({mode:mode.id,state,area:zi+1,areaName:zone.name,day:1+(playT/DAY|0),night,eric:{life:Math.round(eric.hp),inFrance:eric.gone},outrage:r1(outrage),outrageLimit:mode.lim,support:r1(home),money:Math.round(money*100)/100,usBombs:r1(usb),armsMakers:Math.round(mic*100)/100,lives:vetoes,mandatesLost:homeLost,points:pts,quota:{hit:quota.n,of:quota.of,filled:quota.up},land:Math.round(held()/ZONES.length*100),standing:builds.filter(b=>b.state==='up').length,killed:ledger.length,scrap:Math.round(scrap),ambulance:amb?{site:amb.b.n,digging:amb.st==='dig'}:null,wedding:wed&&!wed.over&&!wed.hit?{guests:guests()}:null,offer:offer?offer.id:null,lastTruth,ranToNextArea:moved.filter(m=>m.p.alive).length,arriving:onTheWay()});
+  const res=(ok,why='')=>({ok:!!ok,why,state:state_()}), wait=(s=1)=>{ for(let i=0,n=Math.round(s*20);i<n&&['play','clear'].includes(state);i++) update(1/20); return state_(); };
+  const shoot=(w,pt,s)=>{ const old=wi; wi=w; let ok=false, why=''; const c=WEAP[w]; if(c.hide) why='Use Game.offer() for this one'; else if(c.zone>lvl()) why=`Unlocks in area ${c.zone+1}`; else if(ammo[w]<1) why=empty(w)?'Not enough money':'Reloading'; else ok=fire(pt); if(ok) wait(s); wi=old; return res(ok,why); };
+  return {
+    start(id='strategy',{seed,headless=true}={}){ if(seed!==undefined&&typeof SEED==='function') SEED(seed); sim=!!headless; const m=MODES.find(m=>m.id===id); if(!m) throw new Error('Modes: '+MODES.map(m=>m.id).join(', ')); mode=m; startGame(); return state_(); },
+    state:state_, wait,
+    buildings:()=>byX().map(b=>({id:b.n,what:b.label,standing:b.state==='up',health:Math.max(0,b.hp),of:b.hp0,floors:b.fl||0,parts:tall(b),inside:b.res.filter(p=>p.alive).length,sleepingOutside:awayN(b),ranHere:b.res.filter(p=>p.alive&&p.runs).length,warned:!!b.warned,burning:!!b.burn&&b.state==='up'})),
+    cards:()=>CATS.flatMap((C,i)=>C.L.map(c=>({name:c.n,drawer:C.n,cost:c.c,outrage:c.eff?c.h:r1((c.h||0)-worth(c)),support:homeOf(c),area:c.z+1,ready:can(C,c)}))),
+    weapons:()=>WEAP.filter(w=>!w.hide).map((w,i)=>({name:w.name,id:w.id,cost:w.cost,area:w.zone+1,loaded:ammo[i]|0,onTheWay:paid[i]})),
+    play(n){ const [i,j,c]=find(n), C=CATS[i], why=can(C,c)?'':c.z>lvl()?`Unlocks in area ${c.z+1}`:money<c.c?'Not enough money':c.need&&c.need()?c.need():T<c.r||T<C.r?'Not ready yet':'Not possible now'; return res(play(i,j),why); },
+    strike(n,{weapon='missile',part='middle',wait:s=5}={}){ const b=bld(n), k=PART.findIndex(p=>p.toLowerCase()===part); if(k<0) throw new Error('Parts: base, middle, top'); if(b.state!=='up') return res(false,'It is already down'); return shoot(weap(weapon),V(b.x,b.tent?b.h:b.h*(k*2+1)/6,b.z+b.d*.45),s); },
+    strikeAmbulance({weapon='missile'}={}){ return amb?shoot(weap(weapon),V(amb.x,0,amb.z),3):res(false,'No ambulance here'); },
+    strikeWedding({weapon='missile'}={}){ return wed&&guests()?shoot(weap(weapon),V(wed.x,0,wed.z),3):res(false,'No wedding here'); },
+    warn(n){ return res(sendWarning(bld(n))); },
+    offer(n){ if(!offer) return res(false,'No offer now'); const id=offer.id; if(!takeOffer()) return res(false); if(id==='left'){ const b=bld(n); fire(V(b.x,b.h,b.z)); wait(6); } return res(true); },
+    next(){ if(state!=='between') return res(false,'This area is not finished'); nextZone(); return res(true); } }; })();

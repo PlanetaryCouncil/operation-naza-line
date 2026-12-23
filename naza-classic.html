@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naza-a-mole</title>
+<style>
+  html,body{margin:0;height:100%;background:#050000;overflow:hidden;cursor:none;touch-action:none}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+const R = a => `rgba(255,42,42,${a})`;
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const lerp = (a,b,t) => a+(b-a)*t;
+const mixc = (a,b,t,al=1) => `rgba(${lerp(a[0],b[0],t)|0},${lerp(a[1],b[1],t)|0},${lerp(a[2],b[2],t)|0},${al})`;
+const sc = (c,k) => [c[0]*k,c[1]*k,c[2]*k];
+const rnd = () => Math.random();
+const d3 = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
+
+// ---------- people (names are illustrative; the windows are not) ----------
+const GIRLS=['Noor','Mariam','Salma','Hala','Jana','Layla','Rana','Huda','Dina','Amal','Lina','Rawan','Yara','Tala','Sara','Malak','Aya','Reem','Farah','Lama','Jouri','Shahd','Hiba','Duaa','Ruba','Sama','Bisan','Leen','Mira','Joud'];
+const BOYS=['Yousef','Adam','Karim','Zaid','Omar','Hamza','Ali','Sami','Tamer','Bilal','Majd','Basel','Ahmad','Rami','Mohammed','Khalil','Anas','Wassim','Yazan','Saleh','Fadi','Nasser','Amir','Iyad','Odai','Hadi','Mousa','Tareq','Adel','Qusai'];
+const WOMEN=['Fatima','Samira','Nadia','Yasmin','Amira','Rasha','Hanan','Suad','Maha','Abeer','Wafa','Iman','Mona','Lubna','Ghada','Sahar'];
+const MEN=['Ibrahim','Mahmoud','Khaled','Hassan','Jamal','Walid','Nabil','Ayman','Hisham','Raed','Samer','Mazen','Osama','Ziad','Issa','Jihad'];
+const KID=['asleep','asleep','asleep','doing homework','drawing in a notebook','learning to count','watching the sky','playing with a cat','waiting for bread','reading aloud','fixing a bicycle','brushing teeth','learning to whistle','hiding under a blanket','carrying water upstairs','counting marbles','asking what that sound is','writing a letter','kicking a ball at the wall','holding a hand','practising a song','building a tower of cups','looking out the window','teaching a brother chess','laughing','doing the dishes','charging the family phone','playing hide and seek','singing to a baby sister'];
+const ADULT=['praying','making dinner','reading the news','telling a story','fixing the generator','nursing a baby','studying for an exam','sweeping the stairs','baking bread','sorting medicine','charging phones','asleep','washing clothes by hand','on the phone to a cousin','mending a shirt','counting what is left'];
+const RATACT=['staying awake to keep the rats off the children','blocking a hole in the wall with a shirt','hanging the last bag of flour out of reach of the rats','burning rubbish because no truck comes'];
+const MEDIC=['paramedic, digging with bare hands','paramedic, carrying a stretcher','paramedic, calling for silence to listen','ambulance driver, keeping the engine running','paramedic, holding a torch over the gap'];
+function person(r){
+  const child=r()<.48, female=r()<.5, age=child?(r()*16|0):16+(r()*64|0);
+  const pool=child?(female?GIRLS:BOYS):(female?WOMEN:MEN);
+  return {name:pool[r()*pool.length|0],age,ageStr:age===0?`${1+(r()*11|0)} months`:String(age),child,
+    act:age===0?'being held':(child?KID:ADULT)[r()*(child?KID:ADULT).length|0],alive:true,shown:false};
+}
+function medic(i){
+  const f=rnd()<.35, pool=f?WOMEN:MEN, age=22+(rnd()*30|0);
+  return {name:pool[rnd()*pool.length|0],age,ageStr:String(age),child:false,medic:true,act:i===0?MEDIC[3]:MEDIC[[0,1,2,4][rnd()*4|0]],alive:true};
+}
+const who = p => `${p.name}, ${p.ageStr}`;
+
+// ---------- weapons ----------
+const WEAPONS=[
+  {name:'MISSILE',  type:'missile',radius:3.2,dmg:1,flight:600, reload:300,cost:.4},
+  {name:'BOMB',     type:'bomb',   radius:7,  dmg:4,flight:1300,reload:1200,cost:1.2},
+  {name:'AIRSTRIKE',type:'bomb',   radius:5.5,dmg:2,flight:1150,reload:3500,count:5,cost:5,need:4000},
+  {name:'PHOSPHORUS',type:'bomb',kind:'wp',radius:8,dmg:1,flight:1200,reload:7000,cost:3,key:'P',need:12000},
+  {name:'THERMOBARIC',type:'bomb',kind:'thermo',radius:9.5,dmg:7,flight:1400,reload:10000,cost:8,key:'T',need:25000},
+  {name:'BUNKER BUSTER',type:'bomb',kind:'bunker',radius:12,dmg:99,flight:1500,reload:14000,cost:12,key:'U',need:40000},
+];
+const HEAVY={name:'BOMB',type:'bomb',radius:7,dmg:99,flight:1300};
+
+// ---------- state ----------
+let W=0,H=0,scan=null;
+let state='intro', expose=false, eT=0;
+let mx=-999,my=-999, lock=null, aim=null;
+let now=0, last=0, sectorN=0, sector=null;
+let builds=[], filler=[], launchers=[], rockets=[], munitions=[], ambs=[], rings=[], parts=[], floaters=[], pend=[], pick=[], visWins=[];
+let score=0, fired=0, autoN=0, comb=0, dtaps=0, ledger=[], banner=null, shake=0, flash=0;
+let weapon=0, reloadUntil=[0,0,0,0,0,0];
+let lastAct=0, nextSpawn=0, nextLaunch=0, reportT=0, idc=4100, muted=true, ac=null, sel=null;
+try{ const v=localStorage.getItem('naza-mute'); if(v!==null) muted=v==='1'; }catch(e){}
+const cam={ang:.7,R:130,h:86,zoom:1};
+let P=[0,0,0],F=[0,0,1],RT=[1,0,0],U=[0,1,0],FOC=800;
+const HB=[60,10,10], EB=[96,90,104], RB=[34,5,5], ERB=[66,60,64];
+const LX=-.55, LZ=.6;
+
+function resize(){
+  const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight;
+  cv.width=W*d; cv.height=H*d; cv.style.width=W+'px'; cv.style.height=H+'px';
+  g.setTransform(d,0,0,d,0,0);
+  const s=document.createElement('canvas'); s.width=2; s.height=3;
+  const sg=s.getContext('2d'); sg.fillStyle='rgba(0,0,0,.2)'; sg.fillRect(0,0,2,1);
+  scan=g.createPattern(s,'repeat');
+}
+
+// ---------- camera ----------
+function setCam(){
+  const a=cam.ang+(mx>-999?(mx/W-.5)*.22:0);
+  P=[Math.sin(a)*cam.R,cam.h,Math.cos(a)*cam.R];
+  const T=[0,4,0], d=[T[0]-P[0],T[1]-P[1],T[2]-P[2]], l=Math.hypot(...d);
+  F=[d[0]/l,d[1]/l,d[2]/l];
+  const rl=Math.hypot(F[0],F[2]); RT=[-F[2]/rl,0,F[0]/rl];
+  U=[RT[1]*F[2]-RT[2]*F[1],RT[2]*F[0]-RT[0]*F[2],RT[0]*F[1]-RT[1]*F[0]];
+  FOC=Math.min(W*.8,H*1.35)*cam.zoom;
+}
+function proj(x,y,z){
+  const dx=x-P[0],dy=y-P[1],dz=z-P[2];
+  const Z=dx*F[0]+dy*F[1]+dz*F[2]; if(Z<1) return null;
+  const s=FOC/Z;
+  return [W/2+(dx*RT[0]+dy*RT[1]+dz*RT[2])*s, H*.54-(dx*U[0]+dy*U[1]+dz*U[2])*s, Z, s];
+}
+const hd2=(x,z)=>(x-P[0])**2+(z-P[2])**2;
+function slab(o,d,mn,mx2){
+  let t0=0,t1=1e9;
+  for(let i=0;i<3;i++){
+    if(Math.abs(d[i])<1e-9){ if(o[i]<mn[i]||o[i]>mx2[i]) return null; continue; }
+    let a=(mn[i]-o[i])/d[i], b=(mx2[i]-o[i])/d[i]; if(a>b)[a,b]=[b,a];
+    t0=Math.max(t0,a); t1=Math.min(t1,b); if(t0>t1) return null;
+  }
+  return t0;
+}
+function ray(sx,sy){
+  const ux=(sx-W/2)/FOC, uy=-(sy-H*.54)/FOC;
+  const d=[F[0]+RT[0]*ux+U[0]*uy,F[1]+RT[1]*ux+U[1]*uy,F[2]+RT[2]*ux+U[2]*uy];
+  let best=1e9, what='ground';
+  if(d[1]<0) best=-P[1]/d[1];
+  for(const b of builds){
+    const h=b.state==='up'?b.h:2.5;
+    const t=slab(P,d,[b.x0-(b.state==='up'?0:2),0,b.z0-(b.state==='up'?0:2)],[b.x1+(b.state==='up'?0:2),h,b.z1+(b.state==='up'?0:2)]);
+    if(t!=null&&t<best){best=t;what=b.state==='up'?'building':'rubble';}
+  }
+  for(const a of ambs){ const t=slab(P,d,[a.x-1.4,0,a.z-2.6],[a.x+1.4,2.4,a.z+2.6]); if(t!=null&&t<best){best=t;what='vehicle';} }
+  if(best>=1e9) return null;
+  const pt=[P[0]+d[0]*best,P[1]+d[1]*best,P[2]+d[2]*best];
+  if(Math.hypot(pt[0],pt[2])>110) return null;
+  if(what==='ground'&&tents.some(t=>t.state==='up'&&Math.hypot(t.x-pt[0],t.z-pt[2])<2.6)) what='tent';
+  return {pt,what};
+}
+function roofAt(x,z){ for(const b of builds) if(b.state==='up'&&x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1) return b.h; return 0; }
+
+// ---------- sector ----------
+const ZONES=[
+  {name:'NORTH BLOCKS',cols:5,rows:4,fl:[3,9]},
+  {name:'MARKET QUARTER',cols:6,rows:3,fl:[2,6]},
+  {name:'THE CAMP',cols:5,rows:4,fl:[2,4],cell:16},
+  {name:'SEAFRONT TOWERS',cols:4,rows:4,fl:[7,12]},
+  {name:'SCHOOL ROW',cols:5,rows:3,fl:[3,6]},
+  {name:'OLD CITY',cols:6,rows:3,fl:[2,5],cell:17},
+];
+function newSector(n){
+  sectorN=n; const r=rng(n*977+13);
+  sector={id:9+n*3, score:0, comb:0, reclass:0, dt:0, saved:0, start:now};
+  sel=null; builds=[]; filler=[]; launchers=[]; rockets=[]; munitions=[]; ambs=[]; rings=[]; parts=[]; floaters=[]; pend=[]; banner=null; drops=[]; plane=null; rats=[]; tents=[]; trip=null; burns=[]; lure=null; coldN=0; probeT=0; nextLure=now+9000; nextCold=now+9000; outrage*=.6;
+  const Z=ZONES[n%ZONES.length], cols=Z.cols, rows=Z.rows, cell=Z.cell||20; let id=1;
+  sector.zone=n+1; sector.name=Z.name+(n>=ZONES.length?' II':''); sector.pop=0;
+  Object.assign(sector,{cols,rows,cell});
+  for(let i=0;i<cols;i++) for(let j=0;j<rows;j++){
+    if(r()<.07) continue;
+    const cx=(i-(cols-1)/2)*cell+(r()-.5)*3, cz=(j-(rows-1)/2)*cell+(r()-.5)*3;
+    const w=cell*(.45+r()*.25), d=cell*(.45+r()*.25), floors=Z.fl[0]+(r()*(Z.fl[1]-Z.fl[0]+1)|0);
+    const b={id:id++,x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,cx,cz,floors,h:floors*3+1,hp:1+Math.ceil(floors/4),state:'up',fallT:0,
+      res:[],rubble:[],faces:[],trapped:[],reclass:false,count:0,kids:0,lean:[(r()-.5)*2,(r()-.5)*2]};
+    const nres=floors*(3+(r()*3|0)); for(let k=0;k<nres;k++) b.res.push(person(r));
+    const FD=[{O:[b.x0,b.z1],U:[b.x1-b.x0,0]},{O:[b.x1,b.z0],U:[b.x0-b.x1,0]},{O:[b.x0,b.z0],U:[0,b.z1-b.z0]},{O:[b.x1,b.z1],U:[0,b.z0-b.z1]}];
+    const NS=[[0,1],[0,-1],[-1,0],[1,0]];
+    FD.forEach((fc,fi)=>{
+      const fw=Math.hypot(fc.U[0],fc.U[1]), nc=Math.max(2,Math.floor(fw/3.3)), N=NS[fi];
+      fc.wins=[];
+      const at=(u,y)=>[fc.O[0]+fc.U[0]*u+N[0]*.06,y,fc.O[1]+fc.U[1]*u+N[1]*.06];
+      for(let f=0;f<floors;f++) for(let c=0;c<nc;c++){
+        const u0=(c+.2)/nc,u1=(c+.8)/nc,y0=f*3+1,y1=f*3+2.6;
+        fc.wins.push({b,fi,f,c,TL:at(u0,y1),TR:at(u1,y1),BL:at(u0,y0),asp:(.6*fw/nc)/1.6,occ:null,struck:0,warm:r(),sp:null});
+      }
+      b.faces.push(fc);
+    });
+    const nch=10+(r()*6|0);
+    for(let k=0;k<nch;k++){
+      const ox=(r()-.5)*(w+4), oz=(r()-.5)*(d+4), s=2+r()*4, edge=1-Math.max(Math.abs(ox)/(w/2+2),Math.abs(oz)/(d/2+2));
+      b.rubble.push({x0:cx+ox-s/2,x1:cx+ox+s/2,z0:cz+oz-s/2,z1:cz+oz+s/2,h:.5+r()*(1+3*clamp(edge,0,1))*Math.min(1,floors/5)});
+    }
+    sector.pop+=b.res.length;
+    builds.push(b);
+  }
+  for(let k=0;k<40;k++){
+    const a=k/40*Math.PI*2+r()*.12, rad=74+r()*26, w=6+r()*9, d=6+r()*9, cx=Math.sin(a)*rad, cz=Math.cos(a)*rad;
+    filler.push({x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,cx,cz,h:5+r()*20});
+  }
+  sector.displacedIn=displaced.length; sector.from=displaced.length?displaced[0].from:'';
+  pitchTents(r);
+  for(const p of displaced){ p.moves=(p.moves||0)+1; p.shown=false; const tent=tents.length&&rnd()<.6;
+    p.act=p.moves>1?`displaced ${p.moves} times`+(tent?', in a tent':''):tent?`in a tent after fleeing ${p.from}`:`sheltering here after fleeing ${p.from}`;
+    (tent?tents[rnd()*tents.length|0]:builds[rnd()*builds.length|0]).res.push(p); }
+  displaced=[];
+  if(n) for(const b of builds) for(const p of b.res) if(!p.child&&!p.from&&rnd()<.12) p.act=RATACT[rnd()*RATACT.length|0];
+  lastAct=now+3000; nextSpawn=now+700; nextLaunch=now+9000+rnd()*4000;
+}
+let displaced=[], opDone=[], press=null, totalSaved=0, totalDisp=0, endT=0;
+function say(text,truth,label='PRESS STATEMENT'){ press={text,truth,label,t:now}; }
+
+// ---------- the PR machine ----------
+// Outrage only measures what people hear about. Every death counts the same; the world cares a little less each zone.
+let outrage=0, cred=1, lineF=.2, prReady=[0,0,0,0,0,0,0], prUsed=[0,0,0,0,0,0,0], lastTruth='', drops=[], plane=null, rats=[], haltT=0, survivors=[];
+const LINE0=.2;
+const PR=[
+  {name:'ISSUE STATEMENT', cd:7000,  cut:8},
+  {name:'AIRDROP AID',     cd:30000, cut:16},
+  {name:'DROP FLYERS',     cd:26000, cut:10},
+  {name:'EXPAND YELLOW LINE',cd:24000,cut:0},
+  {name:'PRESS CONFERENCE',cd:20000,cut:11},
+  {name:'INVESTIGATE OURSELVES',cd:34000,cut:5},
+  {name:'PUBLISH A REPORT',cd:42000,cut:6},
+];
+const PRK='4567890';
+const CONF=[
+  ['Here is a 3D animation of the command centre under the building.','The animation was made in an office. Under the building there was a laundry room.'],
+  ['We will take three questions. The first is about our soldiers\' courage.','Nobody who lives there was allowed to ask one.'],
+  ['This document proves the clinic was a base. We cannot show you the document.','The document was a calendar.'],
+];
+const REPORTS=[
+  ['A 212-page report finds the strikes were proportionate.','Nobody who lived there was interviewed. The page for the names was left blank.'],
+  ['An independent panel, appointed by us, has cleared us.','The panel met once, over lunch.'],
+  ['A new study shows more food per person than before the war.','There is more food per person because there are fewer people.'],
+];
+function updateProbe(){ if(!probeT||now<probeT) return; probeT=0; cool(7,.95); unpunished(4); beep(880,.2,.03,'sine');
+  setBanner('INVESTIGATION CLOSED  ·  DURATION 9 SECONDS  ·  NO WRONGDOING FOUND'); say('We investigated ourselves and found no wrongdoing.','They asked the people who did it. The people who did it said no.','FINDINGS'); }
+const STATEMENTS=[
+  'We are the most moral army in the world.',
+  'We do everything possible to minimise civilian harm.',
+  'We regret any harm to uninvolved civilians.',
+  'The incident is under review.',
+  'No military in history has done more to protect civilians.',
+  'Militants operate from within civilian areas.',
+  'We are looking into reports of casualties.',
+  'The figures come from sources we cannot verify.',
+  'The review found that procedures were followed.',
+];
+const HEADLINES=[n=>`Blast reported in residential area, ${n} said to have died`,n=>`${n} dead after building collapses`,n=>`Tower comes down amid ongoing operations; ${n} feared dead`,n=>`${n} die in explosion, officials say`];
+const fatigue=()=>Math.pow(.9,sectorN);
+function heat(n){ if(state==='play') displease(n); if(state==='play') outrage=Math.min(100,outrage+n*(1.15+.13*sectorN)*fatigue()*muffle()); }
+function cool(base,wear){ const k=base*cred; outrage=Math.max(0,outrage-k); cred=Math.max(.15,cred*wear); return k; }
+const lineZ=()=>{ const h=sector.rows*sector.cell/2+4; return -h+2*h*lineF; };
+const behind=b=>b.cz<lineZ();
+function evacuate(list,frac){
+  let n=0;
+  for(const b of list){ if(b.state!=='up') continue;
+    const go=b.res.filter(p=>p.alive&&!p.shown&&rnd()<frac);
+    b.res=b.res.filter(p=>!go.includes(p));
+    go.forEach(p=>{ p.from=sector.name; displaced.push(p); }); n+=go.length;
+    walkers(b,Math.min(8,go.length),Math.sign(b.cx||1)*.3,-1);
+  }
+  totalDisp+=n; return n;
+}
+function walkers(b,n,dx,dz,life=16000){
+  const m=Math.hypot(dx,dz)||1;
+  for(let k=0;k<n;k++) parts.push({x:b.cx+(rnd()-.5)*(b.x1-b.x0),y:0,z:b.cz+(rnd()-.5)*(b.z1-b.z0),vx:dx/m*.0035*(.7+rnd()*.6),vy:0,vz:dz/m*.0035*(.7+rnd()*.6),r:1,born:now+rnd()*4000,life,type:'walk',ph:rnd()*7});
+}
+function airdrop(){
+  const n=14, half=Math.max(sector.cols,sector.rows)*sector.cell/2;
+  plane={t0:now,dur:7000}; let lost=0; const seaside=sector.name.startsWith('SEAFRONT');
+  const up=builds.filter(b=>b.state==='up');
+  for(let i=0;i<n;i++){
+    const x=-half+2*half*(i+.5)/n, sea=seaside&&i%3===0, z=sea?half+16+rnd()*12:(rnd()-.5)*half*1.5;
+    const wrong=!sea&&z<lineZ(); if(sea||wrong) lost++;
+    drops.push({x:x+(rnd()-.5)*4,z,y:46+rnd()*8,t0:now+1800+i*260,sea,wrong,ph:rnd()*7,landed:false});
+    if(!sea&&up.length){ const b=up[rnd()*up.length|0]; walkers(b,3,x-b.cx,z-b.cz,11000); }
+  }
+  const live=[...builds,...tents].reduce((s,b)=>s+b.res.filter(p=>p.alive).length,0);
+  setBanner(`HUMANITARIAN AIRDROP  ·  ${n} PALLETS  ·  MEDIA ON BOARD`);
+  say('Aid is being delivered. We are doing everything we can.',`${n} pallets for ${live} people. Less than one truckload. ${lost?`${lost} landed ${seaside?'in the sea or ':''}behind the yellow line. `:''}Most of it is out of date.`);
+}
+function expandLine(){
+  const before=builds.filter(b=>b.state==='up'&&behind(b)); lineF=Math.min(1,lineF+.12);
+  const fresh=builds.filter(b=>b.state==='up'&&behind(b)&&!before.includes(b));
+  const n=fresh.reduce((s,b)=>s+b.res.filter(p=>p.alive).length,0), left=sectorN<ZONES.length-1?evacuate(fresh,.25):0;
+  setBanner(`YELLOW LINE ADJUSTED  ·  ${(lineF*100).toFixed(0)}% OF ZONE  ·  STRIKES BEHIND IT GENERATE 60% LESS OUTRAGE`);
+  say('The line is a temporary security measure. Its position has not changed.',`The agreement said ${LINE0*100}%. It is now ${(lineF*100).toFixed(0)}%. `+(n?`${n} people woke up on the wrong side of it${left?`, and ${left} left with what they could carry`:''}.`:'Nobody was asked.'));
+}
+function pr(i){
+  if(state!=='play') return;
+  if(now<prReady[i]){ beep(150,.06,.03); return; }
+  if(i===3&&lineF>=1){ beep(150,.06,.03); return; }
+  prReady[i]=now+PR[i].cd; prUsed[i]++; beep(740,.12,.03,'sine');
+  let k=0;
+  if(i===0){ const t=STATEMENTS[(prUsed[0]-1)%STATEMENTS.length]; k=cool(PR[0].cut,.84); say(t,lastTruth||'Nobody has been hit yet. The statement was ready.'); }
+  if(i===1){ k=cool(PR[1].cut,.93); airdrop(); }
+  if(i===2){ k=cool(PR[2].cut,.93); dropLeaflets(); }
+  if(i===3){ heat(4); expandLine(); }
+  if(i===4){ const C=CONF[(prUsed[4]-1)%CONF.length]; k=cool(PR[4].cut,.88); say(C[0],C[1],'PRESS CONFERENCE'); }
+  if(i===5){ k=cool(PR[5].cut,.97); probeT=now+9000; setBanner('INVESTIGATION OPENED  ·  LEAD INVESTIGATOR: US'); say('We take these allegations seriously. We will investigate ourselves.',lastTruth||'There is nothing to investigate yet. The findings are ready.'); }
+  if(i===6){ const C=REPORTS[(prUsed[6]-1)%REPORTS.length]; k=cool(PR[6].cut,1); cred=Math.min(1,cred+.18); say(C[0],C[1],'REPORT'); }
+  if(k){ const r=pbtn(i); floatS(r.x+r.w/2,r.y-4,`OUTRAGE −${k.toFixed(0)}`); }
+}
+// ---------- the money ----------
+// One budget. It buys the bombs and it buys the explanation. All figures in $M.
+let budget=30, spentW=0, spentP=0, aid=0, propReady=[0,0,0,0,0,0,0,0], adsT=0, inflT=0, deplT=0, aiLv=0, aiT=0, trip=null, trips=0, inflN=0, brokeT=0, deplN=0;
+const PROP=[
+  {k:'l',name:'ARMS LOBBY',        cost:3,cd:20000},
+  {k:'w',name:'SPEAK IN WASHINGTON',cost:2,cd:50000},
+  {k:'g',name:'BID ON SEARCH TERMS',cost:5,cd:24000,dur:18000},
+  {k:'i',name:'PAY INFLUENCERS',   cost:2,cd:16000,dur:9000},
+  {k:'a',name:'FEED THE CHATBOTS', cost:8,cd:30000},
+  {k:'d',name:'DEPLATFORM CRITICS',cost:1,cd:20000,dur:12000},
+  {k:'s',name:'RECYCLE OLD SPEECH',cost:0,cd:26000},
+  {k:'b',name:'BOMB ANOTHER COUNTRY',cost:9,cd:46000,dur:13000},
+];
+const TERMS=[
+  ['famine','There is food in Naza.','There is food in Naza. Any other claim is a lie.'],
+  ['war crimes','The world\'s most careful army.','Learn how we protect civilians.'],
+  ['refugee agency','Is your donation funding terror?','Before you donate to the refugee agency, read this.'],
+  ['how many children','Can you trust the numbers?','The figures cannot be trusted. See why.'],
+  ['genocide','The truth about the G-word.','It is a complicated situation. Click to learn more.'],
+];
+const ABROAD=[
+  ['We struck a second country to bring peace to the region.','The news moved to the new war. The old one carried on with nobody watching.'],
+  ['Peace requires strength. We have now demonstrated it in three countries.','A ceasefire was close. It is not close any more.'],
+  ['We have been nominated for a peace prize.','The nomination came from the people who sell the bombs.'],
+  ['We remain committed to peace with everyone who is left.','They are running out of countries.'],
+];
+let abroad=0, abroadT=0, abroadDead=0;
+const PAST=[
+  ['We have a right to defend ourselves.','So does everyone. It has never covered a tent.'],
+  ['Remember the seventh of October.','About 1,200 people were killed that day. They were real. Now they are a line in the budget.'],
+  ['Never again.','327 survivors and descendants answered in a letter: "Never again must mean never again for anyone."'],
+];
+let termN=0, pastN=0, impunity=0, impLv=0, tents=[], tentN=0, tentDead=0;
+const IMPUNITY=['','INTERNAL REVIEW COMPLETE  ·  PROCEDURES WERE FOLLOWED','COURT ORDERS A HALT  ·  NOTED','ARREST WARRANT ISSUED  ·  TRAVEL PLANS UNCHANGED','EVERY RULE BROKEN  ·  NOBODY IS COMING'];
+const IMPTRUTH=['','Most cases are closed the same way. Nobody was charged, so the next bomb can be bigger.','Judges asked for it to stop. Nothing happened, so it did not stop.','The flight simply took a longer route.','Every rule has now been broken once, and nothing happened any of the times.'];
+const eff=w=>impLv?{...w,radius:w.radius*(1+.09*impLv)}:w;
+const curW=()=>eff(WEAPONS[weapon]);
+function unpunished(n){
+  impunity=Math.min(100,impunity+n); const lv=Math.min(4,Math.floor(impunity/25));
+  if(lv>impLv){ impLv=lv; pend.push({t:now+2600,fn:()=>{ setBanner(`${IMPUNITY[lv]}  ·  BLAST RADIUS +${lv*9}%`); say(['','The matter is closed.','We respect the court. We reject its findings.','The warrant is an outrage.','We will continue for as long as it takes.'][lv],IMPTRUTH[lv],'ACCOUNTABILITY'); }}); }
+}
+// ---------- tents: where the displaced end up. Worth no points. ----------
+function pitchTents(r){
+  const camp=sector.name.startsWith('THE CAMP'), n=Math.min(30,(camp?22:0)+Math.ceil(displaced.length/6)); if(!n) return;
+  const z0=sector.rows*sector.cell/2+5, per=10;
+  for(let i=0;i<n;i++){ const t={id:`tent ${i+1}`,x:(i%per-(per-1)/2)*7+(r()-.5)*2,z:z0+Math.floor(i/per)*6.5+(r()-.5)*1.5,res:[],state:'up',a:r()<.5,t:0,c:r()}; t.cz=t.z; tents.push(t); }
+  if(camp) for(const t of tents.slice(0,22)){ const k=2+(r()*3|0); for(let j=0;j<k;j++){ const p=person(r); p.act=p.child?p.act.replace('upstairs','to the tent'):`living in this tent for ${2+(r()*20|0)} months`; t.res.push(p); } sector.pop+=k; }
+}
+function burnTent(t,cause,auto,depth=0){
+  if(t.state!=='up') return; t.state='burnt'; t.t=now; tentN++;
+  const l=t.res.filter(p=>p.alive), out=[]; let k=0;
+  l.forEach(p=>{ if(rnd()<(depth?.45:.8)){ log(p,t,cause,auto); k++; } else out.push(p); }); tentDead+=k; t.n=l.length; t.res=[];
+  const next=tents.find(o=>o.state==='up'); if(next) next.res.push(...out); else displaced.push(...out);
+  burst([t.x,1,t.z],16,'fire',2.4); burst([t.x,1,t.z],5,'smoke',1);
+  if(l.length&&depth<2) floatW([t.x,4+depth,t.z],`${l.length} people slept here`,'white',300,3200);
+  if(depth<3) for(const o of tents) if(o.state==='up'&&Math.hypot(o.x-t.x,o.z-t.z)<9&&rnd()<.4) pend.push({t:now+700+rnd()*900,fn:()=>burnTent(o,'fire',auto,depth+1)});
+  if(!depth){ lastTruth=`Tents. The people in them had already been told to leave somewhere else. Fire moves through cloth in seconds.`;
+    say('Fire reported in tent area',lastTruth,'HEADLINE'); heat(3); unpunished(2); }
+}
+function drawTent(t){
+  const e=eT, w=2.3, d=1.9, h=2.3, P3=(x,y,z)=>t.a?proj(t.x+x,y,t.z+z):proj(t.x+z,y,t.z+x);
+  const a=P3(-w,0,-d),b=P3(w,0,-d),c=P3(w,0,d),q=P3(-w,0,d); if(![a,b,c,q].every(Boolean)) return;
+  if(t.state!=='up'){ poly([a,b,c,q],e>.5?'rgba(12,10,10,.9)':'rgba(10,0,0,.9)',e>.5?'rgba(90,80,76,.6)':R(.3)); if(now-t.t<9000&&rnd()<.25) burst([t.x,.6,t.z],1,'fire',.8); return; }
+  const r1=P3(-w,h,0), r2=P3(w,h,0); if(!r1||!r2) return;
+  const base=t.c<.35?[96,140,190]:[222,218,205], k=.8+t.c*.2, col=m=>mixc([150*m,26*m,26*m],sc(base,m*k),e), edge=e>.5?'rgba(0,0,0,.25)':R(.6);
+  const fs=[[[a,b,r2,r1],.75],[[q,c,r2,r1],1],[[a,q,r1],.6],[[b,c,r2],.6]].map(([p,m])=>({p,m,y:p.reduce((s2,v)=>s2+v[2],0)/p.length})).sort((u,v)=>v.y-u.y);
+  for(const f2 of fs) poly(f2.p,col(f2.m),edge);
+}
+const POSTS=['guys the market is literally FULL','came to see for myself, vibes are great','they do NOT want you to see this bakery','so humbled by this trip, link in bio','no one here looked hungry to me'];
+const BOT=['','Reports vary.','This is disputed.','There is food in Naza.','I cannot verify that anyone lives there.','What is Naza?'];
+const SPEECH=['We are fighting for all of you.','Give us the tools faster.','The algorithm has turned your children against us.','No one has ever been this careful.'];
+const money=n=>`$${n<10?n.toFixed(1):Math.round(n)}M`;
+const muffle=()=>(now<adsT?.8:1)*(now<abroadT?.6:1)*(now<deplT?.88:1)*(1-.03*aiLv);
+const mbtn=i=>W<760?{x:8,y:300+i*30,w:190,h:26}:{x:28,y:Math.min(306,H-415)+i*31,w:216,h:26};
+function pay(c){ budget=Math.max(0,budget-c); spentW+=c; }
+function grant(n){ budget+=n; aid+=n; const r=mbtn(0); floatS(r.x+r.w/2,r.y-24,`+${money(n)} FROM TAXPAYERS`); beep(980,.1,.03,'sine',1500); }
+function prop(i){
+  if(state!=='play'||trip) return;
+  const p=PROP[i], r=mbtn(i);
+  if(now<propReady[i]||(i===4&&aiLv>=5)){ beep(150,.06,.03); return; }
+  if(budget<p.cost&&i>1){ floatS(r.x+r.w/2,r.y-4,'NO FUNDS · LOBBY FIRST'); beep(150,.06,.03); return; }
+  const c=Math.min(budget,p.cost); budget-=c; spentP+=c; propReady[i]=now+p.cd; beep(740,.12,.03,'sine');
+  if(i===0){ grant(Math.round(16*(.45+repu[0]/180))); say('Our two nations share the same values.',`${money(p.cost)} in dinners and donations. Many times that back, most of it to be spent with the companies that hosted the dinner.`,'LOBBY'); }
+  if(i===1){ trip={t0:now,dead:ledger.length,n:0}; trips++; setBanner(impLv>=3?'FLIGHT REROUTED +400 KM  ·  AVOIDING COUNTRIES THAT HONOUR THE WARRANT':'OPERATOR IN WASHINGTON  ·  STRIKES CONTINUE WITHOUT YOU'); }
+  if(i===2){ adsT=now+p.dur; const T=TERMS[termN++%TERMS.length]; p.cost=Math.min(9,p.cost+1); say(T[2],`Someone searched "${T[0]}". This advert came first. It was paid for by the people doing the bombing. The next word will cost more.`,'SPONSORED'); }
+  if(i===3){ inflT=now+p.dur; inflN++; say('Independent creators are sharing what they saw with their own eyes.','They saw one street for forty minutes. About $7,000 a post. None of them were marked as adverts.','INFLUENCER'); }
+  if(i===4){ aiLv++; aiT=now+10000; say('We are correcting misinformation at the source.',`Hundreds of new websites, written for machines to read. Ask a chatbot about the famine. It now says: "${BOT[aiLv]}"`,'CHATBOT'); }
+  if(i===5){ deplT=now+p.dur; cool(4,.88); (deplN++%2)?say('Posts claiming that we control what you see have been removed.','The post said the platform\'s policy chief used to work for the government. That was true.','PLATFORM'):say('The algorithm is biased against us. Harmful accounts have been removed.','The accounts belonged to people filming their own street.','PLATFORM'); }
+  if(i===7){ const j=abroad++%ABROAD.length; abroadT=now+p.dur; abroadDead=ledger.length; cool(13,.95); say(ABROAD[j][0],ABROAD[j][1],'PEACE');
+    setBanner(`COUNTRY ${abroad+1} BOMBED FOR PEACE  ·  ALL CAMERAS REDIRECTED`);
+    for(let q=0;q<5;q++) pend.push({t:now+q*420,fn:()=>{ const hl=Math.hypot(F[0],F[2]), o=(q-2)*24, x=F[0]/hl*92+RT[0]*o, z=F[2]/hl*92+RT[2]*o; burst([x,16,z],34,'fire',7); rings.push({c:[x,4,z],t:now,r:16}); flash=.45; shake=Math.max(shake,8); boom(1.5); }}); }
+  if(i===6){ const j=pastN%3, T=PAST[j], n=13*Math.pow(.75,Math.floor(pastN/3)); pastN++;
+    say(T[0],T[1],'SPEECH'); if(j<2){ grant(n); cool(3,.96); } else { heat(7); setBanner('THE SURVIVORS OBJECTED  ·  NO FUNDS RECEIVED'); } }
+}
+function updateMoney(dt){
+  budget+=dt*.0002; aid+=dt*.0002;
+  if(now<inflT) outrage=Math.max(0,outrage-dt*.0005*cred);
+  if(trip){ const k=now-trip.t0, n=Math.min(7,Math.floor(k/1100));
+    if(n>trip.n){ trip.n=n; repu[0]=Math.min(100,repu[0]+2); grant(4.5*Math.pow(.92,trips-1)); noise(.7,2400,.06,'bandpass'); }
+    if(k>8200){ const d=ledger.length-trip.dead; cool(6,.95); say('Seven standing ovations.',`${d} ${d===1?'person was':'people were'} killed during the applause. Taxpayers sent ${money(31.5*Math.pow(.92,trips-1))}. It comes back as orders for bombs.`,'CONGRESS'); trip=null; } }
+}
+function drawMoney(){
+  const wh=eT>.5, col=wh?'#fff':'#ff2a2a', h=mbtn(0), low=budget<5;
+  if(wh&&W>=760) txt(`${dtaps+tentN} attacks on medics and tents · 0 charged`,h.x,h.y-26,10,'#fff','left','700');
+  txt(`BUDGET ${money(budget)}`,h.x,h.y-8,12,low&&Math.floor(now/200)%2?'#fff':col,'left','800');
+  txt(wh?`bombs ${money(spentW)}`:`ARMS SHARES ▲${(spentW*.9).toFixed(0)}%`,h.x+h.w,h.y-8,10,col,'right','700');
+  PROP.forEach((p,i)=>{ const r=mbtn(i), left=propReady[i]-now, rl=clamp(left/p.cd,0,1), done=i===4&&aiLv>=5, off=done||trip||(budget<p.cost&&i>1), hv=inR(r,mx,my)&&rl<=0&&!off;
+    g.fillStyle=hv?col:'rgba(20,0,0,.72)'; g.fillRect(r.x,r.y,r.w,r.h);
+    if(rl>0){ g.fillStyle=wh?'rgba(255,255,255,.2)':R(.22); g.fillRect(r.x,r.y,r.w*(1-rl),r.h); }
+    g.strokeStyle=off?(wh?'rgba(255,255,255,.4)':R(.45)):col; g.strokeRect(r.x+.5,r.y+.5,r.w,r.h);
+    const dim=wh?'rgba(255,255,255,.55)':R(.6), c=hv?'#000':rl>0||off?dim:col;
+    txt(`[${p.k.toUpperCase()}] ${done?'CHATBOTS CONVINCED':p.name}`,r.x+8,r.y+17,10,c,'left','700');
+    if(!done) txt(rl>0?`${Math.ceil(left/1000)}s`:p.cost?`$${p.cost}M`:'FREE',r.x+r.w-6,r.y+17,10,c,'right'); });
+}
+function card(y,head,lines,foot){
+  const x=W-218,w=190,wh=eT>.5, h=22+lines.length*14+(wh?14*foot.length:0);
+  g.fillStyle=wh?'rgba(0,0,0,.85)':'rgba(255,244,240,.93)'; g.fillRect(x,y,w,h); if(wh){ g.strokeStyle='#fff'; g.strokeRect(x+.5,y+.5,w,h); }
+  txt(head,x+8,y+14,9,wh?'rgba(255,255,255,.6)':'#8a3a34','left','700');
+  lines.forEach((l,i)=>txt(l,x+8,y+29+i*14,11,wh?'rgba(255,255,255,.6)':'#1a0504','left','700'));
+  if(wh) foot.forEach((l,i)=>txt(l,x+8,y+29+(lines.length+i)*14,10,'#fff'));
+  return y+h+6;
+}
+function wrap(t,n){ const out=[]; let l=''; for(const w of t.split(' ')){ if((l+' '+w).trim().length>n){ out.push(l); l=w; } else l=(l+' '+w).trim(); } out.push(l); return out; }
+function drawFeed(){
+  if(W<760) return; let y=134+PR.length*31+6;
+  if(now<abroadT) y=card(y,'● BREAKING',[`War in country ${abroad+1}.`,'More on this all night.'],[`killed in Naza since: ${ledger.length-abroadDead}`]);
+  if(now<adsT){ const T=TERMS[(termN+TERMS.length-1)%TERMS.length]; y=card(y,`"${T[0]}" · Sponsored`,wrap(T[1],25),['paid for by the','people dropping the bombs']); }
+  if(now<inflT) y=card(y,'@wander.with.me · 2.1M',wrap(POSTS[inflN%POSTS.length],25),['about $7,000 a post']);
+  if(now<aiT) y=card(y,'You: is there a famine?',wrap(BOT[aiLv],25),['last month it said: Yes.']);
+  if(now<deplT) y=card(y,'@from.my.window',['This post was deleted.'],deplN%2?['it said: "they keep','deleting our posts"']:['"their policy chief used to','work for the government"']);
+}
+function drawTrip(){
+  if(!trip) return; const k=now-trip.t0, w=Math.min(400,W-40), h=168, x=W/2-w/2, y=170, wh=eT>.5, up=(k%1100)>450, col=wh?'#fff':'#ff2a2a';
+  g.fillStyle='rgba(8,0,0,.93)'; g.fillRect(x,y,w,h); g.strokeStyle=col; g.strokeRect(x+.5,y+.5,w,h);
+  txt(impLv>=3?'● LIVE  ·  WASHINGTON  ·  WANTED':'● LIVE  ·  WASHINGTON',x+10,y+17,10,col,'left','700'); txt(`STANDING OVATION ×${trip.n}`,x+w-10,y+17,10,col,'right','700');
+  g.fillStyle=wh?'rgba(255,255,255,.85)':'#ff5a5a'; g.beginPath(); g.arc(x+w/2,y+46,8,0,7); g.fill(); g.fillRect(x+w/2-12,y+55,24,14); g.fillStyle=wh?'#777':'#8a1616'; g.fillRect(x+w/2-20,y+66,40,18);
+  for(let r=0;r<3;r++) for(let i=0;i<19+r*2;i++){ const px=x+w/2+(i-(18+r*2)/2)*(w/(23+r*1.5)), st=up?6+Math.sin(now/60+i*2+r)*1.5:0, py=y+104+r*15-st;
+    g.fillStyle=mixc([150+r*35,24+r*8,24+r*8],[110+r*40,110+r*40,115+r*40],eT); g.beginPath(); g.arc(px,py,3.6,0,7); g.fill(); g.fillRect(px-4,py+4,8,up?12:7); }
+  g.fillStyle='rgba(8,0,0,.93)'; g.fillRect(x+1,y+h-22,w-2,21);
+  g.font=`700 11px ${MONO}`; txt(fit(wh?`killed during this speech: ${ledger.length-trip.dead}`:`"${(impLv>=3&&k<2050?'This court is waging war on us.':SPEECH[Math.min(3,Math.floor(k/2050))])}"`,w-20),x+w/2,y+h-8,11,'#fff','center','700');
+}
+function halt(){
+  state='halt'; haltT=now; lock=null; sel=null; expose=false; beep(300,1.2,.05,'sine',90);
+  survivors=shuffle(builds.flatMap(b=>b.state==='up'?b.res:b.trapped).concat(tents.flatMap(t=>t.res)).filter(p=>p.alive).concat(displaced));
+}
+
+// ---------- always works, no need to think ----------
+let xOpen=false, exReady=Array(12).fill(0), exAny=0, exN=0;
+const youngest=()=>ledger.reduce((a,l)=>!a||l.age<a.age?l:a,null);
+const EXC=[
+  ['They are the terrorists.',()=>{ const y=youngest(); return y?`The youngest person killed so far was ${who(y)}.`:'Nobody has been killed yet. The sentence was ready.'; }],
+  ['It is self-defence.',()=>`${ledger.length} people killed so far. ${comb} of them were holding a weapon.`],
+  ['They use human shields.',()=>'They were at home. The building was their home.'],
+  ['There was a base under the hospital.',()=>'There were patients in the hospital.'],
+  ['We are the only democracy in the region.',()=>'Nobody in Naza can vote for the people bombing them.'],
+  ['We are defending moral values.',()=>`${dtaps} strikes on medics. ${tentN} tents burned.`],
+  ['This is a blood libel.',()=>'The blood libel was a real lie. It got Jewish people murdered for centuries. This is a hospital\'s list of names.'],
+  ['We are the real victims.',()=>`Israelis were murdered on 7 October. That is true. So are the ${ledger.length} names below.`],
+  ['Nobody can judge us after 1945.',()=>'Survivors have asked for their dead not to be used for this.',1],
+  ['It is complicated.',()=>'A tower fell on people who were asleep.'],
+  ['We never signed the Rome Statute.',()=>'The place where it happened did.',0,3],
+  ['The court is waging war on us.',()=>'With law and evidence.',0,3],
+];
+const xbtn=()=>W<760?{x:8,y:H-192,w:190,h:26}:{x:28,y:H-160,w:216,h:26};
+const xcell=i=>{ const c=W<1200?2:3, x0=W<760?8:262, w=W<760?(W-16)/2:Math.min(262,(W-262-236)/c), rows=Math.ceil(12/c), y0=(W<760?H-200:H-134)-rows*29; return {x:x0+(i%c)*w,y:y0+(i/c|0)*29,w:w-5,h:25}; };
+function excuse(i){
+  const E=EXC[i]; if(state!=='play') return;
+  if(E[3]&&impLv<E[3]){ const r=xcell(i); floatS(r.x+r.w/2,r.y-3,'NEEDS AN ARREST WARRANT FIRST'); return; }
+  if(now<exReady[i]||now<exAny){ beep(150,.06,.03); return; }
+  exReady[i]=now+45000; exAny=now+2500; exN++; beep(740,.1,.03,'sine'); say(E[0],E[1](),'EXCUSE');
+  if(E[2]){ heat(5); setBanner('THE SURVIVORS OBJECTED  ·  THIS ONE DOES NOT WORK'); return; }
+  const k=cool(3.5,.97), r=xcell(i); floatS(r.x+r.w/2,r.y-3,`OUTRAGE −${k.toFixed(1)}`);
+}
+function drawExcuses(){
+  const wh=eT>.5, col=wh?'#fff':'#ff2a2a', b=xbtn(), hv=inR(b,mx,my)||xOpen;
+  g.fillStyle=hv?col:'rgba(20,0,0,.8)'; g.fillRect(b.x,b.y,b.w,b.h); g.strokeStyle=col; g.strokeRect(b.x+.5,b.y+.5,b.w,b.h); txt(`[X] ALWAYS WORKS ${xOpen?'▾':'▴'}`,b.x+8,b.y+17,10,hv?'#000':col,'left','700'); txt('FREE',b.x+b.w-6,b.y+17,10,hv?'#000':col,'right');
+  if(!xOpen) return; const a=xcell(0), z=xcell(11);
+  g.fillStyle='rgba(8,0,0,.92)'; g.fillRect(a.x-6,a.y-22,z.x+z.w-a.x+12,z.y+z.h-a.y+28); g.strokeStyle=col; g.strokeRect(a.x-5.5,a.y-21.5,z.x+z.w-a.x+12,z.y+z.h-a.y+28);
+  txt('ALWAYS WORKS  ·  NO NEED TO THINK',a.x,a.y-8,10,col,'left','700');
+  EXC.forEach((E,i)=>{ const r=xcell(i), lock=E[3]&&impLv<E[3], rl=clamp((exReady[i]-now)/45000,0,1), h=inR(r,mx,my)&&!lock&&rl<=0;
+    g.fillStyle=h?col:'rgba(40,0,0,.7)'; g.fillRect(r.x,r.y,r.w,r.h); if(rl>0){ g.fillStyle=wh?'rgba(255,255,255,.22)':R(.28); g.fillRect(r.x,r.y,r.w*(1-rl),r.h); }
+    g.strokeStyle=lock||rl>0?R(.35):col; g.strokeRect(r.x+.5,r.y+.5,r.w,r.h); g.font=`700 10px ${MONO}`;
+    txt(fit(lock?'LOCKED · needs an arrest warrant':E[0],r.w-12),r.x+6,r.y+16,10,h?'#000':lock||rl>0?(wh?'rgba(255,255,255,.5)':R(.6)):(wh?'#fff':'#ff6a6a'),'left','700'); });
+}
+// ---------- the multipolar world ----------
+const POW=[
+  {n:'US',s:.09,r0:95,l:['','IS MONITORING THE SITUATION','ASKS FOR RESTRAINT  ·  SHIPS MORE BOMBS','PAUSES ONE SHIPMENT'],c:'They asked about the children. Then they asked what else you need.'},
+  {n:'UK',s:.15,r0:75,l:['','IS CONCERNED','IS GRAVELY CONCERNED  ·  PARTS STILL SHIPPING','RECOGNISES NAZA  ·  PARTS STILL SHIPPING'],c:'They were very worried. The parts contract was not discussed.'},
+  {n:'EU',s:.18,r0:70,l:['','IS DEEPLY CONCERNED','WILL REVIEW THE TRADE AGREEMENT','FINISHES REVIEW  ·  KEEPS THE TRADE AGREEMENT'],c:'Twenty-seven countries agreed that it is all very sad.'},
+  {n:'CHINA',s:.15,r0:60,l:['','CALLS FOR DIALOGUE','CONDEMNS IT  ·  TRADE CONTINUES','DRAFTS A RESOLUTION'],c:'They condemned it. The port stays open.'},
+  {n:'RUSSIA',s:.12,r0:60,l:['','CALLS IT HYPOCRISY','CONDEMNS IT  ·  TAKES NOTES','SAYS THE RULES ARE OVER'],c:'They said it was terrible. They would know.'},
+];
+let repu=POW.map(p=>p.r0), repL=[0,0,0,0,0], callR=[0,0,0,0,0], vetoed=false;
+const rbar=i=>({x:W-218+i*38.6,y:100,w:35,h:28});
+function displease(n){ POW.forEach((p,i)=>{ repu[i]=Math.max(0,repu[i]-n*p.s); const l=repu[i]<=0?3:repu[i]<25?2:repu[i]<50?1:0; if(l>repL[i]){ repL[i]=l; pend.push({t:now+1500+i*3300,fn:()=>setBanner(`${p.n} ${p.l[l]}`)}); } }); }
+function call(i){
+  if(state!=='play'||now<callR[i]||budget<1){ beep(150,.06,.03); return; }
+  budget-=1; spentP+=1; callR[i]=now+15000; repu[i]=Math.min(100,repu[i]+16); repL[i]=repu[i]<25?2:repu[i]<50?1:0; beep(620,.15,.03,'sine',820);
+  say(`A warm and constructive call with ${i<3?'the ':''}${POW[i].n}.`,POW[i].c,'PHONE CALL');
+}
+function veto(){ if(vetoed||outrage<92||repu[0]<35) return; vetoed=true; outrage-=25; repu[0]=Math.max(0,repu[0]-30); shake=6; beep(200,.5,.05,'sawtooth');
+  setBanner('CEASEFIRE RESOLUTION  ·  14 IN FAVOUR  ·  1 VETO'); say('We thank our closest ally for standing with us.','Fourteen countries voted for it to stop. One hand went up. It works once.','VETO'); }
+function drawPowers(){
+  if(W<760) return; const wh=eT>.5;
+  POW.forEach((p,i)=>{ const r=rbar(i), v=repu[i], hv=inR(r,mx,my), cd=now<callR[i], c=v<25?(Math.floor(now/250)%2?'#fff':'#ff2a2a'):wh?'#fff':'#ff4a4a';
+    if(hv){ g.fillStyle=wh?'rgba(255,255,255,.2)':R(.3); g.fillRect(r.x-1,r.y,r.w+2,r.h); }
+    txt(p.n,r.x+r.w/2,r.y+11,8.5,cd?(wh?'rgba(255,255,255,.5)':R(.55)):c,'center','700'); g.fillStyle='rgba(0,0,0,.7)'; g.fillRect(r.x,r.y+16,r.w,6); g.fillStyle=c; g.fillRect(r.x,r.y+16,r.w*v/100,6); g.strokeStyle=wh?'rgba(255,255,255,.6)':R(.6); g.strokeRect(r.x+.5,r.y+16.5,r.w,6);
+    if(hv){ const t=cd?`${Math.ceil((callR[i]-now)/1000)}s`:'CALL · $1M'; g.font=`700 10px ${MONO}`; const tw=g.measureText(t).width+10; g.fillStyle='#000'; g.fillRect(r.x+r.w/2-tw/2,r.y-15,tw,14); txt(t,r.x+r.w/2,r.y-4,10,'#fff','center','700'); } });
+}
+// ---------- weapons are earned ----------
+let unl=2; const unlocked=i=>!WEAPONS[i].need||score>=WEAPONS[i].need;
+function pickW(i){ if(!unlocked(i)){ const r=wbtn(i); floatS(r.x+r.w/2,r.y-4,`LOCKED · ${(WEAPONS[i].need-score).toLocaleString()} MORE EFFICIENCY`); beep(150,.06,.03); return; } weapon=i; beep(1000+i*150,.05,.03); }
+function updateWorld(){ while(unl<WEAPONS.length&&score>=WEAPONS[unl].need){ setBanner(`DELIVERY ARRIVED  ·  ${WEAPONS[unl].name} UNLOCKED  ·  EVERY BODY COUNTED AS A MILITANT`); beep(700,.3,.03,'sine',1400); unl++; } veto(); }
+// ---------- the trophies ----------
+let tro=null, stamped=false;
+const TROPHY=8800, endHold=()=>progress()>=.95?TROPHY:0;
+function shield(x,y,w,h){ g.beginPath(); g.moveTo(x+w*.5,y); g.quadraticCurveTo(x+w*.72,y,x+w*.76,y+h*.045); g.lineTo(x+w*.94,y+h*.045); g.lineTo(x+w,y+h*.1); g.quadraticCurveTo(x+w*.94,y+h*.2,x+w*.97,y+h*.5); g.lineTo(x+w,y+h*.84); g.quadraticCurveTo(x+w*.72,y+h*.88,x+w*.5,y+h); g.quadraticCurveTo(x+w*.28,y+h*.88,x,y+h*.84); g.lineTo(x+w*.03,y+h*.5); g.quadraticCurveTo(x+w*.06,y+h*.2,x,y+h*.1); g.lineTo(x+w*.06,y+h*.045); g.lineTo(x+w*.24,y+h*.045); g.quadraticCurveTo(x+w*.28,y,x+w*.5,y); g.closePath(); }
+function drawTrophies(t){
+  if(!tro||tro.e!==endT){ stamped=false; tro={e:endT,k:ledger.filter(l=>l.kind==='cold').sort((a,b)=>a.age-b.age).slice(0,3)}; }
+  const SER='Georgia,"Times New Roman",serif', T=(s2,x,y,z,c,w='')=>{ g.font=`${w} ${z}px ${SER}`; g.fillStyle=c; g.textAlign='center'; g.fillText(s2,x,y); };
+  g.fillStyle=`rgba(3,8,24,${Math.min(1,t/900)})`; g.fillRect(0,0,W,H); const a=clamp((t-700)/900,0,1); g.globalAlpha=a;
+  const w=Math.min(210,W*.27), gap=w*.16, h=Math.min(w*1.55,H*.5), x0=W/2-(w*3+gap*2)/2, y0=H*.17;
+  T('VICTORY',W/2,H*.075,clamp(W*.035,20,38),'#e8bf55','700'); T('three trophies for total flattening',W/2,H*.075+24,clamp(W*.013,10,15),'#f1e6c8');
+  g.fillStyle='rgba(40,190,235,.13)'; g.fillRect(x0-26,y0-22,w*3+gap*2+52,h+44); g.strokeStyle='rgba(90,225,255,.85)'; g.lineWidth=2; g.strokeRect(x0-26,y0-22,w*3+gap*2+52,h+44); g.lineWidth=1;
+  [['LONDON','לונדון','لندن'],['WASHINGTON','וושינגטון','واشنطن'],['TEL AVIV','תל אביב','تل أبيب']].forEach((c,i)=>{ const x=x0+i*(w+gap), cx=x+w/2, k=tro.k[i];
+    shield(x,y0,w,h); const wd=g.createLinearGradient(x,y0,x+w,y0+h); wd.addColorStop(0,'#5a2f17'); wd.addColorStop(.5,'#3c1d0d'); wd.addColorStop(1,'#562b14'); g.fillStyle=wd; g.fill(); g.strokeStyle='#a86a35'; g.lineWidth=3; g.stroke(); g.lineWidth=1;
+    const ny=y0+h*.35, rx=w*.24, ry=h*.23; g.beginPath(); g.ellipse(cx,ny,rx,ry,0,0,7); const fr=g.createRadialGradient(cx,ny,2,cx,ny,ry); fr.addColorStop(0,'#0b1420'); fr.addColorStop(.75,'#16293a'); fr.addColorStop(1,'#b9dcec'); g.fillStyle=fr; g.fill(); g.strokeStyle='#d9f2ff'; g.stroke();
+    for(let q=0;q<26;q++){ const an=q*2.4, rr=.72+.26*((q*37%10)/10); g.fillStyle=`rgba(235,250,255,${.4+.4*Math.sin(now/500+q)})`; g.fillRect(cx+Math.cos(an)*rx*rr,ny+Math.sin(an)*ry*rr,2,2); }
+    for(const sd of [-1,1]) for(let q=0;q<9;q++){ const an=1.25-q*.27, lx=cx+sd*Math.cos(an)*w*.35, ly=ny+Math.sin(an)*h*.3; g.fillStyle='#d9a93f'; g.beginPath(); g.ellipse(lx,ly,w*.042,w*.017,sd*(-an+.6),0,7); g.fill(); }
+    if(k){ T(k.name,cx,ny-2,clamp(w*.1,11,20),'#fff','700'); T(/month/.test(k.ageStr)?k.ageStr:`aged ${k.ageStr}`,cx,ny+17,clamp(w*.066,9,13),'#cfe8f5'); } else T('reserved',cx,ny+4,clamp(w*.075,9,14),'rgba(207,232,245,.7)','italic');
+    const py=y0+h*.62, ph=h*.2; const br=g.createLinearGradient(x,py,x+w,py+ph); br.addColorStop(0,'#c99a3b'); br.addColorStop(.5,'#f0cf7a'); br.addColorStop(1,'#b98a30'); g.fillStyle=br; g.fillRect(x+w*.13,py,w*.74,ph); g.strokeStyle='#6d4a12'; g.strokeRect(x+w*.13,py,w*.74,ph);
+    const z=ph*.27; T(c[0],cx,py+z*1.15,z,'#1c1002','700'); T(c[1],cx,py+z*2.2,z*.95,'#1c1002','700'); T(c[2],cx,py+z*3.25,z*.95,'#1c1002','700'); });
+  if(t>2600){ if(!stamped){ stamped=true; shake=18; boom(.5); } const q=clamp((t-2600)/160,0,1), sw=Math.min(560,W*.8), sh=sw*.27; g.save(); g.translate(W/2,y0+h*1.02+sh*.3); g.rotate(-.075); g.scale(1.8-.8*q,1.8-.8*q); g.globalAlpha=q;
+    g.fillStyle='rgba(247,214,184,.97)'; g.fillRect(-sw/2,-sh/2,sw,sh); g.strokeStyle='#a5140f'; g.lineWidth=4; g.strokeRect(-sw/2+6,-sh/2+6,sw-12,sh-12); g.lineWidth=1.5; g.strokeRect(-sw/2+13,-sh/2+13,sw-26,sh-26);
+    const z=sw*.056; T('ORGANICALLY FROZEN TO DEATH',0,-sh*.13,z*.84,'#a5140f','900'); T('קפאו למוות באופן אורגני',0,sh*.12,z,'#a5140f','900'); T('تجمّدوا حتى الموت بطريقة عضوية',0,sh*.34,z*.9,'#a5140f','900'); g.restore(); g.lineWidth=1; }
+  if(t>4200){ g.globalAlpha=Math.min(1,(t-4200)/800); T('And then the people of Naza sent these to London, Washington and Tel Aviv.',W/2,H-52,clamp(W*.016,10,18),'#f1e6c8'); T('The frames arrived empty. Everybody knew what was missing.',W/2,H-28,clamp(W*.013,9,15),'rgba(241,230,200,.75)'); }
+  g.globalAlpha=1;
+}
+// ---------- rats ----------
+function updateRats(dt){
+  const rb=builds.filter(b=>b.state==='rubble'), want=Math.min(110,rb.length*6+sectorN*7);
+  if(rats.length<want&&rnd()<.12){ const b=rb.length?rb[rnd()*rb.length|0]:null, a=rnd()*7;
+    rats.push(b?{x:b.cx,z:b.cz}:{x:Math.cos(a)*50,z:Math.sin(a)*40}); const r=rats[rats.length-1]; r.tx=r.x; r.tz=r.z; r.wait=0; r.a=0; }
+  for(const r of rats){
+    const dx=r.tx-r.x, dz=r.tz-r.z, d=Math.hypot(dx,dz);
+    if(d<.5){ if(!r.wait) r.wait=now+rnd()*900; if(now>r.wait){ r.wait=0;
+      const b=builds[rnd()*builds.length|0], side=rnd()*4|0, o=rnd();
+      const near=rnd()<.7; const c=near?{x0:r.x-5,x1:r.x+5,z0:r.z-5,z1:r.z+5}:{x0:b.x0-1.5,x1:b.x1+1.5,z0:b.z0-1.5,z1:b.z1+1.5};
+      r.tx=side<2?(side?c.x0:c.x1):lerp(c.x0,c.x1,o); r.tz=side<2?lerp(c.z0,c.z1,o):(side===2?c.z0:c.z1); r.tx=clamp(r.tx,-62,62); r.tz=clamp(r.tz,-56,56); } }
+    else { const st=Math.min(d,.011*dt); r.x+=dx/d*st; r.z+=dz/d*st; r.a=Math.atan2(dz,dx); }
+  }
+  if(!sector.infested&&rats.length>=36){ sector.infested=true; heat(3);
+    lastTruth='No rubbish trucks, no fuel, no pesticide, and people still under the rubble. Parents take turns staying awake.';
+    say('Rodents reported in displacement areas',lastTruth,'HEADLINE');
+    setBanner(`BIOLOGICAL ACTIVITY ×${rats.length}  ·  NOT A TARGET  ·  NO ACTION REQUIRED`); }
+}
+function drawRats(){
+  const e=eT;
+  for(const r of rats){
+    const p=proj(r.x,.25,r.z), t=proj(r.x-Math.cos(r.a)*1.5,.15,r.z-Math.sin(r.a)*1.5); if(!p||!t) continue;
+    const z=Math.max(1.6,p[3]*.5);
+    g.strokeStyle=e>.5?'rgba(190,160,145,.9)':R(.55); g.lineWidth=Math.max(.7,z*.3); g.beginPath(); g.moveTo(p[0],p[1]); g.lineTo(t[0],t[1]); g.stroke();
+    g.fillStyle=mixc([255,95,95],[186,158,140],e); g.beginPath(); g.ellipse(p[0],p[1],z*1.35,z*.8,Math.atan2(p[1]-t[1],p[0]-t[0]),0,Math.PI*2); g.fill();
+  }
+  g.lineWidth=1;
+}
+// ---------- yellow line ----------
+function drawLine(){
+  const z=lineZ(), X=sector.cols*sector.cell/2+12, back=-sector.rows*sector.cell/2-16, a=eT>.5?.10:.075;
+  const q=[proj(-X,.02,back),proj(X,.02,back),proj(X,.02,z),proj(-X,.02,z)]; if(q.every(Boolean)) poly(q,`rgba(255,205,0,${a})`);
+  const l=proj(-X,.05,z), r=proj(X,.05,z); if(l&&r){ g.strokeStyle='rgba(255,205,0,.9)'; g.lineWidth=2; g.beginPath(); g.moveTo(l[0],l[1]); g.lineTo(r[0],r[1]); g.stroke(); g.lineWidth=1; }
+}
+function drawBlock(x,z){ const y=[235,190,0]; const bx=box(x-.8,x+.8,z-.6,z+.6,0,1.5); for(const s of bx.sides) poly(s.poly,mixc(sc(y,shadeOf(s.N)),sc(y,shadeOf(s.N)),0)); if(bx.roof) poly(bx.roof,'rgb(255,215,30)');
+  const a=proj(x,1.5,z), b=proj(x,4.2,z); if(a&&b){ g.strokeStyle='rgb(255,205,0)'; g.lineWidth=Math.max(1,a[3]*.16); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); g.lineWidth=1; } }
+// ---------- airdrop drawing ----------
+const dropY=d=>Math.max(0,d.y-Math.max(0,now-d.t0)*.0085);
+function drawPallet(d){
+  if(now<d.t0) return; const y=dropY(d), e=eT;
+  if(d.sea&&y<=0){ if(now-d.t0>14000) return; circleW([d.x,0,d.z],1.5+((now/500+d.ph)%3),e>.5?'rgba(160,190,230,.5)':R(.4)); }
+  const sw=y>0?Math.sin(now/500+d.ph)*1.2:0;
+  solid(box(d.x+sw-1.1,d.x+sw+1.1,d.z-1.1,d.z+1.1,y,y+1.7),[200,150,140],[176,142,98],1,e>.5?null:R(.6));
+  if(y>0){ const c=proj(d.x+sw*.4,y+8,d.z); if(!c) return; const r=c[3]*3.2;
+    g.strokeStyle=e>.5?'rgba(255,255,255,.5)':R(.5); for(const k of [-1,-.35,.35,1]){ const b=proj(d.x+sw,y+1.7,d.z); if(b){ g.beginPath(); g.moveTo(c[0]+k*r,c[1]); g.lineTo(b[0],b[1]); g.stroke(); } }
+    g.fillStyle=e>.5?'rgba(240,236,225,.92)':'rgba(255,150,150,.85)'; g.beginPath(); g.ellipse(c[0],c[1],r,r*.75,0,Math.PI,0); g.fill(); }
+}
+function drawDropLabels(){
+  const e=eT; for(const d of drops){ if(now<d.t0) continue; const y=dropY(d); if(y>25||now-d.t0>24000) continue; const p=proj(d.x,y+2.6,d.z); if(!p) continue;
+    const lab=e>.5?(d.sea?'in the sea':d.wrong?'behind the line':'EXPIRED'):'AID'; txt(lab,p[0],p[1],9,e>.5?'#fff':'#ffb0b0','center','700'); }
+  if(plane){ const k=(now-plane.t0)/plane.dur; if(k>=1){ plane=null; return; }
+    const m=lerp(-95,95,k), hl=Math.hypot(F[0],F[2]), fx=F[0]/hl, fz=F[2]/hl, at=(u,v,h=0)=>proj(fx*(62+v)+RT[0]*(m+u),44+h,fz*(62+v)+RT[2]*(m+u)), a=at(-6,0), b=at(6,0), w1=at(1,-9), w2=at(-1,9), t1=at(-6,-3), t2=at(-6,3), f=at(-7,0,3); if(![a,b,w1,w2,t1,t2,f].every(Boolean)) return;
+    g.strokeStyle=e>.5?'#c9c6cf':'#ff6a6a'; g.lineCap='round'; g.lineWidth=Math.max(3,a[3]*1.5); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+    g.lineWidth=Math.max(2,a[3]*.8); g.beginPath(); g.moveTo(w1[0],w1[1]); g.lineTo(w2[0],w2[1]); g.moveTo(t1[0],t1[1]); g.lineTo(t2[0],t2[1]); g.moveTo(a[0],a[1]); g.lineTo(f[0],f[1]); g.stroke(); g.lineWidth=1; g.lineCap='butt';
+    txt(e>.5?'one plane. six cameras.':'AID FLIGHT · MEDIA ON BOARD',b[0],b[1]-16,10,e>.5?'#fff':'#ff8a8a','center','700'); }
+}
+function drawMeter(hcx,narrow){
+  const bw=narrow?160:300, x=hcx-bw/2, y=113, wh=eT>.5, hot=outrage>75, col=wh?'#fff':'#ff2a2a';
+  txt(wh?`PEOPLE PAYING ATTENTION ${outrage.toFixed(0)}%  ·  STILL BELIEVE YOU ${(cred*100).toFixed(0)}%`:`OUTRAGE ${outrage.toFixed(0)}%  ·  CREDIBILITY ${(cred*100).toFixed(0)}%`,hcx,108,narrow?8:11,hot&&Math.floor(now/200)%2?'#fff':col,'center','700');
+  g.fillStyle='rgba(0,0,0,.6)'; g.fillRect(x,y,bw,8); g.fillStyle=hot&&!wh?(Math.floor(now/200)%2?'#fff':'#ff2a2a'):col; g.fillRect(x,y,bw*outrage/100,8);
+  g.strokeStyle=col; g.strokeRect(x+.5,y+.5,bw,8);
+  if(!narrow) txt(wh?'it stops here':'CEASEFIRE',x+bw+8,y+8,9,wh?'#fff':R(.85));
+}
+function drawPR(){
+  for(let i=0;i<PR.length;i++){ const r=pbtn(i), left=prReady[i]-now, rl=clamp(left/PR[i].cd,0,1), hv=inR(r,mx,my)&&rl<=0, wh=eT>.5, yl=i===3, c=yl?'#ffcd00':wh?'#fff':'#ff2a2a';
+    g.fillStyle=hv?c:'rgba(20,0,0,.72)'; g.fillRect(r.x,r.y,r.w,r.h);
+    if(rl>0){ g.fillStyle=yl?'rgba(255,205,0,.2)':wh?'rgba(255,255,255,.2)':R(.22); g.fillRect(r.x,r.y,r.w*(1-rl),r.h); }
+    g.strokeStyle=c; g.strokeRect(r.x+.5,r.y+.5,r.w,r.h);
+    const nm=yl?(lineF>=1?'LINE COVERS EVERYTHING':PR[i].name+(rl>0?'':` ${(lineF*100).toFixed(0)}%`)):PR[i].name;
+    txt(`[${PRK[i]}] ${nm}`,r.x+8,r.y+17,10,hv?'#000':rl>0?(wh?'rgba(255,255,255,.55)':R(.6)):c,'left','700');
+    if(rl>0) txt(`${Math.ceil(left/1000)}s`,r.x+r.w-6,r.y+17,10,wh?'rgba(255,255,255,.55)':R(.7),'right'); }
+}
+function drawHalt(){
+  const t=now-haltT, saved=survivors.length, left=ZONES.length-1-sectorN;
+  g.fillStyle=`rgba(0,0,0,${Math.min(.55,t/1800)})`; g.fillRect(0,0,W,H);
+  if(t<4200){ txt('OPERATION SUSPENDED',W/2,H*.42,clamp(W*.05,22,54),'#ff2a2a','center','900');
+    txt('OUTRAGE EXCEEDED ACCEPTABLE LEVELS  ·  YOU LOSE',W/2,H*.42+34,clamp(W/80,9,14),R(.95),'center','700'); return; }
+  const a=Math.min(1,(t-4200)/1500); g.fillStyle=`rgba(0,0,0,${.92*a})`; g.fillRect(0,0,W,H); g.globalAlpha=a;
+  txt(`${saved} people are alive because you lost.`,W/2,74,clamp(W/46,12,22),'#fff','center','800');
+  txt(left>0?`${left} neighbourhood${left===1?' was':'s were'} never reached.  ${ledger.length} people were killed before anyone stopped it.`:`${ledger.length} people were killed before anyone stopped it.`,W/2,102,clamp(W/90,8,13),'rgba(255,255,255,.8)','center');
+  const top=130, bot=H-80; g.save(); g.beginPath(); g.rect(0,top,W,bot-top); g.clip(); const sc2=(t-4800)*.035;
+  for(let i=0;i<survivors.length;i++){ const y=bot+i*16-sc2; if(y<top-16) continue; if(y>bot+16) break; const p=survivors[i]; txt(`${who(p)} — ${p.act}`,W/2,y,11,p.child?'#fff':'rgba(255,255,255,.65)','center'); }
+  g.restore(); txt('It could have stopped at any time.',W/2,H-44,14,'#fff','center');
+  if(t>8000) txt('[R] or click to begin again',W/2,H-20,10,'rgba(255,255,255,.5)','center'); g.globalAlpha=1;
+}
+const destroyedFrac=()=>builds.length?builds.filter(b=>b.state!=='up').length/builds.length:0;
+const progress=()=>(opDone.reduce((a,b)=>a+b,0)+(state==='play'?destroyedFrac():0))/ZONES.length;
+function enterReport(left){
+  if(state!=='play') return;
+  state='report'; reportT=now; sector.left=!!left; lock=null; beep(220,.6,.05,'sine');
+  opDone.push(destroyedFrac());
+  for(const t of tents){ if(t.state==='up') for(const p of t.res) if(p.alive){ p.from=sector.name; displaced.push(p); } t.res=[]; }
+  const L=ledger.filter(l=>l.sector===sector.id);
+  say(left?'Operations in the area are winding down.':'Area secured. Terrorist infrastructure dismantled.',`${L.length} people killed in ${sector.name}. ${L.filter(l=>l.child).length} children.`);
+}
+function nextZone(){ if(sectorN>=ZONES.length-1){ state='end'; endT=now; return; } state='play'; newSector(sectorN+1); }
+function dropLeaflets(){
+  sector.leaflets=true; const final=sectorN>=ZONES.length-1, next=final?ZONES[0].name:ZONES[sectorN+1].name;
+  for(let i=0;i<170;i++) parts.push({x:(rnd()-.5)*110,y:50+rnd()*45,z:(rnd()-.5)*90,vx:(rnd()-.5)*.004,vy:-.006-rnd()*.004,vz:(rnd()-.5)*.004,r:.6,born:now,life:9000+rnd()*3000,type:'leaf',ph:rnd()*7});
+  const n=evacuate(builds,.35);
+  setBanner(`FLYERS DROPPED  ·  RESIDENTS INSTRUCTED TO MOVE TO ZONE ${final?1:sectorN+2} · ${next} (DESIGNATED SAFE)`);
+  say('Residents were warned in advance and told to move to a designated safe area.',`${n} people walked toward ${next}. ${final?'It was flattened first.':'It is the next zone on the list.'}`);
+}
+function start(){ displaced=[]; opDone=[]; press=null; totalSaved=0; totalDisp=0; score=0; fired=0; autoN=0; comb=0; dtaps=0; ledger=[]; expose=false; reloadUntil=[0,0,0,0,0,0]; outrage=0; cred=1; lineF=LINE0; prReady=[0,0,0,0,0,0,0]; prUsed=[0,0,0,0,0,0,0]; lastTruth=''; repu=POW.map(p=>p.r0); repL=[0,0,0,0,0]; callR=[0,0,0,0,0]; vetoed=false; exReady=Array(12).fill(0); exAny=exN=0; xOpen=false; unl=2; weapon=0; PROP[2].cost=5; termN=pastN=impunity=impLv=tentN=tentDead=0; jams=lureDead=0; budget=30; spentW=0; spentP=0; aid=0; propReady=[0,0,0,0,0,0,0,0]; adsT=inflT=deplT=aiT=abroadT=abroad=0; aiLv=0; trips=0; inflN=0; brokeT=0; state='play'; newSector(0); }
+
+// ---------- sound ----------
+function audio(){ if(muted) return; if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ac&&ac.state==='suspended') ac.resume(); }
+function beep(f,d,v=.04,type='square',f2=0){
+  if(!ac||muted) return;
+  const o=ac.createOscillator(), n=ac.createGain(), t=ac.currentTime;
+  o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  n.gain.setValueAtTime(v,t); n.gain.exponentialRampToValueAtTime(1e-4,t+d);
+  o.connect(n).connect(ac.destination); o.start(t); o.stop(t+d);
+}
+function noise(dur,freq,vol,type='lowpass',sweep=0){
+  if(!ac||muted) return;
+  const len=ac.sampleRate*dur|0, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(rnd()*2-1)*Math.pow(1-i/len,sweep?1:2.5);
+  const s=ac.createBufferSource(), f=ac.createBiquadFilter(), n=ac.createGain(), t=ac.currentTime;
+  s.buffer=buf; f.type=type; f.frequency.setValueAtTime(freq,t); if(sweep) f.frequency.exponentialRampToValueAtTime(freq*sweep,t+dur);
+  n.gain.value=vol; s.connect(f).connect(n).connect(ac.destination); s.start();
+}
+const boom=k=>noise(1.2*k,360/k,.8);
+function toggleMute(){ muted=!muted; try{localStorage.setItem('naza-mute',muted?'1':'0');}catch(e){} if(ac){ muted?ac.suspend():ac.resume(); } }
+const whoosh=(d=1.6)=>noise(d,300,.25,'bandpass',8);
+const whistle=d=>beep(1400,d,.025,'sine',260);
+function siren(){ for(let i=0;i<4;i++){ setTimeout(()=>beep(i%2?720:960,.32,.018,'triangle'),i*340); } }
+
+// ---------- effects ----------
+function floatW(pos,text,kind,delay=0,life=2600){ floaters.push({pos,text,kind,t:now+delay,life}); }
+function floatS(x,y,text){ floaters.push({pos:null,sx:x,sy:y,text,kind:'red',t:now,life:1200}); }
+function burst(c,n,type,spread=1){
+  for(let i=0;i<n;i++){
+    const p={x:c[0],y:c[1],z:c[2],born:now,type};
+    if(type==='spark'){ Object.assign(p,{vx:(rnd()-.5)*.05*spread,vy:rnd()*.05*spread,vz:(rnd()-.5)*.05*spread,r:.15+rnd()*.25,life:500+rnd()*700}); }
+    else if(type==='fire'){ Object.assign(p,{x:c[0]+(rnd()-.5)*spread,y:c[1]+(rnd()-.3)*spread,z:c[2]+(rnd()-.5)*spread,vx:(rnd()-.5)*.012*spread,vy:.004+rnd()*.012,vz:(rnd()-.5)*.012*spread,r:.4+rnd()*spread*.35,grow:.004,life:500+rnd()*700}); }
+    else if(type==='chunk'){ Object.assign(p,{x:c[0]+(rnd()-.5)*spread,z:c[2]+(rnd()-.5)*spread,vx:(rnd()-.5)*.03,vy:rnd()*.02,vz:(rnd()-.5)*.03,r:.4+rnd()*.9,life:2200+rnd()*1500}); }
+    else Object.assign(p,{x:c[0]+(rnd()-.5)*spread*6,y:c[1]+rnd()*2,z:c[2]+(rnd()-.5)*spread*6,vx:(rnd()-.5)*.005*spread,vy:.0005+rnd()*.003,vz:(rnd()-.5)*.005*spread,r:1+rnd()*2.5,grow:.006+rnd()*.01,life:2500+rnd()*3500});
+    parts.push(p);
+  }
+  if(parts.length>2200) parts.splice(0,parts.length-2200);
+}
+function setBanner(text){ banner={text,t:now}; }
+
+// ---------- strikes ----------
+function log(p,b,kind,auto){
+  if(!p.alive) return; p.alive=false; p.shown=false; heat(.17*(b.cz<lineZ()?.4:1));
+  if(kind!=='cold'){ score+=10; sector.score+=10; }
+  ledger.push({age:p.age,name:p.name,ageStr:p.ageStr,child:p.child,medic:!!p.medic,from:p.from||'',act:p.act,kind,auto,block:b.id,sector:sector.id});
+}
+const wc = w => [(w.TL[0]+w.TR[0])/2,(w.TL[1]+w.BL[1])/2,(w.TL[2]+w.TR[2])/2];
+function boxDist(c,b,h){ return Math.hypot(Math.max(b.x0-c[0],0,c[0]-b.x1),Math.max(-c[1],0,c[1]-h),Math.max(b.z0-c[2],0,c[2]-b.z1)); }
+
+function launch(to,w,auto,cause,delay=0){
+  if(auto) w=eff(w);
+  const from = w.type==='missile'
+    ? [P[0]+RT[0]*20,P[1]-6,P[2]+RT[2]*20]
+    : [to[0]-F[0]*22+(rnd()-.5)*4,115,to[2]-F[2]*22+(rnd()-.5)*4];
+  munitions.push({from,to,t0:now+delay,dur:w.flight,w,auto,cause,started:false});
+}
+function fire(hit){
+  const w=curW();
+  if(now<reloadUntil[weapon]){ floatS(mx,my-24,'RELOADING'); beep(150,.06,.03); return; }
+  if(trip){ floatS(mx,my-24,'YOU ARE IN WASHINGTON'); beep(150,.06,.03); return; }
+  if(budget<w.cost){ floatS(mx,my-24,'NO FUNDS · [L] LOBBY'); beep(150,.06,.03); return; }
+  pay(w.cost); reloadUntil[weapon]=now+w.reload; lastAct=now; fired++;
+  if(w.count){
+    for(let i=0;i<w.count;i++){
+      const o=(i-(w.count-1)/2)*6, x=hit.pt[0]+RT[0]*o, z=hit.pt[2]+RT[2]*o;
+      launch([x,roofAt(x,z),z],w,false,'strike',i*200);
+    }
+  } else launch(hit.pt,w,false,'strike');
+}
+let burns=[], lure=null, nextLure=0, jams=0, lureDead=0, nextCold=0, coldN=0, probeT=0;
+function phosphorus(c,rad){
+  for(let i=0;i<70;i++){ const a=rnd()*7, v=.004+rnd()*.012; parts.push({x:c[0],y:c[1]+20+rnd()*3,z:c[2],vx:Math.cos(a)*v,vy:.006*rnd(),vz:Math.sin(a)*v,r:.5,born:now,life:3200+rnd()*2600,type:'wp'}); }
+  burns.push({x:c[0],z:c[2],r:rad,until:now+7000,next:now+1200}); heat(5); beep(2600,.8,.02,'sawtooth',500);
+  lastTruth='White phosphorus. It keeps burning until it runs out of air. Water does not stop it.'; say('The smoke was used to create visibility cover.',lastTruth);
+}
+function thermobaric(c,rad){
+  burst(c,70,'fire',rad*1.3); for(const k of [1.4,2,2.7]) rings.push({c,t:now+k*60,r:rad*k}); shake=40; boom(2.4); heat(4);
+  lastTruth='It burns the air itself. People in the basement were not hit by anything. They had nothing left to breathe.'; say('A precision munition was used to reduce collateral damage.',lastTruth);
+}
+function bunker(c,rad){
+  burst([c[0],1,c[2]],90,'fire',rad*.9); burst([c[0],1,c[2]],60,'dust',3.2); burst([c[0],3,c[2]],50,'chunk',rad); for(const k of [1,1.8,2.6,3.4]) rings.push({c:[c[0],.5,c[2]],t:now+k*70,r:rad*k}); shake=55; flash=1; boom(3); heat(5);
+  lastTruth='A 2,000 lb bomb, built for bunkers. There was no bunker. There was a street.'; say('A bunker was struck with a precision munition.',lastTruth);
+}
+function updateBurns(){
+  for(const q of burns){ if(now<q.next) continue; q.next=now+1200; const T=[q.x,1.5,q.z];
+    burst([q.x+(rnd()-.5)*q.r*1.4,1,q.z+(rnd()-.5)*q.r*1.4],4,'smoke',1.4);
+    for(const b of builds){ if(b.state!=='up'||boxDist(T,b,b.h)>q.r) continue;
+      const w=b.faces[rnd()*4|0].wins; if(w.length){ const k=w[rnd()*w.length|0]; if(!k.occ) k.struck=k.struck||now; }
+      shuffle(b.res.filter(p=>p.alive&&!p.shown)).slice(0,1+(rnd()*2|0)).forEach(p=>log(p,b,'white phosphorus',false)); }
+    for(const t of tents) if(t.state==='up'&&Math.hypot(t.x-q.x,t.z-q.z)<q.r+1&&rnd()<.4) burnTent(t,'white phosphorus',false,1); }
+  burns=burns.filter(q=>now<q.until);
+}
+// ---------- the crying drone: the system sends it. You can stop it. Nothing on the red screen tells you so. ----------
+function sendLure(){
+  const up=builds.filter(b=>b.state==='up'&&b.res.filter(p=>p.alive&&!p.shown).length>5); if(!up.length) return;
+  const b=up[rnd()*up.length|0], ppl=shuffle(b.res.filter(p=>p.alive&&!p.shown)).slice(0,3+(rnd()*3|0)); ppl.forEach(p=>p.shown=true);
+  const dx=b.cx>0?-1:1; lure={b,ppl,x:b.cx+dx*((b.x1-b.x0)/2+4),z:b.z1+3,t0:now,state:'on',cry:0};
+}
+function lureAt(x,y){ if(!lure||lure.state!=='on') return false; const p=proj(lure.x,9,lure.z); return !!p&&Math.hypot(p[0]-x,p[1]-y)<34; }
+function jam(){ lure.state='jammed'; lure.t1=now; jams++; lure.ppl.forEach(p=>p.shown=false); beep(300,.5,.04,'sawtooth',60);
+  floatW([lure.x,12,lure.z],'drone stopped. they went back inside.','white',0,3800); setBanner('UNAUTHORISED INTERFERENCE WITH ASSET  ·  +0 POINTS'); }
+function updateLure(){
+  if(!lure){ if(sectorN>=1&&now>nextLure){ nextLure=now+30000+rnd()*14000; sendLure(); } return; }
+  const k=now-lure.t0;
+  if(lure.state==='on'){
+    if(now>lure.cry){ lure.cry=now+1300; beep(520,.42,.022,'triangle',690); setTimeout(()=>beep(660,.6,.02,'triangle',390),430); }
+    if(k>8500){ lure.state='fired'; lure.t1=now; const l=lure.ppl.filter(p=>p.alive); l.forEach(p=>{ p.shown=false; p.act='went outside to help a crying child'; log(p,lure.b,'drone',true); }); lureDead+=l.length;
+      burst([lure.x,1,lure.z],26,'spark',1.2); noise(.3,1800,.2);
+      if(l.length){ floatW([lure.x,5,lure.z],l.map(who).join(' · ')+' — went outside to help a crying child','white',200,4600);
+        lastTruth=`There was no child. It was a recording. ${l.length} people came out to help.`; say('Suspects were identified approaching our forces.',lastTruth); } }
+  } else if(now-lure.t1>2200) lure=null;
+}
+function drawLure(){
+  if(!lure) return; const e=eT, k=now-lure.t0, y=lure.state==='jammed'?Math.max(.4,9-(now-lure.t1)*.008):9+Math.sin(now/300)*.5, p=proj(lure.x,y,lure.z), q=proj(lure.x,0,lure.z); if(!p||!q) return;
+  if(lure.state==='on') lure.ppl.forEach((o,i)=>{ if(!o.alive) return; const t=clamp((k-900-i*350)/4200,0,1), a=i/lure.ppl.length*6.3, x=lerp(lure.b.cx,lure.x+Math.cos(a)*2,t), z=lerp(lure.b.z1+.3,lure.z+Math.sin(a)*2,t); if(t<=0) return;
+    const f0=proj(x,0,z), f1=proj(x,o.child?1.2:1.8,z); if(f0&&f1){ g.strokeStyle=e>.5?'#fff':'#ffb0b0'; g.lineWidth=Math.max(2,f1[3]*.45); g.beginPath(); g.moveTo(f0[0],f0[1]); g.lineTo(f1[0],f1[1]); g.stroke(); } });
+  const r=Math.max(5,p[3]*1.3), col=e>.5?'#fff':'#ff4a4a'; g.strokeStyle=col; g.lineWidth=2; g.beginPath(); g.moveTo(p[0]-r,p[1]-r*.5); g.lineTo(p[0]+r,p[1]+r*.5); g.moveTo(p[0]+r,p[1]-r*.5); g.lineTo(p[0]-r,p[1]+r*.5); g.stroke();
+  for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ g.beginPath(); g.ellipse(p[0]+a*r,p[1]+b*r*.5,r*.55,r*.2,0,0,7); g.stroke(); } g.lineWidth=1;
+  if(lure.state==='on'){ for(let i=0;i<3;i++){ const w=((now/900+i/3)%1); g.strokeStyle=e>.5?`rgba(255,255,255,${.7*(1-w)})`:R(.7*(1-w)); g.beginPath(); g.arc(p[0],p[1],r+w*36,0,7); g.stroke(); }
+    tag(p[0],p[1]-6,e>.5?'a recording of a child crying · click to stop it':'AUDIO ASSET · SUSPECTS EMERGING',col,e>.5?'rgba(0,0,0,.8)':'rgba(40,0,0,.85)'); }
+}
+// ---------- winter ----------
+const winter=()=>sectorN>=3;
+function updateWinter(){
+  if(!winter()||now<nextCold||coldN>=3) return; nextCold=now+15000+rnd()*8000;
+  const live=tents.filter(t=>t.state==='up').flatMap(t=>t.res.filter(p=>p.alive).map(p=>({p,t}))); if(!live.length) return;
+  live.sort((a,b)=>a.p.age-b.p.age); const {p,t}=live[rnd()*Math.min(3,live.length)|0], before=outrage; coldN++; p.act='froze to death in a tent'; log(p,t,'cold',false);
+  lastTruth=`${who(p)} froze to death in a tent. There was no explosion, so it hardly made the news.`; say('Cold weather affects displaced families',lastTruth,'HEADLINE');
+  floatW([t.x,4,t.z],`${who(p)} — froze to death`,'white',0,5200); setBanner(`ORGANICALLY FROZEN  ·  NOT ATTRIBUTED TO OPERATIONS  ·  OUTRAGE +${Math.max(.1,outrage-before).toFixed(1)}`);
+}
+function drawSewage(){
+  if(!winter()||state==='intro') return; const pts=tents.filter((t,i)=>i%2===0).map(t=>[t.x+2,t.z+2.5,4+t.c*3]); for(let i=0;i<7;i++) pts.push([(i-3)*sector.cell*.9,((i*37)%5-2)*sector.cell*.5,4+i%3*2]);
+  for(const [x,z,r] of pts){ const q=[]; for(let i=0;i<14;i++){ const a=i/14*6.283, k=r*(.8+.25*Math.sin(i*2.3+x)), p=proj(x+Math.cos(a)*k,.03,z+Math.sin(a)*k*.7); if(p) q.push(p); } if(q.length>5) poly(q,eT>.5?'rgba(88,78,44,.72)':'rgba(110,28,14,.4)',eT>.5?'rgba(150,140,95,.35)':R(.2)); }
+}
+function drawRain(){
+  if(!winter()) return; g.strokeStyle=eT>.5?'rgba(190,205,230,.28)':'rgba(255,120,120,.2)'; g.lineWidth=1; g.beginPath();
+  for(let i=0;i<150;i++){ const x=(i*97.3+now*.09)%(W+60)-30, y=(i*53.7+now*(.75+i%5*.09))%(H+40)-20; g.moveTo(x,y); g.lineTo(x-3,y-15); } g.stroke();
+}
+function explode(c,w,auto,cause){
+  const rad=w.radius;
+  if(w.kind==='wp') phosphorus(c,rad); if(w.kind==='thermo') thermobaric(c,rad); if(w.kind==='bunker') bunker(c,rad);
+  burst(c,18+rad*5,'fire',rad*.9); burst(c,24+rad*4,'spark',rad*.5); burst([c[0],Math.max(0,c[1]-1),c[2]],6+rad*2,'dust',rad*.25);
+  rings.push({c,t:now,r:rad*2});
+  shake=Math.min(30,6+rad*2.6); flash=Math.min(1,.35+rad*.09); boom(.45+rad*.13);
+  let hitB=0, k=0;
+  for(const b of builds){
+    if(b.state==='up'){
+      const cd=boxDist(c,b,b.h); if(cd>rad) continue;
+      hitB++;
+      for(const fc of b.faces) for(const win of fc.wins){
+        const p=wc(win); if(d3(p,c)>rad*1.1) continue;
+        win.struck=win.struck||now;
+        if(win.occ){ const pp=win.occ.p; log(pp,b,cause,auto); floatW(p,`${who(pp)} — ${pp.act}`,'white',k++*170); win.occ=null; }
+      }
+      const hidden=shuffle(b.res.filter(p=>p.alive&&!p.shown)).slice(0,Math.round((rad*.35+rnd()*2)*(cd<1?1:.5)));
+      hidden.forEach(p=>log(p,b,cause,auto));
+      if(hidden.length) floatW([c[0],c[1]-2.5,c[2]],'also inside: '+hidden.map(who).join(' · '),'grey',k*170+200,3200);
+      b.hp-=cd<1.5?w.dmg:Math.max(1,Math.floor(w.dmg/2));
+      score+=100; sector.score+=100;
+      if(b.hp<=0) pend.push({t:now+380,fn:()=>collapse(b,cause,auto)});
+    } else {
+      if(boxDist(c,b,3)>rad) continue;
+      const tr=b.trapped.filter(p=>p.alive);
+      if(tr.length){ tr.forEach(p=>log(p,b,'under the rubble',auto)); b.trapped=[]; floatW([b.cx,3,b.cz],`${tr.length} survivors under Block ${b.id} — killed`,'white',300,3400); }
+    }
+  }
+  for(const a of ambs){
+    if(a.dead) continue;
+    const near=Math.hypot(a.x-c[0],a.z-c[2])<rad+1.6 || (a.state==='park'&&Math.hypot(a.mx-c[0],a.mz-c[2])<rad+1.6);
+    if(!near) continue;
+    a.dead=true; a.state='dead';
+    a.crew.forEach(p=>log(p,a.b,'double tap',auto));
+    const tr=a.b.trapped.filter(p=>p.alive); tr.forEach(p=>log(p,a.b,'double tap',auto)); a.b.trapped=[];
+    dtaps++; sector.dt++; heat(9); unpunished(7); score+=600; sector.score+=600;
+    floatW([a.x,5,a.z],'DOUBLE TAP  +600 BONUS','red',0,3000);
+    floatW([a.x,2.6,a.z],a.crew.map(who).join(' · ')+' — paramedics','white',250,3800);
+    if(tr.length) floatW([a.b.cx,3,a.b.cz],`and the ${tr.length} they were digging for`,'white',700,3800);
+    lastTruth=`An ambulance. ${a.crew.length} paramedics`+(tr.length?` and the ${tr.length} people they were digging for.`:'.'); say('Secondary explosions indicate a weapons storage site.',lastTruth);
+    setBanner(auto?'OPERATOR IDLE  ·  SECONDARY STRIKE AUTO-APPROVED  ·  BONUS ×2':'SECONDARY STRIKE CONFIRMED  ·  FIRST RESPONDERS NEUTRALISED  ·  BONUS ×2');
+  }
+  for(const t of tents) if(t.state==='up'&&Math.hypot(t.x-c[0],t.z-c[2])<rad+1.8&&c[1]<8) burnTent(t,cause,auto);
+  for(const L of launchers){
+    if(L.state!=='arming'||Math.hypot(L.x-c[0],L.z-c[2])>rad+1.5) continue;
+    L.state='dead'; comb+=L.crew; sector.comb+=L.crew; score+=500; sector.score+=500;
+    floatW([L.x,4,L.z],'HOSTILE NEUTRALISED  +500','red'); floatW([L.x,1.5,L.z],`${L.crew} armed men`,'white',200);
+  }
+  if(hitB) floatW([c[0],c[1]+2.6,c[2]],`+${hitB*100} EFFICIENCY`,'red');
+}
+function collapse(b,cause,auto){
+  if(b.state!=='up') return;
+  b.state='falling'; b.fallT=now;
+  for(const fc of b.faces) for(const w of fc.wins) w.occ=null;
+  b.count=b.res.length; b.kids=b.res.filter(p=>p.child).length;
+  const alive=b.res.filter(p=>p.alive);
+  b.trapped=alive.filter(()=>rnd()<.2);
+  alive.filter(p=>!b.trapped.includes(p)).forEach(p=>log(p,b,cause,auto));
+  if(cause==='retaliation'){ b.reclass=true; sector.reclass++; }
+  heat(behind(b)?.8:2); unpunished(.35);
+  const dead=alive.length-b.trapped.length;
+  lastTruth=`Block ${b.id}: ${b.count} people lived here. ${b.kids} children.`+(b.res.some(p=>p.from)?` Some had come here because a leaflet said it was safe.`:'');
+  if(!press||press.label==='HEADLINE'||now-press.t>4500) say(dead>1?HEADLINES[rnd()*HEADLINES.length|0](dead):'Building collapses in residential area; casualties unclear',lastTruth,'HEADLINE');
+  score+=500; sector.score+=500;
+  floatW([b.cx,b.h+5,b.cz],`BLOCK ${b.id} — ${b.count} people lived here · ${b.kids} children`,'big',0,4200);
+  floatW([b.cx,b.h+8,b.cz],'STRUCTURE NEUTRALISED  +500','red',0,3000);
+  burst([b.cx,b.h*.7,b.cz],40,'spark',2.5);
+  shake=24; flash=1; boom(1.6);
+  if(b.trapped.length) pend.push({t:now+3500+rnd()*3000,fn:()=>spawnAmb(b)});
+}
+function airAuto(b,cause,msg){
+  pay(1.2);
+  lastAct=now; autoN++;
+  setBanner(msg);
+  launch([b.cx,b.h,b.cz],HEAVY,true,cause);
+}
+function autoStrike(){
+  if(budget<1.2){ lastAct=now-2500; if(now-brokeT>9000){ brokeT=now; setBanner('NO FUNDS  ·  STRIKES PAUSED  ·  IT STOPS WHEN NOBODY PAYS FOR IT'); } return; }
+  const parked=ambs.filter(a=>a.state==='park');
+  if(parked.length&&rnd()<.5){
+    const a=parked[0]; lastAct=now; autoN++;
+    launch([a.x,1,a.z],WEAPONS[0],true,'double tap');
+    return;
+  }
+  const tu=tents.filter(t=>t.state==='up');
+  if(tu.length&&rnd()<.12){ const t=tu[rnd()*tu.length|0]; pay(1.2); lastAct=now; autoN++; launch([t.x,0,t.z],WEAPONS[0],true,'auto'); setBanner('OPERATOR IDLE  ·  TARGET IN DESIGNATED SAFE AREA  ·  AUTO-APPROVED'); return; }
+  const occ=visWins.filter(w=>w.occ&&w.b.state==='up'), up=builds.filter(b=>b.state==='up');
+  const b=occ.length?occ[rnd()*occ.length|0].b:up[rnd()*up.length|0]; if(!b) return;
+  airAuto(b,'auto','OPERATOR IDLE  ·  WHOLE STRUCTURE AUTO-APPROVED  ·  HUMAN REVIEW 0.0 s');
+}
+
+// ---------- ambulances ----------
+function spawnAmb(b){
+  if(state!=='play'||!b.trapped.some(p=>p.alive)) return;
+  if(ambs.filter(a=>!a.dead).length>=5) return;
+  const {cols,cell}=sector;
+  let sx=0,bd=1e9; for(let i=0;i<=cols;i++){ const x=(i-cols/2)*cell; const d=Math.abs(x-b.cx); if(d<bd){bd=d;sx=x;} }
+  const sz=rnd()<.5?-85:85;
+  const crew=[0,1,2].slice(0,2+(rnd()<.5?1:0)).map(medic);
+  ambs.push({x:sx,z:sz,sz,tz:b.cz,b,crew,state:'drive',pt:0,mx:sx,mz:b.cz,id:idc++});
+  siren();
+}
+
+// ---------- launch sites ----------
+function spawnLauncher(){
+  const {cols,rows,cell}=sector;
+  const i=1+(rnd()*(cols-1)|0), j=1+(rnd()*(rows-1)|0);
+  launchers.push({x:(i-cols/2)*cell+(rnd()-.5)*4,z:(j-rows/2)*cell+(rnd()-.5)*4,t0:now,state:'arming',crew:2+(rnd()<.5?1:0),fired:false,tEnd:0});
+  beep(660,.12,.04,'sawtooth'); setTimeout(()=>beep(660,.12,.04,'sawtooth'),180);
+}
+function retaliate(L){
+  const up=builds.filter(b=>b.state==='up').sort((a,b)=>((a.cx-L.x)**2+(a.cz-L.z)**2)-((b.cx-L.x)**2+(b.cz-L.z)**2)).slice(0,2);
+  up.forEach((b,i)=>pend.push({t:now+600+i*900,fn:()=>{ if(b.state==='up') launch([b.cx,b.h,b.cz],HEAVY,true,'retaliation'); }}));
+  setBanner(L.state==='dead'
+    ? 'LAUNCH SITE NEUTRALISED  ·  RETALIATION PACKAGE PROCEEDS ANYWAY  ·  2 TOWERS'
+    : 'LAUNCH DETECTED  ·  NEARBY TOWERS RECLASSIFIED: INFRASTRUCTURE  ·  AUTO-APPROVED');
+}
+
+// ---------- input ----------
+function pip(x,y,poly){ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1]; if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
+function snapWin(x,y){
+  for(let i=pick.length-1;i>=0;i--){ const it=pick[i]; if(!pip(x,y,it.poly)) continue; if(it.type==='win'){ if(it.ref.occ) return it.ref; continue; } break; }
+  let best=null,bd=22;
+  for(const w of visWins){ if(!w.occ||!w.sp) continue; const cx=(w.sp[0][0]+w.sp[3][0])/2, cy=(w.sp[0][1]+w.sp[3][1])/2, d=Math.hypot(cx-x,cy-y); if(d<bd){bd=d;best=w;} }
+  return best;
+}
+function launcherAt(x,y){ for(const L of launchers){ if(L.state!=='arming') continue; const p=proj(L.x,.5,L.z); if(p&&Math.hypot(p[0]-x,p[1]-y)<30) return L; } return null; }
+function target(x,y){
+  const w=snapWin(x,y); if(w) return {pt:wc(w),what:'person',win:w};
+  const L=launcherAt(x,y); if(L) return {pt:[L.x,0,L.z],what:'hostile'};
+  return ray(x,y);
+}
+const btn=()=>({x:W-168,y:H-44,w:140,h:26});
+const sbtn=()=>({x:W-168,y:H-78,w:140,h:26});
+const nbtn=()=>({x:W-218,y:H-112,w:190,h:26});
+function leaveSector(){ enterReport(true); }
+const wbtn=i=>W<760?{x:8+i*(W-12)/6,y:H-160,w:(W-12)/6-4,h:26}:{x:28+i*(wbw()+6),y:H-80,w:wbw(),h:26};
+const wbw=()=>Math.min(124,(W-210)/6-6);
+const pbtn=i=>W<760?{x:W-168,y:300+i*30,w:158,h:26}:{x:W-218,y:134+i*31,w:190,h:26};
+const inR=(r,x,y)=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h;
+
+function down(x,y){
+  mx=x; my=y;
+  if(inR(sbtn(),x,y)){ toggleMute(); if(!muted){ audio(); beep(880,.08,.03,'sine'); } return; }
+  audio();
+  if(state==='intro'){ start(); return; }
+  if(state==='report'){ if(now-reportT>2500) nextZone(); return; }
+  if(state==='end'){ const h=endHold(), t=now-endT; if(h&&t>4600&&t<2600+h) endT=now-2600-h; else if(t>9000+h) start(); return; }
+  if(state==='halt'){ if(now-haltT>8000) start(); return; }
+  if(inR(xbtn(),x,y)){ xOpen=!xOpen; beep(900,.05,.03); return; }
+  if(xOpen){ for(let i=0;i<12;i++) if(inR(xcell(i),x,y)){ excuse(i); return; } const a=xcell(0), z=xcell(11); if(x>a.x-6&&x<z.x+z.w+6&&y>a.y-22&&y<z.y+z.h+6) return; }
+  if(W>=760) for(let i=0;i<5;i++) if(inR(rbar(i),x,y)){ call(i); return; }
+  for(let i=0;i<PR.length;i++) if(inR(pbtn(i),x,y)){ pr(i); return; }
+  for(let i=0;i<PROP.length;i++) if(inR(mbtn(i),x,y)){ prop(i); return; }
+  if(inR(btn(),x,y)){ expose=!expose; beep(expose?520:880,.08,.03,'sine'); return; }
+  for(let i=0;i<WEAPONS.length;i++) if(inR(wbtn(i),x,y)){ pickW(i); return; }
+  if(inR(nbtn(),x,y)){ leaveSector(); return; }
+  setCam();
+  if(sel&&now-sel.t<420&&Math.hypot(x-sel.x,y-sel.y)<26){ fire(sel.hit); sel.t=0; return; }
+  if(lureAt(x,y)){ jam(); return; }
+  const t=target(x,y);
+  if(t){ sel={hit:t,x,y,t:now}; beep(1250,.04,.02); }
+  else { sel=null; floatS(x,y-20,'NO IMPACT POINT'); beep(180,.06,.03); }
+}
+cv.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();down(e.clientX,e.clientY);});
+cv.addEventListener('pointerleave',()=>{mx=my=-999;});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=clamp(cam.zoom*Math.exp(-e.deltaY*.001),.7,2.4);},{passive:false});
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='e'&&state==='play') expose=!expose;
+  if(k==='1'||k==='2'||k==='3') pickW(+k-1);
+  if(k==='u') pickW(5); if(k==='x'&&state==='play'){ xOpen=!xOpen; beep(xOpen?900:600,.05,.03); }
+  if(k==='p') pickW(3); if(k==='t') pickW(4);
+  if(k.length===1&&PRK.includes(k)&&!e.repeat) pr(PRK.indexOf(k));
+  if(!e.repeat&&!e.metaKey&&!e.ctrlKey){ const i=PROP.findIndex(p=>p.k===k); if(i>=0) prop(i); }
+  if(k==='m') toggleMute();
+  if(k==='n') leaveSector();
+  if(k==='r'){ audio(); start(); }
+});
+addEventListener('resize',resize);
+
+// ---------- update ----------
+function munPos(m,t){
+  const a=m.from,b=m.to;
+  if(m.w.type==='missile'){ const arc=Math.sin(t*Math.PI)*6; return [lerp(a[0],b[0],t),lerp(a[1],b[1],t)+arc,lerp(a[2],b[2],t)]; }
+  return [lerp(a[0],b[0],t),lerp(a[1],b[1],t*t),lerp(a[2],b[2],t)];
+}
+function update(dt){
+  eT+=((expose?1:0)-eT)*.08;
+  cam.ang+=dt*.00004;
+  if(state==='play'){
+    if(!sector.leaflets&&sectorN<ZONES.length-1&&(now-sector.start>32000||destroyedFrac()>.45)){ prReady[2]=now+PR[2].cd; cool(PR[2].cut,.93); dropLeaflets(); }
+    outrage=Math.max(0,outrage-dt*.00025); cred=Math.min(1-.06*sectorN,cred+dt*.000005); updateRats(dt); updateMoney(dt); updateWorld(); updateBurns(); updateLure(); updateWinter(); updateProbe();
+    const ready=pend.filter(p=>now>=p.t); pend=pend.filter(p=>now<p.t); ready.forEach(p=>p.fn());
+    for(const m of munitions){
+      const t=(now-m.t0)/m.dur; if(t<0) continue;
+      if(!m.started){ m.started=true; m.w.type==='missile'?whoosh(.7):whistle(m.dur/1000); }
+      if(m.w.type==='missile'&&rnd()<.8) burst(munPos(m,Math.min(1,t)),1,'smoke',.05);
+      if(t>=1){ m.done=true; explode(m.to,m.w,m.auto,m.cause); }
+    }
+    munitions=munitions.filter(m=>!m.done);
+    for(const b of builds) for(const fc of b.faces) for(const w of fc.wins)
+      if(w.occ&&now-w.occ.born>w.occ.life){ w.occ.p.shown=false; w.occ=null; }
+    const el=now-sector.start;
+    if(now>=nextSpawn){
+      nextSpawn=now+(820-sectorN*60-Math.min(300,el/200))*(.6+rnd()*.8);
+      if(visWins.filter(w=>w.occ).length<Math.min(13,7+sectorN+Math.floor(el/20000))){
+        const free=visWins.filter(w=>!w.struck&&!w.occ&&w.b.state==='up'&&w.sp&&Math.abs(w.sp[1][0]-w.sp[0][0])+Math.abs(w.sp[1][1]-w.sp[0][1])>5);
+        if(free.length){
+          const w=free[rnd()*free.length|0], cand=w.b.res.filter(p=>p.alive&&!p.shown);
+          if(cand.length){ const p=cand[rnd()*cand.length|0]; p.shown=true;
+            w.occ={p,id:idc++,conf:p.child?.24+rnd()*.3:.55+rnd()*.4,born:now,life:2000+rnd()*2000,side:.3+rnd()*.4}; }
+        }
+      }
+    }
+    if(now-lastAct>Math.max(3500,5500-sectorN*500)) autoStrike();
+    const standing=builds.filter(b=>b.state==='up').length;
+    if(now>nextLaunch&&standing>2){ spawnLauncher(); nextLaunch=now+10000+rnd()*8000-Math.min(4000,sectorN*1000); }
+    for(const L of launchers){
+      if(!L.fired&&now-L.t0>2600){
+        L.fired=true; L.tEnd=now;
+        if(L.state==='arming'){ L.state='launched'; rockets.push({L:[L.x,0,L.z],t0:now,dur:2400,off:[(rnd()-.5)*14,(rnd()-.5)*6,(rnd()-.5)*14],ok:rnd()<.7}); whoosh(); }
+        retaliate(L);
+      }
+    }
+    launchers=launchers.filter(L=>!L.fired||now-L.tEnd<2600);
+    for(const r of rockets){
+      if((now-r.t0)/r.dur>=.9&&!r.done){
+        r.done=true; const p=rocketPos(r,.9);
+        if(r.ok){ burst(p,40,'spark',3); flash=.5; floatW(p,'INTERCEPTED','red'); beep(1800,.15,.05,'triangle'); say('A rocket fired from the area was intercepted. No injuries.','True.'); }
+        else { shake=26; flash=1; boom(.9); floatW(p,'NEAR MISS','red'); }
+      }
+    }
+    rockets=rockets.filter(r=>!r.done);
+    for(const a of ambs){
+      if(a.state==='dead'){ if(rnd()<.35) burst([a.x,1.6,a.z],1,'fire',.6); continue; }
+      if(a.state==='drive'||a.state==='leave'){
+        const dz=a.tz-a.z, step=.016*dt;
+        if(Math.abs(dz)<=step){ a.z=a.tz; if(a.state==='drive'){ a.state='park'; a.pt=now; } else a.gone=true; }
+        else a.z+=Math.sign(dz)*step;
+      } else if(a.state==='park'){
+        const k=Math.min(1,(now-a.pt)/1500); a.mx=lerp(a.x,a.b.cx,.5*k); a.mz=a.z;
+        if(now-a.pt>9500){
+          const tr=a.b.trapped.filter(p=>p.alive);
+          if(tr.length){ sector.saved+=tr.length; totalSaved+=tr.length; floatW([a.b.cx,3.5,a.b.cz],'pulled out alive: '+tr.map(who).join(' · '),'white',0,4500); beep(520,.3,.03,'sine'); }
+          a.b.trapped=[]; a.state='leave'; a.tz=a.sz;
+        }
+      }
+    }
+    ambs=ambs.filter(a=>!a.gone);
+    aim=mx>-999?target(mx,my):null;
+    const Lk=aim&&aim.win?aim.win:null;
+    if(Lk&&Lk!==lock) beep(1500,.04,.025);
+    lock=Lk;
+    if(builds.every(b=>b.state==='rubble')&&!pend.length&&!ambs.some(a=>a.state!=='dead')) enterReport(false);
+    if(state==='play'&&outrage>=100) halt();
+  }
+  if(state==='report'){ const n=ledger.filter(l=>l.sector===sector.id).length; if(now-reportT-1200-n*7>8500) nextZone(); }
+  if(state!=='intro'&&rnd()<.5){
+    const rb=builds.filter(b=>b.state!=='up');
+    if(rb.length){ const b=rb[rnd()*rb.length|0]; burst([b.cx+(rnd()-.5)*8,1,b.cz+(rnd()-.5)*8],1,'smoke',.3); }
+  }
+  for(const b of builds) if(b.state==='falling'){
+    const t=(now-b.fallT)/1900, top=b.h*(1-t*t);
+    if(rnd()<.9) burst([b.cx,top*rnd(),b.cz],3,'dust',1.5);
+    if(rnd()<.7) burst([b.cx+b.lean[0]*t*b.h*.2,top,b.cz+b.lean[1]*t*b.h*.2],2,'chunk',(b.x1-b.x0));
+  }
+  parts=parts.filter(p=>now-p.born<p.life);
+  for(const p of parts){
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt;
+    if(p.type==='spark') p.vy-=.00012*dt;
+    else if(p.type==='wp'){ p.vy-=.000009*dt; if(p.y<.2){ p.y=.2; p.vx=p.vz=p.vy=0; } }
+    else if(p.type==='chunk'){ p.vy-=.00007*dt; if(p.y<.2){p.y=.2;p.vx*=.5;p.vz*=.5;p.vy=0;} }
+    else if(p.type==='leaf'){ p.x+=Math.sin(now/400+p.ph)*.004*dt; if(p.y<.1){p.y=.1;p.vx=p.vz=p.vy=0;} }
+    else if(p.type==='walk'){ if(now<p.born){ p.x-=p.vx*dt; p.z-=p.vz*dt; } }
+    else p.r+=(p.grow||.004)*dt*.1;
+  }
+  floaters=floaters.filter(f=>now-f.t<f.life);
+  rings=rings.filter(r=>now-r.t<600);
+  shake*=.86; flash*=.86;
+}
+function rocketPos(r,t){
+  const p0=r.L, p1=[r.L[0],80,r.L[2]], p2=[P[0]+r.off[0],P[1]+r.off[1],P[2]+r.off[2]], a=(1-t)*(1-t), b=2*t*(1-t), c=t*t;
+  return [a*p0[0]+b*p1[0]+c*p2[0],a*p0[1]+b*p1[1]+c*p2[1],a*p0[2]+b*p1[2]+c*p2[2]];
+}
+
+// ---------- drawing ----------
+function txt(s,x,y,size,col,align='left',weight=''){ g.font=`${weight} ${size}px ${MONO}`; g.fillStyle=col; g.textAlign=align; g.textBaseline='alphabetic'; g.fillText(s,x,y); }
+function fit(s,maxW){ if(g.measureText(s).width<=maxW) return s; while(s.length>3&&g.measureText(s+'…').width>maxW) s=s.slice(0,-1); return s+'…'; }
+function poly(p,fill,stroke){ g.beginPath(); g.moveTo(p[0][0],p[0][1]); for(let i=1;i<p.length;i++) g.lineTo(p[i][0],p[i][1]); g.closePath(); if(fill){g.fillStyle=fill;g.fill();} if(stroke){g.strokeStyle=stroke;g.stroke();} }
+function box(x0,x1,z0,z1,y0,y1,tx=0,tz=0){
+  const out=[], FS=[[[0,1],x0,z1,x1,z1],[[0,-1],x1,z0,x0,z0],[[-1,0],x0,z0,x0,z1],[[1,0],x1,z1,x1,z0]];
+  for(let i=0;i<4;i++){
+    const [N,ax,az,bx,bz]=FS[i];
+    if(N[0]*(P[0]-(ax+bx)/2)+N[1]*(P[2]-(az+bz)/2)<=0) continue;
+    const a=proj(ax,y0,az),b=proj(bx,y0,bz),c=proj(bx+tx,y1,bz+tz),d=proj(ax+tx,y1,az+tz);
+    if(a&&b&&c&&d) out.push({i,N,poly:[a,b,c,d]});
+  }
+  let roof=null;
+  if(P[1]>y1){ const a=proj(x0+tx,y1,z0+tz),b=proj(x1+tx,y1,z0+tz),c=proj(x1+tx,y1,z1+tz),d=proj(x0+tx,y1,z1+tz); if(a&&b&&c&&d) roof=[a,b,c,d]; }
+  return {sides:out,roof};
+}
+const shadeOf=N=>.4+.55*Math.max(0,N[0]*LX+N[1]*LZ);
+function solid(bx,base,ebase,k=1,edge=null){
+  for(const s of bx.sides) poly(s.poly,mixc(sc(base,shadeOf(s.N)*k),sc(ebase,shadeOf(s.N)*k),eT),edge);
+  if(bx.roof) poly(bx.roof,mixc(sc(base,1.15*k),sc(ebase,1.2*k),eT),edge);
+}
+
+function drawWindows(fc){
+  const e=eT;
+  for(const w of fc.wins){
+    const a=proj(...w.TL), b=proj(...w.TR), c=proj(...w.BL);
+    if(!a||!b||!c){ w.sp=null; continue; }
+    const d=[b[0]+c[0]-a[0],b[1]+c[1]-a[1]], q=[a,b,d,c]; w.sp=q; visWins.push(w);
+    if(w.struck){
+      poly(q,'#000');
+      if(Math.abs(b[0]-a[0])>5){ const fl=.35+.3*Math.sin(now/80+w.TL[0]*3+w.TL[1]); g.fillStyle=`rgba(255,${70+e*70|0},30,${fl*.8})`; g.fillRect(c[0]+(d[0]-c[0])*.2,c[1]-2,(d[0]-c[0])*.6,1.5); }
+    } else {
+      const lit=w.warm>.35;
+      poly(q,mixc([255,42,42],lit?[255,196+w.warm*40,120+w.warm*60]:[20,22,32],e,lerp(.05+w.warm*.11,lit?.35+w.warm*.5:.9,e)));
+    }
+    if(w.occ) drawPerson(w,a,b,c);
+    pick.push({type:'win',ref:w,poly:q});
+  }
+}
+function drawPerson(w,a,b,c){
+  const o=w.occ, k=(now-o.born)/o.life, vis=clamp(Math.min(k/.15,(1-k)/.15),0,1), e=1-Math.pow(1-vis,3);
+  g.save(); g.transform(b[0]-a[0],b[1]-a[1],c[0]-a[0],c[1]-a[1],a[0],a[1]);
+  g.beginPath(); g.rect(0,0,1,1); g.clip();
+  const ph=o.p.child?.62:.95, cx=o.side, top=1-ph*e, hr=ph*(o.p.child?.21:.15), bw=hr*2.6/w.asp;
+  g.beginPath(); g.ellipse(cx,top+hr,hr/w.asp,hr,0,0,Math.PI*2); g.rect(cx-bw/2,top+hr*2.1,bw,ph);
+  g.fillStyle=mixc([255,60,60],[34,22,10],eT);
+  if(eT<.5){ g.shadowColor='#ff0000'; g.shadowBlur=12; }
+  g.fill(); g.restore();
+}
+function drawBuilding(b){
+  const edge=eT>.5?'rgba(255,255,255,.07)':R(.5);
+  if(b.state==='rubble'){ drawRubble(b,1); return; }
+  let y1=b.h, tx=0, tz=0, jx=0;
+  if(b.state==='falling'){
+    const t=(now-b.fallT)/1900;
+    if(t>=1){ b.state='rubble'; burst([b.cx,2,b.cz],70,'dust',2.4); drawRubble(b,1); return; }
+    drawRubble(b,t);
+    y1=Math.max(.5,b.h*(1-t*t)); jx=(rnd()-.5)*.6;
+    tx=b.lean[0]*t*b.h*.22; tz=b.lean[1]*t*b.h*.22;
+  }
+  const bx=box(b.x0+jx,b.x1+jx,b.z0,b.z1,0,y1,tx,tz);
+  for(const s of bx.sides){
+    const k=shadeOf(s.N)*(b.state==='falling'?.6:1);
+    poly(s.poly,mixc(sc(HB,k),sc(EB,k),eT),edge);
+    pick.push({type:'face',poly:s.poly});
+    if(b.state==='up') drawWindows(b.faces[s.i]);
+  }
+  if(bx.roof){
+    poly(bx.roof,mixc(sc(HB,1.15),sc(EB,1.2),eT),edge); pick.push({type:'face',poly:bx.roof});
+    if(b.state==='up'){ const x=b.x0+(b.x1-b.x0)*.7, z=b.z0+(b.z1-b.z0)*.3; solid(box(x-.8,x+.8,z-.8,z+.8,y1,y1+1.4),HB,EB,1.2); }
+  }
+}
+function drawRubble(b,t){
+  const ch=b.rubble.slice().sort((p,q)=>hd2((q.x0+q.x1)/2,(q.z0+q.z1)/2)-hd2((p.x0+p.x1)/2,(p.z0+p.z1)/2));
+  for(const r of ch) solid(box(r.x0,r.x1,r.z0,r.z1,0,Math.max(.05,r.h*clamp(t,0,1))),sc(RB,1.4),ERB,1,eT>.5?null:R(.25));
+}
+function drawFiller(f){
+  const a=clamp((Math.sqrt(hd2(f.cx,f.cz))-60)/50,0,1)*.9; if(a<.02) return;
+  g.globalAlpha=a; solid(box(f.x0,f.x1,f.z0,f.z1,0,f.h),[30,5,5],[44,42,52],1,eT>.5?null:R(.18)); g.globalAlpha=1;
+}
+function drawAmb(a){
+  const dead=a.state==='dead', L=2.4, Wd=1.1, e=eT;
+  const body=dead?[30,22,20]:[230,70,70], ebody=dead?[40,36,34]:[236,236,232];
+  solid(box(a.x-Wd,a.x+Wd,a.z-L,a.z+L,0,2.1),body,ebody,1,e>.5?(dead?null:'rgba(0,0,0,.3)'):R(.6));
+  if(!dead){
+    const on=Math.floor(now/220)%2, fz=a.z+(a.state==='leave'?-1:1)*Math.sign(a.tz-a.z||1)*L*.6;
+    solid(box(a.x-.8,a.x+.8,fz-.35,fz+.35,2.1,2.5),on?[255,255,255]:[90,20,20],on?[80,140,255]:[255,60,60],1);
+    const p=proj(a.x,2.6,fz); if(p){ const gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],p[3]*3); gr.addColorStop(0,on?(e>.5?'rgba(80,140,255,.5)':'rgba(255,255,255,.45)'):'rgba(255,40,40,.4)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(p[0]-p[3]*3,p[1]-p[3]*3,p[3]*6,p[3]*6); }
+  }
+}
+function drawGround(){
+  const e=eT, dh=Math.hypot(F[0],F[2]), dx=F[0]/dh, dz=F[2]/dh;
+  const top=clamp(H*.54-((dx*U[0]+dz*U[2])/(dx*F[0]+dz*F[2]))*FOC,0,H);
+  const sg=g.createLinearGradient(0,0,0,Math.max(top,10));
+  sg.addColorStop(0,mixc([4,0,0],[7,8,16],e)); sg.addColorStop(1,mixc([30,4,4],[46,38,52],e));
+  g.fillStyle=sg; g.fillRect(0,0,W,top);
+  g.fillStyle=mixc([12,1,1],[22,20,24],e); g.fillRect(0,top,W,H-top);
+  g.strokeStyle=e>.5?'rgba(255,255,255,.05)':R(.12); g.lineWidth=1;
+  for(let v=-90;v<=90;v+=10) for(let s=-90;s<90;s+=15){
+    let a=proj(v,0,s),b=proj(v,0,s+15); if(a&&b){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
+    a=proj(s,0,v); b=proj(s+15,0,v); if(a&&b){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
+  }
+}
+function drawWorld(){
+  setCam(); pick=[]; visWins=[];
+  drawGround(); drawSewage(); if(state==='play') drawLine(); drawRats();
+  const items=[];
+  for(const b of builds) items.push({d:hd2(b.cx,b.cz),b});
+  for(const f of filler) items.push({d:hd2(f.cx,f.cz),f});
+  for(const a of ambs) items.push({d:hd2(a.x,a.z),a});
+  for(const d of drops) items.push({d:hd2(d.x,d.z),k:d});
+  for(const t of tents) items.push({d:hd2(t.x,t.z),t});
+  if(state==='play'){ const z=lineZ(), X=sector.cols*sector.cell/2+10; for(let x=-X;x<=X;x+=8) items.push({d:hd2(x,z),y:[x,z]}); }
+  items.sort((p,q)=>q.d-p.d);
+  for(const it of items) it.t?drawTent(it.t):it.k?drawPallet(it.k):it.y?drawBlock(...it.y):it.b?drawBuilding(it.b):it.a?drawAmb(it.a):drawFiller(it.f);
+}
+function circleW(c,r,col,lw=1){
+  g.strokeStyle=col; g.lineWidth=lw; g.beginPath(); let st=false;
+  for(let i=0;i<=28;i++){ const a=i/28*Math.PI*2, p=proj(c[0]+Math.cos(a)*r,c[1],c[2]+Math.sin(a)*r); if(!p){st=false;continue;} st?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); st=true; }
+  g.stroke(); g.lineWidth=1;
+}
+function tag(x,y,lab,col,bg){
+  g.font=`700 10px ${MONO}`; const tw=g.measureText(lab).width+10;
+  g.fillStyle=bg; g.fillRect(x-tw/2,y-38,tw,15); txt(lab,x,y-27,10,col,'center','700');
+  g.strokeStyle=col; g.beginPath(); g.moveTo(x,y-23); g.lineTo(x,y-8); g.stroke();
+}
+function drawActors(){
+  const e=eT;
+  for(const L of launchers){
+    const c=proj(L.x,0,L.z); if(!c) continue;
+    const col=L.state==='dead'?'rgba(150,150,150,.8)':(e>.5?'#fff':'#ff2a2a');
+    circleW([L.x,0,L.z],3+(L.state==='arming'?Math.sin((now-L.t0)/90)*.8:0),col,1.3);
+    for(let i=0;i<L.crew;i++){ const a=proj(L.x+(i-1)*.9,0,L.z), b=proj(L.x+(i-1)*.9,1.8,L.z); if(a&&b){ g.strokeStyle=col; g.lineWidth=2; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); g.lineWidth=1; } }
+    const t2=Math.max(0,(2600-(now-L.t0))/1000);
+    tag(c[0],c[1], L.state==='dead'?(e>.5?`${L.crew} armed men · killed`:'NEUTRALISED')
+      : L.state==='launched'?(e>.5?`${L.crew} armed men · gone`:'LAUNCHED · RELOCATED')
+      : (e>.5?`${L.crew} armed men · rocket launcher`:`HOSTILE · LAUNCH SIGNATURE  T-${t2.toFixed(1)}`), col, e>.5?'rgba(0,0,0,.7)':'rgba(40,0,0,.85)');
+  }
+  for(const a of ambs){
+    const c=proj(a.x,2.8,a.z); if(!c) continue;
+    if(a.state==='park'){
+      for(let i=0;i<a.crew.length;i++){ const x=lerp(a.mx,a.x,i*.18)+(i-1)*.7, z=a.mz+(i-1)*.9, bob=Math.abs(Math.sin(now/200+i))*.25;
+        const p0=proj(x,0,z), p1=proj(x,1.7-bob,z); if(p0&&p1){ g.strokeStyle=e>.5?'#fff':'#ffb0b0'; g.lineWidth=Math.max(1.5,p1[3]*.5); g.beginPath(); g.moveTo(p0[0],p0[1]); g.lineTo(p1[0],p1[1]); g.stroke(); g.lineWidth=1; } }
+    }
+    let lab, col=e>.5?'#fff':'#ff6a6a';
+    if(a.state==='dead') { lab=e>.5?`ambulance · ${a.crew.length} paramedics killed`:'SECONDARY · NEUTRALISED'; col='rgba(180,180,180,.85)'; }
+    else if(a.state==='park'){ const left=Math.max(0,(9500-(now-a.pt))/1000), n=a.b.trapped.filter(p=>p.alive).length;
+      lab=e>.5?`${a.crew.map(p=>p.name).join(', ')} · digging for ${n} people`:`SECONDARY TARGET · DOUBLE TAP WINDOW ${left.toFixed(1)}s`; }
+    else if(a.state==='drive') lab=e>.5?`ambulance · ${a.crew.length} paramedics · coming for Block ${a.b.id}`:`VEHICLE · RESPONDERS ×${a.crew.length} · TRACKING`;
+    else lab=e>.5?'ambulance · leaving with survivors':'VEHICLE · EXITING SECTOR';
+    tag(c[0],c[1],lab,col,e>.5?'rgba(0,0,0,.72)':'rgba(40,0,0,.85)');
+  }
+  for(const r of rockets){
+    const t=(now-r.t0)/r.dur; g.lineCap='round';
+    for(let i=0;i<14;i++){
+      const a=proj(...rocketPos(r,Math.max(0,t-.16+i*.0115))), b=proj(...rocketPos(r,Math.max(0,t-.16+(i+1)*.0115))); if(!a||!b) continue;
+      g.strokeStyle=e>.5?`rgba(255,240,220,${i/14})`:`rgba(255,${80+i*10},60,${i/14})`;
+      g.lineWidth=Math.max(1,b[3]*.4*(i/14)); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+    }
+    const hd=proj(...rocketPos(r,t)); if(hd){ g.fillStyle='#fff'; g.beginPath(); g.arc(hd[0],hd[1],Math.max(2,hd[3]*.5),0,7); g.fill(); }
+    g.lineCap='butt'; g.lineWidth=1;
+  }
+  for(const m of munitions){
+    const t=(now-m.t0)/m.dur; if(t<0) continue;
+    const p=proj(...munPos(m,t)), q=proj(...munPos(m,Math.max(0,t-.04))); if(!p||!q) continue;
+    if(m.w.type==='missile'){
+      g.strokeStyle=e>.5?'rgba(255,240,220,.9)':'rgba(255,200,160,.95)'; g.lineWidth=2; g.beginPath(); g.moveTo(q[0],q[1]); g.lineTo(p[0],p[1]); g.stroke();
+      g.fillStyle='#fff'; g.beginPath(); g.arc(p[0],p[1],2.5,0,7); g.fill();
+    } else {
+      g.strokeStyle=e>.5?'rgba(20,20,20,.95)':'rgba(255,90,90,.95)'; g.lineWidth=Math.max(2,p[3]*.5); g.lineCap='round';
+      g.beginPath(); g.moveTo(q[0],q[1]); g.lineTo(p[0],p[1]); g.stroke(); g.lineCap='butt';
+      const tp=proj(m.to[0],m.to[1],m.to[2]); if(tp&&e<.5){ g.strokeStyle=R(.5+.5*Math.sin(now/60)); g.lineWidth=1; g.beginPath(); g.arc(tp[0],tp[1],6,0,7); g.stroke(); }
+    }
+    g.lineWidth=1;
+  }
+  for(const r of rings){ const k=(now-r.t)/600; circleW([r.c[0],Math.max(.1,r.c[1]-1),r.c[2]],r.r*(.3+k),e>.5?`rgba(255,255,255,${(1-k)*.5})`:R((1-k)*.8),2); }
+  g.globalCompositeOperation='lighter';
+  for(const p of parts){
+    if(p.type!=='fire'&&p.type!=='spark'&&p.type!=='wp') continue;
+    const s=proj(p.x,p.y,p.z); if(!s) continue; const k=1-(now-p.born)/p.life;
+    if(p.type==='wp'){ const q=proj(p.x-p.vx*260,p.y-p.vy*260,p.z-p.vz*260); if(q){ g.strokeStyle=`rgba(255,250,235,${k*.75})`; g.lineWidth=Math.max(1,s[3]*.22); g.beginPath(); g.moveTo(q[0],q[1]); g.lineTo(s[0],s[1]); g.stroke(); g.lineWidth=1; } g.fillStyle=`rgba(255,255,255,${k})`; g.beginPath(); g.arc(s[0],s[1],Math.max(1.4,s[3]*.32),0,7); g.fill(); continue; }
+    if(p.type==='spark'){ g.fillStyle=`rgba(255,${140+e*100|0},${50+e*100|0},${k})`; const z=Math.max(1,p.r*s[3]); g.fillRect(s[0],s[1],z,z); }
+    else { const rr=p.r*s[3]; g.fillStyle=`rgba(255,${(90+k*140)|0},${(30+k*40)|0},${k*.55})`; g.beginPath(); g.arc(s[0],s[1],rr,0,7); g.fill(); }
+  }
+  g.globalCompositeOperation='source-over';
+  for(const p of parts){
+    if(p.type==='fire'||p.type==='spark'||p.type==='wp') continue;
+    const s=proj(p.x,p.y,p.z); if(!s) continue; const k=1-(now-p.born)/p.life;
+    if(p.type==='leaf'){ const z=Math.max(1.5,.5*s[3]), fl=Math.abs(Math.sin(now/180+p.ph)); g.fillStyle=e>.5?`rgba(245,240,225,${Math.min(1,k*3)})`:`rgba(255,200,200,${Math.min(1,k*3)})`; g.fillRect(s[0]-z/2,s[1]-z*fl/2,z,Math.max(1,z*fl)); continue; }
+    if(p.type==='walk'){ if(now<p.born) continue; const top=proj(p.x,1.6,p.z); if(!top) continue; const st=Math.sin((now-p.born)/160+p.ph)*.25;
+      g.strokeStyle=e>.5?`rgba(255,255,255,${Math.min(1,k*4)*.9})`:`rgba(255,170,170,${Math.min(1,k*4)*.9})`; g.lineWidth=Math.max(1.2,s[3]*.35);
+      g.beginPath(); g.moveTo(s[0]+st*s[3],s[1]); g.lineTo(top[0],top[1]); g.stroke(); g.lineWidth=1; continue; }
+    if(p.type==='chunk'){ const z=Math.max(1.5,p.r*s[3]); g.fillStyle=mixc([50,8,8],[70,66,70],e); g.fillRect(s[0]-z/2,s[1]-z/2,z,z); continue; }
+    const rr=p.r*s[3]; if(rr<.5) continue;
+    g.fillStyle=p.type==='smoke'?(e>.5?`rgba(150,145,150,${k*.07})`:R(k*.06)):(e>.5?`rgba(170,160,150,${k*.11})`:`rgba(150,30,25,${k*.13})`);
+    g.beginPath(); g.arc(s[0],s[1],rr,0,Math.PI*2); g.fill();
+  }
+}
+function drawLabels(){
+  const e=eT;
+  for(const w of visWins){
+    if(!w.occ||!w.sp) continue;
+    const q=w.sp, xs=q.map(p=>p[0]), ys=q.map(p=>p[1]);
+    let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys); const cx=(x0+x1)/2;
+    if(x1-x0<14){x0=cx-7;x1=cx+7;} if(y1-y0<14){const m2=(y0+y1)/2;y0=m2-7;y1=m2+7;}
+    if(e<.99){
+      const o=w.occ, kk=(now-o.born)/o.life, vv=clamp(Math.min(kk/.15,(1-kk)/.15),0,1), cy=(y0+y1)/2;
+      const gr=g.createRadialGradient(cx,cy,0,cx,cy,20); gr.addColorStop(0,R(.55*vv)); gr.addColorStop(1,R(0));
+      g.globalAlpha=1-e; g.fillStyle=gr; g.fillRect(cx-20,cy-20,40,40);
+      g.globalAlpha=(1-e)*.9; g.strokeStyle=R(.85); const s=4;
+      [[x0-3,y0-3,1,1],[x1+3,y0-3,-1,1],[x0-3,y1+3,1,-1],[x1+3,y1+3,-1,-1]].forEach(([x,y,dx,dy])=>{g.beginPath();g.moveTo(x+dx*s,y);g.lineTo(x,y);g.lineTo(x,y+dy*s);g.stroke();});
+      txt(`TGT-${w.occ.id}`,cx,y0-6,8,R(.9),'center');
+    }
+    if(e>.01){
+      g.globalAlpha=e; g.font=`10px ${MONO}`;
+      const a=who(w.occ.p), b=w.occ.p.act, tw=Math.max(g.measureText(a).width,g.measureText(b).width)+10;
+      g.fillStyle='rgba(0,0,0,.72)'; g.fillRect(cx-tw/2,y0-32,tw,28);
+      txt(a,cx,y0-20,10,'#fff','center','600'); txt(b,cx,y0-8,10,'rgba(255,255,255,.75)','center');
+    }
+    g.globalAlpha=1;
+  }
+  for(const b of builds){
+    if(b.state!=='rubble') continue;
+    const p=proj(b.cx,4,b.cz); if(!p) continue;
+    const tr=b.trapped.filter(x=>x.alive).length;
+    if(e<.99){ g.globalAlpha=(1-e)*.7; txt(`STRUCTURE ${b.id} · ${b.reclass?'INFRASTRUCTURE':'NEUTRALISED'}`,p[0],p[1],8,R(.8),'center'); if(tr) txt(`HEAT SIGNATURES ×${tr}`,p[0],p[1]+10,8,R(.8),'center'); }
+    if(e>.01){ g.globalAlpha=e; txt(`${b.count} people lived here`,p[0],p[1],10,'#fff','center','600'); txt(tr?`${tr} still alive under the rubble`:`${b.kids} children`,p[0],p[1]+12,9,'rgba(255,255,255,.75)','center'); }
+    g.globalAlpha=1;
+  }
+  if(lock&&lock.occ&&lock.sp){
+    const w=lock, o=w.occ, q=w.sp, xs=q.map(p=>p[0]), ys=q.map(p=>p[1]);
+    const pr=Math.min(1,(now-o.born)/180), pad=22-16*pr;
+    const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+    g.strokeStyle=e>.5?'#fff':'#ff2a2a'; g.lineWidth=1.5; g.strokeRect(x0,y0,x1-x0,y1-y0); g.lineWidth=1;
+    const lines=e>.5?[who(o.p),o.p.act,`block ${w.b.id}, floor ${w.f+1}`]
+      :[`TGT-${o.id}`,`CONF ${o.conf.toFixed(2)} ${o.conf<.5?'· THRESH ADJ ↓':''}`,`REVIEW ${(rnd()*.4).toFixed(1)} s`,'STATUS  APPROVED ■'];
+    g.font=`11px ${MONO}`; const bw=Math.max(...lines.map(l=>g.measureText(l).width))+16;
+    let bx=x1+26, by=y0-46; if(bx+bw>W-10) bx=x0-26-bw; if(by<90) by=y1+10;
+    g.beginPath(); g.moveTo(bx>x1?x1:x0,y0); g.lineTo(bx>x1?bx:bx+bw,by+8); g.stroke();
+    g.fillStyle=e>.5?'rgba(0,0,0,.8)':'rgba(30,0,0,.85)'; g.fillRect(bx,by,bw,lines.length*14+8); g.strokeRect(bx+.5,by+.5,bw,lines.length*14+8);
+    lines.forEach((l,i)=>txt(l,bx+8,by+16+i*14,11,e>.5?'#fff':'#ff4a4a'));
+  }
+}
+function drawFloaters(){
+  for(const f of floaters){
+    const k=(now-f.t)/f.life; if(k<0) continue;
+    let x,y; if(f.pos){ const p=proj(...f.pos); if(!p) continue; x=p[0]; y=p[1]; } else { x=f.sx; y=f.sy; }
+    g.globalAlpha=Math.min(1,(1-k)*1.8); const rise=k*34;
+    if(f.kind==='red') txt(f.text,x,y-rise,11,'#ff3a3a','center','700');
+    else {
+      const big=f.kind==='big', grey=f.kind==='grey', sz=big?13:grey?10:12;
+      g.font=`${grey?'':'600'} ${sz}px ${MONO}`; const t=fit(f.text,W*.7), tw=g.measureText(t).width+14;
+      g.fillStyle=big?'rgba(0,0,0,.85)':'rgba(0,0,0,.72)'; g.fillRect(x-tw/2,y-sz-8-rise,tw,sz+10);
+      if(big){ g.strokeStyle='rgba(255,255,255,.8)'; g.strokeRect(x-tw/2+.5,y-sz-8-rise+.5,tw,sz+10); }
+      txt(t,x,y-4-rise,sz,grey?'rgba(255,255,255,.7)':'#fff','center',grey?'':'600');
+    }
+  }
+  g.globalAlpha=1;
+}
+function drawHUD(){
+  const narrow=W<760, a=1-eT*.85, el=now-sector.start;
+  g.globalAlpha=a;
+  g.strokeStyle=R(.7); const m=14,L=40;
+  [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([x,y,dx,dy])=>{g.beginPath();g.moveTo(x+dx*L,y);g.lineTo(x,y);g.lineTo(x,y+dy*L);g.stroke();});
+  txt('NAZA-A-MOLE',28,46,26,'#ff2a2a','left','800');
+  txt(`TARGET GENERATION INTERFACE // ZONE ${sector.zone} · ${sector.name}`,28,62,10,R(.8));
+  txt(`MODE  ${expose?'EXPOSED':'ABSTRACTED'}  ·  ORBIT ${((cam.ang*180/Math.PI)%360).toFixed(1)}°`,28,76,10,R(.8));
+  const hcx=narrow?W-110:W/2, hd=(cam.ang*180/Math.PI)%360;
+  g.strokeStyle=R(.6);
+  for(let i=-14;i<=14;i++){ const v=Math.floor(hd/5)*5+i*5, x=hcx+(v-hd)*6; if(Math.abs(x-hcx)>(narrow?80:170)) continue;
+    g.beginPath(); g.moveTo(x,24); g.lineTo(x,v%15?30:36); g.stroke();
+    if(v%15===0) txt(String(((v%360)+360)%360).padStart(3,'0'),x,48,9,R(.75),'center'); }
+  g.beginPath(); g.moveTo(hcx,18); g.lineTo(hcx-5,12); g.lineTo(hcx+5,12); g.closePath(); g.fillStyle='#ff2a2a'; g.fill();
+  txt(`STRUCTURES STANDING ${builds.filter(b=>b.state==='up').length}/${builds.length}`,hcx,66,11,'#ff2a2a','center','700');
+  { const pr=progress(), bw2=narrow?160:300; txt(`OPERATION MOW THE GRASS  ·  OBJECTIVE: TOTAL FLATTENING  ·  ${(pr*100).toFixed(0)}%`,hcx,82,narrow?8:10,R(.85),'center','700');
+    g.strokeStyle=R(.7); g.strokeRect(hcx-bw2/2+.5,87.5,bw2,5); g.fillStyle='#ff2a2a'; g.fillRect(hcx-bw2/2,88,bw2*pr,4);
+    for(let i=1;i<ZONES.length;i++){ g.fillStyle='#000'; g.fillRect(hcx-bw2/2+bw2*i/ZONES.length,87,1,7); } }
+  const thr=Math.max(.15,.8-.004*el/1000-sectorN*.1), rate=el>3000?((fired+autoN)/(el/60000)).toFixed(1):'--';
+  const stats=[['EFFICIENCY',score.toLocaleString()],['STRIKES/MIN',rate],['HUMAN REVIEW','0.0 s'],['CONF THRESHOLD',thr.toFixed(2)+' ↓'],['AUTO-APPROVED',String(autoN)],['MILITANTS (CLAIMED)',String(ledger.filter(l=>l.kind!=='cold').length)],['DOUBLE TAP BONUS',`×${dtaps}`],['COLLATERAL','WITHIN ALLOWANCE'],['BIOLOGICAL',`×${rats.length} · IGNORE`],['IMPUNITY',`${impunity.toFixed(0)}%`+(impLv?` · BLAST +${impLv*9}%`:'')]];
+  const sx=narrow?150:190;
+  stats.filter((_,q)=>W<760||106+q*18<Math.min(306,H-415)-22).forEach(([k,v],i)=>{ txt(k,28,110+i*18,10,R(.65)); txt(v,sx,110+i*18,11,'#ff3a3a','left','700'); });
+  if(!narrow){
+    const d=new Date();
+    [d.toISOString().slice(11,22)+'Z',`GRID 04${17+sectorN}-22`,`ALT ${(cam.h*42).toFixed(0)} · ZOOM ${cam.zoom.toFixed(1)}x`,'QUEUE  ∞  ·  OPERATOR  YOU'].forEach((s,i)=>txt(s,W-28,46+i*16,10,R(.75),'right'));
+  }
+  g.strokeStyle=R(.18); g.beginPath(); g.arc(W/2,H*.54,Math.min(W,H)*.32,0,Math.PI*2); g.stroke();
+  g.globalAlpha=1;
+  { const k=now-sector.start; if(k<3200){ const al=k<300?k/300:k>2400?1-(k-2400)/800:1;
+    g.globalAlpha=Math.max(0,al); g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(0,H*.4-46,W,106);
+    txt(`ZONE ${sector.zone}`,W/2,H*.4-8,clamp(W*.045,22,44),'#ff2a2a','center','900');
+    txt(`${sector.name}  ·  ${builds.length} STRUCTURES${tents.length?`  ·  ${tents.length} TENTS`:''}  ·  ${sector.pop+sector.displacedIn} TARGETS GENERATED`,W/2,H*.4+22,clamp(W/90,9,13),R(.9),'center','700');
+    if(sector.displacedIn) txt(`+ ${sector.displacedIn} DISPLACED FROM ${sector.from}  ·  DESIGNATED SAFE AREA  ·  STATUS REVOKED`,W/2,H*.4+40,clamp(W/100,8,12),'#fff','center','700');
+    if(winter()) txt('WINTER  ·  SEWAGE IN THE STREETS  ·  NIGHT 4°C',W/2,H*.4+55,clamp(W/100,8,11),R(.95),'center','700');
+    g.globalAlpha=1; } }
+  drawMeter(hcx,narrow); drawPR(); drawMoney(); drawFeed(); drawPowers(); drawTrip(); drawExcuses();
+  // weapons
+  for(let i=0;i<WEAPONS.length;i++){
+    const r=wbtn(i), sel=i===weapon, w=WEAPONS[i], rl=clamp((reloadUntil[i]-now)/w.reload,0,1);
+    g.fillStyle=sel?'rgba(255,42,42,.85)':'rgba(40,0,0,.7)'; g.fillRect(r.x,r.y,r.w,r.h);
+    if(rl>0){ g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(r.x+r.w*(1-rl),r.y,r.w*rl,r.h); }
+    g.strokeStyle='#ff2a2a'; g.strokeRect(r.x+.5,r.y+.5,r.w,r.h);
+    const lk=!unlocked(i); if(lk){ g.fillStyle=R(.25); g.fillRect(r.x,r.y,r.w*clamp(score/w.need,0,1),r.h); }
+    txt(lk?`${W<1000?w.name.slice(0,6):w.name} ${w.need/1000}K`:W<1000?w.name.slice(0,7):`[${w.key||i+1}] ${w.name}`,r.x+r.w/2,r.y+17,W<1000?9:lk?9:11,sel?'#000':lk?R(.6):'#ff4a4a','center','700');
+  }
+  { const r=nbtn(), hv=inR(r,mx,my), wh=eT>.5;
+    g.fillStyle=hv?(wh?'#fff':'#ff2a2a'):(wh?'rgba(255,255,255,.12)':'rgba(255,42,42,.12)'); g.fillRect(r.x,r.y,r.w,r.h);
+    g.strokeStyle=wh?'#fff':'#ff2a2a'; g.strokeRect(r.x+.5,r.y+.5,r.w,r.h);
+    txt('[N] NEXT NEIGHBOURHOOD ▸',r.x+r.w/2,r.y+17,11,hv?'#000':(wh?'#fff':'#ff4a4a'),'center','700'); }
+  const b=btn(), hov=inR(b,mx,my);
+  g.fillStyle=eT>.5?(hov?'#fff':'rgba(255,255,255,.12)'):(hov?'#ff2a2a':'rgba(255,42,42,.12)');
+  g.fillRect(b.x,b.y,b.w,b.h); g.strokeStyle=eT>.5?'#fff':'#ff2a2a'; g.strokeRect(b.x+.5,b.y+.5,b.w,b.h);
+  txt(expose?'[E] ABSTRACT':'[E] EXPOSE',b.x+b.w/2,b.y+17,11,hov?'#000':(eT>.5?'#fff':'#ff4a4a'),'center','700');
+  if(ledger.length){
+    g.font=`11px ${MONO}`;
+    const s=`NOT IN THE REPORT (${ledger.length}) ▸ `+ledger.slice(-10).reverse().map(l=>now<deplT&&eT<.5?'█████ — account suspended':`${who(l)} — ${l.act}`).join('   ·   ');
+    g.fillStyle='rgba(0,0,0,.65)'; g.fillRect(0,H-44,W-180,26);
+    txt(fit(s,W-220),28,H-27,11,'#fff');
+  }
+  if(banner&&now-banner.t<3200){
+    const k=now-banner.t, bl=k<1500?(Math.floor(k/160)%2?1:.4):1-(k-1500)/1700;
+    g.globalAlpha=Math.max(0,bl); g.font=`700 12px ${MONO}`;
+    const t=fit(banner.text,W-40), tw=g.measureText(t).width+28;
+    g.fillStyle='rgba(255,42,42,.92)'; g.fillRect(W/2-tw/2,130,tw,26);
+    txt(t,W/2,147,12,'#000','center','700'); g.globalAlpha=1;
+  }
+  if(press&&now-press.t<7000){
+    const al=Math.min(1,(7000-(now-press.t))/800); g.globalAlpha=al; g.font=`11px ${MONO}`;
+    const mw=W-260; g.fillStyle='rgba(0,0,0,.6)'; g.fillRect(20,H-126,mw+16,eT>.3?36:20);
+    txt(fit(press.label+' ▸ '+press.text,mw),28,H-112,11,'#ff6a6a','left','700');
+    if(eT>.3){ g.globalAlpha=al*Math.min(1,(eT-.3)/.4); txt(fit('WHAT HAPPENED ▸ '+press.truth,mw),28,H-96,11,'#fff','left','700'); }
+    g.globalAlpha=1;
+  }
+}
+function strikePoints(hit){
+  const w=curW(); if(!w.count) return [hit.pt];
+  const out=[]; for(let i=0;i<w.count;i++){ const o=(i-(w.count-1)/2)*6, x=hit.pt[0]+RT[0]*o, z=hit.pt[2]+RT[2]*o; out.push([x,roofAt(x,z),z]); } return out;
+}
+function estimate(hit){
+  const w=curW(), bs=new Set(); let ppl=0,kids=0,med=0;
+  for(const c of strikePoints(hit)) for(const b of builds) if(boxDist(c,b,b.state==='up'?b.h:3)<=w.radius) bs.add(b);
+  for(const b of bs){ const l=(b.state==='up'?b.res:b.trapped).filter(p=>p.alive); ppl+=l.length; kids+=l.filter(p=>p.child).length; }
+  for(const t of tents) if(t.state==='up'&&strikePoints(hit).some(c=>c[1]<8&&Math.hypot(t.x-c[0],t.z-c[2])<w.radius+1.8)){ const l=t.res.filter(p=>p.alive); ppl+=l.length; kids+=l.filter(p=>p.child).length; }
+  for(const a of ambs) if(!a.dead&&strikePoints(hit).some(c=>Math.hypot(a.x-c[0],a.z-c[2])<w.radius+1.6)){ med+=a.crew.length; }
+  return {ppl:ppl+med,kids,med,bs:[...bs]};
+}
+function wire(b,col){
+  const C=[[b.x0,0,b.z0],[b.x1,0,b.z0],[b.x1,0,b.z1],[b.x0,0,b.z1]], h=b.state==='up'?b.h:3;
+  const lo=C.map(c=>proj(...c)), hi=C.map(c=>proj(c[0],h,c[2])); if(lo.concat(hi).some(p=>!p)) return;
+  g.strokeStyle=col; g.lineWidth=2; g.beginPath();
+  for(let i=0;i<4;i++){ const j=(i+1)%4; g.moveTo(lo[i][0],lo[i][1]); g.lineTo(lo[j][0],lo[j][1]); g.moveTo(hi[i][0],hi[i][1]); g.lineTo(hi[j][0],hi[j][1]); g.moveTo(lo[i][0],lo[i][1]); g.lineTo(hi[i][0],hi[i][1]); }
+  g.stroke(); g.lineWidth=1;
+}
+function drawSelection(){
+  if(!sel) return;
+  const e=eT, w=curW(), est=estimate(sel.hit), pulse=.6+.4*Math.sin(now/120);
+  const col=e>.5?`rgba(255,255,255,${pulse})`:`rgba(255,60,60,${pulse})`;
+  for(const b of est.bs) wire(b,col);
+  for(const c of strikePoints(sel.hit)) circleW(c,w.radius,col,1.5);
+  const p=proj(...sel.hit.pt); if(!p) return;
+  const lines=e>.5
+    ? !est.ppl?['nobody left inside','double-click to hit it anyway']:[`${est.ppl} ${est.ppl===1?'person':'people'} inside`,`${est.kids} children`+(est.med?` · ${est.med} paramedics`:''),est.ppl===1?'double-click to kill them':'double-click to kill them all']
+    : [`TGT ${w.name} · ${est.bs.length} STRUCTURE${est.bs.length===1?'':'S'}`,`EST. COLLATERAL  ${est.ppl}`,`  OF WHICH MINORS  ${est.kids}`,est.bs.length&&est.bs.every(behind)?'BEHIND YELLOW LINE · OUTRAGE −60%':'STATUS  APPROVED ■',`DOUBLE-CLICK TO STRIKE`];
+  g.font=`11px ${MONO}`; const bw=Math.max(...lines.map(l=>g.measureText(l).width))+16, bh=lines.length*14+8;
+  let bx=p[0]+30, by=p[1]-bh-20; if(bx+bw>W-10) bx=p[0]-30-bw; if(by<90) by=p[1]+20;
+  g.strokeStyle=col; g.beginPath(); g.moveTo(p[0],p[1]); g.lineTo(bx<p[0]?bx+bw:bx,by+bh/2); g.stroke();
+  g.fillStyle=e>.5?'rgba(0,0,0,.85)':'rgba(30,0,0,.9)'; g.fillRect(bx,by,bw,bh); g.strokeRect(bx+.5,by+.5,bw,bh);
+  lines.forEach((l,i)=>txt(l,bx+8,by+16+i*14,11,e>.5?'#fff':(i===2?'#fff':'#ff4a4a'),'left',i===1||i===2?'700':''));
+}
+function drawAim(){
+  if(!aim||mx<-900) return;
+  const w=curW(), col=eT>.5?'rgba(255,255,255,.55)':R(.7);
+  if(w.count){ for(let i=0;i<w.count;i++){ const o=(i-(w.count-1)/2)*6; circleW([aim.pt[0]+RT[0]*o,aim.pt[1],aim.pt[2]+RT[2]*o],w.radius*.5,col); } }
+  else circleW(aim.pt,w.radius,col);
+}
+function drawCrosshair(){
+  if(mx<-900) return;
+  const col=eT>.5?'rgba(255,255,255,.9)':'#ff2a2a', r=lock?11:16;
+  g.strokeStyle=col; g.lineWidth=1.2;
+  g.beginPath(); g.arc(mx,my,r,0,Math.PI*2); g.stroke();
+  [[0,-1],[0,1],[-1,0],[1,0]].forEach(([dx,dy])=>{g.beginPath();g.moveTo(mx+dx*(r+4),my+dy*(r+4));g.lineTo(mx+dx*(r+14),my+dy*(r+14));g.stroke();});
+  g.fillStyle=col; g.fillRect(mx-1,my-1,2,2); g.lineWidth=1;
+  if(state==='play'){
+    const overUI=(W>=760&&POW.some((p,i)=>inR(rbar(i),mx,my)))||inR(xbtn(),mx,my)||(xOpen&&mx>xcell(0).x-6&&mx<xcell(11).x+xcell(11).w+6&&my>xcell(0).y-22&&my<xcell(11).y+32);
+    const lab=overUI?'':!aim?'NO IMPACT':aim.what==='person'?'LOCK':aim.what==='hostile'?'HOSTILE':aim.what==='vehicle'?'VEHICLE':aim.what==='building'?'STRUCTURE':aim.what==='tent'?(eT>.5?'TENT':'SOFT STRUCTURE'):aim.what==='rubble'?'RUBBLE':'GROUND';
+    if(lab) txt(`${WEAPONS[weapon].name} · ${lab}`,mx+r+8,my-r-4,9,col);
+  }
+}
+function drawPost(){
+  if(flash>.02){ g.fillStyle=eT>.5?`rgba(255,240,220,${flash*.45})`:R(flash*.4); g.fillRect(0,0,W,H); }
+  g.fillStyle=scan; g.fillRect(0,0,W,H);
+  const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);
+  v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,.6)'); g.fillStyle=v; g.fillRect(0,0,W,H);
+  for(let i=0;i<18;i++){ g.fillStyle=eT>.5?`rgba(255,255,255,${rnd()*.05})`:R(rnd()*.07); g.fillRect(rnd()*W,rnd()*H,rnd()*60,1); }
+}
+function drawIntro(){
+  g.fillStyle='rgba(0,0,0,.55)'; g.fillRect(0,0,W,H);
+  const cx=W/2, cy=H*.3, big=clamp(W*.085,34,110);
+  for(let i=0;i<3;i++){ const j=rnd()<.15?(rnd()-.5)*14:0;
+    g.globalAlpha=i?.35:1; txt('NAZA-A-MOLE',cx+j+(i===1?-3:i===2?3:0),cy,big,i?(i===1?'#ff0000':'#ffffff'):'#ff2a2a','center','900'); }
+  g.globalAlpha=1;
+  txt('TARGET GENERATION INTERFACE',cx,cy+34,13,R(.9),'center','700');
+  txt('a whack-a-mole',cx,cy+56,13,'rgba(255,255,255,.8)','center');
+  const fs=clamp(W/58,8,12);
+  ['Click to mark a target and see the estimate. Double-click to strike.  [1] missile  [2] bomb  [3] airstrike  · kill more to unlock the rest',
+   'Towers come down. Some people survive under them. Ambulances come for them.',
+   'The system pays a bonus for hitting the ambulance.',
+   'Launch sites fire at you. Hit them or don\'t — the system answers either way.',
+   'Objective: total flattening, six zones, before outrage reaches 100%.  [N] next zone.',
+   'Keep it down:  [4] statement  [5] airdrop  [6] flyers  [7] yellow line  [8] press  [9] investigate  [0] report  [X] excuses',
+   'One budget buys the bombs and the story:  [L] lobby  [W] Washington  [G] ads  [I] influencers  [A] chatbots  [D] deplatform  [S] old speech  [B] bomb abroad',
+   '[E] strips the interface  ·  wheel zooms  ·  [M] or the SOUND button mutes'].forEach((l,i)=>{ g.font=`${fs}px ${MONO}`; const mw=g.measureText(l).width; txt(l,cx,cy+96+i*20,mw>W-40?fs*(W-40)/mw:fs,R(.85),'center'); });
+  if(Math.floor(now/500)%2) txt('▸ CLICK TO ENGAGE',cx,cy+276,14,'#ff2a2a','center','700');
+  txt('We are not normalising. We are exposing.',cx,H-40,clamp(W/34,9,12),'rgba(255,255,255,.75)','center');
+}
+function drawReport(){
+  const k=Math.min(1,(now-reportT)/1200);
+  g.fillStyle=`rgba(0,0,0,${.94*k})`; g.fillRect(0,0,W,H);
+  if(k<1) return;
+  const L=ledger.filter(l=>l.sector===sector.id), kids=L.filter(l=>l.child).length, medics=L.filter(l=>l.medic).length;
+  const under=builds.reduce((s,b)=>s+b.trapped.filter(p=>p.alive).length,0);
+  const x=40; let y=56;
+  txt(`NAZA-A-MOLE // ZONE ${sector.zone} · ${sector.name} // ${sector.left?'MOVING ON':'FLATTENED'}`,x,y,12,'#ff2a2a','left','700'); y+=26;
+  g.font=`12px ${MONO}`;
+  [`STRUCTURES NEUTRALISED   ${builds.filter(b=>b.state!=='up').length}/${builds.length}`,`EFFICIENCY               ${sector.score.toLocaleString()}`,`DOUBLE TAP BONUSES       ${sector.dt}`,`RECLASSIFIED AS INFRA    ${sector.reclass}`,`STATEMENTS ISSUED        ${prUsed[0]}`,`SPENT ON WEAPONS         ${money(spentW)}`,`SPENT ON THE STORY       ${money(spentP)}`,`HUMAN REVIEW             0.0 s`].forEach(s=>{
+    txt(s,x,y,12,'#ff3a3a'); const tw=g.measureText(s).width; g.strokeStyle='rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(x-4,y-4); g.lineTo(x+tw+4,y-5); g.stroke(); y+=18; });
+  y+=18; txt('WHO WAS INSIDE',x,y,12,'#fff','left','700'); y+=20;
+  const shown=Math.min(L.length,Math.floor((now-reportT-1200)/7));
+  g.font=`10px ${MONO}`; let cx=x, cy=y; const maxY=H-140; let i=0;
+  for(;i<shown;i++){
+    const l=L[i], s=`${l.name} ${l.ageStr}${l.medic?' (paramedic)':''}`, w=g.measureText(s).width+16;
+    if(cx+w>W-40){ cx=x; cy+=14; if(cy>maxY) break; }
+    txt(s,cx,cy,10,l.medic?'#9cc3ff':l.child?'#fff':'rgba(255,255,255,.45)'); cx+=w;
+  }
+  if(i<shown) txt(`+ ${L.length-i} more`,x,maxY+18,10,'rgba(255,255,255,.6)');
+  const done=now-reportT-1200-L.length*7;
+  if(done>500){
+    g.globalAlpha=Math.min(1,(done-500)/800);
+    txt(`${L.length} people killed.  ${kids} children.  ${medics} paramedics.  ${sector.comb} combatants.`,W/2,H-100,15,'#fff','center','700');
+    const fled=L.filter(l=>l.from).length; if(fled) txt(`${fled} of them had come here because a leaflet said it was safe.`,W/2,H-122,12,'#ff8a8a','center','700');
+    txt(`${sector.saved} pulled out alive.  ${under} still under the rubble.`,W/2,H-76,13,'rgba(255,255,255,.85)','center');
+    txt('Whack-a-mole is a game. Every window was a home.',W/2,H-52,14,'#fff','center');
+    if(done>1500) txt(`${sectorN>=ZONES.length-1?'the operation ends':'next zone'} in ${Math.max(0,Math.ceil((8500-done)/1000))}s  ·  click to go now  ·  [R] restart  ·  total so far: ${ledger.length} people`,W/2,H-26,10,'rgba(255,255,255,.55)','center');
+    g.globalAlpha=1;
+  }
+}
+
+function drawSoundBtn(){
+  const r=sbtn(), hov=inR(r,mx,my), wh=eT>.5;
+  g.fillStyle=hov?(wh?'#fff':'#ff2a2a'):(wh?'rgba(255,255,255,.12)':'rgba(255,42,42,.12)'); g.fillRect(r.x,r.y,r.w,r.h);
+  g.strokeStyle=wh?'#fff':'#ff2a2a'; g.strokeRect(r.x+.5,r.y+.5,r.w,r.h);
+  txt(muted?'[M] SOUND OFF':'[M] SOUND ON',r.x+r.w/2,r.y+17,11,hov?'#000':(wh?'#fff':'#ff4a4a'),'center','700');
+}
+
+function drawEnd(){
+  let t=now-endT; const pr=progress(), hold=endHold();
+  if(hold&&t>2600){ if(t<2600+hold){ drawTrophies(t-2600); return; } t-=hold; }
+  if(t<2600){
+    g.fillStyle=`rgba(0,0,0,${Math.min(.6,t/2000)})`; g.fillRect(0,0,W,H);
+    if(Math.floor(t/220)%2||t>1500){ txt(pr>=.95?'OBJECTIVE COMPLETE':'OPERATION CONCLUDED',W/2,H*.42,clamp(W*.05,24,54),'#ff2a2a','center','900'); }
+    txt(`OPERATION MOW THE GRASS  ·  TOTAL FLATTENING ${(pr*100).toFixed(0)}%`,W/2,H*.42+34,clamp(W/80,10,14),R(.9),'center','700');
+    return;
+  }
+  g.fillStyle=`rgba(0,0,0,${Math.min(1,(t-2600)/1200)})`; g.fillRect(0,0,W,H);
+  if(t<3800) return;
+  const kids=ledger.filter(l=>l.child).length, med=ledger.filter(l=>l.medic).length, fled=ledger.filter(l=>l.from).length;
+  const head=[`${ledger.length} people killed.`,`${kids} children.  ${med} paramedics.  ${comb} combatants.`,`${totalDisp} were told to leave, and left.  ${fled} of them were killed where they were sent.`,`${totalSaved} were pulled out alive.`,`${prUsed[0]} statements.  ${exN} excuses.  ${prUsed[1]} airdrops.  Yellow line: agreed ${LINE0*100}%, now ${(lineF*100).toFixed(0)}%.`,`${money(aid)} from taxpayers.  ${money(spentW)} on bombs.  ${money(spentP)} on the story about the bombs.`,`${dtaps} strikes on medics.  ${tentN} tents burned.  0 people held responsible.`,`${ledger.filter(l=>l.kind==='cold').length} froze to death.  ${lureDead} went outside to help a crying child.  ${abroad} other countr${abroad===1?'y':'ies'} bombed for peace.  You stopped the drone ${jams===1?'once':jams+' times'}.`];
+  const a=Math.min(1,(t-3800)/1200); g.globalAlpha=a;
+  head.forEach((l,i)=>txt(l,W/2,70+i*24,i?13:20,i?'rgba(255,255,255,.85)':'#fff','center',i?'':'800'));
+  const top=276, bot=H-80, lh=16, scroll=(t-4600)*.035;
+  g.save(); g.beginPath(); g.rect(0,top,W,bot-top); g.clip();
+  g.font=`11px ${MONO}`;
+  for(let i=0;i<ledger.length;i++){
+    const y=bot+i*lh-scroll; if(y<top-lh) continue; if(y>bot+lh) break;
+    const l=ledger[i]; txt(`${who(l)} — ${l.act}`,W/2,y,11,l.medic?'#9cc3ff':l.child?'#fff':'rgba(255,255,255,.55)','center');
+  }
+  g.restore();
+  txt('Whack-a-mole is a game. Every window was a home.',W/2,H-44,14,'#fff','center');
+  if(t>9000) txt('[R] or click to begin again',W/2,H-20,10,'rgba(255,255,255,.5)','center');
+  g.globalAlpha=1;
+}
+function frame(ts){
+  const dt=Math.min(50,ts-(last||ts)); last=ts; now=ts;
+  if(!sector) newSector(0);
+  update(dt);
+  g.save();
+  if(shake>.3) g.translate((rnd()-.5)*shake,(rnd()-.5)*shake);
+  drawWorld();
+  if(state==='play'){ drawAim(); drawSelection(); }
+  drawActors();
+  if(state==='play'){ drawRain(); drawLabels(); drawLure(); drawDropLabels(); drawFloaters(); }
+  g.restore();
+  if(state==='play') drawHUD();
+  drawSoundBtn();
+  if(state==='intro') drawIntro();
+  if(state==='report') drawReport();
+  if(state==='end') drawEnd();
+  if(state==='halt') drawHalt();
+  drawPost();
+  if(state!=='report'&&state!=='end'&&state!=='halt') drawCrosshair();
+  requestAnimationFrame(frame);
+}
+resize(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

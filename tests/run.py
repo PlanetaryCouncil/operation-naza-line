@@ -1,0 +1,55 @@
+"""Runs the game in Chrome without a window, four copies at a time. Used by check.py."""
+import concurrent.futures as cf, html, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+T=pathlib.Path(__file__).resolve().parent
+SIZES=['1440x900','1280x800','1024x768','800x1300']
+QUICK=['unit','rules','play','page']+['layout-'+s for s in SIZES]
+ALL=['cards']+QUICK+['spam','bot-strategy','bot-quiet','bot-poor','bot-rich','bot-time']
+PICS=['start','area','aim','offer','drawer','broke','both','aid','food','camp','about','movie','famous','next','people','travel','middle','base','top','wedding','fall','fire','night','dusk','wall','ericlow','quota','rage','protest','limit','nohome','low','soft','dinner','tour','report','eric','film','field','last']
+SEED='''<script>let S_=1; const SEED=n=>{ S_=n*7919; }, ERRS=[]; Math.random=()=>{ S_=S_+0x6D2B79F5|0; let t=Math.imul(S_^S_>>>15,1|S_); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+addEventListener('error',e=>ERRS.push(e.message)); { const f=console.error; console.error=(...a)=>{ ERRS.push(a.join(' ')); f(...a); }; }</script>'''
+def chrome():
+    for c in [os.environ.get('CHROME'),'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',shutil.which('google-chrome'),shutil.which('chromium')]:
+        if c and os.path.exists(c): return c
+    sys.exit('Chrome not found. Set CHROME to its path.')
+def prepare(page,script=''):
+    boot='/*BOOT*/requestAnimationFrame(frame);'
+    if page.count(boot)!=1: sys.exit('The line that starts the game is missing.')
+    i=page.rindex('<script>'); d=pathlib.Path(tempfile.mkdtemp(prefix='naza-test-'))
+    (d/'t.html').write_text((page[:i]+SEED+page[i:]).replace(boot,(T/'tests.js').read_text().replace('/*PLAY*/',(T/'play.js').read_text()+script))); return d
+def launch(d,g,size,extra,out,err):
+    return subprocess.Popen([chrome(),'--headless=new','--use-angle='+('metal' if sys.platform=='darwin' else 'swiftshader'),'--enable-gpu','--ignore-gpu-blocklist',f'--user-data-dir={d}/{g}','--no-first-run','--hide-scrollbars','--window-size='+size.replace('x',','),'--timeout=110000',extra,f'file://{d}/t.html#{g}'],stdout=out,stderr=err)
+def tests(page,groups):
+    d=prepare(page); bad=n=0; t0=time.time(); pat=re.compile(r'<pre id="result">(.*?)\nDONE (\d+)</pre>',re.S)
+    def go(g):
+        o=d/f'{g}.txt'; t=time.time(); m=None
+        with open(o,'w') as f: p=launch(d,g,g[7:] if g.startswith('layout-') else '1280x800','--dump-dom',f,subprocess.DEVNULL)
+        while time.time()-t<120:
+            done=p.poll() is not None; m=pat.search(o.read_text(errors='ignore'))
+            if m or done: break
+            time.sleep(.2)
+        p.terminate(); p.wait()
+        return g,(html.unescape(m[1]),int(m[2])) if m else ('FAIL  no result: the page crashed or took too long',1),time.time()-t
+    with cf.ThreadPoolExecutor(4) as ex:
+        for g,(txt,f),s in ex.map(go,groups): print(f'\n{g}  ({s:.0f}s)\n{txt}',flush=True); bad+=f; n+=len(re.findall(r'^(?:ok|FAIL) ',txt,re.M))
+    shutil.rmtree(d,ignore_errors=True); print(f'\n{n-bad} of {n} passed in {time.time()-t0:.0f}s'); return bad
+def pictures(page,to):
+    d=prepare(page); to.mkdir(exist_ok=True)
+    def go(g):
+        f=to/f'{g}.png'; f.unlink(missing_ok=True); t=time.time(); e=d/f'{g}.err'
+        with open(e,'w') as x: p=launch(d,'pic-'+g,'1440x900',f'--screenshot={f}',subprocess.DEVNULL,x)
+        while time.time()-t<60 and p.poll() is None and 'written to file' not in e.read_text(errors='ignore'): time.sleep(.2)
+        p.terminate(); p.wait(); return g,f.exists()
+    with cf.ThreadPoolExecutor(4) as ex: r=list(ex.map(go,PICS))
+    shutil.rmtree(d,ignore_errors=True); miss=[g for g,k in r if not k]; print('Missing: '+', '.join(miss) if miss else f'{len(r)} pictures in {to.name}/'); return len(miss)
+
+def script(page,js):
+    """Runs one piece of JavaScript against window.Game and returns what it returns."""
+    d=prepare(page,'\nconst SCRIPT=()=>{ let r; try{ r=(()=>{'+js+'\n})(); }catch(e){ fails++; r={error:e.message}; } OUT.push(JSON.stringify(r,null,1)??"null"); };'); o=d/'o.txt'
+    with open(o,'w') as f: p=launch(d,'script','1280x800','--dump-dom',f,subprocess.DEVNULL)
+    pat=re.compile(r'<pre id="result">(.*?)\nDONE (\d+)</pre>',re.S); t=time.time(); m=None
+    while time.time()-t<115:
+        done=p.poll() is not None; m=pat.search(o.read_text(errors='ignore'))
+        if m or done: break
+        time.sleep(.1)
+    p.terminate(); p.wait(); shutil.rmtree(d,ignore_errors=True)
+    return (html.unescape(m[1]),int(m[2])) if m else ('The script did not finish. Is there a mistake in the JavaScript?',1)
