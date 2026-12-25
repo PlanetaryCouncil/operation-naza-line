@@ -115,13 +115,13 @@ const who=p=>`${p.name}, ${p.ageStr}`;
 
 // ---------- the five areas, from tents to towers. Each one is bigger than the one before ----------
 // Names, floors, special buildings and quotas are in rules.json. LOOK is only what they look like.
-const SPECIAL={hospital:'hosp',school:'school',water_plant:'water',parliament:'parl',bakery:'bakery',mosque:'mosque',university:'uni'}, SPECIAL_POP=Object.fromEntries(CONF.special_buildings.map(s=>[SPECIAL[s.id],s.people]));
+const SPECIAL={hospital:'hosp',school:'school',water_plant:'water',parliament:'parl',bakery:'bakery',mosque:'mosque',university:'uni',church:'church'}, SPECIAL_POP=Object.fromEntries(CONF.special_buildings.map(s=>[SPECIAL[s.id],s.people]));
 const LOOK=[
   {cols:3,rows:3,cw:18.5,cd:17,camp:1,sun:[0xb4c6de,2.3,[-50,90,60]],sky:[0x9fb2cc,0x57524c,2],ex:1.4,tone:'#7a6d58',rain:1},
   // open: a wide place without houses in one row. paint: colours of the houses. domes, souk, lamps: see makeBuilding and around.js
   {coast:true,W:66,rows:[4,3,4],bw:[3,4],gap:3,main:1,open:'harbour',at:[0,8],gas:1,fac:[0,3],paint:[[.72,.98,1.16],[1.18,.86,.74],[1.14,1.06,.76],[.78,1.08,.92],[1.14,1.12,1.08],[1.12,.78,.8]],sun:[0xfff0d6,3.7,[-70,95,50]],sky:[0xa9d8f5,0x7a6850,1.25],ex:.98,tone:'#c3ab82'},
   {W:78,rows:[3,3,3,3],bw:[3,4],gap:1.5,main:1,souk:1,domes:1,tank:1,fac:[2],shops:1,paint:[[1.16,1.02,.8],[1.1,.96,.76],[1.2,1.08,.88],[1.06,.92,.74]],sun:[0xffc27e,4.2,[-88,62,66]],sky:[0xb4c2da,0x96703f,1.15],ex:1.08,tone:'#b9965f'},
-  {W:92,rows:[4,4,3,4],bw:[3,5],gap:3.2,main:1,open:'fair',at:[1,8],lamps:.85,fuel:1,aid:1,fac:[3,1],paint:[[.9,.94,1.08],[1.04,1.04,1.1],[.82,.9,1.08],[1.08,.96,1.02]],sun:[0xb9a6ff,2.1,[60,100,40]],sky:[0x8f9cf0,0x5a4f78,1.75],ex:1.16,tone:'#8a8496'},
+  {W:92,rows:[4,4,3,4],bw:[3,5],gap:3.2,main:1,open:'fair',at:[1,8],lamps:.85,fuel:1,fac:[3,1],paint:[[.9,.94,1.08],[1.04,1.04,1.1],[.82,.9,1.08],[1.08,.96,1.02]],sun:[0xb9a6ff,2.1,[60,100,40]],sky:[0x8f9cf0,0x5a4f78,1.75],ex:1.16,tone:'#8a8496'},
   {coast:true,W:104,rows:[6,6,6],bw:[3,4],gap:5,main:1,st:9,fuel:1,fac:[1,3],sun:[0xff9d5c,3.7,[100,42,55]],sky:[0x8ea0cc,0x6b4e42,.85],ex:1,tone:'#a48f72'},
 ], ZONES=LOOK.map((z,i)=>{ const a=CONF.areas[i]; return {...z,name:a.name,fl:a.floors,quota:a.ambulance_quota,crowd:a.crowded,sp:Object.fromEntries(Object.entries(a.special).map(([k,n])=>[n,SPECIAL[k]]))}; });
 let zone=null, zi=0, builds=[], root=null, HX=60,HZ=55;
@@ -169,9 +169,9 @@ function makeBuilding(z,lot,n){
         B.box(2,tx+rr(-2,2),.35,tz+l/2+.6,.7,.7,.7,pick([[.08,.2,.5],[.75,.72,.65],[.6,.12,.08]]),0,rnd()); }); k++; } 
     b.box=new T3.Box3(V(cx-7.5,0,cz-6.5),V(cx+7.5,2.6,cz+6.5));
   } else {
-    const sym=z.sp&&z.sp[n], hosp=sym==='hosp', school=sym==='school', bx=lot.bx, bz=hosp?lot.bz:Math.max(3,lot.bz-(sym==='parl'||sym==='bakery'||rnd()<.35?1:0)), F=sym?{hosp:5,school:3,water:2,parl:2,bakery:2,uni:4,mosque:2}[sym]:z.fl[0]+(rnd()*(z.fl[1]-z.fl[0]+1)|0), FH=3.2, w=bx*3.5,d=bz*3.5;
-    Object.assign(b,{w,d,fl:F,h:F*FH,hp:hosp?5:sym==='parl'||sym==='water'||sym==='mosque'?3:F<=2?1:F<=4?2:F<=6?3:F<=8?4:6,label:sym?SYM[sym].label:`Block ${n}`,sym,hosp,school}); b.fac=FAC[sym?3:pick(z.fac)];
-    const tint=hosp||sym==='parl'?[1.12,1.12,1.12]:sym==='water'?[.82,.95,1.08]:sym==='bakery'?[1.14,.96,.8]:sym==='mosque'?[1.2,1.12,.96]:pick(z.paint||[[1,1,1],[1.05,.98,.9],[.9,.92,.95],[1.04,.94,.86],[.95,1,.94]]).map(v=>v*rr(.9,1.06)), x0=cx-w/2,z0=cz-d/2, split=n=>{ const o=[]; let a=0; while(a<n){ const s=Math.min(n-a,rnd()<.6?2:1); o.push([a,s]); a+=s; } return o; }, SX=split(bx),SZ=split(bz);
+    const sym=z.sp&&z.sp[n], hosp=sym==='hosp', school=sym==='school', bx=lot.bx, bz=hosp?lot.bz:Math.max(3,lot.bz-(sym==='parl'||sym==='bakery'||rnd()<.35?1:0)), F=sym?{hosp:5,school:3,water:2,parl:2,bakery:2,uni:4,mosque:2,church:2}[sym]:z.fl[0]+(rnd()*(z.fl[1]-z.fl[0]+1)|0), FH=3.2, w=bx*3.5,d=bz*3.5;
+    Object.assign(b,{w,d,fl:F,h:F*FH,hp:hosp?5:sym==='parl'||sym==='water'||sym==='mosque'||sym==='church'?3:F<=2?1:F<=4?2:F<=6?3:F<=8?4:6,label:sym?SYM[sym].label:`Block ${n}`,sym,hosp,school}); b.fac=FAC[sym?3:pick(z.fac)];
+    const tint=hosp||sym==='parl'?[1.12,1.12,1.12]:sym==='water'?[.82,.95,1.08]:sym==='bakery'?[1.14,.96,.8]:sym==='mosque'||sym==='church'?[1.2,1.12,.96]:pick(z.paint||[[1,1,1],[1.05,.98,.9],[.9,.92,.95],[1.04,.94,.86],[.95,1,.94]]).map(v=>v*rr(.9,1.06)), x0=cx-w/2,z0=cz-d/2, split=n=>{ const o=[]; let a=0; while(a<n){ const s=Math.min(n-a,rnd()<.6?2:1); o.push([a,s]); a+=s; } return o; }, SX=split(bx),SZ=split(bz);
     const bal=new Set(); for(let q=0;q<bx;q++){ if(rnd()<.36) bal.add('f'+q); if(rnd()<.3) bal.add('b'+q); } for(let q=0;q<bz;q++){ if(rnd()<.26) bal.add('r'+q); if(rnd()<.26) bal.add('l'+q); } const paint=pick([[.95,.93,.9],[.75,.83,.86],[.93,.84,.72],[.8,.86,.76]]);
     for(let f=0;f<F;f++) for(const [ax,aw] of SX) for(const [az,ad] of SZ){ const y=f*FH, X=x0+(ax+aw/2)*3.5, Z=z0+(az+ad/2)*3.5, sw=aw*3.5, sd=ad*3.5, top=f===F-1;
       add({x:X,y:y+FH/2,z:Z,f,hw:sw/2,hd:sd/2},()=>{

@@ -2,6 +2,18 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: the food convoy
+
+> Thank you for suggesting Prodigy. It means that you are properly pilled. I'm using gelato anyway. I'm just wondering, can you just add food trucks? There is a bakery, and when there is a bakery, just among these things, in between there is there's a mosque, church, hospital, water desalination plants. Yeah, we have various objects. Yeah, there should be a food convoy, and the food convoy allows loads of people to arrive. So when there's a food convoy, there's loads of people, and you need to be strategic. How to not generate too much outrage. So yeah, that's also kind of a little game mechanics, and I actually like when there is so many of these rules and game mechanics that occur, because everything here happened in real life. Everything I say is inspired by the real situation, by the real media reporting. Yeah. So yeah, we will at some point. I would like to just pass it to another agent. So yeah, we have the hand editable excuses and rules. This I can pass it to other agents to mess with it, play with it. But yeah, food convoy, bakery, mosque, hospital, school, live on TV. I was actually thinking that live on TV affects only those who are killed live on TV, but it actually affects the entire area. But we can also shut off the internet. Like, we have so many different mechanics. Like, how are you able to comprehend all these mechanics? It's kind of intense, actually.
+
+- A food convoy from area 3 on. People leave their homes to queue, many more come from elsewhere. A strike far away costs less, a strike on the queue costs a lot and is on air. A truck that is hit ends the food for this area. Without the bakery more people come.
+- "Let four trucks in" calls a convoy in every area where convoys are open.
+- The old church in the Old City. "The water plant" is called the desalination plant and stands in the Harbour too.
+- Live TV: the label says that it counts for the whole area. "Turn off the internet" now stops everything that is on air.
+- About has sources for the convoys, the bakeries and the church.
+- Gelato is noted as the print shop.
+- Found while testing: playing every card without looking won 10 of 24 games. Now it is 1 of 24. Areas 3 to 5 cause more outrage, too much propaganda slows statements five times instead of three, and Low outrage ends at 60% instead of 50%.
+
 ## 25 December 2026: babies in cots
 
 > Maybe add some little children and babies in the cots. This is Naza after all. Naza the original.

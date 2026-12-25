@@ -16,6 +16,13 @@ function addSpecial(B,b,add){ const w=b.w,d=b.d,x=b.x,z=b.z,top=b.h,t=b.sym,F=b.
     add({x,y:top+2,z,f:F-1},()=>dome(x,z,top,Math.min(w,d)*.36,C)); for(const s of [-1,1]) add({x:x+s*w*.36,y:top+1,z:z+d*.3,f:F-1},()=>dome(x+s*w*.36,z+d*.3,top,1.5,C));
     const mx=x+w/2-1.2, mz=z-d/2+1.2; for(let k=0;k<4;k++) add({x:mx,y:top+1.5+k*3,z:mz,f:F-1},()=>B.cyl(1,mx,top+k*3,mz,1.05-k*.06,.99-k*.06,3,W1,8)); add({x:mx,y:top+13,z:mz,f:F-1},()=>{ B.cyl(1,mx,top+11.4,mz,1.5,1.5,.3,W1,8); B.cyl(1,mx,top+12,mz,.7,.65,1.7,W1,8); B.cyl(2,mx,top+13.7,mz,.85,.05,1.9,C,8); });
     add({x,y:2,z:z+d/2+.9,f:0},()=>{ for(let k=0;k<5;k++) B.cyl(1,x-w*.4+k*w*.2,0,z+d/2+1.5,.2,.2,3.1,W1,8); B.box(1,x,3.3,z+d/2+.9,w*.9,.35,1.7,W1); }); }
+  if(t==='church'){ const roof=[.62,.3,.2], a=.62, L=w*.56/Math.cos(a), hh=w*.5*Math.tan(a); // a saddle roof along the street, a bell tower, a cross
+    for(const s of [-1,1]) add({x:x+s*w*.25,y:top+hh*.5,z,f:F-1},()=>B.box(2,x+s*w*.26,top+hh*.5,z,L,.3,d+.8,roof,0,0,-s*a));
+    for(const s of [-1,1]) add({x,y:top+hh*.4,z:z+s*d/2,f:F-1},()=>B.quad(1,[x-w/2,top,z+s*d/2,x+w/2,top,z+s*d/2,x,top+hh,z+s*d/2,x,top+hh,z+s*d/2],[0,0,s],[0,0,1,0,.5,1,.5,1],W1));
+    add({x,y:top+hh*.4,z:z+d/2+.1,f:F-1},()=>{ B.cyl(2,x,top+hh*.34,z+d/2+.06,.95,.95,.08,[.2,.4,.62],16,1); B.box(2,x,top+hh*.34,z+d/2+.18,.12,1.9,.05,W1); B.box(2,x,top+hh*.34,z+d/2+.18,1.9,.12,.05,W1); });
+    const tx=x-w/2+1.7, tz=z+d/2-1.5; for(let k=0;k<3;k++) add({x:tx,y:top+1.4+k*2.6,z:tz,f:F-1},()=>B.box(1,tx,top+1.3+k*2.6,tz,2.9,2.6,2.9,W1));
+    add({x:tx,y:top+9.6,z:tz,f:F-1},()=>{ for(const p of [-1,1]) for(const q of [-1,1]) B.box(1,tx+p*1.1,top+8.9,tz+q*1.1,.55,2.2,.55,W1); B.ball(2,tx,top+8.9,tz,.62,[.62,.44,.16],1.1); B.box(1,tx,top+10.1,tz,3.1,.3,3.1,W1); B.cyl(2,tx,top+10.2,tz,2.1,.08,2.3,roof,4); B.box(2,tx,top+13.4,tz,.16,2,.16,[.9,.7,.25]); B.box(2,tx,top+13.7,tz,1.1,.16,.16,[.9,.7,.25]); });
+    add({x,y:2,z:z+d/2+.2,f:0},()=>{ B.box(2,x,1.7,z+d/2+.12,2.4,3.4,.2,[.3,.17,.09]); B.cyl(2,x,3.4,z+d/2+.12,1.2,1.2,.2,[.3,.17,.09],14,1); }); }
   if(t==='school'){ add({x,y:top+.9,z:z+d/2,f:F-1},()=>{ B.box(2,x,top+1,z+d/2+.1,w*.7,1.5,.2,[.12,.36,.62]); for(let k=0;k<7;k++) B.box(2,x-w*.27+k*w*.09,top+1,z+d/2+.24,w*.05,.8,.06,[.95,.94,.88]); }); add({x,y:1.4,z:z+d/2+.3,f:0},()=>{ const C=[[.85,.3,.2],[.95,.75,.2],[.25,.6,.4],[.2,.45,.75]]; for(let k=0;k<8;k++) B.box(2,x-w*.44+(k+.5)*w*.11,1,z+d/2+.3,w*.1,1.6,.08,C[k%4]); }); }
   if(t==='uni'){ add({x,y:top+2.4,z,f:F-1},()=>{ B.box(1,x,top+2.6,z,3.4,5.2,3.4,W1); B.cyl(2,x,top+5.2,z,2.7,.1,2.4,[.55,.25,.18],4); B.cyl(2,x,top+3.8,z+1.72,.95,.95,.06,[.95,.95,.92],14,1); B.box(2,x,top+4.1,z+1.84,.1,.65,.04,[.05,.05,.05]); }); } }
 function symLoss(b){ const S=SYM[b.sym]; outrage=Math.min(99.5,outrage+S.heat*(clean_?CLEAN:1)*fatigue()*liveMul()); if(b.sym==='water') thirst=true; if(b.sym==='parl') pushAll({CAT:6}); say(S.s,S.t,6); }
@@ -38,24 +45,41 @@ function syncCrowd(){ const n=[0,0]; const put=(x,y,z,dir,s,pose,col,lean=0)=>{ 
   for(const p of [0,1]) for(const I of CM[p]){ I.count=n[p]; I.instanceMatrix.needsUpdate=true; if(I.instanceColor) I.instanceColor.needsUpdate=true; } }
 const inBlast=(c,x,z,w)=>c.go&&(w.len?(()=>{ const d=stripDir(),a=c.x-x,b=c.z-z; return Math.abs(a*d.x+b*d.z)<w.len&&Math.abs(-a*d.z+b*d.x)<w.wid*.8; })():Math.hypot(c.x-x,c.z-z)<w.r*.6);
 function crowdHit(x,z,r,report){ let n=0,aid=0,wd=0; for(let k=crowd.length-1;k>=0;k--){ const c=crowd[k]; if(!c.go||Math.hypot(c.x-x,c.z-z)>r*.6) continue; if(c.kind==='aid'){ aid++; } if(c.kind==='wed') wd++; c.p.act=c.p.act||'running'; die(c.p,null,'outside',report); crowd.splice(k,1); n++; }
-  for(const c of crowd) if(c.go&&Math.hypot(c.x-x,c.z-z)<46){ c.wait=0; c.v=Math.max(c.v,8.5); if(c.kind==='aid'&&c.i<=c.stop){ c.i=c.stop+1; } }
-  if(n&&!sim) floatT(wd?`${wd} ${wd===1?'person was':'people were'} dancing`:aid?`${n} ${n===1?'person was':'people were'} waiting for flour`:`${n} ${n===1?'person was':'people were'} running away`,x,5,z); if(aid) say('They were warning shots.','The UN counted at least 1,373 people killed while trying to get food, from May to July 2025.'); if(wd) wedHit(wd); }
+  for(const c of crowd) if(c.go&&Math.hypot(c.x-x,c.z-z)<(c.stop?FEED.scares_within:46)){ c.wait=0; // whoever queues for bread stays, unless it is very close
+    c.v=Math.max(c.v,8.5); if(c.kind==='aid'&&c.i<=c.stop){ c.i=c.stop+1; } }
+  if(n&&!sim) floatT(wd?`${wd} ${wd===1?'person was':'people were'} dancing`:aid?`${n} ${n===1?'person was':'people were'} waiting for flour`:`${n} ${n===1?'person was':'people were'} running away`,x,5,z); if(aid) say('They were warning shots.','The UN counted at least 1,373 people killed while trying to get food, from May to July 2025.'); if(aid){ queueHit=T; startCoverage('Queue'); } if(wd) wedHit(wd); }
 // a warning: most people believe it and run
 function runAway(p,b,t){ p.act='running away, as told'; outer(p,{kind:'leave',b,from:1,t0:T+t,path:[[b.x+rr(-.4,.4)*b.w,b.z+(b.lane-b.z)*.94],[b.x+rr(-.3,.3)*b.w,b.lane+rr(-.5,.5)],[HX+3,b.lane+rr(-.7,.7)]]}); }
 function sendWarning(b0){ const b=b0||aim?.b; if(state!=='play') return false; if(!b){ nope('Warn whom?','Point at a building first.'); return false; } if(b.warned||b.state!=='up'){ nope('Already warned','One call for each building.'); return false; } if(T<warnT){ nope('The line is busy',`One recorded voice, one call at a time. ${Math.ceil(warnT-T)} seconds.`); return false; } if(money<WARN){ noCash('A warning',WARN); return false; } money-=WARN; spentS+=WARN; warnT=T+6; b.warned=1; done('warn'); if(mode.clock) voteT-=5; sfx.ok(); homeAdd(-1); if(zi===ZONES.length-1){ say('We have warned them.','There is nowhere left to go.'); return true; }
   b.res.filter(p=>p.alive&&!p.trap&&!p.press&&rnd()<.7).forEach((p,i)=>runAway(p,b,.4+i*.16+rnd()*.3));
   say('We have sent a warning. People are running.',`A recorded voice said five minutes. ${whereTo()}`,6); return true; }
 
-// ---------- aid: a convoy ----------
-let feeds=[], feedN=0, feedT=0; const mkAid=()=>body(B=>{ const c=[.93,.93,.9]; B.box(2,0,1.3,3,2.3,2.1,1.7,c); B.box(2,0,1.7,3.75,2,.9,.3,[.06,.08,.1]); B.box(2,0,1,-1,2.4,.3,6.2,[.25,.25,.26]); for(const [x,z] of [[-.6,-3],[.6,-3],[-.6,-1.7],[.6,-1.7],[-.6,-.4],[.6,-.4],[-.6,.9],[.6,.9]]) for(let k=0;k<2;k++) B.box(2,x,1.5+k*.62,z,1.08,.56,1.15,k?[.93,.9,.8]:[.86,.82,.7]); for(const a of [-1,1]) for(const b of [-3.2,-1.9,2.9]) B.box(2,a*1,.45,b,.3,.9,.9,[.03,.03,.03]); });
-function aidReset(){ for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; crowd.length=0; feedT=T+2.5; feedN=0; }
-function feed(){ const z=zone; if(!z.aid) return; feedN++; feedT=T+36; for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; const pts=[];
-  for(let i=0;i<4;i++){ const x=(i-1.5)*HX*.36; feeds.push({x:-HX-26-i*9,tx:x,z:MAIN,out:T+17,m:sim?null:take('aid',mkAid)}); pts.push([x,MAIN]); }
-  const go=(p,b,out)=>{ const q=pick(pts), a=rnd()*6.283, r=rr(2.4,5.5), tx=q[0]+Math.cos(a)*r*1.4, tz=q[1]+Math.sin(a)*r*.9, gx=(b?b.x<0:rnd()<.5)?-1:1; let home; if(b){ const s=Math.sign(MAIN-b.z)||1, near=Math.abs(MAIN-b.z)<b.d/2+(z.st||8.5)*.6+3; home=near?[[b.x+rr(-.3,.3)*b.w,b.z+s*(b.d/2+.7)]]:[[b.x+rr(-.3,.3)*b.w,b.lane],[(b.x<0?-1:1)*(HX-1.4),b.lane],[(b.x<0?-1:1)*(HX-1.4),MAIN+rr(-3,3)]]; } else home=[[gx*(HX+13),MAIN+rr(-3,3)]];
-    p.act=pick(['waiting for flour','running for flour','waiting since three in the morning','holding a pot']); const path=[...home,[tx,tz],...home.slice().reverse()]; outer(p,{kind:'aid',b,from:!!b,t0:T+rr(1.5,4.5),path,stop:home.length}); };
-  for(const b of builds) if(b.state==='up') for(const p of b.res.slice()) if(p.alive&&!p.trap&&!p.press&&rnd()<.5) go(p,b); for(let i=0;i<26;i++) go(person(rnd),null);
-  if(!sim) say('Four trucks are let in.','Six hundred were agreed. People walked all night to be here.',6); }
-function updateAid(dt){ if(!zone.aid) return; if(T>feedT) feed(); for(const f of feeds){ if(T>f.out) f.tx=HX+40; if(f.x<f.tx) f.x+=Math.min(f.tx-f.x,dt*(T>f.out?Math.abs(f.x)>HX?40:9:Math.abs(f.x)>HX?44:22)); if(f.m){ f.m.visible=f.x<HX+39; f.m.position.set(f.x,0,f.z); f.m.rotation.set(0,Math.PI/2,0); } } }
+// ---------- a food convoy: it stops on the open strip in front of the houses. Homes get emptier, the street gets full ----------
+// Numbers and texts: "convoy" and "convoy_says" in rules.json. A strike close to the queue hits everybody in it, and they all have phones.
+// Somewhere else the houses are half empty as long as it stays. Whoever queues does not run from a bomb three streets away.
+const FEED=CONF.convoy, SAYS=CONF.convoy_says, feedZ=()=>HZ+4.5, bakeryGone=()=>builds.some(b=>b.sym==='bakery'&&b.state!=='up');
+const queue=()=>crowd.filter(c=>c.kind==='aid'&&c.go&&c.stop&&(c.i<=c.stop||c.wait>T)), awayQ=b=>crowd.reduce((n,c)=>n+(c.kind==='aid'&&c.go&&c.b===b&&c.p.alive?1:0),0);
+let feeds=[], feedN=0, feedT=0, feedX=0, feedOff=false, queueHit=-1; const mkAid=()=>body(B=>{ const c=[.93,.93,.9]; B.box(2,0,1.3,3,2.3,2.1,1.7,c); B.box(2,0,1.7,3.75,2,.9,.3,[.06,.08,.1]); B.box(2,0,1,-1,2.4,.3,6.2,[.25,.25,.26]); for(const [x,z] of [[-.6,-3],[.6,-3],[-.6,-1.7],[.6,-1.7],[-.6,-.4],[.6,-.4],[-.6,.9],[.6,.9]]) for(let k=0;k<2;k++) B.box(2,x,1.5+k*.62,z,1.08,.56,1.15,k?[.93,.9,.8]:[.86,.82,.7]); for(const a of [-1,1]) for(const b of [-3.2,-1.9,2.9]) B.box(2,a*1,.45,b,.3,.9,.9,[.03,.03,.03]); });
+function aidReset(){ for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; crowd.length=0; feedT=T+FEED.first_after; feedN=0; feedOff=false; queueHit=-1; }
+function feed(){ feedN++; feedT=T+FEED.every; for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; const z=feedZ(), n=FEED.trucks, more=bakeryGone()?FEED.without_bakery:1;
+  feedX=rr(-.45,-.05)*HX; if(wed&&!wed.over&&!wed.hit&&wed.z>0&&Math.abs(feedX-wed.x)<HX*.4) feedX=wed.x>-.2*HX?-.5*HX:.2*HX; // to the left: the buttons cover the right end of the strip
+  for(let i=0;i<n;i++){ const m=sim?null:take('aid',mkAid); if(m) m.scale.set(1,1,1); feeds.push({x:-HX-26-i*10,tx:feedX+((n-1)/2-i)*9.5,z,out:T+FEED.stays,m}); }
+  const go=(p,b)=>{ const f=pick(feeds), a=rnd()*6.283, r=rr(2.2,5), tx=f.tx+Math.cos(a)*r*1.3, tz=z+Math.sin(a)*r*.85, sd=(b?b.x<feedX:rnd()<.5)?-1:1, side=sd*(HX-1.4);
+    const home=!b?[[sd*(HX+13),z+rr(-3,3)]]:HZ-b.z-b.d/2<5?[[b.x+rr(-.3,.3)*b.w,b.z+b.d/2+.7]]:[[b.x+rr(-.3,.3)*b.w,b.lane],[side,b.lane],[side,z+rr(-2,2)]];
+    p.act=pick(['waiting for flour','running for flour','waiting since three in the morning','holding a pot']); outer(p,{kind:'aid',b,from:!!b,t0:T+rr(1.5,4.5),path:[...home,[tx,tz],...home.slice().reverse()],stop:home.length}); };
+  for(const b of builds) if(b.state==='up') for(const p of b.res.slice()) if(p.alive&&!p.trap&&!p.press&&p.age&&rnd()<Math.min(.9,FEED.share_of_homes*more)) go(p,b); for(let i=0;i<FEED.from_outside*more;i++) go(person(rnd),null);
+  say(...SAYS[more>1?'hungry':'comes'],6); }
+function updateAid(dt){ if(!isOpen('convoy')) return; if(T>feedT&&!feedOff&&!allDown()) feed();
+  for(const f of feeds){ if(f.hit) continue; if(T>f.out) f.tx=HX+40; if(f.x<f.tx) f.x+=Math.min(f.tx-f.x,dt*(T>f.out?Math.abs(f.x)>HX?40:9:Math.abs(f.x)>HX?44:22)); if(f.m){ f.m.visible=f.x<HX+39; f.m.position.set(f.x,0,f.z); f.m.rotation.set(0,Math.PI/2,0); } }
+  if(feeds.length&&T>feeds[0].out+12){ for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; } }
+const trucksAt=(x,z,r)=>feeds.filter(f=>!f.hit&&Math.abs(f.x)<=HX&&Math.hypot(f.x-x,f.z-z)<r*.62);
+// a truck was hit: two drivers in each, the others drive off, and no more food comes to this area
+function convoyHit(x,z,r,report){ const L=trucksAt(x,z,r); if(!L.length) return; queueHit=T; for(const f of L){ f.hit=1; for(let i=0;i<2;i++){ const age=24+(rnd()*30|0); die({name:pick(MEN),age,ageStr:String(age),child:false,act:'driving a food truck',alive:true},null,'outside',report); } smolder.push({x:f.x,y:1.4,z:f.z,r:1.6,t1:T+16}); if(f.m){ f.m.scale.set(1,.5,1); f.m.rotation.set(0,Math.PI/2+rr(-.5,.5),.16); blast(f.x,1,f.z,.8); } }
+  for(const f of feeds) if(!f.hit) f.out=Math.min(f.out,T); for(const c of queue()){ c.wait=0; c.v=Math.max(c.v,8.5); if(c.i<=c.stop) c.i=c.stop+1; }
+  if(!feedOff){ feedOff=true; outrage=Math.min(99.5,outrage+FEED.outrage*(clean_?CLEAN:1)*fatigue()*liveMul()); } startCoverage('Convoy'); say(...SAYS.struck,7); }
+// a tower that falls into the street falls on the queue
+const underIt=(b,k)=>k&&tall(b)?crowd.filter(c=>c.kind==='aid'&&c.go&&buries(b,k,c)):[];
+function fallOnQueue(b,k){ const L=new Set(underIt(b,k)); if(!L.size) return; for(let i=crowd.length-1;i>=0;i--) if(L.has(crowd[i])){ die(crowd[i].p,null,'outside'); crowd.splice(i,1); } if(!sim) floatT(`${num(L.size,'person').replace('persons','people')} ${L.size===1?'was':'were'} waiting for flour`,b.x,5,feedZ()); startCoverage('Queue'); say(...SAYS.fell_on_the_queue,6); }
 
 // ---------- two more ways to take a building down ----------
 const mkRobot=()=>body(B=>{ const c=[.36,.37,.27]; B.box(2,0,1.15,0,2.3,1.3,4.6,c); B.box(2,0,1.95,-.3,2,.4,3.4,[.32,.33,.24]); B.box(2,0,1.25,2.35,2.1,.8,.3,[.28,.29,.21],-.5); for(const s of [-1,1]){ B.box(2,s*1.15,.5,0,.42,.95,4.5,[.08,.08,.08]); for(let k=0;k<5;k++) B.cyl(2,s*1.38,.42,-1.7+k*.8,.3,.3,.06,[.25,.25,.22],8); } B.cyl(2,.7,2.1,-1.4,.03,.03,1.8,[.1,.1,.1],5); for(let k=0;k<4;k++) B.box(2,-.5+k*.34,2.35,-.2,.3,.4,1.6,[.5,.42,.25]); });
@@ -64,7 +88,7 @@ function fireDemo(b){ b.wired=1; if(!sim) say('Engineers are wiring the building
 
 // ---------- live on television ----------
 const coverage={left:0,cause:''};
-function startCoverage(cause){ if(clean_&&!CLEAN) return; /* nobody films what is not there */ coverage.left=CONF.outrage.television_seconds; coverage.cause=cause; }
+function startCoverage(cause){ if(clean_&&!CLEAN||T<netT) return; /* nobody films what is not there, and without the internet nobody sees it */ coverage.left=CONF.outrage.television_seconds; coverage.cause=cause; }
 const coverageFactor=()=>liveMul();
 let live=null, netT=-99;
 const onAir=()=>!!(live&&live.on&&T>netT&&live.b.state==='up');
@@ -73,7 +97,7 @@ const hospitalLive=()=>onAir()&&live.b.hosp;
 const liveMul=()=>(night?CONF.outrage.at_night:1)*(hospitalLive()?CONF.outrage.hospital_on_television:onAir()||coverage.left>0?CONF.outrage.on_television:1);
 function pickLive(on){ const L=builds.filter(b=>b.state==='up'&&!(live&&b===live.b)); if(!L.length){ live=null; return; } let b=L.find(b=>b.hosp)||L.find(b=>b.res.some(p=>p.press&&p.alive&&!p.trap))||pick(L), p=b.res.find(p=>p.press&&p.alive&&!p.trap); if(!p){ p=reporter(); p.ch=b.chunks[0]; p.x=b.x; p.y=1.2; p.z=b.z; b.res.push(p); b.total++; } p.act='journalist, live on air'; live={b,p,on,t:T+(on?16:9)}; }
 function liveReset(){ live=null; netT=-99; tvLost=null; if(isOpen('journalists')) pickLive(false); }
-let tvLost=null; function updateLive(){ if(!live){ return; } if(live.b.state!=='up'){ if(!live.gone){ live.gone=T; } else if(T-live.gone>4){ pickLive(true); if(live&&!sim) say('Somebody else has picked up the camera.','They knew what happened to the last one.'); } return; } if(T>live.t){ live.on=!live.on; live.t=T+(live.on?15:17); if(live.on&&!sim&&hinted<4) say(live.b.hosp?'The hospital is broadcasting live.':'Someone is filming live.',`${live.p.name}, ${live.p.ageStr}. On the roof of ${live.b.label.replace(/^The /,'the ')}.`); } }
+let tvLost=null; function updateLive(){ if(!live){ return; } if(live.b.state!=='up'){ if(!live.gone){ live.gone=T; } else if(T-live.gone>4){ pickLive(true); if(live&&!sim) say('Somebody else has picked up the camera.','They knew what happened to the last one.'); } return; } if(T>live.t){ live.on=!live.on; live.t=T+(live.on?15:17); if(live.on&&!sim&&hinted<4) say(live.b.hosp?'The hospital is broadcasting live. All of the area is on air.':'Someone is filming live. All of the area is on air.',`${live.p.name}, ${live.p.ageStr}. On the roof of ${live.b.label.replace(/^The /,'the ')}.`); } }
 function liveDown(b){ if(!live||b!==live.b) return; if(live.on&&T>netT) startCoverage('Live TV'); tvLost={n:live.p.name,a:live.p.ageStr,t:performance.now()}; }
 
 // ---------- a very small studio: one low-poly scene for every statement ----------

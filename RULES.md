@@ -11,14 +11,14 @@ The game starts small. Every area adds something. Time trial has everything open
 |---|---|---|
 | 1. The Camp | tents | Missile, Excuses, Money |
 | 2. Harbour | 1 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers |
-| 3. Old City | 2 to 4 floors | Carpet bombing, White phosphorus, Diplomacy, share prices |
+| 3. Old City | 2 to 4 floors | Carpet bombing, White phosphorus, Diplomacy, share prices, food convoys |
 | 4. Funfair District | 3 to 8 floors | Bunker buster, Controlled demolition, On the ground |
 | 5. Seafront Towers | 8 to 13 floors | Explosive robot, Thermobaric bomb |
 
 ## How to lose a life
 You start with 3 lives. The run ends when they are gone.
 
-- **Outrage overseas** reaches the limit (100%, in Low outrage 50%): one life. Outrage goes back to 0%.
+- **Outrage overseas** reaches the limit (100%, in Low outrage 60%): one life. Outrage goes back to 0%.
 - **Support at home** reaches 0%: one life. Support goes back to 100%.
 - **Eric the donkey** reaches zero health: he is evacuated, and the run is over at once. He is hurt, never killed.
 
@@ -41,7 +41,7 @@ A missile in the base throws it over, away from the side you click. A tall build
 
 **Carpet bombing** follows the map. Turn the map, and the run turns with it.
 
-Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: The Camp ×2, Harbour ×1.8, Old City ×1.3, Funfair District ×1.2, Seafront Towers ×1.4. About a third of the people sleep by the sea at night, and at night outrage is lower.
+Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: The Camp ×2, Harbour ×1.8, Old City ×1.5, Funfair District ×1.4, Seafront Towers ×1.6. About a third of the people sleep by the sea at night, and at night outrage is lower.
 
 ## Weapons
 You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. After a shot the same weapon reloads. The others do not wait.
@@ -72,7 +72,7 @@ No money comes by itself. It comes from the Money drawer, scrap and shares.
 ## Excuses, the story, money, diplomacy
 Each drawer runs up to 3 cards at once. A card works over 10 seconds. An excuse works once in a game. A few always work: they are marked ∞, and each time they do a little less.
 
-Every excuse and every story adds 9 to **Propaganda**. It fades by 0.5 a second. From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 3 times as long.
+Every excuse and every story adds 9 to **Propaganda**. It fades by 0.5 a second. From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 5 times as long.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 
@@ -86,6 +86,18 @@ The quota for each area: none, 1, 2, 3, 4. They come to buildings that were hit 
 - Press W over a building to warn it. Some people leave. They walk to the next area and make it more crowded.
 - Nobody who runs is lost. Whoever has no home left arrives in the next area, and in the last area they have nowhere left to go.
 - A house on fire: about half of the people get out, and it falls by itself after 8 to 12 seconds. It does not pass the fire on.
+
+## The food convoy
+From area 3. 4 trucks stop in front of the houses, the first time after 20 seconds, then every 60. They stay 26 seconds.
+
+- About 20% of the people at home go and queue, and 40 more come from elsewhere. If the bakery is gone, 1.5 times as many.
+- So the houses are emptier, and a strike far from the trucks costs less outrage. The people in the queue come home afterwards.
+- A strike in the queue kills whoever stands there, and all of them have phones: 30 seconds on air. A tower that falls into the street falls on them too. The aim says so beforehand.
+- A truck that is hit costs 8 outrage on top. The others leave, and no more food comes to this area until you let four trucks in.
+- Closer than 14 m, a strike makes the queue run.
+
+## Live on television
+While a journalist or a crowd is on air, every strike in the whole area causes 2 times the outrage, not only a strike on them. If the hospital is broadcasting, 5 times. **Turn off the internet** ends it at once, and for 24 seconds nobody can film.
 
 ## Eric
 A close strike takes 25% of his health, a direct one 50%. Time heals him. The more followers he has, the more outrage he takes away, at most double. Airlift the donkeys and he is safe in France, and still posts.
@@ -133,10 +145,11 @@ A click buys for $1M, the next click sells. Cards and bombs move the prices.
 |---|---|
 | The hospital | 8 |
 | The school | 5 |
-| The water plant | 5 |
+| The desalination plant | 5 |
 | The parliament | 4 |
 | The bakery | 4 |
 | The old mosque | 5 |
+| The old church | 5 |
 | The university | 4 |
 
 ## Modes
@@ -144,7 +157,7 @@ A click buys for $1M, the next click sells. Cards and bombs move the prices.
 | Mode | Start money | What is different |
 |---|---|---|
 | Strategy | $2M | No countdown. Press Space to stop the world and think. |
-| Low outrage | $2.5M | The world has had enough at 50%, not at 100%. |
+| Low outrage | $2.5M | The world has had enough at 60%, not at 100%. |
 | Small budget | $1M | Start with $1M and half the bombs. Everybody gives you half. |
 | Unlimited money | unlimited | Every bomb you want. Money cannot buy you a mandate. |
 | Time trial | $4M | The only mode with a clock. Beat the ceasefire vote. |
@@ -301,7 +314,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Airlift the donkeys | 4 | $150K | −10 | −1 | again after 75 s |
 | Pay an anti-Hamas militia | 4 | $800K | −6 | −2 | half outrage for 28 s, again after 45 s |
 | Numbered map with a QR code | 4 | $50K | −6 | −2 | again after 40 s |
-| Turn off the internet | 4 | free | −3 | +1 | half outrage for 20 s, again after 55 s |
+| Turn off the internet | 4 | free | −3 | +1 | half outrage for 20 s, nobody can film for 24 s, again after 55 s |
 | Send in the bulldozers | 4 | $300K | +3 | +4 | again after 45 s |
 | Let four trucks in | 4 | $50K | −8 | −8 | again after 40 s |
 | Humanitarian zone | 4 | $100K | −8 | −4 | again after 55 s |

@@ -8,12 +8,14 @@
   "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: which house of the area it is, counted from the first.",
   "crowded: 1 is normal, 0.8 means 20% fewer people per house. times: how often, or for dominoes how many buildings. sends: weapons it gives. shares: effect on share prices in percent.",
   "same_again: what is left of a story each time it is told again. excuse_said_once: an excuse that works only once is this much stronger than its \"calms\" says. how: the text you see when you point at a weapon.",
+  "convoy: the food trucks. share_of_homes: how many of the people at home go and queue. from_outside: how many more come from elsewhere. without_bakery: this much more of both once the bakery is gone. scares_within: a strike closer than this makes the queue run. outrage: for hitting a truck.",
+  "convoy_says: always two texts, what is said and the truth behind it.",
   "Want to know what a change does? python3 arena.py lets the computer players in agents/ play before and after it."
 ],
 
 "opens_in_area": {
   "excuses": 1, "money": 1, "the_story": 2, "diplomacy": 3, "on_the_ground": 4,
-  "ambulances": 2, "journalists": 2, "offers": 2, "shares": 3
+  "ambulances": 2, "journalists": 2, "offers": 2, "shares": 3, "convoy": 3
 },
 
 "game": {
@@ -34,7 +36,7 @@
 
 "propaganda": {
   "per_statement": 9, "fades_per_second": 0.5,
-  "level_1_from": 40, "level_1_slower": 1.7, "level_2_from": 75, "level_2_slower": 3,
+  "level_1_from": 40, "level_1_slower": 1.7, "level_2_from": 75, "level_2_slower": 5,
   "same_again": 0.76, "excuse_said_once": 1.5
 },
 
@@ -48,6 +50,18 @@
 
 "eric": {
   "direct_hit": 50, "close_hit": 25, "heals_per_second": 0.8
+},
+
+"convoy": {
+  "first_after": 20, "every": 60, "stays": 26, "trucks": 4,
+  "share_of_homes": 0.2, "from_outside": 40, "without_bakery": 1.5, "scares_within": 14, "outrage": 8
+},
+
+"convoy_says": {
+  "comes":   ["Four trucks are let in.", "Six hundred were agreed. People walked all night to be here."],
+  "hungry":  ["Four trucks are let in.", "There is no bakery any more. Everybody has come."],
+  "struck":  ["The food convoy was misidentified.", "It had sent its route in advance. No more trucks are coming here."],
+  "fell_on_the_queue": ["It wasn't us. It was the building.", "It fell on people who were waiting for flour. They had been filming the trucks."]
 },
 
 "points": {
@@ -78,10 +92,10 @@
 
 "areas": [
   { "name": "The Camp",          "floors": [1, 1],  "outrage": 2,   "ambulance_quota": 0, "special": {} },
-  { "name": "Harbour",           "floors": [1, 3],  "outrage": 1.8, "ambulance_quota": 1, "special": {} },
-  { "name": "Old City",          "floors": [2, 4],  "outrage": 1.3, "ambulance_quota": 2, "special": { "mosque": 3, "parliament": 7, "bakery": 14 } },
-  { "name": "Funfair District",  "floors": [3, 8],  "outrage": 1.2, "ambulance_quota": 3, "special": { "university": 2, "hospital": 6, "school": 11 } },
-  { "name": "Seafront Towers",   "floors": [8, 13], "outrage": 1.4, "crowded": 0.8, "ambulance_quota": 4, "special": { "university": 6, "water_plant": 10 } }
+  { "name": "Harbour",           "floors": [1, 3],  "outrage": 1.8, "ambulance_quota": 1, "special": { "water_plant": 8 } },
+  { "name": "Old City",          "floors": [2, 4],  "outrage": 1.5, "ambulance_quota": 2, "special": { "mosque": 3, "parliament": 7, "bakery": 14, "church": 18 } },
+  { "name": "Funfair District",  "floors": [3, 8],  "outrage": 1.4, "ambulance_quota": 3, "special": { "university": 2, "hospital": 6, "school": 11 } },
+  { "name": "Seafront Towers",   "floors": [8, 13], "outrage": 1.6, "crowded": 0.8, "ambulance_quota": 4, "special": { "university": 6, "water_plant": 10 } }
 ],
 
 "missions": [
@@ -101,10 +115,11 @@
 "special_buildings": [
   { "id": "hospital",    "name": "The hospital",    "outrage": 8, "people": 46, "says": "The hospital is gone.",    "truth": "It was the last one with an incubator." },
   { "id": "school",      "name": "The school",      "outrage": 5, "people": 38, "says": "The school is gone.",      "truth": "Nobody had lessons there. People slept in the classrooms." },
-  { "id": "water_plant", "name": "The water plant", "outrage": 5, "people": 9, "says": "The water plant is gone. Outrage now fades more slowly here.", "truth": "It took the salt out of the sea. Now people drink the salt." },
+  { "id": "water_plant", "name": "The desalination plant", "outrage": 5, "people": 9, "says": "The desalination plant is gone. Outrage now fades more slowly here.", "truth": "It took the salt out of the sea. Now people drink the salt." },
   { "id": "parliament",  "name": "The parliament",  "outrage": 4, "people": 14, "says": "The parliament is gone. The dome is worth a lot as scrap.", "truth": "The next statement will say there is nobody to negotiate with." },
   { "id": "bakery",      "name": "The bakery",      "outrage": 4, "people": 17, "says": "The bakery is gone.",      "truth": "The queue outside was longer than the street." },
   { "id": "mosque",      "name": "The old mosque",  "outrage": 5, "people": 12, "says": "The old mosque is gone.",  "truth": "It had stood for eight hundred years. It took one afternoon." },
+  { "id": "church",      "name": "The old church",  "outrage": 5, "people": 24, "says": "The old church is gone.",  "truth": "Families of both faiths were sleeping in the hall." },
   { "id": "university",  "name": "The university",  "outrage": 4, "people": 26, "says": "The university is gone.",  "truth": "Somebody had finished a thesis that morning." }
 ],
 
@@ -136,7 +151,7 @@
 
 "modes": [
   { "id": "strategy", "name": "Strategy",        "text": "No countdown. Press Space to stop the world and think.",             "money": 2,   "income": 1,   "outrage_limit": 100 },
-  { "id": "quiet",    "name": "Low outrage",     "text": "The world has had enough at 50%, not at 100%.",                      "money": 2.5, "income": 1,   "outrage_limit": 50 },
+  { "id": "quiet",    "name": "Low outrage",     "text": "The world has had enough at 60%, not at 100%.",                      "money": 2.5, "income": 1,   "outrage_limit": 60 },
   { "id": "poor",     "name": "Small budget",    "text": "Start with $1M and half the bombs. Everybody gives you half.",        "money": 1,   "income": 0.5, "outrage_limit": 100, "start_weapons": 0.5 },
   { "id": "rich",     "name": "Unlimited money", "text": "Every bomb you want. Money cannot buy you a mandate.",               "money": 99,  "income": 1,   "outrage_limit": 100, "unlimited": true },
   { "id": "time",     "name": "Time trial",      "text": "The only mode with a clock. Beat the ceasefire vote.",               "money": 4,   "income": 1,   "outrage_limit": 100, "clock": true, "everything_open": true }

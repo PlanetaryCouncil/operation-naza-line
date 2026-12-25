@@ -19,7 +19,7 @@ The game is one file, `naza.html`. Never edit it by hand: it is built from `src/
 ## Every change
 1. Change `src/`. A new rule, card or weapon gets a test in `tests/tests.js`. A bug gets a test that fails first, then the fix.
 2. `python3 play.py "..."` plays the game without a window and prints the result as JSON (see below).
-   `python3 arena.py` lets the strategies in `agents/` play. Run it before and after a change of numbers: `careful` must win, `masher` must not.
+   `python3 arena.py` lets the strategies in `agents/` play. Run it before and after a change of numbers: `careful` must win, `masher` must not. Three games can be luck: judge a number by about twenty (`tests/balance.js` shows how such a player is written).
 3. `python3 check.py quick` while working (about 45 seconds, four browsers at once; more would overload the computer). It changes nothing. Only some groups: `python3 check.py play-1,page-2`. Groups: unit, rules, page-1, page-2, play-1 to play-3, layout at five sizes.
 4. `python3 check.py pictures` if something looks different, or only some: `python3 check.py pictures area,souk,wheel`. Look at `pictures/`.
 5. `python3 check.py` when done (about a minute). Only if every test passes does it replace `naza.html`. The version before is kept as `naza-previous.html`. It also writes `RULES.md` again (`rules.py`). The few hand-written sentences in `tools/rules.js` must change with the rule.
@@ -28,7 +28,7 @@ The game is one file, `naza.html`. Never edit it by hand: it is built from `src/
 ## Where things are
 - `src/g1.js` drawing, people, areas, buildings. `fall.js` how a building comes down. `g2.js` deaths, explosions, weapons. `cards.js` reads `excuses.json` and adds the special rules. `g3.js` cards, yellow line, lives, buttons and keys. `g4.js` modes, special buildings, crowds, live TV, offers, low-poly scenes, developer mode. `g5.js` support at home, points, ambulance quota, wedding, base/middle/top. `g6.js` the world around the area you play (sea, fence, ruins behind, next area ahead, camera trip) and the people who walk to the next area. `day.js` day and night, Eric's life, life bars, ambulance quota. `record.js` a building that falls on an ambulance, accomplishments. `market.js` share prices. `print.js` posters, print, save, order. `wall.js` the barrier on the land side (fence, road, wall, towers). `crane.js` the machines that carry the yellow blocks. `orders.js` bonus missions. `kapoof.js` the advert of the thermobaric bomb. `config.js` rules.json as `CONF`, and what is open yet (`isOpen`). `around.js` everything that is not a building: cars, gas, towers, ruins, the sea, and the open grounds of areas 2 and 4. `moods.js` fire next door, arms makers' money, swimming picture, protesters, propaganda. `api.js` `window.Game`. `trophy.js` the ending. `shell.html` page, styles, About.
 - `tests/play.js` gameplay: whole situations played through `window.Game`. New rules get their test here first.
-- `tests/tests.js` groups: unit, rules, cards (play every card, fire every weapon), page (real clicks and keys, all areas), layout (nothing overlaps at 5 window sizes), spam and bot (a careful player can win every mode; a spammer who plays no cards cannot, and neither can one who plays every card without looking).
+- `tests/tests.js` groups: unit, rules, cards (play every card, fire every weapon), page (real clicks and keys, all areas), layout (nothing overlaps at 5 window sizes), spam and bot (a careful player can win every mode; a spammer who plays no cards cannot, and one who plays every card without looking wins two games in twelve at most).
 - `tests/balance.js` is not a test but a table: how far a player gets without thinking. `python3 play.py tests/balance.js`, before and after every change to prices, cards or outrage.
 
 ## Playing without a mouse
@@ -42,7 +42,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 
 ## It starts small
 - Five areas, from small to tall: The Camp (tents), the Harbour (1 to 3 floors), the Old City (2 to 4), the Funfair District (3 to 8), Seafront Towers (8 to 13). The author asked for this order and for five instead of seven. A test checks that each one is higher than the one before.
-- Area 1: tents, missiles, two drawers, no ambulances. `outrage` of an area in `rules.json` multiplies all outrage there (`fatigue` in `g2.js`): the author found the first two too easy, so they count about double. The last two count a little more than normal, or a blind player wins. `opens_in_area` in `rules.json` says when the rest opens, `openAll` in `g3.js` does it. Closed weapons, drawers and cards are visible but blurred, without a label. The hover text and a click say where they open. The author wants people to be curious. The author thought Diplomacy had disappeared when it was hidden. Everything else that is closed is not on the screen. Time trial has everything open.
+- Area 1: tents, missiles, two drawers, no ambulances. `outrage` of an area in `rules.json` multiplies all outrage there (`fatigue` in `g2.js`): the author found the first two too easy, so they count about double. The last three count about one and a half times, or a blind player wins. `opens_in_area` in `rules.json` says when the rest opens, `openAll` in `g3.js` does it. Closed weapons, drawers and cards are visible but blurred, without a label. The hover text and a click say where they open. The author wants people to be curious. The author thought Diplomacy had disappeared when it was hidden. Everything else that is closed is not on the screen. Time trial has everything open.
 - Most tests want everything open. `OPEN` in `tests/tests.js` does that. Bots, `play.py`, `agent.py` and the arena play the real thing.
 
 ## The two sliders that pull against each other
@@ -60,10 +60,21 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - Some cards send weapons instead of money: `g:{missile:2}` in the card, `deliver` in `g2.js`. The card says so ("+2 missiles"). There are no "free" weapons any more, that confused the author.
 
 ## Propaganda (`moods.js`)
-- Every excuse and every story adds to one bar above those two buttons (`bull`). From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 3 times as long. It fades by itself. Money, diplomacy and the ground do not add to it.
+- Every excuse and every story adds to one bar above those two buttons (`bull`). From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 5 times as long. This is what stops a player who plays every card. It fades by itself. Money, diplomacy and the ground do not add to it.
 - "It was the building." is said by itself after a building fell on an ambulance (`"automatic": true` in `excuses.json`, `byItself` in `g3.js`). It is in no drawer.
 - "Send regrets" needs a pause of 8 seconds, longer at a bullshit level, and costs 3 support.
 - The next area starts with 0 outrage and 0 propaganda.
+
+## The food convoy (`g4.js`: `feed`, `convoyHit`, `fallOnQueue`; numbers and texts in `rules.json`)
+- From area 3 on. Trucks stop on the free strip in front of the houses, and loads of people come: some from the homes, most from elsewhere. The author asked for it: "you need to be strategic. How to not generate too much outrage."
+- The choice: while they queue the houses are emptier, so a strike far away costs less. A strike in the queue, or a tower that falls on it, kills whoever stands there, and everybody has a phone (`startCoverage`). The aim says so before (`inQueue`, `trucks` in `planAt`, `openAim` for open ground). A test checks that it is true.
+- A truck that is hit ends the food for this area. Only "Let four trucks in" brings it back. If the bakery is gone, more people come.
+- It pays nothing: no points, no mission, no accomplishment. A test checks the points.
+- Whoever queues is still counted by `alive()` and comes home afterwards. Keep scenery off the strip (`free` in `g6.js`).
+
+## Live television
+- While a journalist, the hospital or a crowd is on air, every strike in the whole area counts double (the hospital: five times), not only a strike on them. The label in the scene says so.
+- "Turn off the internet" ends all of it at once and for a while nobody can film (`netT`, `no_camera_seconds`). The outrage bar shows "offline".
 
 ## Bonus missions (`orders.js`, texts in `rules.json`)
 - One at a time, under the counters. They can be ignored. Each one pays in weapons, once. It is about how, never about how many people, and never about an ambulance. A test checks that.
@@ -142,6 +153,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 
 ## Prints (`print.js`)
 - Every lost life makes a poster of the area at that moment, with the names of the dead. The ending has its own poster. Both can be printed and saved.
+- The author prints with **Gelato** and has an account there. Do not suggest another print shop.
 - "Order a print" appears when `PRINT_SHOP` has an address. The page sends the picture there (POST) and gets back `{"checkout":"https://..."}`. The keys of the print shop and of the payment service belong on that server, never in the page.
 
 ## Eric
@@ -156,7 +168,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - The area you play is always at x 0, z 0. `moveOn()` shifts everything else to the left by one area, so rules only ever deal with one area. `HX` and `HZ` are half its width and depth.
 - Every area is bigger than the one before (`W`, `rows` in `ZONES`). A test checks it.
 - Areas 2 to 4 are meant to look like three different places: the Harbour (turquoise water, painted houses, lighthouse), the Old City (honey stone, domes, a covered market, an old mosque) and the Funfair District (dusk, lit windows, a Ferris wheel). Options in `ZONES`: `open` and `at` (a wide place without houses), `paint`, `domes`, `souk`, `lamps`, `gas`, `fuel`, `tank`.
-- The old mosque is treated like the hospital and the school: one dry line about what was lost, no joke about faith.
+- The old mosque and the old church (both in the Old City) are treated like the hospital and the school: one dry line about what was lost, no joke about faith.
 - Nobody who runs is lost: `moved` holds people without a home, `arrive()` gives them one in the next area (at most 60% more people per building), some walk past it. In the last area nobody can go further. So a warning saves people today and makes the next area more crowded.
 - The land is dry: sand, scrub, very few palms. The barrier is modelled on photos: steel posts and mesh, razor wire, a concrete wall reaching the sea, round towers.
 - Scenery is never built in `sim`, and no rule may depend on it.

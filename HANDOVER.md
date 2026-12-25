@@ -4,7 +4,16 @@ State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game 
 
 ## Latest checkpoint
 
-Newest, 25 December, fourth round, after the author played it. Details are in AGENTS.md and PROMPTS.md.
+Newest, 25 December, fifth round. Details are in AGENTS.md and PROMPTS.md.
+- **Food convoy** from area 3 on: loads of people around four trucks. The houses are emptier meanwhile, the street is full. Hit a truck and no more food comes.
+- **The old church** in the Old City, a **desalination plant** in the Harbour as well as in Seafront Towers. Without it outrage fades more slowly.
+- **Live TV says that it counts for the whole area.** Turning off the internet now stops all of it, also after a wedding or a school.
+- **A blind player really loses now.** Measured over 24 games instead of 3 or 6, the one who plays every card without looking won 10 of 24 before. The old test did not see it: its bot paused by accident, because its missiles at ambulances were refused. Now it wins 1 of 24, and a careful player wins 6 of 6 in Strategy and 9 of 9 in Low outrage. What changed in `rules.json`: `outrage` of areas 3 to 5 is 1.5, 1.4, 1.6. Bullshit level 2 makes statements 5 times slower, not 3. Low outrage ends at 60%, not at 50%.
+- The author prints with Gelato. The small server for orders is still missing.
+
+What to watch in play: does the player wait for the convoy to come or to leave? Do they see that the houses are emptier? Is Bullshit level 2 annoying, or does it teach?
+
+The round before, 25 December, fourth round, after the author played it. Details are in AGENTS.md and PROMPTS.md.
 - **Five areas, small to tall**: tents, low houses, then towers. Aid Road and the Food Site are gone. The aid trucks are in the Funfair District now.
 - **More outrage early**: `outrage` of an area in `rules.json` (2, 1.8, 1.3, 1.2, 1.4). With 1 in the last two areas the blind player won 5 of 6 games, because the game is two areas shorter now. With these numbers it wins 2 of 6, with one life left. The one who thinks wins 6 of 6 with three.
 - **Missiles aim at one building, bombs fall from above**, also between buildings.
@@ -60,7 +69,7 @@ What to watch in play: does anyone notice that gas and the wheel are cheaper tha
 
 Before that, the same evening: a building that falls on an ambulance fills the quota without outrage (`src/record.js`, see AGENTS.md), fourteen accomplishments, an excuse card "It was the building.", ambulances come to damaged buildings that still stand. Later the same evening: a much calmer screen, share prices tied to diplomacy, posters for every lost life, and the author's wording on the start page and in About. The card "Sell defence shares" is gone, the prices replace it. "Phone Washington" is new.
 
-Still open: "Order a print" needs a print shop account, a payment account and a small server (see Prints in AGENTS.md). Until then the button is hidden. The masher still wins with $35M to $96M unspent.
+Still open: "Order a print" needs a payment account and a small server that talks to Gelato, the author's print shop (see Prints in AGENTS.md). Until then the button is hidden. The masher still wins with $35M to $96M unspent.
 
 The author is playing it to find new mechanics. Ask what they found before you build more.
 

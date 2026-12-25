@@ -3,7 +3,7 @@ import base64, json, pathlib, re, sys
 R=pathlib.Path(__file__).resolve().parent
 AREAS=5 # as many as LOOK in src/g1.js
 DRAWERS=['excuses','the_story','money','diplomacy','on_the_ground']
-TEXT={'id','name','needs','detail','why_not'}; MANY={'says','truth'}; NUMBER={'area','calms','angers','support','price','pays','wait','repeat','extra_lives','half_outrage_seconds','vote_seconds'}
+TEXT={'id','name','needs','detail','why_not'}; MANY={'says','truth'}; NUMBER={'area','calms','angers','support','price','pays','wait','repeat','extra_lives','half_outrage_seconds','no_camera_seconds','vote_seconds'}
 def read(name,raw):
     """Reads a file that is edited by hand, and says in plain words where it cannot be read."""
     if raw is None: raw=(R/name).read_text()
@@ -22,14 +22,16 @@ SHAPE={
  'modes':{'id':str,'name':str,'text':str,'money':float,'income':float,'outrage_limit':float,'?start_weapons':float,'?unlimited':bool,'?clock':bool,'?everything_open':bool},
  'accomplishments':{'id':str,'name':str,'text':str,'how':str}}
 # the code finds these by name: they cannot be added or taken away here
-IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university','things':'car tanker gas souk tower light wheel boat tree ruin',
+IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church','things':'car tanker gas souk tower light wheel boat tree ruin',
  'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap five three sorry two domino warn arms scrap shares plane vote calm tame'}
 GOALS='lighthouse scrap fire warned topple insider wheel dominoes debris two_fires water_tower night'.split()
-NUMBERS={'opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors square_metres_per_person',
+NUMBERS={'opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors square_metres_per_person',
  'outrage':'per_death per_strike building_knocked_down_by_another fades_per_second fades_without_water each_new_area at_night on_television hospital_on_television television_seconds donkey_hurt',
  'support':'start too_soft_below protest_below building_down row_of_tents_down protester_shot','propaganda':'per_statement fades_per_second level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once',
  'money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','eric':'direct_hit close_hit heals_per_second',
+ 'convoy':'first_after every stays trucks share_of_homes from_outside without_bakery scares_within outrage',
  'points':'ambulance double_tap building_on_ambulance quota_filled wedding domino insider_trading'}
+WORDS={'convoy_says':'comes hungry struck fell_on_the_queue'} # each one is a pair: what is said, and the truth behind it
 SHARES=set(IDS['shares'].split())|{'ALL','US','UK'}
 def rules(raw=None):
     """Reads rules.json and says in plain words what is wrong with it."""
@@ -52,7 +54,7 @@ def rules(raw=None):
         if t=='shares': counts(w,v,SHARES,'{"LMT": 2}')
         if t=='special': counts(w,v,IDS['special_buildings'].split(),'{"school": 3}')
     for k in d:
-        if k not in ('read_me','start_weapons',*NUMBERS,*SHAPE): bad.append(f'"{k}" is not known here. Is it misspelt?')
+        if k not in ('read_me','start_weapons',*NUMBERS,*SHAPE,*WORDS): bad.append(f'"{k}" is not known here. Is it misspelt?')
     for k,names in NUMBERS.items():
         if not isinstance(d.get(k),dict): bad.append(f'"{k}" is missing.'); continue
         for q in names.split():
@@ -60,6 +62,13 @@ def rules(raw=None):
         for q,v in d[k].items():
             if q not in names.split(): bad.append(f'{k}: "{q}" is not known here. Is it misspelt?')
             else: one(f'{k}: "{q}"',v,'area' if k=='opens_in_area' else float)
+    for k,names in WORDS.items():
+        v=d.get(k)
+        if not isinstance(v,dict): bad.append(f'"{k}" is missing.'); continue
+        for q in names.split():
+            if not (isinstance(v.get(q),list) and len(v[q])==2 and all(isinstance(x,str) for x in v[q])): bad.append(f'{k}: "{q}" must be two texts in [ ]: what is said, and the truth.')
+        for q in v:
+            if q not in names.split(): bad.append(f'{k}: "{q}" is not known here. Is it misspelt?')
     counts('"start_weapons"',d.get('start_weapons'),weapons,'{"missile": 6}')
     for k,shape in SHAPE.items():
         if not isinstance(d.get(k),list): bad.append(f'The list "{k}" is missing.'); continue

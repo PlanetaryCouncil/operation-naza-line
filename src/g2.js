@@ -81,7 +81,7 @@ function topple(b,k){
 function dominoEnd(b){ const n=b.chain||1; b.chain=0; if(n<3) return; say(`${n} buildings, one missile. Every one of them blames the building before it.`,`${num(chainDead,'person').replace('persons','people')} died in buildings nobody aimed at.`,7); }
 function hit(b,dmg,x,y,z,r,kind,report,push){ if(b.state!=='up') return; const low=hitSide(b,x,y,z,kind,push); if(b===live?.b&&onAir()) startCoverage('Live TV'); b.hp-=dmg; scorchB(b,x,y,z,r);
   const L=b.chunks.filter(c=>!c.st&&Math.hypot(c.x-x,(c.y-y)*.9,c.z-z)<r*.62+1.5);
-  if(b.hp<=0){ if(kind!=='debris'&&kind!=='domino') DEMO[kind||'wp']=(DEMO[kind||'wp']||0)+1; fell_(); homeAdd(CONF.support[b.tent?'row_of_tents_down':'building_down']); if(b.warned) obey('warned'); if(night) obey('night'); collapse(b,low?b.x+low.nx*b.w:x,low?b.z+low.nz*b.d:z,low?0:y,low?'weak':kind,report); fallOnAmb(b,low); if(low) topple(b,low); else if(kind==='missile'&&!(tall(b)&&y>b.h*2/3)) spark(b); if(b.school) startCoverage('School'); return; }
+  if(b.hp<=0){ if(kind!=='debris'&&kind!=='domino') DEMO[kind||'wp']=(DEMO[kind||'wp']||0)+1; fell_(); homeAdd(CONF.support[b.tent?'row_of_tents_down':'building_down']); if(b.warned) obey('warned'); if(night) obey('night'); collapse(b,low?b.x+low.nx*b.w:x,low?b.z+low.nz*b.d:z,low?0:y,low?'weak':kind,report); fallOnAmb(b,low); fallOnQueue(b,low); if(low) topple(b,low); else if(kind==='missile'&&!(tall(b)&&y>b.h*2/3)) spark(b); if(b.school) startCoverage('School'); return; }
   for(const c of L) c.st=2; punch(b,x,y,z,r*.62+1.5,9); killIn(b,p=>L.includes(p.ch),undefined,report); killIn(b,p=>Math.hypot(p.x-x,p.y-y,p.z-z)<r,.35,report); b.smoke=T+20; b.hurt=b.dead>0; smolder.push({x,y:Math.min(y,b.h),z,r:1.4,t1:T+14}); reportHit(b); if(b.school) startCoverage('School'); }
 function collapse(b,x,z,y=0,kind='',report){ if(b.state!=='up') return; b.state='down'; b.t=T; if(!sim) fell={b,t:T,mx,my}; liveDown(b); killIn(b,()=>true,undefined,report); if(b.sym) symLoss(b); reportHit(b); smolder.push({x:b.x,y:b.tent?1:3,z:b.z,r:b.tent?1.5:2.6,t1:T+(b.tent?9:16)}); if(smolder.length>9) smolder.shift();
   tearDown(b);
@@ -105,7 +105,7 @@ function blast(x,y,z,k,o={}){ if(sim) return;
 const blastDistance=(b,x,z)=>Math.hypot(Math.max(Math.abs(x-b.x)-b.w/2,0),Math.max(Math.abs(z-b.z)-b.d/2,0));
 // a missile hits the one building it was aimed at (tg). Everything that falls from above hits whatever stands in its circle
 function strikeAt(x,y,z,r,dmg,kind,tg,plus=0,report,push){ let any=0; for(const b of builds){ if(b.state!=='up'||kind==='missile'&&b!==tg) continue; const d=blastDistance(b,x,z); if(d<r*.62){ any=1; hit(b,Math.max(1,(d<.6?dmg:Math.max(1,dmg-1))+(b===tg?plus:0)),clamp(x,b.x-b.w/2,b.x+b.w/2),Math.min(y,b.h),clamp(z,b.z-b.d/2,b.z+b.d/2),r,kind,report,b===tg?push:null); } }
-  if(y<14) crowdHit(x,z,r,report); if(amb&&!amb.under&&Math.hypot(amb.x-x,amb.z-z)<r) hitAmb(); hurtEric(x,z,r); around(x,z,r,kind); return any; }
+  if(y<14){ crowdHit(x,z,r,report); convoyHit(x,z,r,report); } if(amb&&!amb.under&&Math.hypot(amb.x-x,amb.z-z)<r) hitAmb(); hurtEric(x,z,r); around(x,z,r,kind); return any; }
 
 // ---------- weapons: what flies, and how ----------
 // prices, damage and the rest are in rules.json. Its blast is what you see on the ground; r is a little wider, for soot and people outside
@@ -250,7 +250,7 @@ function impactPoint(w,pt,b){
   return pt;
 }
 // is there anything here a missile can be aimed at? A building, a car, a boat, ruins, an ambulance, people
-const targetAt=(x,z)=>builds.some(b=>b.state==='up'?Math.abs(x-b.x)<b.w/2+.6&&Math.abs(z-b.z)<b.d/2+.6:!b.stirred&&blastDistance(b,x,z)<.3)||things.some(p=>p.st==='up'&&Math.hypot(p.x-x,p.z-z)<Math.max(2,p.r||0))||crowd.some(c=>c.go&&Math.hypot(c.x-x,c.z-z)<9);
+const targetAt=(x,z)=>builds.some(b=>b.state==='up'?Math.abs(x-b.x)<b.w/2+.6&&Math.abs(z-b.z)<b.d/2+.6:!b.stirred&&blastDistance(b,x,z)<.3)||things.some(p=>p.st==='up'&&Math.hypot(p.x-x,p.z-z)<Math.max(2,p.r||0))||crowd.some(c=>T>=c.t0&&Math.hypot(c.x-x,c.z-z)<9)||trucksAt(x,z,8).length>0;
 const needsTarget=(w,pt,chase)=>w.id==='missile'&&!chase&&!targetAt(pt.x,pt.z);
 const NO_TARGET=['A missile needs a target','Point at a building. Bombs can also fall between buildings.'];
 function fire(pt,chase=null,push=null){ if(state!=='play') return false; if(chase&&chase===amb){ const q=ambAt(CHASE[WEAP[wi].id]||0); if(q) pt=V(q,1,amb.z); } const w=WEAP[wi], no=refuse(pt.x,pt.z), open=whereIs(pt.x,pt.z)!=='area'; if(no){ nope(...no); return false; } if(needsTarget(w,pt,chase)){ nope(...NO_TARGET); return false; } if(empty(wi)){ sfx.no(); noStock(wi); return false; } if(loadIn(wi)>0){ sfx.no(); noLoad(); return false; } if(w.zone>lvl()) return false; const tb=w.id==='robot'||w.id==='demo'?builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6):null; if((w.id==='robot'||w.id==='demo')&&!tb){ sfx.no(); nope('No building there',`${w.name}: point at a building.`); return false; }

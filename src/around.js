@@ -30,7 +30,7 @@ function tellOnce(k,s,t){ if(struck[k]||T-toldT<6&&T>=toldT) return false; struc
 function around(x,z,r,kind){
   for(const p of things.filter(p=>p.st==='up'&&Math.hypot(p.x-x,p.z-z)<r*.62+p.r*.5).sort((a,b)=>(THING[b.k].max||0)-(THING[a.k].max||0)||Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))) thingGoes(p);
   if(kind!=='robot'&&kind!=='debris') for(const b of builds) if(b.state!=='up'&&!b.stirred&&T-b.t>4&&blastDistance(b,x,z)<.6){ b.stirred=1; thingGoes(ruinOf(b)); }
-  const at=whereIs(x,z); if(at!=='area'){ const o=OUTSIDE[at]; if(o){ if(at==='wall') pushAll({CAT:1}); tellOnce(at,o[0],o[1]); } }
+  const at=whereIs(x,z); if(at!=='area'&&queueHit!==T){ const o=OUTSIDE[at]; if(o){ if(at==='wall') pushAll({CAT:1}); tellOnce(at,o[0],o[1]); } }
 }
 const ruinOf=b=>b.ruin||(b.ruin={k:'ruin',b,x:b.x,z:b.z,r:Math.max(b.w,b.d)/2,h:2,st:b.stirred?'down':'up'});
 

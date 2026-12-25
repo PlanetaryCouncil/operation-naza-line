@@ -67,7 +67,7 @@ let seaT=null; function mkLand(){ const L=new T3.Group(), S=4.5, xa=X0-280, xb=X
     }
   }
   // between the houses and the sea, and between the houses and the fence
-  const free=()=>{ const x=rr(X0+4,X1-4), h=widthAt(x), sd=rnd()<.6?-1:1; return [x,sd*(h+rr(3.5,sd<0?8:7.5))]; };
+  const free=()=>{ const x=rr(X0+4,X1-4), h=widthAt(x), sd=rnd()<.6?-1:1; return [x,sd<0?-(h+rr(3.5,8)):h+rr(11.5,14.5)]; }; // the strip in front of the houses stays free: the food trucks stop there
   for(let i=0;i<13;i++){ const [x,z]=free(), h=rr(4,6.5), b=rr(-.12,.12); if(z<0&&shoreDistance(x)<32) continue; B.cyl(2,x,0,z,.24,.15,h,[.34,.26,.18],6); for(let k=0;k<7;k++){ const a=k*.9+b*9; B.box(2,x+Math.cos(a)*1.15,h+.05,z+Math.sin(a)*1.15,2.6,.07,.5,[.17,.27,.1],0,-a,-.32); } }
   for(let i=0;i<9;i++){ const [x,z]=free(), n=1+(rnd()*3|0); for(let k=0;k<n;k++) B.cyl(2,x+k*3.1,.1,z-3,1.5,1.5,6,[.8,.83,.82],10,1); }
   for(let i=0;i<300;i++){ const far_=i%3===0, x=rr(X0+4,X1-4), h=widthAt(x), z=far_?h+rr(29,75):rnd()<.55?-(h+rr(3,9)):h+rr(3,10.5), r=rr(.3,.95); B.ball(2,x,r*.3,z,r,pick([[.66,.6,.36],[.78,.66,.42],[.56,.55,.32]]),.55); }
