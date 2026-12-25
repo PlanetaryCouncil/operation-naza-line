@@ -83,7 +83,7 @@
     "how": "From above. Hits every building around it, also from the street between them." },
   { "id": "carpet",  "name": "Carpet bombing",        "area": 3, "price": 0.9,  "room": 2, "reload": 9,   "blast": 5,    "damage": 1,  "length": 86, "width": 16, "shares": { "GD": 5, "BA": 3.5, "NOC": 1 }, "short": "Carpet",
     "how": "A long strip across the area. Turn the map to turn it." },
-  { "id": "wp",      "name": "White phosphorus",      "area": 3, "price": 0.5,  "room": 3, "reload": 5,   "blast": 10.5, "damage": 1,  "shares": { "BAESY": 5 }, "short": "Phosphorus",
+  { "id": "wp",      "name": "White phosphorus",      "area": 3, "price": 0.5,  "room": 3, "reload": 5,   "blast": 10.5, "damage": 1,  "burns_times": 4, "burns_share": 0.12, "burns_within": 21, "shares": { "BAESY": 5 }, "short": "Phosphorus",
     "how": "A wide circle. It goes on burning after the strike." },
   { "id": "bunker",  "name": "Bunker buster",         "area": 4, "price": 0.9,  "room": 2, "reload": 9,   "blast": 14.9, "damage": 8,  "shares": { "RTX": 7 }, "short": "Bunker",
     "how": "Goes off under the ground. A whole block falls." },

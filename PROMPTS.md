@@ -2,6 +2,29 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: fewer words, colours in the aim, eight weapons explained, the map moves
+
+(with two pictures: the label "The yellow line waits for this", and the aim at a row of tents)
+
+> This this commentary, just like "fog of war", kind of obvious
+>
+> Missile it falls funny wording, the the missile falls :)
+>
+> Outrage ----> individual line (colours aligned)
+>
+> Support at home ---> new line colours aligned
+>
+> And please eplain me about special features about each weapon, maybe put this into readme somewhere
+>
+> And allow to pan the map using SHIFT so I can change the perspective
+
+- The label is gone. The yellow arrow stays.
+- "Missile: it falls" is now "One hit brings it down", or "Needs 3 hits".
+- Outrage is a red line, support at home a green one, like their bars.
+- `README.md` has a table of the eight weapons: what is special, what it is good for, the catch.
+- Shift and drag move the map. Shift and the mouse without a button still turn it.
+- Found on the way: white phosphorus killed about three times as many people as the aim said, because the aim left out the burning. Now it counts them.
+
 ## 25 December 2026: the donkeys, and the bulldozer operator who cannot eat meat
 
 > https://warcrimes.planetarycouncil.org/gaza-donkey-airlifts-starting-over-sanctuary-liege-airport-france-soldiers-kan-ahmed-najar/

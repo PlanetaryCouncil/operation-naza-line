@@ -12,7 +12,7 @@ const setIds=(o,on)=>{ for(const b of o.builds){ const a=b.mesh.geometry.attribu
 const lightsOf=z=>({c:new T3.Color(z.sun[0]),i:z.sun[1],p:V(...z.sun[2]).multiplyScalar(1.6),s:new T3.Color(z.sky[0]),g:new T3.Color(z.sky[1]),k:z.sky[2],e:z.ex});
 function setLights(a,b,u){ sun.color.copy(a.c).lerp(b.c,u); sun.intensity=lerp(a.i,b.i,u); sun.position.copy(a.p).lerp(b.p,u); sun.position.x+=camX; sun.target.position.x=camX; sky.color.copy(a.s).lerp(b.s,u); sky.groundColor.copy(a.g).lerp(b.g,u); sky.intensity=lerp(a.k,b.k,u); expo=lerp(a.e,b.e,u); skyLight(); }
 
-function activate(o){ cur=o; ({root,builds,things,LOTS,MAIN,YARD,HX,HZ}=o); moving=[]; zi=o.i; zone=ZONES[zi]; root.position.x=0; root.visible=true; scene.add(root); setIds(o,true); decalReset(); rubbleReset(); camX=0; camS=HX+HZ; const L=lightsOf(zone); setLights(L,L,1);
+function activate(o){ cur=o; ({root,builds,things,LOTS,MAIN,YARD,HX,HZ}=o); moving=[]; zi=o.i; zone=ZONES[zi]; root.position.x=0; root.visible=true; scene.add(root); setIds(o,true); decalReset(); rubbleReset(); camX=0; panXt=panZt=0; camS=HX+HZ; const L=lightsOf(zone); setLights(L,L,1);
   const c=sun.shadow.camera, r=Math.hypot(HX,HZ)+26; c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=10;c.far=520;c.updateProjectionMatrix(); }
 function emptyWorld(){ dropAll(); if(cur) trash(cur.root); if(nxt) trash(nxt.root); for(const R of past) trash(R); cur=nxt=null; past=[]; trip=null; if(land) land.visible=false; }
 function buildZone(i){ emptyWorld(); activate(makeZone(i)); if(sim) return; for(let k=i-1,x=0;k>=Math.max(0,i-2);k--){ const R=ruinsOf(k); x-=zoneHX(ZONES[k+1])+GAP+zoneHX(ZONES[k]); R.position.x=x; past.push(R); } neighbours(); }

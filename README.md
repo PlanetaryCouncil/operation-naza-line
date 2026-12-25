@@ -9,6 +9,24 @@ A satirical strategy game about the destruction of Gaza, in one HTML file. You a
 ## Play
 Open `naza.html` in a browser, on a computer with a mouse. Click a building once to aim and a second time to fire. Everything else opens step by step.
 
+Hold **Shift** and move the mouse to turn the map. Hold **Shift and drag** to move it. The wheel brings you closer.
+
+### The eight weapons
+Each one is good at something else. The number is its key. Prices, reach and reload times are in `RULES.md`.
+
+| | Weapon | What is special | Good for | The catch |
+|---|---|---|---|---|
+| 1 | **Missile** | Hits one building and nothing else. On a tower of six floors or more you choose the side and the height. **Base**: one more damage, and it falls over, away from the side you hit, onto whatever stands there. **Middle**: debris can set the house next door on fire. **Top**: it comes straight down. | Dominoes. Dropping a tower on its neighbour, which costs no outrage for the neighbour. Ambulances, gas, water towers. | One damage only. A tower needs several. |
+| 2 | **Bombs** | Come from above and hit everything in the circle. The one in the middle takes two damage, the others one. They can also fall between two buildings. | Low houses that stand close together. | You cannot choose how a tower falls. |
+| 3 | **Carpet bombing** | A long strip across the area. Turn the map to turn it. The whole run is one news story, so many deaths cost less outrage than the same number one by one. | Rows of low houses. | Little damage to each house, and a long reload. |
+| 4 | **White phosphorus** | A wide circle that goes on burning for about five seconds, also in the houses next to it. | Weakening many houses at once. | It kills far more people than it brings down houses, so the outrage is high. |
+| 5 | **Bunker buster** | Goes off under the ground. The most damage in the widest circle. | A whole block of towers with one shot. | Expensive, slow to reload, and everybody in the block counts. |
+| 6 | **Explosive robot** | An old armoured vehicle that drives in along the street. Almost as strong as the bunker buster, and cheaper. | A tower and its neighbours. | It needs a building as its target, and time to get there. |
+| 7 | **Controlled demolition** | One building of any height, with one shot, straight down. Next door nothing happens. | The one tall building that is left. Beside the donkey, a hospital or a camera. | Only one building. The wiring takes about four seconds. |
+| 8 | **Thermobaric bomb** | No bodies, so no outrage, and the counter does not count its dead. **T** still shows their names. | When outrage is close to the limit. | The most expensive. Nobody counted the dead, so they do not lift support at home either. |
+
+Whatever you aim at, the label says beforehand what will come down, how many people are expected to die, and what it costs in outrage. If the television is live, all of it counts double.
+
 ## Change the game
 Two files, edited by hand. Both explain themselves in their first lines, and a typing mistake is explained in plain words.
 

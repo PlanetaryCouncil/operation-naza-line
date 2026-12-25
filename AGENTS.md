@@ -22,7 +22,7 @@ The game is one file, `naza.html`. Never edit it by hand: it is built from `src/
    `python3 arena.py` lets the strategies in `agents/` play. Run it before and after a change of numbers: `careful` must win, `masher` must not. Three games can be luck: judge a number by about twenty (`tests/balance.js` shows how such a player is written).
 3. `python3 check.py quick` while working (about 45 seconds, four browsers at once; more would overload the computer). It changes nothing. Only some groups: `python3 check.py play-1,page-2`. Groups: unit, rules, page-1, page-2, play-1 to play-3, layout at five sizes.
 4. `python3 check.py pictures` if something looks different, or only some: `python3 check.py pictures area,souk,wheel`. Look at `pictures/`.
-5. `python3 check.py` when done (about a minute). Only if every test passes does it replace `naza.html`. The version before is kept as `naza-previous.html`. It also writes `RULES.md` again (`rules.py`). The few hand-written sentences in `tools/rules.js` must change with the rule.
+5. `python3 check.py` when done (about a minute). Only if every test passes does it replace `naza.html`. The version before is kept as `naza-previous.html`. It also writes `RULES.md` again (`rules.py`). The few hand-written sentences in `tools/rules.js` must change with the rule, and so must the table of the eight weapons in `README.md`.
 6. The author plays it and says what is boring, confusing or wrong. Tests cannot tell if it is fun.
 
 ## Where things are
@@ -140,6 +140,8 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - No text for what everybody can see: no "click to lock", no "zero health ends the game". An error says the exact reason and when it ends (`emptyWhy`, `slotText`).
 - Pointing at a building shows little people inside it, where they really are (`drawInside` in `g3.js`): adults, smaller white children, babies in cots, sleepers lying down. No names: the author found random names uninteresting. T ("Show the truth", `expose`) gives the names, what they are doing, the answer behind each statement and the deaths that are not counted.
 - When a building is down, the scene says "N people no longer live there." The author prefers this wording to "lived".
+- In the aim, outrage and support each have a line of their own, in the colour of their bar (`heatSays`). No label says that the yellow line waits: the arrow is enough. The author asked for both.
+- White phosphorus goes on burning (`burns_times` and the lines beside it in `rules.json`), and the aim counts those people too. A test fires and compares.
 - The aim shows `Naza: N expected dead`. That is an estimate before the strike, never a score.
 - A drawer is as high as its cards, with no empty room ("Skip empty room"). All have the same width and lower edge, and none covers the weapons. The author does not like pages: `fitTray` adds columns until everything open fits on one, and pages are only the last way out in small windows. A card is 48 to 62 pixels high: a name and small squares in one long line, no "...", no "ready", nothing for 0%. One square is one percent, filled is more, outlined is less (`dots`). The author does not like circles. What runs or reloads shows its seconds in the colour of its bar. Hover text: one thing per line, no zeros. The words and numbers are in the hover text. A test names every text that is too long.
 
@@ -202,7 +204,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - Anything the About page calls real has a source. Disputed things are called disputed. Invented things are called invented, in the entry itself. The long list of invented things at the end was replaced by the author's own words on 24 December. Do not bring it back, and do not change the wording of the start page or of "What is the goal?".
 - The Guardian blocks the full film from playing on other pages, so About links to it. The trailer is a plain YouTube embed: test it through a web server, not as a file.
 - No countdown, except in Time trial.
-- The camera stays above the whole area. No zooming in when you aim. Only the player turns the view during play (hold Shift and move the mouse, drag, or the arrow keys; `turn` in `g3.js` keeps the house marked): the leftover bombs from Iran (B) used to tilt it, and the author did not like that.
+- The camera stays above the whole area. No zooming in when you aim. Only the player turns the view during play (hold Shift and move the mouse, drag, or the arrow keys; `turn` in `g3.js` keeps the house marked) and moves the map (Shift and drag, or Shift and the arrow keys; `panBy`). The author asked for both. The middle of the picture never leaves the area, and each area begins in the centre. Nothing else may move the camera: the leftover bombs from Iran (B) used to tilt it, and the author did not like that.
 - The plane from Iran (`fromIran`) flies level: from behind the wall, over Gaza, out over the sea. It begins and ends outside the picture, in the scene and on the television (`coast`). Planes do not come from space.
 - Planes leave no smoke and no glow. It looked as if they were badly damaged.
 - Four bars in two pairs, one under the other: outrage and support, money and flattened. The propaganda bar is the only other one, the author asked for it. No more bars. One clear place to look.

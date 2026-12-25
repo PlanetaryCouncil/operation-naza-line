@@ -98,10 +98,15 @@ function render(){ syncParts(); syncLumps(); const y=cam.fov*Math.PI/360; U.tanF
   fsq.material=COMP; R3.setRenderTarget(ldrRT); R3.render(fsS,fsC); fsq.material=FXAA; R3.setRenderTarget(null); R3.render(fsS,fsC); }
 
 // ---------- camera ----------
+let panX=0,panZ=0,panXt=0,panZt=0; // how far the player has moved the map
 let camA=.5,camAt=.5,camP=.68,camPt=.68,camZ=1,camZt=1,drift=0;
-function updateCam(dt){ travel(dt); const k=1-Math.exp(-7*dt); camA+=(camAt-camA)*k; camP+=(camPt-camP)*k; camZ+=(camZt-camZ)*k; const fit=Math.max(1,1.25/cam.aspect,W>760?1.62/cam.aspect:0), r=camS*2.12*fit/camZ, a=camA+drift, off=W<761?0:0; shake*=Math.exp(-5.5*dt); const s=shake*.55, sx=s*(Math.sin(T*43)+.6*Math.sin(T*71+1.3))*.5, sy=s*(Math.sin(T*49+2)+.6*Math.sin(T*83))*.5;
+function updateCam(dt){ travel(dt); const k=1-Math.exp(-7*dt); camA+=(camAt-camA)*k; camP+=(camPt-camP)*k; camZ+=(camZt-camZ)*k; if(trip) panXt=panZt=0; panX+=(panXt-panX)*k; panZ+=(panZt-panZ)*k; const fit=Math.max(1,1.25/cam.aspect,W>760?1.62/cam.aspect:0), r=camS*2.12*fit/camZ, a=camA+drift, off=W<761?0:0; shake*=Math.exp(-5.5*dt); const s=shake*.55, sx=s*(Math.sin(T*43)+.6*Math.sin(T*71+1.3))*.5, sy=s*(Math.sin(T*49+2)+.6*Math.sin(T*83))*.5;
   
-  cam.position.set(camX+Math.sin(a)*Math.cos(camP)*r+sx,Math.sin(camP)*r+sy,Math.cos(a)*Math.cos(camP)*r+off); cam.lookAt(camX+sx*.5,(-3+10*(1-ss(.15,.48,camP)))/camZ+sy*.5,0); cam.updateMatrixWorld(); }
+  const px=camX+panX; cam.position.set(px+Math.sin(a)*Math.cos(camP)*r+sx,Math.sin(camP)*r+sy,Math.cos(a)*Math.cos(camP)*r+off+panZ); cam.lookAt(px+sx*.5,(-3+10*(1-ss(.15,.48,camP)))/camZ+sy*.5,panZ); cam.updateMatrixWorld(); }
+// The player takes hold of the ground and pulls: dx and dy in pixels. The middle of the picture never leaves the area.
+function panBy(dx,dy){ const r=Math.hypot(cam.position.x-camX-panX,cam.position.y,cam.position.z-panZ), k=2*r*Math.tan(cam.fov*Math.PI/360)/H, a=camA+drift, s=Math.sin(a), c=Math.cos(a), X=dx*k, Y=dy*k/Math.max(.4,Math.sin(camP));
+  panXt=clamp(panXt-c*X-s*Y,-HX,HX); panZt=clamp(panZt+s*X-c*Y,-HZ,HZ); }
+const tiltTo=p=>camPt=clamp(p,.15,1.25);
 const _pv=V(); function proj(x,y,z){ _pv.set(x,y,z).project(cam); return [(_pv.x*.5+.5)*W,(-_pv.y*.5+.5)*H,_pv.z<1]; }
 
 // ---------- aiming ----------
@@ -140,9 +145,10 @@ function planAt(a){
       if(b===target&&push) falls=fallsOn(b,push);
       if(b.sym) extra+=SYM[b.sym].heat;
     }
-    heatN+=fall?L*.93:L*.35;
+    heatN+=fall?L*.93:L*(w.burn?.6:.35);
   }
   if(!set.length) return null;
+  if(w.burn) for(const b of builds) if(b.state==='up'&&!(set.includes(b)&&b._dm>=b.hp)&&burnsAt(w,b,pt)) heatN+=b.res.filter(p=>p.alive).length*burnsDown(w)*(set.includes(b)?.4:1); // the burning afterwards
   const one=set.includes(target)?target:set[0];
   const amb_=ambulanceFate(target,set,drops,w,b=>b===target?push:null);
   for(const o of falls) if(!set.includes(o)){ const L=o.res.filter(p=>p.alive).length*.93, k=CONF.outrage.building_knocked_down_by_another; heatN+=L*k; dominoN+=L*(1-k); } // everybody counts as dead, only part of it as outrage
@@ -330,7 +336,7 @@ const heading=(x,d,off)=>{ const q=roadZ(x+d,off)-roadZ(x-d,off); return Math.at
 function moveTruck(t,dt){ const out=sideOut(); if(t.d!==out&&t.x*t.d>=0) t.d=out; const want=heading(t.x,t.d,LANE.heavy); t.a_=turnTo(t.a_,want,dt); const off=Math.abs(((t.a_-want+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI); if(off<.3) t.x+=t.d*dt*(Math.abs(t.x)<4?3:Math.abs(t.x)>HX?40:12); t.z=roadZ(t.x,LANE.heavy); return t.d===out&&t.x*out>HX+44; }
 function updateTruck(dt){ if(!truck) return; const t=truck, x0=t.x, gone=moveTruck(t,dt); drive(t.m,t.x,t.z,t.d,t.a_); t.way=(t.way||0)+Math.abs(t.x-x0); rollTracks(t.m,t.way); if((t.puff-=dt)<0){ t.puff=.12; puffs(t.x+t.d*1.9,6.4,t.z+.5,rr(-.6,0)*t.d,rr(1.6,2.6),0,rr(.3,.5),1.4,rr(1,1.8),[.16,.15,.14],.5); puffs(t.x+t.d*6.5,.5,t.z+rr(-3,2.6),rr(.5,2)*t.d,rr(.4,1.2),rr(-.6,.6),rr(.5,.9),1.5,rr(1.2,2),[.62,.54,.43],.35); } if(gone){ t.m.visible=false; truck=null; } }
 // ---------- the yellow line: what is behind it is yours to sell ----------
-let nLine=0, lineX=-99, lineT=-99, lineN=0, scrap=0, sold=0, nSold=0;
+let lineX=-99, lineT=-99, lineN=0, scrap=0, sold=0, nSold=0;
 const PRICE=CONF.money.scrap_per_tonne, held=()=>zi+clamp((lineX+HX)/(2*HX),0,1), scrapM=()=>Math.floor(saleTons()*PRICE*100)/100;
 const cashFlights=[];
 function clearEdge(){
@@ -358,7 +364,7 @@ function drawCash(){
     txt('$',lerp(x,dest.left+dest.width/2,k),lerp(y,dest.bottom,k)-70*u*(1-u),19,'#ffd454','center','700');
   }
 }
-function lineReset(){ cashFlights.length=0; spread=null; lineX=lineT=-HX; lineJob=null; lineN=0; nLine=0; thirst=false;
+function lineReset(){ cashFlights.length=0; spread=null; lineX=lineT=-HX; lineJob=null; lineN=0; thirst=false;
   eric.gone=false; eric.ht=eric.sc=-99;
   cardAt('airlift-the-donkeys').r=0;
   ericReset(); aidReset(); wedReset(); liveReset(); quotaReset(); missionReset(); if(!sim) lineOn(); }
@@ -366,7 +372,7 @@ const tonsOf=b=>b.tent?1.5:b.fl*b.w*b.d*.02;
 function claim(b){ b.claimed=1; const t=tonsOf(b); scrap+=t; if(!sim&&state==='play') floatT(`+${Math.round(t)||1} tonnes of scrap`,b.x,4,b.z); }
 // it can only move over ground that is clear, so what stands furthest left is in the way
 const frontier=()=>{ let f=null; for(const b of builds) if(b.state==='up'&&(!f||b.x-b.w/2<f.x-f.w/2)) f=b; return f; }, waiting=()=>builds.reduce((s,b)=>s+(b.state!=='up'&&!b.claimed?tonsOf(b):0),0);
-function updateLine(dt){ const dn=builds.reduce((n,b)=>n+(b.state!=='up'),0); if(dn!==lineN){ lineN=dn; nLine=dn; } if(state==='clear') lineT=HX; stepLine(dt); for(const b of builds) if(lineX>-HX&&!b.claimed&&b.state!=='up'&&b.x<lineX+1&&T-b.t>1.5) claim(b); if(!sim) lineFx(dt); }
+function updateLine(dt){ const dn=builds.reduce((n,b)=>n+(b.state!=='up'),0); if(dn!==lineN)lineN=dn; if(state==='clear') lineT=HX; stepLine(dt); for(const b of builds) if(lineX>-HX&&!b.claimed&&b.state!=='up'&&b.x<lineX+1&&T-b.t>1.5) claim(b); if(!sim) lineFx(dt); }
 function scrapTruck(){ if(sim) return; if(truck&&truck.m) truck.m.visible=false; truck=onRoad({puff:0,m:take('d9',mkD9),a:'D9 bulldozer',b:'Somebody\'s home'}); }
 // the D9: curved blade with wings, two lift cylinders, high tracks like a triangle, armoured cab with bars, ripper behind. The front is +z.
 // load: what it pushes. On the road it is somebody's home, at the yellow line a block.
@@ -732,6 +738,7 @@ function lockSays(){
   if(F.length&&!CONF.outrage.building_knocked_down_by_another) L.push(['Only the first one costs outrage',0]);
   if(p.fire&&left<1) L.push([`Debris sets ${low1(p.fire.label)} on fire`,0,'#ffb27a']);
   if(p.w.len) L.push(['Turn the map to turn the run',0,'#f2b90f']);
+  if(p.w.burn) L.push(['It goes on burning, also next door',0,'#ffb27a']);
   if(p.w.clean) L.push([CLEAN?'Nobody is found, few people ask':'No bodies, no outrage',0,'#f2b90f']);
   if(p.ambulance&&p.ambulance!=='later') L.push([p.ambulance==='aimed'?'The ambulance is in the blast':'The ambulance is under it',0,'#f2b90f']);
   return L;
@@ -781,7 +788,9 @@ function drawPerson(x,y,H,col,lying,step,head=.13){ g.save(); g.translate(x,y); 
   g.strokeStyle=g.fillStyle='rgba(12,10,10,.75)'; g.lineWidth=w+Math.min(2.4,H*.12); draw(); g.beginPath(); g.arc(0,-H+r,r+Math.min(1.2,H*.06),0,7); g.fill(); g.strokeStyle=g.fillStyle=col; g.lineWidth=w; draw(); g.restore(); }
 function overlay(){ drawOverlay(); capGivesWay(); }
 // what a strike on people in the open would do: no building, but the same two lines
-function openAim(pt){ const w=WEAP[wi], n=crowd.filter(c=>inBlast(c,pt.x,pt.z,w)).length, t=trucksAt(pt.x,pt.z,w.r).length, h=(((n+t*2)*HEAT*(T<dampT?.5:1)+(t&&!feedOff?FEED.outrage:0))*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1); return [['There is no building to hit',0,'rgba(243,239,233,.7)'],[`Naza: ${n+t*2} expected dead`,0,'#ff8f86'],[`Outrage +${Math.round(h)}%`,0,outrage+h>=mode.lim?'#ff3b30':undefined]]; }
+// one line for each bar, in the colour of the bar
+const heatSays=h=>[`Outrage +${h>0?Math.max(1,Math.round(h)):0}%${outrage+h>=mode.lim?', over the limit':''}`,0,'#ff3b30'];
+function openAim(pt){ const w=WEAP[wi], n=crowd.filter(c=>inBlast(c,pt.x,pt.z,w)).length, t=trucksAt(pt.x,pt.z,w.r).length, h=(((n+t*2)*HEAT*(T<dampT?.5:1)+(t&&!feedOff?FEED.outrage:0))*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1); return [['There is no building to hit',0,'rgba(243,239,233,.7)'],[`Naza: ${n+t*2} expected dead`,0,'#ff8f86'],heatSays(h)]; }
 function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H); const col=expose?'#ffc98a':'#ff3b30';
   if(zone&&zone.rain&&state!=='end'){ g.strokeStyle='rgba(200,215,235,.17)'; g.lineWidth=1; g.beginPath(); for(let i=0;i<170;i++){ const x=(i*97.3+T*90)%(W+60)-30, y=(i*181.7+T*(900+i%7*60))%(H+60)-30; g.moveTo(x,y); g.lineTo(x-3,y+17); } g.stroke(); }
   if(state==='end'){ if(last) return; const t=performance.now()-over; if(t<TR){ drawTrophies(t); return; } if(t<TE){ drawTears(t-TR); return; } if($('card').style.display!=='flex') endCard('end'); return; }
@@ -795,7 +804,7 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
       if(Math.abs(q[0]-x)<60&&barY>y-60&&barY<y+22) barY=y-61;
     }
     { const hurt=pendingLock&&plan?plan.set.includes(b)?b._dm:plan.falls.includes(b)?b.hp:0:0; lifeBar(q[0],barY,Math.max(24,b.hp0*9),b.hp0,Math.max(0,b.hp),barCol(b),hurt); heatCount(b,q[0]+Math.max(24,b.hp0*9)/2+7,barY); } if(b.sym&&(paused||S.has(b)||b.hp<b.hp0)) label([[b.label,0]],q[0],q[1]-42,'center'); }
-    { const f=frontier(); if(f&&T>4){ const q=proj(f.x,f.h+1.4,f.z); q[1]=Math.max(q[1],W<1331?208:158); if(q[2]&&!lineCan()&&!markerCovered(q[0],q[1])){ g.fillStyle='#f2b90f'; g.beginPath(); g.moveTo(q[0]-8,q[1]-24); g.lineTo(q[0]+8,q[1]-24); g.lineTo(q[0],q[1]-11); g.fill(); if((paused||nLine<2&&zi===0)&&!plan) label([['The yellow line waits for this',0,'#f2b90f']],q[0],q[1]-60,'center'); } } }
+    { const f=frontier(); if(f&&T>4){ const q=proj(f.x,f.h+1.4,f.z); q[1]=Math.max(q[1],W<1331?208:158); if(q[2]&&!lineCan()&&!markerCovered(q[0],q[1])){ g.fillStyle='#f2b90f'; g.beginPath(); g.moveTo(q[0]-8,q[1]-24); g.lineTo(q[0]+8,q[1]-24); g.lineTo(q[0],q[1]-11); g.fill(); } } }
     for(const b of builds) if(b.burn&&b.state==='up'){ const q=proj(b.x,b.h+2,b.z); if(q[2]) label([[expose?`On fire. ${b.res.filter(p=>p.alive).length} people are inside`:'On fire. Nobody aimed at it',0,'#ffb27a']],q[0],q[1]-60,'center'); }
     if(live&&live.b.state==='up'){ const b=live.b,q=proj(b.x,b.h+4,b.z), on=onAir(); if(q[2]) label([[on?`● Live on TV: ×${b.hosp?CONF.outrage.hospital_on_television:CONF.outrage.on_television} in the whole area`:T<netT?'Journalist, no internet':'Journalist, filming',on?1:0,on?'#ff3b30':undefined]],q[0],q[1]-(b.sym?74:46),'center'); } }
   // where it is going
@@ -824,7 +833,7 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
       label([[p.n||THING[p.k].n,1],[thingSays(p),0,L.length?'#ffb27a':undefined],...(also.length?[[`The blast also hits ${also.length===1?low1(also[0].label):also.length+' buildings'}`,0]]:[]),...(n?[[`Naza: ${n} expected dead`,0,'#ff8f86']]:[])],mx+26,my+20);
     } else if(aim&&!plan&&!watching()){ const C=crowd.filter(c=>c.go&&Math.hypot(c.x-aim.pt.x,c.z-aim.pt.z)<9); if(C.length) label([[`${num(C.length,'person').replace('persons','people')} here`,1],...(expose?C.slice(0,5).map(c=>[`${who(c.p)} — ${c.p.act}`,0,c.p.child?'#fff':'#ffd9a0']):[[C.some(c=>c.kind==='wed')?'Dancing at a wedding. Bonus: 500 points':C.some(c=>c.kind==='aid')?'Waiting for flour':'Running away',0],...openAim(aim.pt)])],mx+26,my+20); }
     if(aim&&plan&&(!aim.thing||WEAP[wi].len)&&!brokeT){ const p=plan,o=p.one,w=p.w,L=[]; if(expose&&p.set.length===1){ L.push([o.label,1],[p.n===1?'1 person is inside':`${p.n} people are inside`,0]); o.res.filter(p=>p.alive).slice(0,6).forEach(p=>L.push([`${who(p)} — ${p.act}`,0,p.child?'#fff':'#ffd9a0'])); }
-      else { const m1=w.id==='missile'||p.set.length===1; L.push([m1?`${o.label}${o.tent?'':`, ${num(o.fl,'floor')}`}`:`${p.set.length} buildings`,1],[`${p.n} inside, ${p.kids} of them children`,0],[`Naza: ${p.naza} expected dead`,0,'#ff8f86']); { const a=p.set.reduce((n,b)=>n+awayN(b),0); if(a) L.push([`${a} more ${a===1?'is':'are'} sleeping ${nightPlace()}`,0]); } if(donkeyRisk()) L.push([donkeyName()+' is in range',0,'#f2b90f']); { const f=m1&&o.res?o.res.filter(q=>q.runs&&q.alive).length:0; if(f) L.push([`${f} of them ran here from another area`,0]); } if(m1&&o.warned) L.push([`${o.out||0} got out`,0]); if(w.id==='carpet') L.push(['One news story for the whole run.',0]); if(p.w.clean) L.push(['No trace. Not added to the count.',0,'#f2b90f']); if(p.tons>=1) L.push([`Scrap: ${Math.round(p.tons)} tonnes, ${usd(p.tons*PRICE)}`,0,'rgba(243,239,233,.7)']); { const q=p.set.reduce((n,b)=>n+awayQ(b),0); if(q) L.push([`${q} more ${q===1?'is':'are'} queueing for food`,0]); } if(p.inQueue||p.trucks) L.push([`It hits the food convoy: ${num(p.inQueue,'person').replace('persons','people')} in the queue`,0,'#ffb27a']); if(p.out>p.inQueue) L.push([`${num(p.out-p.inQueue,'person').replace('persons','people')} outside, in the open`,0]); const nd=o._need; if(m1&&p.set.length>1) L.push([`Damages ${num(p.set.length-1,'neighbour')} too`,0,'rgba(243,239,233,.7)']); if(p.pk>=0) L.push([`${PART[p.pk]}: ${PSAY[p.pk]}`,0]); if(p.falls.length) L.push([p.falls.length>2?`Dominoes: ${p.falls.length+1} buildings in a row`:`It will fall on ${p.falls.map(b=>low1(b.label)).join(', then ')}`,0,'#fff']); if(p.ambulance) L.push([FATE[p.ambulance],0,p.ambulance==='aimed'?'#ffb27a':'#f2b90f']); if(m1&&p.fire) L.push([`${p.one._need<=1?'Debris sets':'When it falls, debris sets'} ${low1(p.fire.label)} on fire`,0,'#ffb27a']); if(p.wed) L.push(['There is a wedding next to it',0,'#fff']); L.push([!m1?`${w.name}: ${p.down} of ${p.set.length} fall`:nd<=1?`${w.name}: it falls`:`${w.name}: needs ${nd} hits, ${usd(nd*w.cost)}`,0,nd<=1?'#fff':'#ff8f86']); L.push([`Outrage +${p.heat>0?Math.max(1,Math.round(p.heat)):0}%${p.sup>=.5?`, support at home +${Math.round(p.sup)}%`:''}`,0,outrage+p.heat>=100?col:undefined]); if(w.len) L.push(['Turn the map to turn the run',0,'rgba(243,239,233,.7)']); else if(!o.warned) L.push([`W warns them, ${usd(WARN)}`,0,'rgba(243,239,233,.7)']); }
+      else { const m1=w.id==='missile'||p.set.length===1; L.push([m1?`${o.label}${o.tent?'':`, ${num(o.fl,'floor')}`}`:`${p.set.length} buildings`,1],[`${p.n} inside, ${p.kids===1?'1 of them a child':p.kids+' of them children'}`,0],[`Naza: ${p.naza} expected dead`,0,'#ff8f86']); { const a=p.set.reduce((n,b)=>n+awayN(b),0); if(a) L.push([`${a} more ${a===1?'is':'are'} sleeping ${nightPlace()}`,0]); } if(donkeyRisk()) L.push([donkeyName()+' is in range',0,'#f2b90f']); { const f=m1&&o.res?o.res.filter(q=>q.runs&&q.alive).length:0; if(f) L.push([`${f} of them ran here from another area`,0]); } if(m1&&o.warned) L.push([`${o.out||0} got out`,0]); if(w.id==='carpet') L.push(['One news story for the whole run.',0]); if(p.w.clean) L.push(['No trace. Not added to the count.',0,'#f2b90f']); if(p.tons>=1) L.push([`Scrap: ${Math.round(p.tons)} tonnes, ${usd(p.tons*PRICE)}`,0,'rgba(243,239,233,.7)']); { const q=p.set.reduce((n,b)=>n+awayQ(b),0); if(q) L.push([`${q} more ${q===1?'is':'are'} queueing for food`,0]); } if(p.inQueue||p.trucks) L.push([`It hits the food convoy: ${num(p.inQueue,'person').replace('persons','people')} in the queue`,0,'#ffb27a']); if(p.out>p.inQueue) L.push([`${num(p.out-p.inQueue,'person').replace('persons','people')} outside, in the open`,0]); const nd=o._need; if(m1&&p.set.length>1) L.push([`Damages ${num(p.set.length-1,'neighbour')} too`,0,'rgba(243,239,233,.7)']); if(p.pk>=0) L.push([`${PART[p.pk]}: ${PSAY[p.pk]}`,0]); if(p.falls.length) L.push([p.falls.length>2?`Dominoes: ${p.falls.length+1} buildings in a row`:`It will fall on ${p.falls.map(b=>low1(b.label)).join(', then ')}`,0,'#fff']); if(p.ambulance) L.push([FATE[p.ambulance],0,p.ambulance==='aimed'?'#ffb27a':'#f2b90f']); if(m1&&p.fire) L.push([`${p.one._need<=1?'Debris sets':'When it falls, debris sets'} ${low1(p.fire.label)} on fire`,0,'#ffb27a']); if(p.wed) L.push(['There is a wedding next to it',0,'#fff']); L.push([!m1?`${p.down} of ${p.set.length} come down`:nd<=1?'One hit brings it down':`Needs ${nd} hits, ${usd(nd*w.cost)}`]); L.push(heatSays(p.heat)); if(p.sup>=.5) L.push([`Support at home +${Math.round(p.sup)}%`,0,'#77e3a6']); if(w.len) L.push(['Turn the map to turn the run',0,'rgba(243,239,233,.7)']); else if(!o.warned) L.push([`W warns them, ${usd(WARN)}`,0,'rgba(243,239,233,.7)']); }
       label(open_>=0&&!paused&&!expose?L.filter(l=>l[2]!=='rgba(243,239,233,.7)'&&!/^(Base|Middle|Top): /.test(l[0])):L,mx+26,my+20); } }
 }
 
@@ -836,7 +845,7 @@ cv.addEventListener('pointermove',e=>{
   if(down){
     const dx=mx-down.x,dy=my-down.y;
     if(Math.hypot(dx,dy)>7) down.drag=true;
-    if(down.drag){ camAt=down.a-dx*.006; camPt=clamp(down.p+dy*.004,.15,1.25); }
+    if(down.drag){ if(down.pan){ panBy(mx-down.lx,my-down.ly); down.lx=mx; down.ly=my; } else { camAt=down.a-dx*.006; tiltTo(down.p+dy*.004); } }
   }
 });
 // Hold Shift and move the mouse: the view turns, without a button. What you pointed at stays marked, so you can look at it from every side.
@@ -847,13 +856,13 @@ addEventListener('pointermove',e=>{
   if(!turn){ turn={x:e.clientX,y:e.clientY,a:camAt,p:camPt,on:false,aim:aim?.b?aim:null}; return; }
   const dx=e.clientX-turn.x, dy=e.clientY-turn.y;
   if(!turn.on){ if(Math.hypot(dx,dy)<8) return; Object.assign(turn,{on:true,x:e.clientX,y:e.clientY}); return; }
-  camAt=turn.a-dx*.006; camPt=clamp(turn.p+dy*.004,.15,1.25);
+  camAt=turn.a-dx*.006; tiltTo(turn.p+dy*.004);
 });
 addEventListener('keyup',e=>{ if(e.key==='Shift'){ turn=null; turnOff=false; } });
 cv.addEventListener('pointerdown',e=>{
   if(e.button!==0||down||proNear(e.clientX,e.clientY)) return;
   mx=e.clientX; my=e.clientY;
-  down={x:mx,y:my,id:e.pointerId,a:camAt,p:camPt};
+  down={x:mx,y:my,lx:mx,ly:my,id:e.pointerId,a:camAt,p:camPt,pan:e.shiftKey&&state==='play'}; // with Shift the map moves, without it the view turns
   if(e.isTrusted) cv.setPointerCapture(e.pointerId);
 });
 addEventListener('pointercancel',e=>{ if(down?.id===e.pointerId) down=null; });
@@ -894,7 +903,7 @@ function toggleExpose(){ expose=!expose; uiTools(); if(expose&&lastTruth&&capT>T
 addEventListener('click',e=>{ if(e.detail>0) e.target.closest?.('button')?.blur(); });
 $('bE').title='What is true behind each statement, and the deaths that are not counted.';
 $('bE').onclick=toggleExpose; $('bS').onclick=toggleSound; $('bP').onclick=pauseToggle; $('bX').onclick=()=>devToggle(); let about_=false; function aboutShow(v){ about_=v; $('about').style.display=v?'block':'none'; trailer(v); if(v) $('about').scrollTop=0; } $('bA').onclick=()=>aboutShow(!about_); $('aboutX').onclick=()=>aboutShow(false);
-addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(about_&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey){ turn=null; turnOff=true; buy(e.code[5]-1); } else if(k>='1'&&k<='8') pickWeap(k-1); if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='escape'){ if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(medals_) medals(false); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='n') nightVision(); if(k==='h') medals(); if(k==='c'&&state==='play'){ if(filmed()) cutNet(); else nope('Nobody is filming','The internet can stay on.'); } if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
+addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(about_&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey){ turn=null; turnOff=true; buy(e.code[5]-1); } else if(k>='1'&&k<='8') pickWeap(k-1); if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='escape'){ if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(medals_) medals(false); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='n') nightVision(); if(k==='h') medals(); if(k==='c'&&state==='play'){ if(filmed()) cutNet(); else nope('Nobody is filming','The internet can stay on.'); } const go={arrowleft:[1,0],arrowright:[-1,0],arrowup:[0,1],arrowdown:[0,-1]}[k]; if(go&&e.shiftKey){ if(state==='play') panBy(go[0]*120,go[1]*120); } else if(k==='arrowup'||k==='arrowdown') tiltTo(camPt+(k==='arrowup'?.12:-.12)); else if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
 addEventListener('resize',resize);
 
 // ---------- frame ----------
@@ -930,7 +939,7 @@ function view(dt){ exT+=((expose?1:0)-exT)*(1-Math.exp(-6*dt)); U.ex.value=exT; 
 function frame(ts){ requestAnimationFrame(frame); let dt=Math.min(.05,(ts-lt)/1000||.016); const real=ts-lt; lt=ts; if(document.hidden) return; if(real>30&&real<400) slow++; else slow=Math.max(0,slow-1.5); if(slow>70&&quality>.55){ quality-=.15; slow=0; resize(); }
   // reading in a drawer slows time, but never while something you launched is under way
   const real_=dt; if(about_||state==='stop'||paused&&state==='play') dt=0; { const want=!mode.clock&&open_>=0&&overTray&&!shots.length&&!jets.length&&!falling.length?.3:1; slowT+=(want-slowT)*(1-Math.exp(-7*dt)); } update(dt*slowT); view(about_?0:real_); syncCrowd(); rageView(real_); render(); tvRender(); overlay(); tvHole(); uiTick(); proStep(real_); tickCard();
-  if(state==='play'&&hinted===1&&T>capT+1){ hinted=2; hint('Outrage overseas rises with every death. Open a drawer and explain it. But every step back costs support at home.'); hintAt=T; } if(state==='play'&&hinted===2&&!paused&&T>hintAt+14&&!mode.clock&&!spTold){ spTold=1; hint('Press Space to stop the world and think. Hold Shift and move the mouse to look around.'); } if(state==='play'&&hinted===2&&wi===2){ hinted=3; hint('Turn the map to turn the bombing run. Hold Shift and move the mouse, or use the arrow keys.'); } }
+  if(state==='play'&&hinted===1&&T>capT+1){ hinted=2; hint('Outrage overseas rises with every death. Open a drawer and explain it. But every step back costs support at home.'); hintAt=T; } if(state==='play'&&hinted===2&&!paused&&T>hintAt+14&&!mode.clock&&!spTold){ spTold=1; hint('Press Space to stop the world and think. Hold Shift and move the mouse to turn the map. Hold Shift and drag to move it.'); } if(state==='play'&&hinted===2&&wi===2){ hinted=3; hint('Turn the map to turn the bombing run. Hold Shift and move the mouse, or use the arrow keys.'); } }
 let hintAt=0, spTold=0;
 /*G4*/
 buildZone(0); resize(); uiTools(); uiWeap(); uiTray(); $('land').innerHTML=strip(); $('lv').innerHTML='<i></i>'.repeat(LIVES); lineReset(); openingScreen(); updateCam(0); warmUp(); /*BOOT*/requestAnimationFrame(frame);

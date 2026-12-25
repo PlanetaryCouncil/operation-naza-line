@@ -28,7 +28,7 @@ You start with 3 lives. The run ends when they are gone.
 2. The second click, on FIRE, launches.
 3. Any click elsewhere locks another target. Escape cancels.
 
-Hold **Shift** and move the mouse to turn the view. Dragging and the arrow keys do the same. After dark, **N** is night vision: everybody who is warm glows green, and each house shows how many people are inside right now.
+Hold **Shift** and move the mouse to turn the view. Dragging and the arrow keys do the same. Hold **Shift and drag** to move the map, or use Shift and the arrow keys. The wheel brings you closer. After dark, **N** is night vision: everybody who is warm glows green, and each house shows how many people are inside right now.
 
 **A missile hits one building**, the one you aim at, on the side and at the height you choose. **Bombs fall from above** and hit every building in their circle. They can also fall into the street between buildings.
 
@@ -59,6 +59,19 @@ You start with 6 missiles. Buying is instant, as many as fit and as you can pay 
 | Explosive robot | $600K | 2 | 7 s | 13.0 m | 7 | 5 |
 | Controlled demolition | $550K | 2 | 6 s | one building | all | 4 |
 | Thermobaric bomb | $1.1M | 3 | 6 s | 11.8 m | 6 | 5 |
+
+What is special about each one:
+
+- **Missile**: One building. You choose the side and the height.
+- **Bombs**: From above. Hits every building around it, also from the street between them.
+- **Carpet bombing**: A long strip across the area. Turn the map to turn it. The whole run is one news story: many deaths cost less outrage than one by one.
+- **White phosphorus**: A wide circle. It goes on burning after the strike. 4 times, 12% of the people who are left in each house within 21 m. The aim counts them.
+- **Bunker buster**: Goes off under the ground. A whole block falls.
+- **Explosive robot**: Drives up to a building and takes the neighbours with it.
+- **Controlled demolition**: One building of any size, straight down. Next door is safe.
+- **Thermobaric bomb**: No bodies, no outrage.
+
+`README.md` says what each one is good for.
 
 The makers keep 40% of the price of every bomb. It comes back as a donation or as lobbyists, not both.
 

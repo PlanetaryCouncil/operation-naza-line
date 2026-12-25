@@ -5,6 +5,7 @@ State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game 
 ## Latest checkpoint
 
 Newest, 25 December, seventh round. Details are in AGENTS.md and PROMPTS.md.
+- **The map moves** with Shift and drag. Outrage and support have a line each in the aim. `README.md` explains the eight weapons. The aim of white phosphorus was wrong: it left out the burning.
 - **The bulldozer story** has a new name and opens in area 2. The third donkey plane says that they are not coming back.
 - **A double-edged sword**: many excuses at once work better and fill the propaganda bar faster. **Achievements** have a drawer (H). Two **D9** push the yellow line. The plane from Iran flies level and leaves over the sea.
 - **Fog of war**: the next area is hidden, so the view from that side is free.
