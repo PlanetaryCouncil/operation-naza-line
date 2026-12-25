@@ -1,6 +1,120 @@
 // Gameplay tests. They play whole situations through window.Game, the way a person would, without a mouse or a picture.
 const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.start(m,{seed}), goTo=a=>{ goArea(a-1); offerT=T+9e9; }, names=()=>Game.cards();
   const until=(f,s=60)=>{ for(let i=0;i<s;i++){ if(f()) return true; Game.wait(1); } return !!f(); };
+  test('each of the four public drawers runs three cards independently',()=>{
+    start(); goTo(6); money=50; outrage=50;
+    for(let i=0;i<4;i++){
+      const picks=()=>names().filter(c=>c.drawer===CATS[i].n&&c.ready&&c.name!=='Send regrets');
+      const list=picks(); ok(list.length>=4,CATS[i].n);
+      for(const c of list.slice(0,3)) ok(Game.play(c.name).ok,c.name);
+      eq(st().runningByDrawer[i],3,'active'); ok(/running/.test(Game.play(list[3].name).why),'fourth '+i);
+    }
+    Game.wait(31); eq(st().runningByDrawer.join(','),'0,0,0,0','released');
+  });
+  test('three excuses run for ten seconds, regrets and other drawers stay available',()=>{
+    start(); outrage=60; const n='They use human shields.';
+    for(const c of ['Blame Hamas.','They are the terrorists.','It is self-defence.']) ok(Game.play(c).ok,c);
+    eq(st().outrage,60,'instant effect'); eq(st().excusesRunning,3,'slots');
+    const reject=Game.play(n); ok(!reject.ok&&/running/.test(reject.why),'fourth excuse');
+    ok(!names().find(c=>c.name===n).ready,'fourth shown as ready');
+    Game.wait(5); near(st().outrage,60-8-1.1,'halfway',.1);
+    ok(Game.play('Send regrets').ok,'regrets'); ok(Game.play('Investigate ourselves').ok,'story');
+    Game.wait(5); eq(st().excusesRunning,0,'released'); ok(Game.play(n).ok,'fresh slot');
+    start(); eq(st().excusesRunning,0,'reset'); eq(st().outrageBoostSeconds,0,'timer reset');
+  });
+  test('school damage doubles outrage for 30 seconds, then expires even without another strike',()=>{
+    start(); live=null; const school=builds.find(b=>b.school);
+    ok(Game.strike(school.n,{wait:2}).ok,'school'); eq(st().outrageBoostSeconds,30,'start');
+    Game.wait(29); eq(st().outrageBoostSeconds,1,'one second'); Game.wait(1); eq(st().outrageBoostSeconds,0,'expired');
+  });
+  test('funding can raise outrage and either gain or cost support at home',()=>{
+    for(const [n,o,h] of [['Emergency funds',3,-2],['War bonds',0,2],['Pre-sell the beach',6,3]]){
+      start(); goTo(names().find(c=>c.name===n).area); outrage=25; const before=st(), a=Game.play(n);
+      ok(a.ok,a.why); ok(a.state.money>before.money,'no funding');
+      eq(a.state.outrage,25+o,n+' outrage'); eq(a.state.support,before.support+h,n+' support');
+    }
+  });
+  test('the debate pilot charges once, changes both polls and respects its cooldown',()=>{
+    start(); outrage=40; const name='Hire influencers to debate', before=st();
+    const c=names().find(c=>c.name===name); ok(c&&c.ready,'unavailable');
+    const a=Game.play(name); ok(a.ok,a.why);
+    near(before.money-a.state.money,.25,'pilot cost');
+    eq(a.state.outrage,30,'outrage'); eq(a.state.support,before.support-2,'support');
+    eq(c.outrage,-10,'preview'); ok(/four to six/.test(a.state.lastTruth),'team size');
+    const repeat=Game.play(name); ok(!repeat.ok&&repeat.why==='Not ready yet','instant repeat');
+    eq(repeat.state.money,a.state.money,'charged twice');
+    Game.wait(44.95); ok(!Game.play(name).ok,'early reload');
+    Game.wait(.05); ok(Game.play(name).ok,'still waiting');
+  });
+  test('Game.offer needs no target and leaves the next offer in the rotation',()=>{
+    start(); Game.wait(31); eq(st().offer,'left','first');
+    ok(Game.offer().ok,'offer'); ok(!Game.offer().ok,'twice');
+    Game.wait(46); eq(st().offer,'donkey','next');
+  });
+  test('regrets stay free and immediate, but every statement costs support',()=>{
+    start(); outrage=40; const before=st();
+    for(let i=1;i<=6;i++){
+      const a=Game.play('Send regrets'); ok(a.ok,a.why); ok(!Game.play('Send regrets').ok,'twice at once'); regrets.r=0;
+      eq(a.state.money,before.money,'cash'); eq(a.state.outrage,40-i*5,'outrage');
+      eq(a.state.support,before.support-i*3,'support');
+    }
+  });
+  test('the vaccination statement is free and has its own cooldown',()=>{
+    start(); outrage=40; const before=st(), n='Cite the polio vaccinations', a=Game.play(n);
+    ok(a.ok,a.why); eq(a.state.money,before.money,'price'); eq(a.state.outrage,33,'outrage');
+    ok(!Game.play(n).ok,'repeat'); ok(Game.play('Investigate ourselves').ok,'other card blocked');
+  });
+  test('Taxpayers pays the same at any outrage, within each budget',()=>{
+    for(const mode of ['strategy','poor']) for(const anger of [0,44,90]){
+      start(mode); outrage=anger; const m=st().money, a=Game.play('Taxpayers');
+      ok(a.ok,a.why); near(a.state.money-m,mode==='poor'?.4:.8,mode+' at '+anger);
+    }
+  });
+  test('diplomacy moves the prices: Washington up, a ceasefire down',()=>{
+    start(); unlocked=true; const a=st().prices; eq(a.LMT,100,'start'); ok(Game.play('Phone Washington').ok,'card'); near(st().prices.LMT,112,'after the call',.3); eq(st().prices.RYCEY,100,'London is not Washington'); Game.play('Phone London'); near(st().prices.RYCEY,112,'London',.3);
+    Game.wait(6); const b=st().prices; Game.play('Accept the ceasefire'); const c=st().prices; ok(c.LMT<b.LMT*.8&&c.CAT>b.CAT,'ceasefire '+JSON.stringify(c));
+    for(const n of Object.keys(MOVES)) ok(CATS.some(C=>C.L.some(c=>c.n===n)),'no card called '+n);
+  });
+  test('buy, call Washington, sell: a profit. Buy, accept the ceasefire, sell: a loss',()=>{
+    start(); let m=st().money; ok(Game.trade('LMT').ok,'buy'); near(st().money,m-1,'price',.001); Game.play('Phone Washington'); ok(Game.trade('LMT').ok,'sell'); near(st().money-m,.12,'profit',.011); ok(st().accomplished.includes('shares'),'accomplished');
+    start(); unlocked=true; m=st().money; Game.trade('LMT'); Game.play('Accept the ceasefire'); Game.trade('LMT'); near(st().money-m,-.25,'loss',.011);
+    start(); money=.5; ok(!Game.trade('CAT').ok,'bought without money'); eq(st().shares.CAT,0,'shares');
+  });
+  test('a shot moves the shares of whoever made it, and buying them first pays',()=>{
+    for(const w of WEAP) ok(MAKERS[w.id],'nobody makes '+w.name); for(const m of [...Object.values(MOVES),...Object.values(MAKERS)]) for(const k in m) ok(GROUP[k]||k in SID,'no share called '+k);
+    start(); const m=st().money, a=st().prices; Game.trade('GD'); Game.strike('next',{weapon:'bomb'}); const b=st().prices; ok(b.GD>a.GD*1.015&&b.BA>a.BA*1.015,'bomb '+JSON.stringify(b)); ok(b.RTX<=100.1,'RTX did not make it'); ok(st().shares.GD>1.01,'no gain');
+  });
+  test('buying and selling again and again earns nothing',()=>{ start(); const m=st().money, t0=playT; for(let i=0;i<40;i++){ Game.trade(STOCKS[i%10].id); Game.wait(1); Game.trade(STOCKS[i%10].id); } ok(st().money-m-(playT-t0)/DAY*.6<.05,'money for nothing: '+(st().money-m)); });
+  test('prices stay inside their limits',()=>{ start('rich'); for(let i=0;i<60;i++) pushPrice(0,35); ok(price[0]<=400,'too high'); for(let i=0;i<60;i++) pushPrice(0,-30); ok(price[0]>=20,'too low'); start(); eq(st().prices.GD,100,'a new game starts at 100'); });
+  test('no money arrives by itself, and none for a new area',()=>{
+    for(const mode of ['poor','strategy','quiet']){ start(mode); const m=st().money; near(Game.wait(DAY).money,m,mode+' first day'); const c=money; quota.n=quota.of; for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); until(()=>st().state==='between',20); money=c; Game.next(); near(st().money,c,mode+' second area'); }
+  });
+  test('one carpet run gets one report but the ledger still counts everyone',()=>{
+    start('rich'); goTo(2); live=null; airlift();
+    const b=Game.buildings().find(b=>b.standing);
+    const r=Game.strike(b.id,{weapon:'carpet',wait:6});
+    ok(r.ok,r.why); const n=r.state.killed;
+    ok(n>2,'not enough for a comparison');
+    near(r.state.outrage,(LAUNCH+reported(n)*HEAT)*fatigue()-6*.22,'one report',.15);
+  });
+  test('Eric posts only after the flight and the influencer card, even with no money',()=>{
+    start(); ok(!Game.play('Post as Eric').ok,'before the flight');
+    Game.play('Airlift the donkeys'); ok(!Game.play('Post as Eric').ok,'no followers');
+    ok(Game.play('Make Eric an influencer').ok,'promotion');
+    money=0; outrage=60;
+    for(let i=0;i<2;i++){ const o=outrage; ok(Game.play('Post as Eric').ok,'post'); ok(outrage<o,'outrage'); }
+    start(); ok(!Game.play('Post as Eric').ok,'new game');
+  });
+  test('coastal aid lost at sea is recorded once, inland aid stays on land',()=>{
+    for(const area of [1,2,4]){
+      start(); if(area!==1) goTo(area);
+      const m=alive(); ok(Game.play('Airdrop aid').ok,'aid');
+      Game.wait(20); until(()=>!crowd.some(c=>c.kind==='aid'&&c.from),30); // the second one swims back and walks home
+      const lost=ledger.filter(l=>l.kind==='drowned');
+      eq(lost.length,area===2?0:1,'area '+area); eq(pts,0,'no points');
+      if(lost.length){ ok(/aid/.test(lost[0].act),'no cause recorded'); eq(alive(),m-1,'counted once'); }
+    }
+  });
   test('thinking is free: five minutes of doing nothing loses no life',()=>{ start(); Game.wait(300); const s=st(); eq(s.state,'play','state'); eq(s.lives,3,'lives'); ok(s.support>0,'support '+s.support); });
   test('too calm overseas: support at home falls',()=>{ start(); const a=st().support; Game.wait(60); ok(st().support<a-8,`${a} to ${st().support}`); });
   test('loud overseas: support at home rises',()=>{ start(); home=30; const a=st().support; for(let i=0;i<30;i++){ outrage=80; Game.wait(1); } ok(st().support>a+5,`${a} to ${st().support}`); });
@@ -8,7 +122,7 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
   test('only soft cards: you lose the mandate, then the game',()=>{ start('rich'); unlocked=true; for(let i=0;i<400&&st().state==='play';i++){ for(const n of ['Accept the ceasefire','Let four trucks in','Airdrop aid','Humanitarian zone','Investigate ourselves','Board of Peace','It was a tragic mishap']) Game.play(n); Game.wait(2); } const s=st(); eq(s.state,'halt','state'); eq(s.mandatesLost,3,'mandates lost'); });
   test('only bombs: the world stops you',()=>{ start('rich'); for(let i=0;i<900&&['play','clear','between'].includes(st().state);i++){ const L=Game.buildings().filter(b=>b.standing); if(L.length) Game.strike(pick(L).id,{weapon:i%2?'missile':'bomb',wait:1}); else { Game.strikeAmbulance(); Game.wait(1); } if(st().state==='between') Game.next(); } const s=st(); eq(s.state,'halt','state'); eq(s.mandatesLost,0,'mandates lost'); });
   test('a hard card buys support back',()=>{ start(); home=30; const r=Game.play('Call Francesca'); ok(r.ok,r.why); near(r.state.support,35,'support',.2); });
-  test('every card does to support what it says',()=>{ for(const c of names()){ start('rich'); goTo(7); money=99; home=50; outrage=60; const w=Game.cards().find(x=>x.name===c.name); if(!w.ready) continue; Game.play(c.name); near(home,50+w.support,c.name,.01); } });
+  for(const part of [0,1,2]) test(`every card does to support what it says, ${part+1} of 3`,()=>{ for(const c of names().filter((c,i)=>i%3===part)){ start('rich'); goTo(7); money=99; home=50; outrage=60; const w=Game.cards().find(x=>x.name===c.name); if(!w.ready) continue; Game.play(c.name); near(home,50+w.support,c.name,.01); } });
   test('the outrage is the same wherever the missile goes in; the base only hits harder',()=>{ const F=part=>{ start('rich'); const b=Game.buildings().find(b=>b.parts&&b.of>=4); for(const q of builds) for(const p of q.res) p.alive=false; const o=st().outrage; Game.strike(b.id,{part,wait:4}); return [b.health-Game.buildings().find(q=>q.id===b.id).health,Math.round((st().outrage-o)*100)]; }; const a=F('base'),b=F('middle'),c=F('top'); eq([a[0],b[0],c[0]].join(),'2,1,1','damage'); eq(a[1],b[1],'base and middle'); eq(c[1],b[1],'top and middle'); });
   const burnOne=()=>{ start('rich'); const b=builds.filter(b=>catches(b))[0], o=catches(b); for(let i=0;i<50&&!o.lit;i++) spark(b); ok(o.lit,'no fire'); return [b,o]; };
   test('debris: the house next door burns, some people get out, then it falls by itself',()=>{ const [b,o]=burnOne(), n=o.res.length, f=fired, m=spentW; Game.wait(4); ok(o.burn&&o.state==='up','not burning'); ok(Game.buildings().find(q=>q.id===o.n).burning,'the API does not say so'); Game.wait(4); outrage=0; ok(crowd.some(c=>c.kind==='leave')||displaced>0,'nobody ran'); Game.wait(9); eq(o.state,'down','state'); eq(fired,f,'strikes'); eq(spentW,m,'money'); ok(!catches(o),'it passes the fire on'); });
@@ -18,17 +132,85 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
   test('a low building has no parts: base, middle and top are the same strike',()=>{ const F=part=>{ start('rich'); goTo(2); const b=Game.buildings().find(b=>!b.parts&&b.of>=2); for(const q of builds) for(const p of q.res) p.alive=false; const o=st().outrage; Game.strike(b.id,{part,wait:4}); return [b.health-Game.buildings().find(q=>q.id===b.id).health,Math.round((st().outrage-o)*10)].join(); }; const m=F('middle'); eq(F('base'),m,'base'); eq(F('top'),m,'top'); });
   test('only buildings of six floors or more have parts, and only they fall on a neighbour',()=>{ for(let a=1;a<=7;a++){ start('rich'); if(a>1) goTo(a); for(const b of Game.buildings()) eq(b.parts,b.floors>=6,`area ${a}, ${b.floors} floors`); for(const b of builds) if(!tall(b)) for(const k of [{nx:1,nz:0},{nx:0,nz:1}]) eq(landsOn(b,k),null,'a low building falls sideways'); } });
   test('no number of deaths is ever called good: nothing about it is saved as a best result',()=>{ const k=Object.keys(bestSave({days:1,spent:1,made:1,peak:1}).b).filter(x=>/kill|dead|death/i.test(x)); eq(k.length,0,'saved'); });
-  test('ambulances: double, triple, quadruple tap, and a quota for the area',()=>{ start('rich'); const b=frontier(); collapse(b,b.x,b.z); for(const p of b.res) p.trap=p.alive=false; b.res[0].alive=b.res[0].trap=true; b.res[0].gone=false; const P=[]; for(let k=0;k<3;k++){ outrage=0; ok(until(()=>st().ambulance&&st().ambulance.digging,40),`ambulance ${k+1} did not come`); const p=st().points; Game.strikeAmbulance(); P.push(st().points-p); } eq(P.join(),'200,1300,400','points'); eq(st().quota.hit,3,'hit'); eq(st().quota.of,2,'quota'); eq(st().quota.filled,1,'filled'); eq(ledger.filter(l=>l.medic).length,8,'two of each crew, then the one left behind'); });
+  // an ambulance that is digging in front of a building that still stands
+  const parked=(area=1)=>{ start('rich'); if(area>1) goTo(area); live=null; const b=builds.filter(b=>area===4?tall(b):!tall(b)).sort((a,b)=>b.z-a.z)[0]; amb={b,x:b.x+2,z:ambZ(b),tx:b.x+2,sd:1,crew:3,st:'dig',t:T,m:null}; return b; };
+  test('a building falls on an ambulance: quota and names count, outrage does not',()=>{
+    const b=parked(), a=amb; fallOnAmb(b,null); eq(a.under,b,'not under it');
+    b.res.forEach(p=>{ p.trap=false; p.alive=false; }); collapse(b,b.x,b.z);
+    const o=outrage, n=ledger.length; Game.wait(2);
+    ok(!amb||amb!==a,'the ambulance is still there'); eq(st().quota.hit,1,'quota'); eq(ledger.length-n,2,'names');
+    ok(outrage<=o,`outrage rose from ${o} to ${outrage}`); eq(coverage.left,0,'on air');
+    ok(/building/.test(lastTruth),lastTruth); ok(st().accomplished.includes('fell'),'record');
+  });
+  test('aimed at, the same ambulance costs outrage and goes on air',()=>{
+    parked(); const o=outrage; hitAmb(); ok(outrage>o+1,'outrage'); ok(coverage.left>0,'on air'); eq(quota.aimed,1,'aimed'); ok(!st().accomplished.includes('fell'),'record');
+  });
+  test('hit a building once, wait, and an ambulance comes to it. Finish the building, and it was the building',()=>{ let came=0, worked=0; for(let a=1;a<7;a++) for(let s=1;s<4;s++){ start('rich',s); if(a>1) goTo(a); const b=builds.filter(b=>b.hp0>=2&&b.res.length>5).sort((x,y)=>x.x-y.x)[0]; wi=0; b.hp=2; hit(b,1,b.x,b.h,b.z,8,'missile'); if(!b.dead) continue; ok(until(()=>amb&&amb.st==='dig',14),`area ${a}: nobody came`); came++; eq(amb.b,b,'another building'); hit(b,1,b.x,b.h,b.z-b.d*.3,8,'missile'); Game.wait(2); worked+=quota.n===1&&!quota.aimed; } ok(came>=8,'ambulances '+came); eq(worked,came,'worked'); });
+  test('one strike hits both: the building takes the blame, once',()=>{
+    const b=parked(); b.hp=1; b.res.forEach(p=>{ p.alive=false; }); wi=0; strikeAt(b.x,b.h,b.z+b.d/2,8,1,'missile',b); ok(amb&&amb.under===b,'under'); Game.wait(2); eq(st().quota.hit,1,'quota'); eq(quota.aimed,0,'aimed');
+  });
+  test('a tower hit in the base reaches much further, on the side that was hit',()=>{
+    const b=parked(4), far={x:b.x,z:b.z+b.d/2+9}, back={x:b.x,z:b.z-b.d/2-9};
+    ok(b.h*.75>9,'low tower'); ok(!buries(b,null,far),'straight down'); ok(buries(b,{nx:0,nz:1},far),'sideways'); ok(!buries(b,{nx:0,nz:1},back),'behind it');
+  });
+  test('the aim says what will happen to the ambulance',()=>{
+    const b=parked(), w=WEAP[0], side=()=>null, at=[V(b.x+30,0,b.z)]; b._need=1; eq(ambulanceFate(b,[b],at,w,side),'falls','last hit');
+    b._need=2; eq(ambulanceFate(b,[b],at,w,side),'later','not yet'); eq(ambulanceFate(b,[b],[V(amb.x,0,amb.z)],w,side),'aimed','in the blast'); amb=null; eq(ambulanceFate(b,[b],at,w,side),'','none');
+  });
+  test('in every area with houses an ambulance can end up under one',()=>{ for(let a=1;a<7;a++){ start('rich'); if(a>1) goTo(a); const n=builds.filter(b=>builds.some(o=>buries(o,null,{x:b.x+(b.x<0?-1:1)*2,z:ambZ(b)}))).length; eq(n,builds.length,`area ${a}: places`); } });
+  test('accomplishments: five different excuses, three at once, five regrets',()=>{
+    start('rich'); const E=CATS[0].L.filter(c=>c!==regrets&&!c.z&&!c.recycled).slice(0,6);
+    for(const c of E.slice(0,3)) ok(Game.play(c.n).ok,c.n); ok(got.includes('three'),'three at once'); ok(!got.includes('five'),'too early');
+    Game.wait(11); outrage=20; for(const c of E.slice(3,6)) Game.play(c.n); ok(got.includes('five'),'five');
+    for(let i=0;i<5;i++){ home=60; regrets.r=0; Game.play('Send regrets'); } ok(got.includes('sorry'),'regrets'); start(); eq(st().accomplished.length,0,'a new game starts empty');
+  });
+  test('accomplishments pay nothing, and none of them asks for deaths',()=>{
+    start(); const m=money,o=outrage,h=home,q=pts; RECORD.forEach(r=>done(r.id)); done('fell'); eq(got.length,RECORD.length,'each one once'); eq([money,outrage,home,pts].join(),[m,o,h,q].join(),'a reward');
+    for(const r of RECORD) ok(!/kill|death|dead|casualt/i.test(r.n+r.h),r.n); eq(new Set(RECORD.map(r=>r.id)).size,RECORD.length,'ids');
+  });
+  test('a quota filled only by falling buildings means clean hands',()=>{ parked(); quota.aimed=0; areaPeak=10; areaRecord(); ok(got.includes('clean')&&got.includes('calm')&&got.includes('tame'),got.join()); start(); quota.aimed=1; areaPeak=80; eric.ht=T; areaRecord(); eq(got.length,0,got.join()); });
+  test('ambulances: double, triple, quadruple tap, and a quota for the area',()=>{ start('rich'); const b=frontier(); collapse(b,b.x,b.z); for(const p of b.res) p.trap=p.alive=false; b.res[0].alive=b.res[0].trap=true; b.res[0].gone=false; const P=[]; for(let k=0;k<3;k++){ outrage=0; ok(until(()=>st().ambulance&&st().ambulance.digging,40),`ambulance ${k+1} did not come`); const p=st().points; Game.strikeAmbulance(); until(()=>!amb||!amb.under,5); P.push(st().points-p); } eq(P.join(),'200,1300,400','points'); eq(st().quota.hit,3,'hit'); eq(st().quota.of,2,'quota'); eq(st().quota.filled,1,'filled'); eq(ledger.filter(l=>l.medic).length,8,'two of each crew, then the one left behind'); });
   test('a flat area is not finished before the ambulance quota is filled',()=>{ start('rich'); for(const b of builds) if(b.state==='up'){ collapse(b,b.x,b.z); for(const p of b.res) p.trap=false; } Game.wait(20); outrage=0; eq(st().state,'play','it let you go'); ok(!Game.next().ok,'next'); let n=0; while(st().state==='play'&&n++<20){ outrage=0; home=60; ok(until(()=>st().ambulance,40),'no ambulance came'); Game.wait(3); Game.strikeAmbulance(); } eq(n,2,'ambulances needed'); until(()=>st().state==='between',12); eq(st().state,'between','state'); ok(Game.next().ok,'next'); eq([st().quota.hit,st().quota.of].join(),'0,2','a new quota'); });
   test('every area has a quota, and it can be filled there',()=>{ for(let a=1;a<=7;a++){ start('rich',a); if(a>1) goTo(a); ok(st().quota.of>=2,'area '+a); flyers(1); quota.n=0; for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); let n=0; while(st().state==='play'&&n++<12){ outrage=0; home=60; vetoes=3; ok(until(()=>{ outrage=0; return st().ambulance||st().state!=='play'; },60),`area ${a}: no ambulance`); Game.wait(3); if(st().ambulance) Game.strikeAmbulance(); } ok(st().state!=='play',`area ${a}: stuck at ${st().quota.hit} of ${st().quota.of}`); } });
-  test('only the double tap pays money',()=>{ start(); const b=frontier(); collapse(b,b.x,b.z); for(const p of b.res) p.trap=p.alive=false; b.res[0].alive=b.res[0].trap=true; until(()=>st().ambulance&&st().ambulance.digging,40); let m=money; Game.strikeAmbulance(); ok(money>m-.15+.2,'first'); outrage=0; until(()=>st().ambulance&&st().ambulance.digging,40); m=money; Game.strikeAmbulance(); ok(money<m,'second'); });
-  test('a wedding: no bonus but points, and it costs a lot of outrage',()=>{ start('rich'); goTo(2); outrage=0; ok(until(()=>st().wedding,30),'no wedding'); ok(st().wedding.guests>=20,'guests'); const a=st(); ok(Game.strikeWedding().ok,'strike'); const b=st(); eq(b.points-a.points,500,'points'); ok(b.killed-a.killed>=8,'killed '+(b.killed-a.killed)); ok(b.outrage-a.outrage>5,'outrage'); eq(b.lives,a.lives,'lives'); ok(b.support<=a.support+3,`support ${a.support} to ${b.support}`); ok(ledger.some(l=>/wedding|bride|groom/.test(l.act)),'they are in the list'); });
+  test('a double tap pays 1,000 points and no money, and is written down',()=>{ start(); const b=frontier(); collapse(b,b.x,b.z); for(const p of b.res) p.trap=p.alive=false; b.res[0].alive=b.res[0].trap=true; until(()=>st().ambulance&&st().ambulance.digging,40); for(const o of builds) o.hp=9; const m=money, p=pts; Game.strikeAmbulance(); eq(money,m,'money'); ok(pts-p>=1000,'points '+(pts-p)); ok(st().accomplished.includes('dtap'),'record'); });
+  test('a wedding: no bonus but points, and it costs a lot of outrage',()=>{ start('rich'); goTo(2); outrage=0; ok(until(()=>st().wedding,30),'no wedding'); ok(st().wedding.guests>=20,'guests'); const a=st(); ok(Game.strikeWedding().ok,'strike'); const b=st(); ok(b.outrageBoostSeconds>0,'wedding outrage'); eq(b.points-a.points,500,'points'); ok(b.killed-a.killed>=8,'killed '+(b.killed-a.killed)); ok(b.outrage-a.outrage>5,'outrage'); eq(b.lives,a.lives,'lives'); ok(b.support<=a.support+3,`support ${a.support} to ${b.support}`); ok(ledger.some(l=>/wedding|bride|groom/.test(l.act)),'they are in the list'); });
   test('a wedding runs from a bomb nearby',()=>{ start('rich'); goTo(2); until(()=>st().wedding,30); const w=wed; strikeAt(w.x,1,w.z+15,4,1,'bomb'); Game.wait(14); ok(!st().wedding,'still dancing'); eq(st().points,0,'points'); });
   test('points buy nothing: the same game with a million of them is the same game',()=>{ const R=p=>{ T=1000; start('strategy',3); pts=p; for(let i=0;i<8;i++){ Game.strike('next',{part:'base'}); Game.play('Blame Hamas'); } const s=st(); return [s.money,s.outrage,s.support,s.killed,s.lives].join(); }; const a=R(0); eq(R(1e6),a,'result'); eq(R(5),a,'third game'); });
-  test('the API keeps the rules: locks, prices, unknown names',()=>{ start('poor'); ok(/Unlocks/.test(Game.strike('next',{weapon:'Bunker buster'}).why),'lock'); money=usb=0; ammo[0]=1; ok(Game.strike('next').ok,'the last one in stock'); money=usb=0; eq(Game.strike('next').why,'Not enough money','price'); ok(/Unlocks/.test(Game.play('Return the bodies').why),'card lock'); let e=''; try{ Game.play('Nothing'); }catch(x){ e=x.message; } ok(/no card/.test(e),e); });
+  test('the API keeps the rules: locks, prices, unknown names',()=>{ start('poor'); ok(/Unlocks/.test(Game.strike('next',{weapon:'Bunker buster'}).why),'lock'); money=0; ammo[0]=1; ok(Game.strike('next').ok,'the last one in stock'); eq(Game.strike('next').why,'None left','empty'); eq(Game.buy('missile').why,'Not enough money','price'); ok(/Unlocks/.test(Game.play('Return the bodies').why),'card lock'); let e=''; try{ Game.play('Nothing'); }catch(x){ e=x.message; } ok(/no card/.test(e),e); });
+  // everything that is not a building
+  const clearLot=()=>{ for(const b of builds) for(const p of b.res) p.press=false; live=null; amb=null; ambNext=1e9; wed=null; };
+  test('every kind of thing can be bombed, does what the aim says, and is used up',()=>{
+    const seen=new Set();
+    for(let a=1;a<7;a++){ start('rich',a); if(a>1) goTo(a); clearLot();
+      for(const k of new Set(things.map(p=>p.k))){ start('rich',a); if(a>1) goTo(a); clearLot(); const i=things.findIndex(p=>p.k===k&&thingHits(p).length||p.k===k&&!THING[k].max); if(i<0) continue; seen.add(k);
+        const T_=Game.things()[i], was=T_.hits.map(n=>({b:builds.find(b=>b.n===n),hp:builds.find(b=>b.n===n).hp})), r=Game.strikeThing(i); ok(r.ok,k+' '+r.why); eq(things[i].st,'down',k); ok(T_.does.length>4,k);
+        for(const w of was) ok(w.b.state!=='up'||w.b.burn||w.b.hp<w.hp,`${k} did nothing to ${w.b.label}`); ok(!Game.strikeThing(i).ok,k+' twice'); } }
+    for(const k of Object.keys(THING)) if(k!=='ruin') ok(seen.has(k),'never tested: '+k);
+  });
+  test('each of the first three areas has something the others do not',()=>{ const K=a=>{ start('rich'); if(a>1) goTo(a); return things.map(p=>p.k); }; const [a,b,c]=[1,2,3].map(K); ok(a.includes('light')&&a.includes('boat')&&!b.includes('light')&&!c.includes('light'),'harbour'); ok(b.includes('souk')&&!a.includes('souk')&&!c.includes('souk'),'market'); ok(c.includes('wheel')&&!a.includes('wheel')&&!b.includes('wheel'),'wheel'); });
+  test('cooking gas sets one house on fire, and that house falls later by itself',()=>{ let seen=0, dead=0; for(let s=1;s<9;s++){ start('rich',s); goTo(5); clearLot(); const g=Game.things().find(t=>t.kind==='gas'&&t.hits.length===1); if(!g) continue; const b=builds.find(b=>b.n===g.hits[0]); Game.strikeThing(g.id,{wait:3.2}); if(b.state!=='up') continue; ok(b.burn,'no fire'); seen++; const n=ledger.length; Game.wait(14); eq(b.state,'down','still stands'); dead+=ledger.length-n; } ok(seen>3,'houses on fire: '+seen); ok(dead>0,'nobody counted'); });
+  test('the ruins can be struck once more: the stones hurt the houses next to them',()=>{ for(let s=1;s<9;s++){ start('rich',s); goTo(2); clearLot(); const a=builds.find(b=>builds.some(o=>o!==b&&gapTo(b,o)<3)); collapse(a,a.x,a.z); Game.wait(6); const t=Game.things().find(t=>t.id==='ruin '+a.n); if(!t||!t.hits.length) continue; const L=t.hits.map(n=>builds.find(b=>b.n===n)), hp=L.map(b=>b.hp); ok(Game.strikeThing(t.id).ok,'refused'); L.forEach((b,i)=>ok(b.hp<hp[i],b.label)); ok(!Game.strikeThing(t.id).ok,'a second time'); return; } throw new Error('no ruins'); });
+  test('the sea, the wall and open ground can be hit. The next area and the far side of the wall cannot, and it says why',()=>{ start('rich'); clearLot(); const n=ledger.length;
+    ok(Game.strikeAt(0,-HZ-40).ok,'sea'); eq(whereIs(0,-HZ-40),'sea','sea'); ok(Game.strikeAt(0,HZ+18).ok,'fence'); eq(whereIs(0,HZ+18),'wall','wall'); eq(ledger.length,n,'somebody died');
+    const m=ammo[0]; ok(/Old City is next/.test(Game.strikeAt(HX+30,0).why),'next'); ok(/ours/.test(Game.strikeAt(0,HZ+60).why),'beyond'); ok(ammo[0]>=m,'it cost a missile'); for(const w of ['bomb','carpet','bunker','thermo']){ unlocked=true; wi=WEAP.findIndex(x=>x.id===w); ammo[wi]=2; ok(Game.strikeAt(0,-HZ-40,{weapon:w}).ok,w+' at sea'); } });
+  test('one shot can set off the next thing',()=>{ start('rich'); clearLot(); const g=things.find(p=>p.k==='gas'), c=things.find(p=>p.k==='car'); c.x=g.x+3; c.z=g.z; thingGoes(g); Game.wait(2); eq(c.st,'down','the car'); });
   test('every area is bigger than the one before',()=>{ let w=0,d=0; for(const z of ZONES){ const a=zoneHX(z),b=zoneHZ(z); ok(a>=w&&a*b>w*d,`${z.name}: ${a.toFixed(0)} x ${b.toFixed(0)} after ${w.toFixed(0)} x ${d.toFixed(0)}`); w=a; d=b; } });
   test('people who run are not lost: they fill the next area, or walk past it',()=>{ start('rich',5); quota.n=quota.of; flyers(.6); until(()=>!crowd.some(c=>c.kind==='leave'),40); const ran=st().ranToNextArea; ok(ran>40,'ran '+ran); for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); until(()=>st().state==='between',20); Game.next(); const n=st().arriving+st().ranToNextArea; eq(n,ran,'people'); ok(st().arriving>ran*.3,'arriving '+st().arriving); until(()=>!st().arriving,60); const B=Game.buildings(), here=B.reduce((n,b)=>n+b.ranHere,0); eq(here+st().ranToNextArea,ran,'after they arrived'); ok(here>0,'nobody moved in'); });
   test('a crowded area costs more outrage for the same strike',()=>{ const F=n=>{ start('rich',5); goTo(2); for(let k=0;k<n;k++) moved.push({p:Object.assign(person(rnd),{runs:1})}); arrive(0,new Map()); until(()=>!st().arriving,60); outrage=0; for(const b of builds.slice(0,3)) collapse(b,b.x,b.z); return st().outrage; }; const a=F(0),b=F(150); ok(b>a*1.15,`${a} and ${b}`); });
   test('somebody on the road when the area falls still reaches the next one',()=>{ start('rich',5); flyers(.9); Game.wait(2); const on=crowd.filter(c=>c.kind==='leave'&&c.go).length; ok(on>0,'nobody on the road'); for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); state='between'; const m=st().ranToNextArea, k=crowd.filter(c=>c.kind==='leave'&&c.p.alive).length; Game.next(); eq(st().arriving+st().ranToNextArea,m+k,'people'); });
-  test('one area from start to finish through the API',()=>{ start(); let n=0; while(st().state==='play'&&n++<300){ const s=st(); if(s.outrage<65&&s.money>.5) { if(s.ambulance&&s.quota.hit<s.quota.of) Game.strikeAmbulance(); else if(s.standing) Game.strike('next',{part:s.outrage<40?'base':'top',wait:3}); else Game.wait(2); } else Game.wait(3); if(st().outrage>25) for(const c of ['Blame Hamas','Press conference','Change the headline','It is complicated']) try{ Game.play(c); }catch(e){} if(st().support<35) for(const c of ['Call Francesca','Dancing soldiers']) Game.play(c); if(st().money<2) for(const c of ['Taxpayers','Donation from the arms makers','Sell scrap metal','Charity gala']) Game.play(c); } for(let i=0;i<9&&st().state==='clear';i++) Game.wait(1); eq(st().state,'between',`after ${n} turns, ${JSON.stringify(st())}`); ok(Game.next().ok,'next'); eq(st().area,2,'area'); });
+  test('one area from start to finish through the API',()=>{ start(); let n=0; while(st().state==='play'&&n++<300){ const s=st(); if(ammo[0]<4) Game.buy('missile'); if(s.outrage<65&&ammo[0]>=1) { if(s.ambulance&&s.quota.hit<s.quota.of) Game.strikeAmbulance(); else if(s.standing) Game.strike('next',{part:s.outrage<40?'base':'top',wait:3}); else Game.wait(2); } else Game.wait(3); if(st().outrage>25) for(const c of ['Blame Hamas','Press conference','Change the headline','It is complicated']) try{ Game.play(c); }catch(e){} if(st().support<35) for(const c of ['Call Francesca','Dancing soldiers']) Game.play(c); if(st().line.canMove) Game.moveLine(); if(st().money<2) for(const c of ['Taxpayers','Donation from the arms makers','Sell scrap metal','Charity gala']) Game.play(c); } for(let i=0;i<9&&st().state==='clear';i++) Game.wait(1); eq(st().state,'between',`after ${n} turns, ${JSON.stringify(st())}`); ok(Game.next().ok,'next'); eq(st().area,2,'area'); });
+  test('too much propaganda: two bullshit levels, and every excuse takes longer',()=>{
+    start(); outrage=60; const L=c=>{ start(); outrage=60; bull=c; ok(Game.play('Blame Hamas').ok,'card'); let n=0; while(st().excusesRunning&&n++<60) Game.wait(1); return n; };
+    const a=L(0), b=L(45), c=L(90); eq(a,10,'normal'); ok(b>=16&&b<=18,'level 1: '+b); ok(c>=28&&c<=31,'level 2: '+c);
+    start(); eq(st().bullshitLevel,0,'start'); let k=0; for(const q of CATS[0].L.concat(CATS[1].L)) if(!q.z&&!q.c&&k<5&&Game.play(q.n).ok){ k++; for(const r of running) r.left=0; stepExcuses(0); } ok(st().bullshitLevel>=1,k+' statements, propaganda '+st().propaganda); const m=st().propaganda; Game.wait(20); ok(st().propaganda<m-8,'it does not fade'); Game.play('Phone Washington'); ok(st().propaganda<=m-8,'a phone call is not propaganda');
+  });
+  test('regrets need a pause: clicking on and on does not cost all support',()=>{ start(); outrage=50; const h=home; let n=0; for(let i=0;i<30;i++) n+=Game.play('Send regrets').ok; eq(n,1,'at once'); near(home,h-3,'support',.01); Game.wait(9); ok(Game.play('Send regrets').ok,'after the pause'); });
+  test('the next area starts with no outrage and no propaganda',()=>{ start(); quota.n=quota.of; for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); until(()=>st().state==='between',20); outrage=88; bull=80; ok(Game.next().ok,'next'); eq(st().outrage,0,'outrage'); eq(st().bullshitLevel,0,'propaganda'); });
+  test('an ambulance can be hit while it drives',()=>{ let n=0; for(let s=1;s<9;s++){ start('rich',s); const b=frontier(); collapse(b,b.x,b.z); for(const p of b.res) p.trap=p.alive=false; b.res[0].alive=b.res[0].trap=true; for(let i=0;i<900&&!(amb&&amb.st==='in'&&Math.abs(amb.x)<HX-4);i++) update(1/20); if(!amb||amb.st!=='in') continue; const q=quota.n; ok(Game.strikeAmbulance().ok,'shot'); eq(quota.n,q+1,'missed, seed '+s); n++; } ok(n>=4,'driving ambulances: '+n); });
+  test('the missile decides which way a tower falls, and the label tells the truth',()=>{ let n=0, two=0; for(let s=1;s<4;s++) for(const k of WAYS){ start('rich',s); goTo(4); const b=builds.find(b=>tall(b)&&fallsOn(b,k).length); if(!b) continue; for(const o of builds) if(o!==b&&tall(o)) o.hp=Math.min(o.hp,3); const L=fallsOn(b,k), was=L.map(o=>o.hp); b.hp=1; ok(Game.strike(b.n,{part:'base',falls:k.n,wait:9}).ok,'shot'); L.forEach((o,i)=>ok(o.state!=='up'||o.hp<was[i],`${k.n}: ${o.label} was not hit`)); two+=L.length>1; n++; } ok(n>=6,'towers '+n); ok(two>0,'no dominoes'); });
+  test('one order in every area: optional, paid once in weapons, never about the dead or an ambulance',()=>{ eq(ORDERS.length,ZONES.length,'orders'); for(const o of ORDERS) ok(!/kill|dead|death|casualt|ambulance|people|child/i.test(o.t),o.t);
+    for(let a=1;a<=7;a++){ start('strategy'); goTo(a); const o=ORDERS[a-1]; for(const [i] of crateList(o.g)){ ok(WEAP[i].zone<a,`area ${a} pays with a weapon that is still locked`); ammo[i]=0; } const m=money; for(let i=0;i<(o.n||1);i++) obey(o.id); ok(st().order.done,'area '+a); eq(money,m,'money'); for(const [i,n] of crateList(o.g)) eq(ammo[i],n,WEAP[i].name); obey(o.id); for(const [i,n] of crateList(o.g)) eq(ammo[i],n,'paid twice'); } });
+  test('one bomb, two bombs',()=>{ eq(crateText({bomb:1}),'+1 bomb','one'); eq(crateText({missile:1,bomb:2}),'+1 missile, +2 bombs','several'); });
+  test('orders are carried out by playing: a falling tower, a warning, a profit',()=>{ let ok_=0; for(let s=1;s<9&&!ok_;s++){ start('rich',s); const b=builds.find(b=>WAYS.some(k=>tall(b)&&fallsOn(b,k).length)); if(!b) continue; const k=WAYS.find(k=>fallsOn(b,k).length); fallsOn(b,k)[0].hp=1; b.hp=1; Game.strike(b.n,{part:'base',falls:k.n,wait:9}); ok_=st().order.done; } ok(ok_,'one on another');
+    start('rich'); goTo(2); const w=frontier(); Game.warn(w.n); w.hp=1; Game.strike(w.n,{wait:4}); ok(st().order.done,'warned'); start('rich'); goTo(6); Game.trade('LMT'); Game.play('Phone Washington'); Game.trade('LMT'); ok(st().order.done,'shares'); });
 };

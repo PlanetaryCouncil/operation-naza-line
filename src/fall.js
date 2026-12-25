@@ -109,7 +109,10 @@ function warmUp(){ const b=builds.find(b=>!b.tent); if(!b||!wake(b)) return; gpu
 // ---------- the storeys: momentum, one floor onto the next ----------
 function startFall(b,x,z,y,kind){ // which storey gives way first, and which way it leans
   const F=b.fl, low=kind==='weak'||kind==='bunker'||kind==='fire'||kind==='demo', f0=low?0:y>0?clamp((y/FHT)|0,0,Math.max(0,F-2)):(rnd()*F*.4)|0, dx=x-b.x,dz=z-b.z,L=Math.hypot(dx/b.w,dz/b.d), a=L>.12?Math.atan2(dz,dx):rnd()*6.283;
-  b.S={F,f0,y:Array.from({length:F},(_,k)=>k*FHT),v:Array(F).fill(0),s:Array(F).fill(0),d:V(Math.cos(a),0,Math.sin(a)),th:0,om:kind==='weak'?.3:kind==='fire'||kind==='demo'?.004:.02+.05*Math.min(1,L*2)*rr(.6,1.4),kb:f0+1,t0:T+.1,n:0,over:0,overT:0}; if(!wake(b)){ b.mesh.visible=false; b.pr=1; b.S.over=1; return; } b.g.till=T+30; if(F===1) land_(b); else b.S.s[f0]=1; }
+  b.S={F,f0,y:Array.from({length:F},(_,k)=>k*FHT),v:Array(F).fill(0),s:Array(F).fill(0),d:V(Math.cos(a),0,Math.sin(a)),th:0,om:kind==='weak'?.4:kind==='fire'||kind==='demo'?.004:.02+.05*Math.min(1,L*2)*rr(.6,1.4),kb:f0+1,t0:T+.1,n:0,over:0,overT:0};
+  // thrown over: it turns as one piece until it leans on its neighbour or is too far over to hold together
+  if(kind==='weak'){ const k={nx:Math.round(Math.cos(a)),nz:Math.round(Math.sin(a))}, o=landsOn(b,k), gap=o?Math.abs(k.nx?o.x-b.x:o.z-b.z)-(k.nx?o.w+b.w:o.d+b.d)/2:b.h; b.S.tip=clamp(Math.atan2(gap+2.5,b.h*.7),.42,.95); }
+  if(!wake(b)){ b.mesh.visible=false; b.pr=1; b.S.over=1; return; } b.g.till=T+30; if(F===1) land_(b); else b.S.s[f0]=1; }
 function land_(b){ const S=b.S; S.over=1; S.overT=T; b.pr=1; b.g.till=T+8.5; shake=Math.max(shake,.12+.02*S.F); const w=b.w/2,d=b.d/2; // the cloud rolls out over the street
   for(let i=0;i<40+S.F*9;i++){ const sd=rnd()*4|0,u=rr(-1,1), px=sd<2?(sd?1:-1)*w:u*w, pz=sd<2?u*d:(sd===2?1:-1)*d, sp=rr(5,10+S.F*1.5); puffs(b.x+px,rr(.4,2.6),b.z+pz,sd<2?Math.sign(px)*sp:rr(-3,3),rr(-.1,1.6),sd<2?rr(-3,3):Math.sign(pz)*sp,rr(4,9.5),1.6,rr(5,10),DUST,rr(.22,.46),{k:1.15}); }
   for(let i=0;i<14+S.F*2;i++) puffs(b.x+rr(-w,w),rr(1,4),b.z+rr(-d,d),rr(-1,1),rr(1.5,5),rr(-1,1),rr(6,11),2.4,rr(7,12),DUST,rr(.2,.36),{k:.5}); }
@@ -121,10 +124,11 @@ function stepStoreys(b,dt){ const S=b.S; if(!S||S.over||T<S.t0) return; const F=
     if(S.s[k]===1){ fall=1; top=k+1; S.v[k+1]-=GR*(.62+.38*Math.min(1,Math.abs(S.v[k+1])/5))*dt; S.y[k+1]+=S.v[k+1]*dt;
       if(S.y[k+1]<=S.y[k]+HC){ S.y[k+1]=S.y[k]+HC; const v=S.v[k+1], M=F-k-1; crush(b,k,v);
         if(k>0&&S.s[k-1]===0){ S.s[k-1]=1; S.v[k]=v*M/(M+1); S.v[k+1]=S.v[k]; } // the load takes the next floor with it
-        else if(k===0||S.v[k]===0){ S.v[k+1]=0; let j=k+1; while(j<F-1&&S.s[j]===2){ j++; S.v[j]=0; } if(j<F-1&&S.s[j]===0){ S.s[j]=1; S.v[j+1]=v*.9; } S.om*=.6; }
+        else if(k===0||S.v[k]===0){ S.v[k+1]=0; let j=k+1; while(j<F-1&&S.s[j]===2){ j++; S.v[j]=0; } if(j<F-1&&S.s[j]===0&&!S.tip){ S.s[j]=1; S.v[j+1]=v*.9; } S.om*=.6; }
         else S.v[k+1]=S.v[k]; } }
     else { S.y[k+1]=S.y[k]+(S.s[k]===2?HC:FHT); S.v[k+1]=S.v[k]; } }
-  if(fall){ S.kb=top; const n=F-top; if(n>=2){ S.om+=(GR*Math.sin(S.th)*1.5/(n*FHT)+.03*(S.om>.01))*dt; S.th+=S.om*dt; } if(S.th>.32&&n>=3){ S.fell=1; for(let k=top;k<F;k++) S.s[k]=2; S.s[top-1]=2; } } // past the point of no return: the top comes off in one piece and breaks
+  if(!fall&&S.tip&&!S.fell){ fall=1; top=S.kb; }
+  if(fall){ S.kb=top; const n=F-top; if(n>=2){ S.om+=(GR*Math.sin(S.th)*1.5/(n*FHT)+.03*(S.om>.01))*dt; S.th+=S.om*dt; } if(S.th>(S.tip||.32)&&n>=3){ S.fell=1; for(let k=top;k<F;k++) S.s[k]=2; S.s[top-1]=2; } } // past the point of no return: the top comes off in one piece and breaks
   else land_(b); b.pr=S.over?1:S.n/Math.max(1,F-1); }
 function stepPhysics(dt){ if(sim||dt<=0) return; for(const b of builds) if(b.flatT) flatTent(b);
   for(const r of rubble){ if(r.k>=1) continue; const k=r.b.pr||0; r.k=Math.min(1,r.k+(k-r.k)*(1-Math.exp(-5*dt))+(k>=1?.25*dt:0)); r.m.scale.y=Math.max(.01,r.k); }
@@ -132,3 +136,7 @@ function stepPhysics(dt){ if(sim||dt<=0) return; for(const b of builds) if(b.fla
 // tents have no storeys: the canvas comes down
 function dropTent(b){ b.flatT=T; for(const c of b.chunks){ c.t0=T+rr(0,.15); c.x1=rr(-.6,.6); c.z1=rr(-.6,.6); c.r=rr(-.3,.3); } }
 function flatTent(b){ const G=b.mesh.geometry,A=G.attributes.position.array,p=b.p0; for(const c of b.chunks){ const u=ss(0,1,(T-c.t0)/.7), sy=lerp(1,.1,u), a=c.r*u, co=Math.cos(a),si=Math.sin(a); for(let j=c.s*3;j<c.e*3;j+=3){ const x=p[j]-c.x,z=p[j+2]-c.z; A[j]=c.x+c.x1*u+x*co+z*si; A[j+1]=p[j+1]*sy; A[j+2]=c.z+c.z1*u-x*si+z*co; } } G.attributes.position.needsUpdate=true; if(T-b.flatT>1) b.flatT=0; }
+
+// a tower lands on its neighbour: dust along the whole length, and stones
+function slam(b,o,k){ const n=26+b.fl*3, l=Math.abs(k.nx?o.x-b.x:o.z-b.z); shake=Math.max(shake,.55+b.fl*.05); sfx.boom(1.1);
+  for(let i=0;i<n;i++){ const u=rr(.3,1.15)*l, s=rr(-1,1)*(k.nx?b.d:b.w)/2, x=b.x+k.nx*u+k.nz*s, z=b.z+k.nz*u+k.nx*s; puffs(x,rr(1,o.h*.7),z,k.nx*rr(2,9)+rr(-5,5),rr(0,6),k.nz*rr(2,9)+rr(-5,5),rr(3,8),1.3,rr(4,9),DUST,rr(.3,.55),{k:1.5}); if(i%2) lump(x,rr(2,o.h*.7),z,k.nx*rr(2,13)+rr(-5,5),rr(1,9),k.nz*rr(2,13)+rr(-5,5),rr(.2,.75)); } }

@@ -1,21 +1,26 @@
 # Naza-a-mole: how we work on this game
 
-New here? Read this file, then `HANDOVER.md`: where the game stands, what is weak, what to do next.
+New here? Read this file, then `HANDOVER.md`: where the game stands, what is weak, what to do next. `RULES.md` is the rule book with every number, weapon and card.
 
 The game is one file, `naza.html`. Never edit it by hand: it is built from `src/`.
+
+## Save progress as you work
+- Work on one small area at a time. Keep each change and its tests together. Only touch another module if this change requires it.
+- Before starting and after each small step, run `python3 checkpoint.py "Area changed, tests run, next step"`. Save partial work before long checks or a session limit. Keep the note specific enough to resume.
+- On resuming, compare the latest local `.checkpoints/*.zip` and its `RESUME.txt` with the working files. Preserve newer edits. The archive includes the last playable HTML, which may predate unfinished source changes.
 
 ## Every change
 1. Change `src/`. A new rule, card or weapon gets a test in `tests/tests.js`. A bug gets a test that fails first, then the fix.
 2. `python3 play.py "..."` plays the game without a window and prints the result as JSON (see below).
-3. `python3 check.py quick` while working (about 15 seconds). It changes nothing.
-4. `python3 check.py pictures` if something looks different. Look at `pictures/`.
-5. `python3 check.py` when done (under a minute). Only if every test passes does it replace `naza.html`. The version before is kept as `naza-previous.html`.
+3. `python3 check.py quick` while working (about 45 seconds, four browsers at once; more would overload the computer). It changes nothing. Only some groups: `python3 check.py play-1,page-2`. Groups: unit, rules, page-1, page-2, play-1 to play-3, layout at five sizes.
+4. `python3 check.py pictures` if something looks different, or only some: `python3 check.py pictures area,souk,wheel`. Look at `pictures/`.
+5. `python3 check.py` when done (about a minute). Only if every test passes does it replace `naza.html`. The version before is kept as `naza-previous.html`. It also writes `RULES.md` and `excuses.json` again (`rules.py`, texts in `tools/`). Never edit those two by hand. The few hand-written sentences in `tools/rules.js` must change with the rule.
 6. The author plays it and says what is boring, confusing or wrong. Tests cannot tell if it is fun.
 
 ## Where things are
-- `src/g1.js` drawing, people, areas, buildings. `fall.js` how a building comes down. `g2.js` deaths, explosions, weapons. `g3.js` cards, yellow line, lives, buttons and keys. `g4.js` modes, special buildings, crowds, live TV, offers, low-poly scenes, developer mode. `g5.js` support at home, points, ambulance quota, wedding, base/middle/top. `g6.js` the world around the area you play (sea, fence, ruins behind, next area ahead, camera trip) and the people who walk to the next area. `day.js` day and night, Eric's life, life bars, ambulance quota. `wall.js` the barrier on the land side (fence, road, wall, towers). `moods.js` fire next door, arms makers' money, swimming picture, protesters. `api.js` `window.Game`. `trophy.js` the ending. `shell.html` page, styles, About.
+- `src/g1.js` drawing, people, areas, buildings. `fall.js` how a building comes down. `g2.js` deaths, explosions, weapons. `g3.js` cards, yellow line, lives, buttons and keys. `g4.js` modes, special buildings, crowds, live TV, offers, low-poly scenes, developer mode. `g5.js` support at home, points, ambulance quota, wedding, base/middle/top. `g6.js` the world around the area you play (sea, fence, ruins behind, next area ahead, camera trip) and the people who walk to the next area. `day.js` day and night, Eric's life, life bars, ambulance quota. `record.js` a building that falls on an ambulance, accomplishments. `market.js` share prices. `print.js` posters, print, save, order. `wall.js` the barrier on the land side (fence, road, wall, towers). `crane.js` the machines that carry the yellow blocks. `orders.js` one optional order in every area. `around.js` everything that is not a building: cars, gas, towers, ruins, the sea, and the open grounds of areas 1 and 3. `moods.js` fire next door, arms makers' money, swimming picture, protesters, propaganda. `api.js` `window.Game`. `trophy.js` the ending. `shell.html` page, styles, About.
 - `tests/play.js` gameplay: whole situations played through `window.Game`. New rules get their test here first.
-- `tests/tests.js` groups: unit, rules, cards (play every card, fire every weapon), page (real clicks and keys, all 7 areas), layout (nothing overlaps at 4 window sizes), spam and bot (a careful player can win every mode; a spammer who plays no cards cannot).
+- `tests/tests.js` groups: unit, rules, cards (play every card, fire every weapon), page (real clicks and keys, all 7 areas), layout (nothing overlaps at 5 window sizes), spam and bot (a careful player can win every mode; a spammer who plays no cards cannot, and neither can one who plays every card without looking).
 - `tests/balance.js` is not a test but a table: how far a player gets without thinking. `python3 play.py tests/balance.js`, before and after every change to prices, cards or outrage.
 
 ## Playing without a mouse
@@ -23,19 +28,36 @@ The game is one file, `naza.html`. Never edit it by hand: it is built from `src/
 ```
 python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'missile',part:'base'}); Game.play('Blame Hamas'); Game.wait(10); return Game.state()"
 ```
-`start(mode,{seed})`, `state()`, `buildings()`, `cards()`, `weapons()`, `strike(id,{weapon,part})`, `warn(id)`, `play(card)`, `strikeAmbulance()`, `strikeWedding()`, `offer()`, `wait(seconds)`, `next()`. Modes: strategy, quiet, poor, rich, time.
+`start(mode,{seed})`, `state()`, `buildings()`, `cards()`, `weapons()`, `strike(id,{weapon,part,falls})` (falls: back, front, left, right), `buy(weapon,count)`, `warn(id)`, `play(card)`, `strikeAmbulance()`, `strikeWedding()`, `offer()`, `wait(seconds)`, `next()`. Modes: strategy, quiet, poor, rich, time.
 
 ## The two sliders that pull against each other
 - Outrage overseas at the limit costs a life. Support at home at 0% costs a life too ("too soft"). Both open the same warning (`stopCard` in `g3.js`, state `stop`): time stands still, the page says what happened and how to do better, and the player goes on. In `sim` there is no warning, only the life.
 - The bars run in opposite directions on purpose: outrage from the left, support from the right. That shows they are linked.
-- A life lost to outrage (or to Eric) brings the outrage back to 0. A life lost to low support brings support back to 48%.
+- Losing a life to outrage resets outrage to 0%. Losing one to low support restores support to 100%.
 - Support drifts towards a level set by the outrage. Waiting alone never brings it to 0: thinking is free.
 - What each card does to support is in `HM` in `g5.js`. Cards that are not in it cost a little support for the calm they buy.
 - The careful bot should finish every mode with support mostly between 30% and 60%.
 
+## Buy, then fire
+- No money arrives by itself: no daily income, nothing for a new area. It comes from the Money drawer, scrap and shares. The author asked for this.
+- Every shot comes out of the stock (`ammo`) and costs nothing at that moment. The stock is bought: the yellow + on each weapon, E for the weapon you hold, Shift+1 to 8 for the others. What is bought or sent is there at once, several clicks in a row work. The only delay is after a shot: the same weapon reloads (`rl`, `loadT`), the others do not wait. The author asked for this. Nothing is ever bought by itself, except in Unlimited money.
+- Nothing slows the player down any more, so firing again before the last shot has landed is the easiest way to lose a life. The careful bot waits for its shot once outrage passes 30% of the limit. A bot that also reads the forecast of the aim (`planAt(...).heat`) won 12 of 12 games with about 40% fewer shots.
+- Some cards send weapons instead of money: `g:{missile:2}` in the card, `deliver` in `g2.js`. The card says so ("+2 missiles"). There are no "free" weapons any more, that confused the author.
+
+## Propaganda (`moods.js`)
+- Every excuse and every story adds to one bar above those two buttons (`bull`). From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 3 times as long. It fades by itself. Money, diplomacy and the ground do not add to it.
+- "It was the building." is only possible after a building fell on an ambulance, once for each time (`blame`).
+- "Send regrets" needs a pause of 8 seconds, longer at a bullshit level, and costs 3 support.
+- The next area starts with 0 outrage and 0 propaganda.
+
+## Orders (`orders.js`)
+- One line under the counters. It can be ignored. It pays in weapons, once. It is about how, never about how many people, and never about an ambulance. A test checks that.
+
 ## Base, middle and top
+- The side you click decides. A missile at the base of a tall building throws it over, away from that side (`awayFrom`). A missile or bomb lands on that side, so it also decides which neighbours are in the blast. No arrows and no extra key: the author found them too much. `falls` in the API is only for tests. A tower with three hits left or fewer falls on in the same direction (`fallsOn`, up to four).
+- A locked target shows what the shot will do: the blast circle on the ground at its true size (`drawBlast`), every building it hits in red, the life it takes from each as a blinking part of the life bar, a yellow arrow on the ground where a tower falls, and one or two lines (`lockSays`). A test fires and checks that it was true.
 - Only buildings of six floors or more (`TALL` in `g5.js`) have parts. On a lower building there is one strike, and it never falls on a neighbour.
-- The outrage of the strike itself is the same everywhere (`LAUNCH`). The part decides how it falls. Base: one more damage, and it falls sideways onto a neighbour. Middle: debris can set the house next door on fire (`spark`). Top: straight down, nobody next door is touched.
+- The outrage of the strike itself is the same everywhere (`LAUNCH`). The part decides how it falls. Base: one more damage, and it falls sideways, the way the player chose, onto a neighbour. Middle: debris can set the house next door on fire (`spark`). Top: straight down, nobody next door is touched.
 - A house on fire: about half of the people get out, and 8 to 12 seconds later it falls by itself. It does not pass the fire on, so one strike never clears a whole area.
 
 ## How a building comes down (`fall.js`)
@@ -46,28 +68,65 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 
 ## Moods
 - Outrage above 55% of the limit: the picture swims and turns red (`rageView`). People who asked their computer for less movement get only the red.
-- Support under 38%: protesters walk over the buttons (`proStep`). They never block a click.
+- Below 38% support, protesters walk under the poll. Clicking one raises reported support and counts a death with outrage.
 
 ## Many things at once
-- No action blocks another. Each card has its own waiting time (`cd`), a drawer has none. The map can be bombed with a drawer open. Reading in a drawer slows time only when nothing is in the air or falling.
+- Excuses, Story, Money and Diplomacy each have three independent slots of ten seconds (longer at a bullshit level). Excuses take effect over time. The map stays playable with a drawer open.
 - Each statement stays above the next one with its result (`saidTick`). The scenes on TV take turns (`tvQ`).
-- The stock (`ammo`) is paid for and always works, also with $0. A shot orders its replacement (`order`) if there is money. Shots fired without money are replaced later, only for the weapon you hold. The next area does not refill the stock.
-- No click may do nothing in silence. Whatever cannot happen says why, in the middle of the screen: `noMoney`, `noCash`, `noLoad`, `cardNo`, all through `nope` in `g3.js`. A new action needs its own reason there.
-- Labels in the scene (`label` in `g3.js`) step out from under the panels by themselves. The red circle fades out while the building under it falls (`watching`), so the player sees what the strike did.
+- An empty weapon says so in the middle of the screen and offers to buy one or to use another (`noStock`).
+- No click may do nothing in silence. Whatever cannot happen says why, in the middle of the screen: `noStock`, `noCash`, `noLoad`, `cardNo`, all through `nope` in `g3.js`. A new action needs its own reason there.
+- Labels in the scene (`label` in `g3.js`) step out from under the panels by themselves. The red circle fades out while the building under it falls (`watching`), so the player sees what the strike did. With a drawer open the caption steps aside for the aim label (`capGivesWay`).
 - Every building that stands has a life bar, always visible: white untouched, yellow damaged, red one hit left.
 
 ## The ambulance quota
 - Every area has one (`QUOTA` in `day.js`). A flat area is not finished until it is filled (`areaDone`). When everything is flat, ambulances keep coming, so nobody can get stuck.
-- Filling it is an order of the machine, not an achievement: it gives only points, and every strike on an ambulance costs outrage. The truth line stays: nobody asked what the quota was for.
+- Filling it is an order of the machine: it gives only points. The truth line stays: nobody asked what the quota was for.
+- Two ways to fill it. Aimed at, an ambulance costs outrage and goes on air for 30 seconds. If a building falls on it (`fallOnAmb`, `buries` in `record.js`), there is no outrage for the ambulance: "It wasn't us. It was the building." The dead are counted and named all the same, and the people in the building cost outrage as always.
+- This is meant to reward planning: hit a building until one hit is left, wait, an ambulance comes to it (`hurt`), then finish it. A tower hit in the base reaches further, on the side that was hit. The aim says beforehand what will happen (`FATE`).
+
+## Accomplishments (`record.js`)
+- Fifteen, in a dry voice, one line each. A double tap that was aimed is one of them, and gives 1,000 points and no money. They pay nothing and none of them asks for deaths or counts them. A test checks both.
+- They have no window of their own. They wait for a quiet moment and use the caption. The card after an area lists them and names one that is still missing.
 
 ## Day and night (`day.js`)
-- There is no day counter on the screen. A small sun or moon at the top left shows the time, and the light of the scene follows it (`skyLight`). One day is `DAY` seconds.
+- There is no day counter and no sun on the screen: the light of the scene shows the time (`skyLight`). One day is `DAY` seconds.
 - More people are at home by day. At nightfall about a third of the people of each building sleep by the sea (`b.away`), and come home at dawn. If the house is gone they walk to the next area. In the camp nobody has another place to go.
 - Anything that counts the living must count `b.away` too (`alive`, `awayN`).
 
+## Only what is needed on the screen
+- The author's rule: nothing that is already obvious from the picture. Top left: name, seven areas (the current one is outlined), lives as three marks, the counts that are not zero, ten share prices. An explanation goes into the hover text (`title`), not onto the screen.
+- The ambulance quota is a row of small ambulances, outline or filled. No words.
+- Eight weapons, always two columns and four rows, at every window size. Buttons never change size, not on hover and not with a drawer open.
+- No text for what everybody can see: no "click to lock", no "zero health ends the game". An error says the exact reason and when it ends (`emptyWhy`, `slotText`).
+- The aim shows `Naza: N expected dead`. That is an estimate before the strike, never a score.
+- All drawers have one size and never cover the weapons. Cards that do not fit go to the next page (arrows, arrow keys, wheel; `fitTray`). A card is about 66 pixels high: name, detail and state have to fit, no "...". A test names every text that is too long.
+
+## The market (`market.js`)
+- Ten real companies with their full names (`STOCKS`). `mk` in each row is the product a source documents. The prices are invented, and About and the hover text both say so. Sources: AFSC and Al Jazeera, linked in About. A new company needs a source first.
+- They are companies, never a people or a country.
+- `MOVES` says what each card does to the prices, `MAKERS` what each weapon does. A fallen building lifts CAT and PLTR (`fell_`). Pointing at a card shows it.
+- A click on a price buys for $1M, the next click sells. Buying and selling without doing anything in between must never earn money. A test checks it.
+
+## The yellow line (`crane.js`)
+- One click on the line (blocks, machines or the yellow arrow on it, or L) moves it up to the first building that still stands (`moveLine`). The arrow shows only when it can move. What it passes becomes scrap, and only then can scrap be sold. Selling never moves the line. There is no card for it any more: one thing, one way to do it.
+- Plain concrete blocks. They never move by themselves, except when the whole area is flat: two loaders carry them one by one. The rules only know `lineX`. The picture follows from the time alone.
+
+## Everything that is not a building (`around.js`)
+- Two clicks, like a building. The aim says what it does and how many people it is expected to kill. `THING` holds the kinds, their reach, their damage and their one line of dialogue, said once in a game.
+- Car: damages the nearest house. Petrol tanker, gas, market roofs: set houses on fire. Water tower and lighthouse: fall on the nearest house. Ferris wheel: rolls into a house in its row. Boats and trees burn and do nothing else. Ruins can be hit once more, and the stones damage the houses next to them.
+- One can set off the next. A burnt house still does not pass its fire on, so one strike never clears an area.
+- What will be hit is certain, never by chance: the player can plan with it. Nobody is inside these things. Whoever dies, dies in the house that is hit, and is counted there.
+- `whereIs(x,z)` knows what lies outside the area. Sea, wall, sand and old ruins can be bombed. The next area and the far side of the wall cannot, and the page says why (`refuse`).
+- `Game.things()`, `Game.strikeThing(id)`, `Game.strikeAt(x,z)`.
+- `placeThings` also runs in `sim`. `goneFx` and `aroundFx` are only the picture.
+
+## Prints (`print.js`)
+- Every lost life makes a poster of the area at that moment, with the names of the dead. The ending has its own poster. Both can be printed and saved.
+- "Order a print" appears when `PRINT_SHOP` has an address. The page sends the picture there (POST) and gets back `{"checkout":"https://..."}`. The keys of the print shop and of the payment service belong on that server, never in the page.
+
 ## Eric
 - He has a life bar (`eric.hp`). A close strike takes 25%, a direct one 50%. Time heals him, and the aim says when he is too close.
-- At 0% he is not killed: a plane takes him to France, and it costs a life. The point: a donkey stops the bombing in an hour, the people under it do not.
+- At zero health the donkey is evacuated and the run ends immediately. A fresh donkey starts each area. Eric can still post from France.
 - In France he is safe. So "Airlift the donkeys" is also a way to protect him.
 
 ## The arms makers
@@ -76,8 +135,10 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 ## One country, seven areas
 - The area you play is always at x 0, z 0. `moveOn()` shifts everything else to the left by one area, so rules only ever deal with one area. `HX` and `HZ` are half its width and depth.
 - Every area is bigger than the one before (`W`, `rows` in `ZONES`). A test checks it.
+- The first three are meant to look like three different places: the Harbour (turquoise water, painted houses, lighthouse), the Old City (honey stone, domes, a covered market, an old mosque) and the Funfair District (dusk, lit windows, a Ferris wheel). Options in `ZONES`: `open` and `at` (a wide place without houses), `paint`, `domes`, `souk`, `lamps`, `gas`, `fuel`, `tank`.
+- The old mosque is treated like the hospital and the school: one dry line about what was lost, no joke about faith.
 - Nobody who runs is lost: `moved` holds people without a home, `arrive()` gives them one in the next area (at most 60% more people per building), some walk past it. The camp takes the rest. So a warning saves people today and makes the next area more crowded.
-- The land is dry: sand, scrub, very few palms. The barrier is modelled on photos: steel posts and mesh, razor wire, a patrol road, a concrete wall, round towers.
+- The land is dry: sand, scrub, very few palms. The barrier is modelled on photos: steel posts and mesh, razor wire, a concrete wall reaching the sea, round towers.
 - Scenery is never built in `sim`, and no rule may depend on it.
 - Outside the area everything is darker and fades out. The panels need that to stay readable, and it keeps one clear place to look.
 
@@ -88,8 +149,8 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - No claim that a people or a country controls the media. No organ selling: it is not proven, and it repeats an old lie about Jewish people. About explains what is proven.
 - Support at home is about a government and its polls, never about a whole people.
 - Eric the donkey can be hurt, never killed, and nobody sees him hurt. The more followers he has, the more outrage he takes away (at most double).
-- Anything the About page calls real has a source. Disputed things are called disputed. Invented things are called invented.
+- Anything the About page calls real has a source. Disputed things are called disputed. Invented things are called invented, in the entry itself. The long list of invented things at the end was replaced by the author's own words on 24 December. Do not bring it back, and do not change the wording of the start page or of "What is the goal?".
 - The Guardian blocks the full film from playing on other pages, so About links to it. The trailer is a plain YouTube embed: test it through a web server, not as a file.
 - No countdown, except in Time trial.
 - The camera stays above the whole area. No zooming in when you aim.
-- Four bars in two pairs, one under the other: outrage and support, money and flattened. No more bars. One clear place to look.
+- Four bars in two pairs, one under the other: outrage and support, money and flattened. The propaganda bar is the only other one, the author asked for it. No more bars. One clear place to look.

@@ -1,0 +1,1061 @@
+{
+ "game": "Naza-a-mole, a satirical game that exposes how the destruction of Gaza is talked about",
+ "note": "claim = what the button says. says = what the spokesperson says. truth = the line the game answers with; numbers in it are examples from one test game. outrage and support_at_home = change in percent points. The claims are satire of real talking points, not statements of fact.",
+ "excuses": [
+  {
+   "claim": "Blame Hamas.",
+   "says": "Blame Hamas.",
+   "truth": "Hamas murdered people on 7 October. The people in this building did not. It works for a school, a bakery and a tent.",
+   "unlocks_in_area": 1,
+   "outrage": -6,
+   "support_at_home": 1,
+   "cooldown_seconds": 14
+  },
+  {
+   "claim": "They are the terrorists.",
+   "says": "They are the terrorists.",
+   "truth": "The youngest person killed so far was Ahmad, 1. Armed people found: 0.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 2,
+   "cooldown_seconds": 44,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "It is a proportionate response.",
+   "says": "It is a proportionate response.",
+   "truth": "32 people killed so far, 17 of them children. Nobody has said proportionate to what.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "It is self-defence.",
+   "says": "It is self-defence.",
+   "truth": "32 people killed so far. None of them was holding a weapon.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "We are the most moral army in the world.",
+   "says": "We are the most moral army in the world.",
+   "truth": "The army checked. The army agreed.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "They use human shields.",
+   "says": "They use human shields.",
+   "truth": "They were at home. The building was their home.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "The journalist was a terrorist with a camera.",
+   "says": "The journalist was a terrorist with a camera.",
+   "truth": "Journalists killed so far: 2. Each one was filming.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "It was a tragic mishap.",
+   "says": "It was a tragic mishap.",
+   "truth": "It was the third one this week.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": -3,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "We knocked first.",
+   "says": "We knocked first.",
+   "truth": "The knock was a smaller bomb.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "Send regrets",
+   "says": "We send our regrets.",
+   "truth": "The adjective changed. The orders stayed the same.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": -3,
+   "cooldown_seconds": 8,
+   "versions": [
+    "We send our regrets.",
+    "We send our strong regrets.",
+    "We send our stronger regrets.",
+    "We send our strongest regrets.",
+    "We send our regrets beyond our strongest regrets."
+   ]
+  },
+  {
+   "claim": "“No innocents in Gaza.”",
+   "says": "“No innocents in Gaza.” The form had no box for innocent.",
+   "truth": "The form had no box for innocent.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "“Everyone is a military target.”",
+   "says": "“Everyone is a military target.” The map was a phone book.",
+   "truth": "The map was a phone book.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "“Children grow up to be Arabs.”",
+   "says": "“Children grow up to be Arabs.” The analyst had filed ancestry under weapons.",
+   "truth": "The analyst had filed ancestry under weapons.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "War is hell.",
+   "says": "War is hell.",
+   "truth": "A war has two armies in it.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 1,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "We are the real victims.",
+   "says": "We are the real victims.",
+   "truth": "Israelis were murdered on 7 October. That is true. So are the 32 names in this game's list.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "It is a libellous blood libel.",
+   "says": "This is a blood libel.",
+   "truth": "That is libel twice. The blood libel was a real lie. It got Jewish people murdered for centuries. This is a hospital's list of names.",
+   "unlocks_in_area": 1,
+   "outrage": -5.5,
+   "support_at_home": 0,
+   "cooldown_seconds": 20,
+   "versions": [
+    "This is a blood libel.",
+    "This is a libellous blood libel.",
+    "This is a libellously libellous blood libel."
+   ]
+  },
+  {
+   "claim": "We will look into it.",
+   "says": "We will look into it.",
+   "truth": "They looked into it. It was dark.",
+   "unlocks_in_area": 1,
+   "outrage": -4,
+   "support_at_home": -2,
+   "cooldown_seconds": 10
+  },
+  {
+   "claim": "It was the building.",
+   "says": "It was the building.",
+   "truth": "The building was standing until you hit it.",
+   "unlocks_in_area": 1,
+   "outrage": -9,
+   "support_at_home": 0,
+   "cooldown_seconds": 4
+  },
+  {
+   "claim": "The computer chose the target.",
+   "says": "The computer chose the target.",
+   "truth": "A person had twenty seconds to check. They checked that it was a man.",
+   "unlocks_in_area": 2,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "We called ahead.",
+   "says": "We called ahead.",
+   "truth": "A recorded voice said five minutes. Eight floors, no lift, one grandmother.",
+   "unlocks_in_area": 2,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "The numbers come from their ministry.",
+   "says": "The numbers come from their ministry.",
+   "truth": "In earlier wars the UN checked the ministry's numbers. They held up.",
+   "unlocks_in_area": 2,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "That child is a doll.",
+   "says": "That child is a doll.",
+   "truth": "The doll has a birth certificate, and now a death certificate.",
+   "unlocks_in_area": 2,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "What would you do?",
+   "says": "What would you do?",
+   "truth": "Not this.",
+   "unlocks_in_area": 2,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "Children are not freezing. It is warm outside.",
+   "says": "Children are not freezing. It is warm outside.",
+   "truth": "At least 11 children were reported dead from the cold in one winter, UNICEF said.",
+   "unlocks_in_area": 2,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "It was a meeting of commanders.",
+   "says": "It was a meeting of commanders.",
+   "truth": "It was a wedding. The only uniform there was a white dress.",
+   "unlocks_in_area": 2,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "There is nobody to negotiate with.",
+   "says": "There is nobody to negotiate with.",
+   "truth": "There was a building for that.",
+   "unlocks_in_area": 2,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "The bakery was dual use.",
+   "says": "The bakery was dual use.",
+   "truth": "It made bread. People also ate it.",
+   "unlocks_in_area": 2,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "There was a base under the hospital.",
+   "says": "There was a base under the hospital.",
+   "truth": "There were patients in the hospital.",
+   "unlocks_in_area": 3,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "It was a misfired rocket. Theirs.",
+   "says": "It was a misfired rocket. Theirs.",
+   "truth": "The video was deleted when somebody checked the time on it.",
+   "unlocks_in_area": 3,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "They are all actors.",
+   "says": "They are all actors.",
+   "truth": "It is a very large cast. Nobody comes back for the next scene.",
+   "unlocks_in_area": 3,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "They voted for this.",
+   "says": "They voted for this.",
+   "truth": "Half of them were not born at the last election.",
+   "unlocks_in_area": 3,
+   "outrage": -5,
+   "support_at_home": 2,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "It is complicated.",
+   "says": "It is complicated.",
+   "truth": "A tower fell on people who were asleep.",
+   "unlocks_in_area": 3,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "We are the only democracy in the region.",
+   "says": "We are the only democracy in the region.",
+   "truth": "Nobody in Gaza can vote for the people bombing them.",
+   "unlocks_in_area": 4,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "They still have the sea.",
+   "says": "They still have the sea.",
+   "truth": "It is salt water. The plant that took the salt out is gone.",
+   "unlocks_in_area": 4,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "We never signed the Rome Statute.",
+   "says": "We never signed the Rome Statute.",
+   "truth": "The place where it happened did.",
+   "unlocks_in_area": 5,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "Hamas steals the aid.",
+   "says": "Hamas steals the aid.",
+   "truth": "A US government review of 156 thefts and losses found no report that Hamas took the supplies. The trucks still did not come.",
+   "unlocks_in_area": 5,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "They were warning shots.",
+   "says": "They were warning shots.",
+   "truth": "The UN counted at least 1,373 people killed while trying to get food, from May to July 2025.",
+   "unlocks_in_area": 5,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "If they were starving, they could not walk.",
+   "says": "If they were starving, they could not walk.",
+   "truth": "They walked all night because they were starving.",
+   "unlocks_in_area": 5,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "The court is waging war on us.",
+   "says": "The court is waging war on us.",
+   "truth": "With law and evidence.",
+   "unlocks_in_area": 6,
+   "outrage": -5,
+   "support_at_home": 3,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "Why are you not talking about other wars?",
+   "says": "Why are you not talking about other wars?",
+   "truth": "Those are wrong too.",
+   "unlocks_in_area": 6,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "They hate us because we dance.",
+   "says": "They hate us because we dance.",
+   "truth": "They live in a tent.",
+   "unlocks_in_area": 7,
+   "outrage": -5,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  },
+  {
+   "claim": "Nobody can judge us after 1945.",
+   "says": "Nobody can judge us after 1945.",
+   "truth": "Survivors have asked for their dead not to be used for this. It made things worse.",
+   "unlocks_in_area": 7,
+   "outrage": 4,
+   "support_at_home": 0,
+   "cooldown_seconds": 44
+  }
+ ],
+ "the_story": [
+  {
+   "claim": "Press conference",
+   "says": "Here is a 3D animation of the command centre under the building.",
+   "truth": "The animation was made in an office. Under the building there was a laundry room.",
+   "unlocks_in_area": 1,
+   "outrage": -4,
+   "support_at_home": -2,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Change the headline",
+   "says": "\"Strike kills 40\" now reads \"40 dead after building incident\".",
+   "truth": "The building did not do it.",
+   "unlocks_in_area": 1,
+   "outrage": -4,
+   "support_at_home": -2,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Airdrop aid",
+   "says": "Aid is being delivered. We are doing everything we can.",
+   "truth": "Eight pallets, filmed from the plane. Less than one truckload. Most of it is out of date.",
+   "unlocks_in_area": 1,
+   "outrage": -11,
+   "support_at_home": -6,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.3
+  },
+  {
+   "claim": "Cite the polio vaccinations",
+   "says": "We made time for polio drops. Please give us credit for the pause.",
+   "truth": "Health workers vaccinated about 560,000 children in the first round. Each local pause lasted nine hours a day.",
+   "unlocks_in_area": 1,
+   "outrage": -7,
+   "support_at_home": -2,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Investigate ourselves",
+   "says": "We investigated ourselves and found no wrongdoing.",
+   "truth": "It took nine seconds. They asked the people who did it.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": -4,
+   "cooldown_seconds": 60
+  },
+  {
+   "claim": "Pre-bunk a false flag",
+   "says": "We have intelligence that they will fake the next strike themselves.",
+   "truth": "It is said first, so that nobody believes the pictures later.",
+   "unlocks_in_area": 1,
+   "outrage": -4,
+   "support_at_home": -2,
+   "cooldown_seconds": 50,
+   "price_in_million_dollars": 0.1
+  },
+  {
+   "claim": "Hire influencers to debate",
+   "says": "“Authentic, unscripted conversations.” Take seven.",
+   "truth": "The brief says “establish, train, deploy and promote” a team of four to six debaters. The pilot budget was $250,000.",
+   "unlocks_in_area": 1,
+   "outrage": -10,
+   "support_at_home": -2,
+   "cooldown_seconds": 45,
+   "price_in_million_dollars": 0.25
+  },
+  {
+   "claim": "Make Eric an influencer",
+   "says": "\"Hey guys, it is Eric. New field, new me.\"",
+   "truth": "Eric has 40,000 followers. The journalist who filmed his street had 900. Her account has been removed.",
+   "unlocks_in_area": 1,
+   "outrage": -8,
+   "support_at_home": -2,
+   "cooldown_seconds": 50,
+   "price_in_million_dollars": 0.1,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "Post as Eric",
+   "says": "Eric posts “The grass is excellent.”",
+   "truth": "Nobody here has asked him who he left behind.",
+   "unlocks_in_area": 1,
+   "outrage": -3,
+   "support_at_home": -2,
+   "cooldown_seconds": 0,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "Dancing soldiers",
+   "says": "Our heroes have a new dance. Two million likes.",
+   "truth": "They filmed it in somebody's living room. The curtains were still up.",
+   "unlocks_in_area": 1,
+   "outrage": -3,
+   "support_at_home": 4,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Stage a false flag",
+   "says": "They attacked themselves. Exactly as we warned you.",
+   "truth": "This card is invented. 7 October was not a false flag. Hamas did it, and killed about 1,200 people.",
+   "unlocks_in_area": 2,
+   "outrage": -15,
+   "support_at_home": -6,
+   "cooldown_seconds": 70,
+   "price_in_million_dollars": 0.4
+  },
+  {
+   "claim": "Buy search ads",
+   "says": "Sponsored: \"There is food in Gaza. Any other claim is a lie.\"",
+   "truth": "People searching for \"famine\" see this first.",
+   "unlocks_in_area": 2,
+   "outrage": -6,
+   "support_at_home": -2,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.6
+  },
+  {
+   "claim": "Pay influencers",
+   "says": "\"Guys, I am literally here and the market is SO full.\"",
+   "truth": "The trip was four hours long. The market was built for it.",
+   "unlocks_in_area": 2,
+   "outrage": -7,
+   "support_at_home": -3,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.1
+  },
+  {
+   "claim": "Release the Eric documentary",
+   "says": "\"ERIC. One donkey. One journey.\" An eleven-minute standing ovation.",
+   "truth": "The film is 94 minutes long. The family who raised him is in it for eleven seconds, out of focus.",
+   "unlocks_in_area": 2,
+   "outrage": -20,
+   "support_at_home": -5,
+   "cooldown_seconds": 90,
+   "price_in_million_dollars": 0.7
+  },
+  {
+   "claim": "Hold a document up",
+   "says": "This document proves the clinic was a base. We cannot show you the document.",
+   "truth": "The document was a calendar.",
+   "unlocks_in_area": 2,
+   "outrage": -4,
+   "support_at_home": 0,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Invite journalists on a press tour",
+   "says": "Reporters have been shown one tunnel, one sofa and no people.",
+   "truth": "The army chooses the route and the censor checks the pictures. Foreign reporters still may not go in alone.",
+   "unlocks_in_area": 2,
+   "outrage": -9,
+   "support_at_home": -2,
+   "cooldown_seconds": 50,
+   "price_in_million_dollars": 0.1
+  },
+  {
+   "claim": "Win the song contest",
+   "says": "It is only music! You can vote up to twenty times.",
+   "truth": "The government's advertising agency bought the adverts that said so.",
+   "unlocks_in_area": 3,
+   "outrage": -6,
+   "support_at_home": -2,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.4
+  },
+  {
+   "claim": "Rename the famine",
+   "says": "There is no famine. There is a challenging food environment.",
+   "truth": "The word changed. The weight of the children did not.",
+   "unlocks_in_area": 3,
+   "outrage": -4,
+   "support_at_home": -2,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Ban foreign reporters",
+   "says": "No foreign press, for their own safety.",
+   "truth": "Then, on television: \"No independent journalist can confirm this.\"",
+   "unlocks_in_area": 3,
+   "outrage": -3,
+   "support_at_home": 3,
+   "cooldown_seconds": 60
+  },
+  {
+   "claim": "Show the beach resort",
+   "says": "Coming soon: Gaza Riviera. Towers, yachts, a golden statue.",
+   "truth": "The video was made by a computer. It put palm trees where the people were.",
+   "unlocks_in_area": 4,
+   "outrage": -6,
+   "support_at_home": 3,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.05
+  },
+  {
+   "claim": "Deplatform critics",
+   "says": "Harmful content has been removed.",
+   "truth": "The post said the platform's policy chief used to work for the government. That was true.",
+   "unlocks_in_area": 4,
+   "outrage": -4,
+   "support_at_home": 2,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Syndicate the bulldozer story",
+   "says": "\"Bulldozer operator can no longer eat meat.\" Syndicated in 40 countries.",
+   "truth": "A real driver told CNN this in 2024. He had told parliament they ran over \"terrorists, dead and alive, in the hundreds\". His trauma is real. The people under the bulldozer have no names in the article.",
+   "unlocks_in_area": 4,
+   "outrage": -10,
+   "support_at_home": 5,
+   "cooldown_seconds": 55,
+   "price_in_million_dollars": 0.05
+  },
+  {
+   "claim": "Publish a report",
+   "says": "A new study shows more food per person than before the war.",
+   "truth": "There is more food per person because there are fewer people.",
+   "unlocks_in_area": 5,
+   "outrage": -8,
+   "support_at_home": -3,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.1
+  },
+  {
+   "claim": "Feed the chatbots",
+   "says": "We are correcting misinformation at the source.",
+   "truth": "Hundreds of new websites, written for machines to read. Ask about the famine. It now says: \"Reports vary.\"",
+   "unlocks_in_area": 6,
+   "outrage": -5,
+   "support_at_home": -2,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.8
+  },
+  {
+   "claim": "Appoint a panel",
+   "says": "An independent panel, appointed by us, has cleared us.",
+   "truth": "The panel met once, over lunch.",
+   "unlocks_in_area": 7,
+   "outrage": -6,
+   "support_at_home": -2,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.05
+  }
+ ],
+ "diplomacy": [
+  {
+   "claim": "Order a veto",
+   "says": "Our closest ally will stand with us.",
+   "truth": "Fourteen members will back a ceasefire. One permanent member will veto it.",
+   "unlocks_in_area": 1,
+   "outrage": 0,
+   "support_at_home": 0,
+   "cooldown_seconds": 50,
+   "price_in_million_dollars": 0.8
+  },
+  {
+   "claim": "Speak in Washington",
+   "says": "Seven standing ovations.",
+   "truth": "The flight took a 400 km detour, around countries that honour the arrest warrant.",
+   "unlocks_in_area": 1,
+   "outrage": -14.8,
+   "support_at_home": 4,
+   "cooldown_seconds": 50,
+   "price_in_million_dollars": 0.3
+  },
+  {
+   "claim": "Send in the arms lobbyists",
+   "says": "Concerned citizens have written to every member of parliament. The letters are identical.",
+   "truth": "You paid for the bombs. They paid for the dinner. The dinner paid for the vote.",
+   "unlocks_in_area": 1,
+   "outrage": -5,
+   "support_at_home": 2,
+   "cooldown_seconds": 16
+  },
+  {
+   "claim": "Phone Washington",
+   "says": "Washington picked up on the first ring.",
+   "truth": "The share price moved before the call was over.",
+   "unlocks_in_area": 1,
+   "outrage": -4.1,
+   "support_at_home": 1,
+   "cooldown_seconds": 45
+  },
+  {
+   "claim": "Phone Brussels",
+   "says": "Brussels will review the trade agreement.",
+   "truth": "The review was finished. The agreement was kept.",
+   "unlocks_in_area": 1,
+   "outrage": -9.5,
+   "support_at_home": -1,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Call it antisemitism",
+   "says": "Criticism of this operation is antisemitism.",
+   "truth": "Real antisemitism is rising. Using the word for this makes it harder to fight. Many of the protesters were Jewish.",
+   "unlocks_in_area": 1,
+   "outrage": -6.7,
+   "support_at_home": 2,
+   "cooldown_seconds": 45
+  },
+  {
+   "claim": "Call Francesca a witch",
+   "says": "\"You are a witch, and this report is another page in your spellbook.\"",
+   "truth": "An ambassador really said this to Francesca Albanese, the UN expert, in October 2025. She is not a witch. The report is still there.",
+   "unlocks_in_area": 1,
+   "outrage": -9.5,
+   "support_at_home": 5,
+   "cooldown_seconds": 45
+  },
+  {
+   "claim": "Attack another country",
+   "says": "We struck a second country to bring peace to the region.",
+   "truth": "The news moved to the new war. The old one carried on with nobody watching.",
+   "unlocks_in_area": 1,
+   "outrage": -32.4,
+   "support_at_home": 12,
+   "cooldown_seconds": 80,
+   "price_in_million_dollars": 1.5
+  },
+  {
+   "claim": "Accept the ceasefire",
+   "says": "We have accepted the ceasefire.",
+   "truth": "With reservations. The strikes went on during the signing.",
+   "unlocks_in_area": 2,
+   "outrage": -20.2,
+   "support_at_home": -15,
+   "cooldown_seconds": 70
+  },
+  {
+   "claim": "Phone London",
+   "says": "London is gravely concerned.",
+   "truth": "The aircraft parts are still being shipped.",
+   "unlocks_in_area": 2,
+   "outrage": -8.1,
+   "support_at_home": -1,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Nominate a friend",
+   "says": "We have nominated our friend for the peace prize.",
+   "truth": "The letter was handed over at dinner, between two shipments.",
+   "unlocks_in_area": 2,
+   "outrage": -11.3,
+   "support_at_home": 2,
+   "cooldown_seconds": 55
+  },
+  {
+   "claim": "Board of Peace",
+   "says": "A Board of Peace will now run Gaza.",
+   "truth": "A permanent seat costs one billion dollars. Nobody asked the people in this street.",
+   "unlocks_in_area": 3,
+   "outrage": -18.9,
+   "support_at_home": -4,
+   "cooldown_seconds": 70,
+   "price_in_million_dollars": 0.6
+  },
+  {
+   "claim": "Sanction the judges",
+   "says": "The judges are now under sanctions.",
+   "truth": "One of them lost her credit card, her e-books, and the voice in her kitchen speaker. She still goes to work.",
+   "unlocks_in_area": 3,
+   "outrage": -16.2,
+   "support_at_home": 5,
+   "cooldown_seconds": 60,
+   "price_in_million_dollars": 0.1
+  },
+  {
+   "claim": "Use Holocaust guilt",
+   "says": "Berlin feels terrible. Berlin will send more weapons.",
+   "truth": "Six million Jews were murdered. Survivors have written that \"never again\" means never again for anyone.",
+   "unlocks_in_area": 3,
+   "outrage": -12.1,
+   "support_at_home": 2,
+   "cooldown_seconds": 60
+  },
+  {
+   "claim": "Summon the ambassador",
+   "says": "Recognising Palestine is a reward for terror.",
+   "truth": "The country they recognised is the one being flattened.",
+   "unlocks_in_area": 3,
+   "outrage": -7.6,
+   "support_at_home": 4,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Shred the charter",
+   "says": "The ambassador put the UN Charter through a shredder at the podium.",
+   "truth": "He had brought his own shredder. It was a very small one.",
+   "unlocks_in_area": 4,
+   "outrage": -7.8,
+   "support_at_home": 8,
+   "cooldown_seconds": 65
+  },
+  {
+   "claim": "Map without Gaza",
+   "says": "Here is a map of the new region. Two colours: the blessing and the curse.",
+   "truth": "Gaza was not on the map.",
+   "unlocks_in_area": 4,
+   "outrage": -9.5,
+   "support_at_home": 7,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Defund the refugee agency",
+   "says": "The agency has been infiltrated. All funding is paused.",
+   "truth": "It ran the schools. The schools were the shelters.",
+   "unlocks_in_area": 5,
+   "outrage": -10,
+   "support_at_home": 6,
+   "cooldown_seconds": 55
+  }
+ ],
+ "money": [
+  {
+   "claim": "Sell scrap metal",
+   "says": "0 tonnes of scrap metal sold.",
+   "truth": "It was bed frames, front doors and water pipes.",
+   "unlocks_in_area": 1,
+   "outrage": 0,
+   "support_at_home": 0,
+   "cooldown_seconds": 4,
+   "versions": [
+    "It was bed frames, front doors and water pipes.",
+    "Rights monitors say this happens. The buyers say they do not know where the metal is from.",
+    "Somebody will melt down a school and sell it as new.",
+    "The owners were not asked. Some of them are still under it."
+   ],
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "Taxpayers",
+   "says": "The aid package has passed.",
+   "truth": "Nobody asked the taxpayers. The money comes back as orders for bombs.",
+   "unlocks_in_area": 1,
+   "outrage": 0,
+   "support_at_home": 0,
+   "cooldown_seconds": 70
+  },
+  {
+   "claim": "Donation from the arms makers",
+   "says": "Our partners share our values.",
+   "truth": "They have earned $120K on this so far. This is the part they give back, so that you can buy more.",
+   "unlocks_in_area": 1,
+   "outrage": 0,
+   "support_at_home": 0,
+   "cooldown_seconds": 12,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "Charity gala",
+   "says": "A beautiful evening. Thank you for your generosity.",
+   "truth": "There were ice sculptures.",
+   "unlocks_in_area": 1,
+   "outrage": 0,
+   "support_at_home": 0,
+   "cooldown_seconds": 50
+  },
+  {
+   "claim": "Weapons trade show",
+   "says": "Battle-tested in Gaza. Please take a brochure.",
+   "truth": "The film on the stand shows this street. Real companies sell with these words.",
+   "unlocks_in_area": 1,
+   "outrage": 0,
+   "support_at_home": 0,
+   "cooldown_seconds": 60
+  },
+  {
+   "claim": "Adopt Eric",
+   "says": "For $15 a month, you can sponsor Eric.",
+   "truth": "Eric has 40,000 followers and a vet. Nobody has opened a page for the family he worked for.",
+   "unlocks_in_area": 2,
+   "outrage": -2,
+   "support_at_home": 0,
+   "cooldown_seconds": 70,
+   "truth_changes_with_the_game": true
+  },
+  {
+   "claim": "Emergency funds",
+   "says": "The emergency vote skipped the debate.",
+   "truth": "The same week, a school lunch programme was cut.",
+   "unlocks_in_area": 3,
+   "outrage": 3,
+   "support_at_home": -2,
+   "cooldown_seconds": 100
+  },
+  {
+   "claim": "Sell the target software",
+   "says": "Our software is now available to your police force.",
+   "truth": "It learned on the people in this city. They were not asked.",
+   "unlocks_in_area": 3,
+   "outrage": 1,
+   "support_at_home": 0,
+   "cooldown_seconds": 90
+  },
+  {
+   "claim": "War bonds",
+   "says": "A safe investment with a guaranteed return.",
+   "truth": "A pension fund bought them. Nobody told the teachers.",
+   "unlocks_in_area": 3,
+   "outrage": 0,
+   "support_at_home": 2,
+   "cooldown_seconds": 80
+  },
+  {
+   "claim": "Ship the scrap to Italy",
+   "says": "It is ordinary scrap metal.",
+   "truth": "In December 2026 prosecutors in Brindisi were asked to check if scrap on the quay came from Gaza. It is not proven. The embassy denies it.",
+   "unlocks_in_area": 4,
+   "outrage": 3,
+   "support_at_home": 0,
+   "cooldown_seconds": 35
+  },
+  {
+   "claim": "Pre-sell the beach",
+   "says": "Sea-view plots. Reserve yours before the rubble is cleared.",
+   "truth": "The owners still have their keys.",
+   "unlocks_in_area": 4,
+   "outrage": 6,
+   "support_at_home": 3,
+   "cooldown_seconds": 110
+  },
+  {
+   "claim": "Gas field licences",
+   "says": "Exploration rights off the coast have been awarded.",
+   "truth": "It is somebody else's sea.",
+   "unlocks_in_area": 4,
+   "outrage": 3,
+   "support_at_home": 0,
+   "cooldown_seconds": 100
+  },
+  {
+   "claim": "Weapons as a gift",
+   "says": "This shipment is purely defensive.",
+   "truth": "It weighs 2,000 pounds and falls on whatever is under it.",
+   "unlocks_in_area": 6,
+   "outrage": 2,
+   "support_at_home": 2,
+   "cooldown_seconds": 75
+  }
+ ],
+ "on_the_ground": [
+  {
+   "claim": "Drop flyers",
+   "says": "Residents were warned to leave.",
+   "truth": "84 people are leaving with what they can carry.",
+   "unlocks_in_area": 1,
+   "outrage": -7,
+   "support_at_home": -2,
+   "cooldown_seconds": 32,
+   "price_in_million_dollars": 0.05
+  },
+  {
+   "claim": "Airlift the donkeys",
+   "says": "Eric the donkey has been airlifted to a sanctuary in France.",
+   "truth": "Donkeys really were flown from Gaza to France, through a Belgian airport. The children waiting for a hospital were not on the plane.",
+   "unlocks_in_area": 1,
+   "outrage": -10,
+   "support_at_home": -1,
+   "cooldown_seconds": 75,
+   "price_in_million_dollars": 0.15
+  },
+  {
+   "claim": "Pay an anti-Hamas militia",
+   "says": "Local clans are now securing the aid.",
+   "truth": "They were paid in rifles, and they loot the aid trucks. Then the looting is the reason there are no trucks.",
+   "unlocks_in_area": 2,
+   "outrage": -6,
+   "support_at_home": -2,
+   "cooldown_seconds": 45,
+   "price_in_million_dollars": 0.8
+  },
+  {
+   "claim": "Numbered map with a QR code",
+   "says": "Residents of block 2,317 should scan the code and move to block 98.",
+   "truth": "The code opens a website. The internet has been off for nine days. 84 people are leaving with what they can carry.",
+   "unlocks_in_area": 2,
+   "outrage": -6,
+   "support_at_home": -2,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.05
+  },
+  {
+   "claim": "Turn off the internet",
+   "says": "A technical fault.",
+   "truth": "The fault began four minutes before the strikes.",
+   "unlocks_in_area": 3,
+   "outrage": -3,
+   "support_at_home": 1,
+   "cooldown_seconds": 55
+  },
+  {
+   "claim": "Send in the bulldozers",
+   "says": "Engineering work is under way.",
+   "truth": "Contractors were reported to earn about $1,500 for each house. Paid by the house.",
+   "unlocks_in_area": 4,
+   "outrage": 3,
+   "support_at_home": 4,
+   "cooldown_seconds": 45,
+   "price_in_million_dollars": 0.3
+  },
+  {
+   "claim": "Let four trucks in",
+   "says": "Aid is flowing. We are doing everything we can.",
+   "truth": "Four trucks. Six hundred a day were agreed.",
+   "unlocks_in_area": 5,
+   "outrage": -8,
+   "support_at_home": -8,
+   "cooldown_seconds": 40,
+   "price_in_million_dollars": 0.05
+  },
+  {
+   "claim": "Humanitarian zone",
+   "says": "We have opened a humanitarian zone.",
+   "truth": "It is a beach. It has no water, and it was struck the same evening. 84 people are leaving with what they can carry.",
+   "unlocks_in_area": 5,
+   "outrage": -8,
+   "support_at_home": -4,
+   "cooldown_seconds": 55,
+   "price_in_million_dollars": 0.1
+  },
+  {
+   "claim": "Count the calories",
+   "says": "Our experts have calculated what each person needs: 2,279 calories a day.",
+   "truth": "This is a real document. Its title was \"Red Lines\". It was not written to help anyone eat more.",
+   "unlocks_in_area": 5,
+   "outrage": -5,
+   "support_at_home": 2,
+   "cooldown_seconds": 45
+  },
+  {
+   "claim": "Ban dangerous goods",
+   "says": "Dual-use goods are banned: cement, and for a while, chocolate.",
+   "truth": "Nobody has explained the chocolate.",
+   "unlocks_in_area": 6,
+   "outrage": -3,
+   "support_at_home": 4,
+   "cooldown_seconds": 40
+  },
+  {
+   "claim": "Loudspeakers at the fence",
+   "says": "The speech at the UN was played into Gaza from loudspeakers on trucks.",
+   "truth": "The power had been cut for nearly two years. The loudspeakers worked.",
+   "unlocks_in_area": 6,
+   "outrage": -6,
+   "support_at_home": 3,
+   "cooldown_seconds": 55,
+   "price_in_million_dollars": 0.05
+  },
+  {
+   "claim": "Return the bodies",
+   "says": "We have returned the bodies. Each one has a number.",
+   "truth": "No names came with them. By February 2026 about 360 bodies and remains had come back. Doctors could name about 100.",
+   "unlocks_in_area": 7,
+   "outrage": -5,
+   "support_at_home": -4,
+   "cooldown_seconds": 55
+  }
+ ]
+}

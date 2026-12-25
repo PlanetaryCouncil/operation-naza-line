@@ -1,10 +1,14 @@
-"""Runs the game in Chrome without a window, four copies at a time. Used by check.py."""
+"""Runs the game in Chrome without a window, several copies at a time. Used by check.py."""
 import concurrent.futures as cf, html, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 T=pathlib.Path(__file__).resolve().parent
-SIZES=['1440x900','1280x800','1024x768','800x1300']
-QUICK=['unit','rules','play','page']+['layout-'+s for s in SIZES]
-ALL=['cards']+QUICK+['spam','bot-strategy','bot-quiet','bot-poor','bot-rich','bot-time']
-PICS=['start','area','aim','offer','drawer','broke','both','aid','food','camp','about','movie','famous','next','people','travel','middle','base','top','wedding','fall','fire','night','dusk','wall','ericlow','quota','rage','protest','limit','nohome','low','soft','dinner','tour','report','eric','film','field','last']
+# Chrome can reserve 87px of window height. Include the full 900px content case.
+SIZES=['1440x987','1440x900','1280x800','1024x768','800x1300']
+# the longest first, so that nothing waits for one of them at the end
+QUICK=['page-1','page-2','play-1','play-2','play-3','rules','unit']+['layout-'+s for s in SIZES]
+ALL=['page-1','page-2','bot-poor','bot-strategy','bot-rich','bot-quiet','bot-time','spam','cards']+QUICK[2:]
+PICS=['start','blast','linemove','area','aim','thing','toppled','wheel','souk','wreck','splash','ways','lean','domino','loader','space2','bullshit','locked','arc','drop','flyover','paused','strip','offer','drawer','excuses','pressure','story','diplomacy','funding','regrets','hospital','loss','under','areacard','market','broke','both','aid','food','camp','about','movie','famous','next','people','travel','middle','base','top','wedding','fall','fire','night','dusk','angle','wall','ericlow','quota','rage','protest','limit','nohome','low','soft','dinner','tour','report','eric','film','field','flock','debate','interview','globe','post','sea','last']
+# how many copies of the browser run at once: leave some of the computer to its owner
+COPIES=max(2,min(4,(os.cpu_count() or 4)-4))
 SEED='''<script>let S_=1; const SEED=n=>{ S_=n*7919; }, ERRS=[]; Math.random=()=>{ S_=S_+0x6D2B79F5|0; let t=Math.imul(S_^S_>>>15,1|S_); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
 addEventListener('error',e=>ERRS.push(e.message)); { const f=console.error; console.error=(...a)=>{ ERRS.push(a.join(' ')); f(...a); }; }</script>'''
 def chrome():
@@ -29,17 +33,17 @@ def tests(page,groups):
             time.sleep(.2)
         p.terminate(); p.wait()
         return g,(html.unescape(m[1]),int(m[2])) if m else ('FAIL  no result: the page crashed or took too long',1),time.time()-t
-    with cf.ThreadPoolExecutor(4) as ex:
+    with cf.ThreadPoolExecutor(COPIES) as ex:
         for g,(txt,f),s in ex.map(go,groups): print(f'\n{g}  ({s:.0f}s)\n{txt}',flush=True); bad+=f; n+=len(re.findall(r'^(?:ok|FAIL) ',txt,re.M))
     shutil.rmtree(d,ignore_errors=True); print(f'\n{n-bad} of {n} passed in {time.time()-t0:.0f}s'); return bad
-def pictures(page,to):
+def pictures(page,to,only=None):
     d=prepare(page); to.mkdir(exist_ok=True)
     def go(g):
         f=to/f'{g}.png'; f.unlink(missing_ok=True); t=time.time(); e=d/f'{g}.err'
         with open(e,'w') as x: p=launch(d,'pic-'+g,'1440x900',f'--screenshot={f}',subprocess.DEVNULL,x)
         while time.time()-t<60 and p.poll() is None and 'written to file' not in e.read_text(errors='ignore'): time.sleep(.2)
         p.terminate(); p.wait(); return g,f.exists()
-    with cf.ThreadPoolExecutor(4) as ex: r=list(ex.map(go,PICS))
+    with cf.ThreadPoolExecutor(COPIES) as ex: r=list(ex.map(go,only or PICS))
     shutil.rmtree(d,ignore_errors=True); miss=[g for g,k in r if not k]; print('Missing: '+', '.join(miss) if miss else f'{len(r)} pictures in {to.name}/'); return len(miss)
 
 def script(page,js):

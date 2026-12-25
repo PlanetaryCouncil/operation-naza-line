@@ -1,6 +1,50 @@
 # Handover to Astra 6.3
 
-State on 23 December 2026. You take over Naza-a-mole, a satirical strategy game in one HTML file. Read `AGENTS.md` first: it has the workflow, the file map and the rules of the satire. Those rules are the author's decisions. This file says where the game stands and what to do next.
+State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game in one HTML file. Read `AGENTS.md` first: it has the workflow, the file map and the rules of the satire. Those rules are the author's decisions. This file says where the game stands and what to do next.
+
+## Latest checkpoint
+
+Newest, 25 December, second round. 353 tests. The author's word for some of the mechanics was "too obscure and too complicated", so this round removes more than it adds. Details are in AGENTS.md.
+- **One click on the yellow line moves it.** Then the scrap behind it can be sold. The card "Move the yellow line" is gone.
+- **A locked target shows the blast**: circle, every building it hits, the life it takes, where a tower falls.
+- **The side you click decides** where a tower falls and which neighbours are hit. The four arrows are gone.
+- **Bombs are there the moment you buy them.** The only delay is the reload of the same weapon.
+- **"It was the building."** only after a building fell on an ambulance.
+- **`RULES.md` and `excuses.json`** are written out of the running game by `rules.py`, after every release.
+
+What to watch in play: does the player find the yellow arrow on the line? Is the blast circle clear behind tall buildings? In Seafront Towers the houses stand so far apart that missiles and bombs almost never reach a neighbour.
+
+The round before, the same day, after a long list from the author. 347 tests.
+- **Buy, then fire.** No money arrives by itself. Weapons are bought one by one, or sent by friends through diplomacy.
+- **Propaganda bar** with Bullshit level 1 and 2. Too many excuses make all excuses slower.
+- **The player decides which way a tower falls**, and towers can knock each other over. (Then with arrows, now with the side of the click.)
+- **One order in every area**, paid in weapons (`src/orders.js`).
+- **Clicking blindly now loses.** `HEAT` went from .82 to 1.25, money is scarce. See the table below.
+- The bombs from Iran arrive in a plane that comes down from space, crosses Gaza and leaves. Machines carry the yellow blocks. An ambulance can be locked while it drives. Drawers have pages. Full company names. Excuses no longer have to fit what was hit: the author found that too complicated. Do not bring it back.
+
+| `tests/balance.js`, Strategy | Before | Now |
+|---|---|---|
+| plays every card without looking | wins 6 of 6, $35M or more left | loses, mostly in area 6 or 7 |
+| warns, holds fire, plays when needed | wins in 12 minutes | gets through with all three lives, about 20 minutes |
+| no cards | loses in area 2 | stuck in area 1, without money |
+
+What to watch in play: is running out of money interesting or annoying? With $50K and no missiles the way out is the Money drawer. Does anyone read the orders? The end of a blind game comes late: area 4 or 5 would be better.
+
+Older notes. Where they differ from the above, the above is right.
+
+Newest, night of 24 December: everything can be bombed, not only buildings (`src/around.js`). Cars, gas, a petrol tanker, market roofs, a lighthouse and a Ferris wheel damage houses, burn them or fall on them. Areas 1 to 3 are now the Harbour, the Old City and the Funfair District. Ten real stock symbols with invented prices. The yellow line is concrete blocks only. Shorter labels, exact error messages. Tests run in groups, four at a time. 328 tests. The lighthouse falls on Block 1, the first house of the line: a good first trick to find.
+
+What to watch in play: does anyone notice that gas and the wheel are cheaper than a second missile? The masher does not use them, so `tests/balance.js` says nothing about it.
+
+Before that, the same evening: a building that falls on an ambulance fills the quota without outrage (`src/record.js`, see AGENTS.md), fourteen accomplishments, an excuse card "It was the building.", ambulances come to damaged buildings that still stand. Later the same evening: a much calmer screen, share prices tied to diplomacy, posters for every lost life, and the author's wording on the start page and in About. The card "Sell defence shares" is gone, the prices replace it. "Phone Washington" is new.
+
+Still open: "Order a print" needs a print shop account, a payment account and a small server (see Prints in AGENTS.md). Until then the button is hidden. The masher still wins with $35M to $96M unspent.
+
+The author is playing it to find new mechanics. Ask what they found before you build more.
+
+The build before that passed 277 checks at five window sizes. Drawers use one grid with scrolling on smaller screens. Locking keeps the cursor visible. Regrets remove five outrage points immediately. Hospital broadcasts take precedence at ×5 outrage and ×2 support. Show details (T) reveals names, context and uncounted deaths. The end report embeds the supplied poster and prints it locally. Mode links start fresh via gameMode in src/mode-link.js. The author wants to play it before the next change. Work on one module at a time and use the checkpoint instructions in `AGENTS.md`. A five-hour usage limit can interrupt a session.
+
+Click once to lock and click FIRE to confirm. The four public drawers have separate limits of three actions per ten seconds. Money handles scrap sales. A new donkey arrives in each area. Zero health now ends the game immediately. Earlier design notes below describe the previous version.
 
 ## Start here
 ```
@@ -10,38 +54,21 @@ python3 play.py tests/balance.js
 ```
 Then open `naza.html` in a window of 1440 x 900 and play two areas yourself, before you change anything.
 
-- There is no git. Copy `src/`, `tests/` and `AGENTS.md` somewhere before a big change. `check.py` keeps only one older version, `naza-previous.html`.
+- The working directory is a Git repository. Use local checkpoints for work in progress. `check.py` keeps one older version, `naza-previous.html`.
 - Work on it one agent at a time. Two agents in `src/` will overwrite each other.
 - `naza-classic.html` is the first version. Leave it.
 
 ## What works. Do not break it
 - The look: the towers, the light over the day, the wall.
 - The short lines after a strike: "17 people lived there. 11 children." They carry the game. Nothing may cover them or hurry them away.
-- The dry voice of the excuses, and that the best one is the one that fits what was just hit.
+- The dry voice of the excuses.
 - Eric. The author loves Eric.
 
 ## What is weak
 
-**1. You can win without thinking. This is the big one.**
-A player who never reads a card, never holds fire, and plays the best card of each drawer in turn wins every time: 6 of 6 games, in Strategy, Low outrage and Small budget, with all three lives. Outrage never passed 60%, and in most areas it stayed under 35%. Between $32M and $93M was left over. A player who holds fire and plays cards only when needed is still in area 4 or 5 after 20 minutes. So the game rewards mashing and punishes care.
+**1. Thinking pays now, but only just.** The player who never looks loses, but late. If the author still finds it easy: raise `HEAT` in `src/g2.js` a little, or lower the money cards. Change one number at a time and run `tests/balance.js` before and after. The careful bot must keep winning every mode. Low outrage is the closest: it wins 2 of 3.
 
-Why: cards are free or cheap, five drawers reload side by side, and money has nothing to be spent on. The opposite also fails: with no cards at all, the game is over in area 2 after 90 seconds. The cards decide everything, and they ask for no decision.
-
-Tried and not enough (simulated only, never put in the game), in Strategy:
-| Change | Player who never thinks |
-|---|---|
-| A repeated card is worth half, reset in each area | wins 3 of 3 |
-| A repeated card is worth 70%, for good | wins 3 of 3 |
-| Half, and every area 12% harder | wins 3 of 3, but close to the limit in areas 5 and 6 |
-
-So a weaker card is not the answer. A card has to cost something the player wants to keep. Three directions, to be agreed with the author first:
-- **Lies wear out.** An excuse that does not fit what was hit makes the next ones weaker, until one fits. It rewards reading, and it is the satire itself. No new bar: show it on the card.
-- **The bill grows.** Income stops growing with the land, or the stock gets dearer in every area, so money matters again after area 2.
-- **Every card moves both sliders.** A real price in support for calm overseas, and the other way round. The two sliders are the best idea in the game, and today they almost never pull.
-
-Do not slow the player down with locks: the author asked for many actions at once. Aim for this in `tests/balance.js`: the masher loses in area 3 to 5, "waits" wins in 12 to 20 minutes, and "no cards" still loses early. Then make it a real test.
-
-**2. The areas play alike.** In a bot game each area took 40 to 120 seconds, and the last ones were not harder than the first. Each needs one problem of its own. The parts exist: weddings, live TV, refugees who arrive, the camp.
+**2. The areas play alike.** Areas 1 to 3 look different now and have different things to blow up, but the rules are the same. The orders are a first step: one different problem in each area. The parts exist: weddings, live TV, refugees who arrive, the camp.
 
 **3. An open drawer covers the right half of the area,** so buildings there cannot be bombed while it is open. That works against "many things at once".
 
@@ -71,8 +98,8 @@ The author wants to go this way. More real means more recognisable, not bloodier
 - The start page scrolls in small windows.
 
 ## Ask the author
-1. Eric cannot die: at 0% he is flown to France and it costs a life. Keep it?
-2. Which of the three directions under "You can win without thinking"?
+1. Is it hard in the right places now, or only slower?
+2. Which orders were fun, and which were ignored?
 
 While the author plays, watch for: the moment they stop reading the cards, the first time they are confused, and whether they laugh or go quiet. Both are good.
 

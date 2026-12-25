@@ -2,22 +2,179 @@
 // that starts the game, so the tests talk to the real game code. Random numbers are seeded: same result every time.
 const OUT=[]; let fails=0;
 const ok=(v,m)=>{ if(!v) throw new Error(m); }, eq=(a,b,m)=>ok(a===b,`${m}: got ${a}, expected ${b}`), near=(a,b,m,e=.01)=>ok(Math.abs(a-b)<=e,`${m}: got ${a}, expected about ${b}`);
-const test=(n,f)=>{ SEED(7); try{ f(); OUT.push('ok    '+n); }catch(e){ fails++; OUT.push('FAIL  '+n+'\n        '+(e.message||e)+(e instanceof TypeError||e instanceof ReferenceError?'\n        '+(e.stack||'').split('\n').slice(1,4).join(' '):'')); } };
+// SHARE lets run.py give a part of a long group to another copy of the browser; anything slow says how long it took
+let SHARE=null, testN=0, HALF=0, half=0; // HALF: the click tests in two parts, each from its own opening screen
+const test=(n,f)=>{ if(HALF&&HALF!==half||SHARE&&testN++%SHARE[1]!==SHARE[0]) return; SEED(7); const t0=performance.now(), took=()=>{ const s=(performance.now()-t0)/1000; return s>2?`  [${s.toFixed(1)} s]`:''; }; try{ f(); OUT.push('ok    '+n+took()); }catch(e){ fails++; OUT.push('FAIL  '+n+'\n        '+(e.message||e)+(e instanceof TypeError||e instanceof ReferenceError?'\n        '+(e.stack||'').split('\n').slice(1,4).join(' '):'')); } };
 const run=s=>{ for(let i=0;i<s*20;i++) update(1/20); };
 // a fresh round without graphics
 const fresh=(id='strategy',area=0)=>{ sim=true; mode=MODES.find(m=>m.id===id); startGame(); if(area){ clearAir(); buildZone(area); lineReset(); ammo=WEAP.map(w=>w.max); } offerT=T+9e9; };
 const byX=()=>builds.slice().sort((a,b)=>(a.x-a.w/2)-(b.x-b.w/2)), flatten=b=>collapse(b,b.x,b.z), weapon=id=>WEAP.findIndex(w=>w.id===id);
 const card_=n=>{ for(let i=0;i<CATS.length;i++){ const j=CATS[i].L.findIndex(c=>c.n===n||(typeof c.s==='string'&&c.s===n)); if(j>=0) return [i,j,CATS[i].L[j]]; } throw new Error('no card called '+n); };
-const ready=()=>{ for(const C of CATS){ C.r=0; for(const c of C.L) c.r=0; } };
+const ready=()=>{ running.length=0; for(const C of CATS){ C.r=0; for(const c of C.L){ c.r=0; c.run=null; } } };
 const shoot=(id,b)=>{ wi=weapon(id); const n=fire(V(b.x,b.h,b.z)); run(6); return n; };
 const key=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
 
 const UNIT=()=>{
+  test('the same report has diminishing impact, a new report starts fresh',()=>{
+    fresh(); live=null;
+    const a={count:0}, b={count:0};
+    const add=event=>{ const o=outrage; die(person(rnd),null,'strike',event); return outrage-o; };
+    const first=add(a), second=add(a); near(first,HEAT,'first'); ok(second>0&&second<first,'second');
+    near(add(b),first,'new event'); ok(add(a)<second,'interleaved report'); eq(ledger.length,4,'ledger');
+  });
+  test('Taxpayers advertises a fixed payment while the gala still responds',()=>{
+    fresh(); const tax=card_('Taxpayers')[2], gala=card_('Charity gala')[2];
+    outrage=80; ok(!/less/.test(potency(tax).det),'variable tax'); ok(gift(gala)<.6,'fixed gala');
+  });
+  test('the route goes inland, returns to the seafront, then goes inland again',()=>{
+    const shores=ZX.map(x=>shoreDistance(x)<30);
+    eq(shores.join(),[true,false,false,true,false,false,false].join(),'coastline');
+    ZONES.forEach((z,i)=>eq(!!z.coast,shores[i],z.name));
+  });
+  test('the Iran offer immediately scatters five lighter bombs without aiming or changing weapons',()=>{
+    fresh(); offer=OFFERS[0]; const old=wi, n=fired, stock=ammo.slice();
+    ok(takeOffer(),'offer'); eq(fired,n+1,'immediate'); eq(wi,old,'weapon');
+    eq(ammo.join(),stock.join(),'stock'); ok(!offer,'offer consumed');
+    const drops=randomDrops();
+    eq(drops.length,5,'count'); const w=WEAP.find(w=>w.id==='left'); eq(w.dmg,1,'damage'); ok(w.r<10,'radius');
+    ok(drops.every(p=>Math.abs(p.x)<=HX&&Math.abs(p.z)<=HZ),'outside area');
+    ok(drops.some(p=>p.x!==drops[0].x&&p.z!==drops[0].z),'same location');
+  });
+  test('a live hospital feed takes precedence over the 30 second boost',()=>{
+    fresh('strategy',ZONES.findIndex(z=>Object.values(z.sp||{}).includes('hosp')));
+    ok(live.b.hosp,'hospital camera'); live.on=true; startCoverage('School');
+    near(liveMul(),5,'hospital'); eq(pollMul(),2,'support');
+    heat(2); near(outrage,10*fatigue(),'heat');
+    night=true; near(liveMul(),3.5,'night'); night=false;
+    netT=T+1; eq(liveMul(),2,'off air'); coverage.left=0; eq(liveMul(),1,'normal');
+  });
+  test('recycled claims carry their rebuttals and can be replayed',()=>{
+    fresh(); outrage=60;
+    const cards=CATS[0].L.filter(c=>c.recycled);
+    eq(cards.length,3,'claims');
+    for(const c of cards){ ok(c.t&&play(0,CATS[0].L.indexOf(c)),c.n); }
+    run(10); ok(outrage<50,'effect'); run(36);
+    ok(play(0,CATS[0].L.indexOf(cards[0])),'repeat');
+  });
+  test('visibility affects both meters on air and reduces outrage at night',()=>{
+    fresh(); live.on=false; night=false; outrage=0; heat(10); const day=outrage;
+    night=true; outrage=0; heat(10); near(outrage,day*.7,'night');
+    night=false; const c=card_('Blame Hamas.')[2], h=homeOf(c); live.on=true;
+    eq(homeOf(c),2*h,'poll'); outrage=0; heat(10); near(outrage,2*day,'live');
+  });
+  test('losing the mandate restores support alone',()=>{
+    fresh(); outrage=34; homeAdd(-200); updateHome(.01);
+    eq(home,100,'fresh start'); eq(outrage,34,'outrage'); eq(vetoes,2,'lives');
+  });
+  test('multi-building previews match direct damage on the map',()=>{
+    for(const id of ['bomb','bunker','robot','demo','carpet']){
+      fresh('rich',5); wi=weapon(id); ammo[wi]=1; airlift(); live=null;
+      const b=builds[Math.floor(builds.length/2)], pt=V(b.x+b.w*.48,b.h,b.z+b.d*.43);
+      const p=planAt({pt,b}), before=builds.map(b=>b.hp);
+      ok(fire(pt),id); run(7);
+      eq(builds.filter((o,i)=>o.hp<before[i]).map(o=>o.n).join(),p.set.map(o=>o.n).join(),id);
+    }
+  });
+  test('an excuse works slowly, and as much as its card says',()=>{
+    fresh(); const [i,j,c]=card_('They use human shields.'), w=worth(c); ok(w>=5,'weight '+w);
+    outrage=60; ok(play(i,j),'excuse'); eq(outrage,60,'instant'); stepExcuses(5);
+    near(60-outrage,w/2,'half'); stepExcuses(5); near(60-outrage,w,'matches preview');
+  });
+  test('a live journalist and a second incident refresh the same 2× window',()=>{
+    fresh(); const b=live.b; live.on=true;
+    hit(b,1,b.x,1,b.z,2,'missile'); live=null;
+    eq(liveMul(),2,'still doubled off air'); outrage=0; heat(2); near(outrage,4,'actual heat');
+    run(16); const school=builds.find(b=>b.school); hit(school,1,school.x,1,school.z,2,'missile');
+    eq(liveMul(),2,'stacked'); run(15); eq(liveMul(),2,'refresh'); run(15); eq(liveMul(),1,'expiry');
+  });
+  test('the vote explicitly names a single veto and explains the result',()=>{
+    for(const msg of [STOP.loud(),STOP.vote()]){
+      ok(/permanent member vetoed/i.test(msg[1]),msg[1]); ok(!/one hand/i.test(msg.join(' ')),'unclear');
+    }
+  });
+  test('outrage waits for the whole carpet run, then resets exactly once',()=>{
+    fresh('quiet',1); live=null; airlift(); wi=weapon('carpet'); outrage=49;
+    ok(fire(V(0,0,0)),'carpet'); run(.2);
+    eq(vetoes,3,'life lost before release'); run(3.8);
+    ok(ledger.length&&shots.length,'expected a partial run'); eq(vetoes,3,'life lost halfway');
+    run(2); eq(shots.length,0,'bombs still falling'); eq(vetoes,2,'lives'); near(outrage,0,'new life');
+  });
+  test('crossing the limit on impact waits for the queued attacks only',()=>{
+    fresh('strategy',1); live=null; airlift(); wi=weapon('carpet');
+    fire(V(0,0,0)); run(2.7); outrage=99.99;
+    run(1.3); ok(ledger.length&&shots.length,'a partial run');
+    eq(vetoes,3,'mid-run vote'); eq(voteAfter,1,'vote pending');
+    run(2); eq(vetoes,2,'one life'); near(outrage,0,'clean restart');
+  });
+  test('a delayed impact holds the vote, an unrelated message does not',()=>{
+    fresh('strategy',3); live=null; airlift(); wi=weapon('bunker'); later(40,()=>{});
+    ok(fire(V(0,0,0)),'shot'); outrage=100; run(.1); eq(vetoes,3,'too soon');
+    run(7); eq(vetoes,2,'still waiting for the message'); near(outrage,0,'reset');
+  });
+  test('cash on hand never rounds up to the price of an unaffordable card',()=>{
+    eq(cashOnHand(.245),'$245K','cash'); eq(cashOnHand(.2499),'$249K','fraction');
+    eq(cashOnHand(1.499),'$1.49M','millions');
+  });
+  test('missiles and bombs follow continuous arcs ending at the selected point',()=>{
+    fresh(); const target=V(7,12,-2), d=V(1,0,0);
+    fireMissile(target,()=>{});
+    for(const path of [shots[0],ballistic(target,d,71,52,.85,24)]){
+      near(path.at(1).distanceTo(target),0,'endpoint');
+      const a=path.at(0), b=path.at(.5), c=path.at(1);
+      ok(b.y>(a.y+c.y)*.5,'flat arc');
+      for(let i=0;i<20;i++) ok(path.at(i/20).y>=target.y,'below impact');
+    }
+  });
+  test('each bomb leaves its own aircraft, including staggered drops',()=>{
+    for(const id of ['bomb','carpet','bunker','thermo']){
+      fresh('rich',5); wi=weapon(id); ammo[wi]=1;
+      const b=frontier(); ok(fire(V(b.x,b.h,b.z)),id);
+      const jet=jets[0]; run(id==='carpet'?2.7:1.6); ok(shots.length,id+' no release');
+      for(const shot of shots){
+        const a=shot.at(0), dt=shot.t0-jet.t0;
+        near(a.x,jet.x+jet.d.x*jet.v*dt,id+' x',.001);
+        near(a.z,jet.z+jet.d.z*jet.v*dt,id+' z',.001);
+        near(shot.at(1).distanceTo(shot.tp),0,id+' endpoint');
+      }
+    }
+  });
+  test('the two card readings use independent signed percentages',()=>{
+    fresh(); outrage=40;
+    for(const [n,o,h] of [['They use human shields.',-5,0],['Emergency funds',3,-2],['Speak in Washington',-15,4],['Hire influencers to debate',-10,-2]]){
+      const c=card_(n)[2], e=potency(c);
+      eq(e.away,o,n+' outrage'); eq(e.home,h,n+' support');
+    }
+  });
+  test('an expired timer is ready even after rounding, a partial second is not',()=>{
+    fresh(); const [i,,c]=card_('Investigate ourselves'), C=CATS[i];
+    c.r=T+.05; ok(!can(C,c),'too soon'); c.r=T+1e-10; ok(can(C,c),'rounding');
+  });
+  test('regrets stop escalating at five and reset in a new game',()=>{
+    fresh(); const [i,j,c]=card_('Send regrets');
+    for(let n=0;n<6;n++){ ready(); ok(play(i,j),'blocked'); }
+    ok(/beyond our strongest regrets/i.test(c.s()),'final wording');
+    fresh(); ok(play(i,j),'new game'); eq(c.s(),'We send our regrets.','reset');
+  });
+  test('the vaccination card distinguishes the fictional statement from the sourced campaign',()=>{
+    fresh(); const [i,,c]=card_('Cite the polio vaccinations');
+    eq(i,1,'story'); ok(/560,000/.test(c.t),'context');
+    const li=$('about').querySelector('a[href*="who.int/news/item/13-09-2024"]')?.closest('li');
+    ok(li&&/invented/.test(li.textContent)&&li.querySelector('a[href*="timesofisrael.com"]'),'sources');
+  });
+  test('the debate card quotes the brief and About identifies the fictional retake',()=>{
+    fresh();
+    const [i,,c]=card_('Hire influencers to debate');
+    eq(CATS[i].n,'The story','drawer'); eq(c.z,0,'available immediately');
+    ok(/authentic, unscripted conversations/i.test(c.s),'missing pitch');
+    ok(/establish, train, deploy and promote/i.test(c.t),'missing brief');
+    const link=$('about').querySelector('a[href*="7802-Exhibit-AB-20261120-2.pdf"]');
+    ok(link&&/invented/.test(link.closest('li').textContent),'missing source or qualification');
+  });
   test('money is written the short way',()=>{ eq(usd(.15),'$150K','0.15'); eq(usd(4),'$4M','4'); eq(usd(1.5),'$1.5M','1.5'); eq(usd(0),'$0','0'); });
   test('every card has a name, a statement, a truth and an area to unlock it',()=>{ for(const C of CATS) for(const c of C.L){ ok(c.n&&c.s&&(c.t||['fly','qr','zone'].includes(c.fx)),'incomplete: '+c.n); ok(c.z>=0&&c.z<ZONES.length,`${c.n} unlocks in area ${c.z+1}`); } });
   test('no two cards share a name',()=>{ const L=CATS.flatMap(C=>C.L.map(c=>c.n)); eq(new Set(L).size,L.length,'different names'); });
   test('every weapon can be unlocked, and only the leftover bombs are hidden',()=>{ for(const w of WEAP) ok(w.zone<ZONES.length&&w.r>0&&w.dmg>0,w.name); eq(WEAP.filter(w=>w.hide).map(w=>w.id).join(),'left','hidden'); eq(WEAP.length-1,8,'keys 1 to 8'); });
-  test('every death weighs the same, child or adult',()=>{ const H=k=>{ fresh(); const p=builds.flatMap(b=>b.res).find(p=>!!p.child===k&&!p.press&&!p.medic); die(p,null,'strike'); return outrage; }; const a=H(true),b=H(false); ok(a>0,'a death adds outrage'); near(a,b,'child and adult',1e-9); });
+  test('every death weighs the same, child or adult',()=>{ const H=k=>{ fresh(); const p=builds.flatMap(b=>b.res).find(p=>!!p.child===k&&!p.press&&!p.medic); die(p,null,'strike'); eq(ledger.length,1,'one person'); return outrage; }; const a=H(true),b=H(false); ok(a>0,'a death adds outrage'); near(a,b,'child and adult',1e-9); });
   test('a death never earns money',()=>{ fresh(); const m=money; for(const p of builds[0].res) die(p,builds[0],'strike'); eq(money,m,'money'); });
   test('no statement claims that a people or a country controls the media',()=>{ for(const C of CATS) for(const c of C.L) ok(!/(jews|israel)[^.]*control[^.]*media/i.test(c.n+c.t+c.s),c.n); });
   test('blood libel gets more libellous each time',()=>{ fresh('strategy',6); const [i,j,c]=card_('It is a libellous blood libel.'), S=[]; const s0=say; for(let k=0;k<3;k++) S.push(c.s()); ok(S[0]!==S[1]&&S[1]!==S[2],S.join(' | ')); ok(/libellously libellous blood libel/.test(S[2]),S[2]); });
@@ -28,15 +185,16 @@ const UNIT=()=>{
 const RULES=()=>{
   test('yellow line: clearing on the right does not move it',()=>{ fresh(); const L=byX(); for(const b of L.slice(-4)) flatten(b); run(5); ok(lineX<=L[0].x-L[0].w/2+.01,'the line passed a standing building'); eq(scrap,0,'scrap'); ok(waiting()>0,'scrap waits beyond the line'); });
   test('yellow line: it never passes a building that still stands',()=>{ for(let a=0;a<ZONES.length;a++){ fresh('strategy',a); const L=builds.slice(); while(L.length){ flatten(L.splice(rnd()*L.length|0,1)[0]); run(3); const f=frontier(); if(f) ok(lineX<=Math.max(-HX,f.x-f.w/2-1)+.01||lineX<=-HX+.01,`area ${a+1}: line ${lineX.toFixed(1)}, building ${(f.x-f.w/2).toFixed(1)}`); } } });
-  test('yellow line: clearing from the left moves it and frees the scrap',()=>{ fresh(); const L=byX(), x0=lineX; for(const b of L.slice(0,5)) flatten(b); run(6); ok(lineX>x0+3,'the line did not move'); ok(scrap>0,'no scrap'); });
-  test('left to right frees more scrap than right to left',()=>{ const S=L=>{ for(const b of L.slice(0,builds.length>>1)) flatten(b); run(6); return scrap; }; fresh(); const a=S(byX()); fresh(); const b=S(byX().reverse()); ok(a>b,`${a.toFixed(0)} against ${b.toFixed(0)}`); });
-  test('scrap: it sells once, for the price on the card',()=>{ fresh(); for(const b of byX().slice(0,6)) flatten(b); run(6); const [i,j,c]=card_('Sell scrap metal'), m=money, g=scrapM(); ok(g>0,'nothing to sell'); ok(play(i,j),'could not sell'); near(money,m+g,'money'); ready(); ok(!play(i,j),'sold the same scrap twice'); });
+  test('yellow line: one order moves it over cleared ground, and then the scrap can be sold',()=>{ fresh(); const L=byX(), x0=lineX; for(const b of L.slice(0,5)) flatten(b); run(6); eq(lineX,x0,'automatic move'); ok(!Game.play('Sell scrap metal').ok,'sold what lies beyond the line'); ok(Game.moveLine().ok,'one click'); ok(!Game.moveLine().ok,'twice at once'); run(12); ok(lineX>x0+3,'the line did not move'); ok(scrapM()>0,'no scrap behind the line'); const x1=lineX; ok(Game.play('Sell scrap metal').ok,'sale'); eq(scrapM(),0,'double sale'); run(6); eq(lineX,x1,'a sale moved the line'); });
+  test('yellow line: nothing cleared, nothing moves, and it names the building in the way',()=>{ fresh(); const r=Game.moveLine(); ok(!r.ok&&r.why.includes(frontier().label),JSON.stringify(r)); eq(lineT,-HX,'moved'); });
+  test('left to right frees more scrap than right to left',()=>{ const S=L=>{ for(const b of L.slice(0,builds.length>>1)) flatten(b); run(2); moveLine(); run(12); return scrapM(); }; fresh(); const a=S(byX()); fresh(); const b=S(byX().reverse()); ok(a>b,`${a.toFixed(0)} against ${b.toFixed(0)}`); });
+  test('scrap: it sells once, for the price on the card',()=>{ fresh(); for(const b of byX().slice(0,6)) flatten(b); run(2); moveLine(); run(12); const [i,j,c]=card_('Sell scrap metal'), m=money, g=scrapM(); ok(g>0,'nothing to sell'); ok(play(i,j),'could not sell'); near(money,m+g,'money'); ready(); ok(!play(i,j),'sold the same scrap twice'); });
   test('scrap: all of it is yours when the area is done',()=>{ fresh(); const t=builds.reduce((s,b)=>s+tonsOf(b),0); for(const b of builds) flatten(b); quota.n=quota.of; run(12); eq(state,'between','state'); nextZone(); near(scrap,t,'tonnes',.5); eq(zi,1,'next area'); });
   test('thermobaric: people die, the counter does not move, the list still has them',()=>{ fresh('strategy',4); const b=byX().find(b=>b.res.length>3); ok(shoot('thermo',b),'did not fire'); ok(ledger.length>0,'nobody in the list'); eq(counted(),0,'counted'); eq(missing(),ledger.length,'missing'); ok(outrage>0,'outrage'); });
   test('thermobaric: less outrage than the same deaths from a bomb',()=>{ const O=c=>{ fresh('strategy',4); live=null; clean_=c; for(let i=0;i<12;i++) die(person(rnd),null,'strike'); clean_=false; return outrage; }; const a=O(true),b=O(false); near(a/b,CLEAN,'share of the outrage',.02); });
   test('thermobaric: only what this bomb does goes uncounted',()=>{ fresh('strategy',4); shoot('thermo',builds[0]); const n=counted(); die(builds.flatMap(b=>b.res).find(p=>p.alive),null,'strike'); eq(counted(),n+1,'counted'); });
-  test('an offer comes, waits for you, and leftover bombs are free',()=>{ fresh(); offerT=T+30; run(29); ok(!offer,'too early'); run(3); eq(offer&&offer.id,'left','offer'); run(120); eq(offer&&offer.id,'left','still there two minutes later'); const old=wi, s=spentW; outrage=0; takeOffer(); eq(wi,LEFT,'armed'); const b=builds[4]; ok(fire(V(b.x,b.h,b.z)),'did not fire'); eq(spentW,s,'cost'); run(6); eq(wi,old,'back to the old weapon'); ok(!offer,'offer is used'); ok(builds.some(b=>b.state!=='up'||b.hp<b.hp0),'no damage'); eq(fire(V(b.x,b.h,b.z))&&wi===LEFT,false,'fired twice'); });
-  test('B again cancels the leftover bombs and keeps the offer',()=>{ fresh(); offerT=T; run(1); const o=wi; takeOffer(); takeOffer(); eq(wi,o,'weapon'); eq(offer.id,'left','offer'); run(1); eq(offer&&offer.id,'left','offer after a second'); });
+  test('an offer comes, waits for you, and leftover bombs are free',()=>{ fresh(); offerT=T+30; run(29); ok(!offer,'too early'); run(3); eq(offer&&offer.id,'left','offer'); run(120); eq(offer&&offer.id,'left','still there two minutes later'); const old=wi, s=spentW; outrage=0; ok(takeOffer(),'offer'); eq(spentW,s,'cost'); run(6); eq(wi,old,'weapon'); ok(!offer,'offer is used'); });
+  test('a second click cannot use the same offer twice',()=>{ fresh(); offerT=T; run(1); takeOffer(); const n=fired; ok(!takeOffer(),'used twice'); eq(fired,n,'shots'); });
   test('the donkeys fly, outrage falls, Eric is not harmed',()=>{ fresh(); outrage=40; offerN=1; offerT=T; run(1); eq(offer.id,'donkey','offer'); const o=outrage; takeOffer(); near(outrage,o-10,'outrage'); ok(eric.gone&&eric.flown===1,'Eric is in France'); ok(!ledger.some(l=>/eric/i.test(l.name)),'Eric is in the list of the dead'); });
   test('Eric: first the plane, then the followers, then the film',()=>{ fresh('strategy',1); money=50; const [a,i]=card_('Make Eric an influencer'), [b,j]=card_('Release the Eric documentary'); ok(!play(a,i),'an influencer before the flight'); airlift(); ready(); ok(!play(b,j),'a film before he is famous'); outrage=60; ok(play(a,i),'influencer'); ok(outrage<60,'outrage did not fall'); const f=ericF, o=outrage; ready(); ok(play(b,j),'documentary'); ok(outrage<=o-15,`the film took off only ${(o-outrage).toFixed(1)}`); ok(ericF>f,'followers'); });
   test('Eric: with a famous donkey the outrage fades faster',()=>{ const O=f=>{ fresh(); outrage=50; ericF=f; run(10); return outrage; }; ok(O(2)<O(0)-.3,'no difference'); });
@@ -44,9 +202,14 @@ const RULES=()=>{
   test('Eric: each post works better than the last, and does what the card says',()=>{ fresh('strategy',1); money=50; airlift(); const [i,j,c]=card_('Make Eric an influencer'), D=[]; for(let k=0;k<5;k++){ ready(); outrage=80; const w=worth(c); ok(play(i,j),'post '+k); near(80-outrage,w,'as promised'); D.push(80-outrage); } for(let k=1;k<4;k++) ok(D[k]>D[k-1],D.map(x=>x.toFixed(1)).join()); });
   test('Eric: his postcards help only once he is famous',()=>{ const O=f=>{ fresh(); outrage=50; ericF=f; postcard(); return 50-outrage; }; eq(O(0),0,'unknown donkey'); ok(O(5)>2,'famous donkey'); });
   test('Eric: a new game starts without a famous donkey',()=>{ fresh(); ericF=9; airlift(); fresh(); eq(ericF,0,'followers'); eq(eric.gone,false,'Eric is back'); });
-  test('Eric has a life bar: two hits close by cost a life, and he is flown out, never killed',()=>{ fresh(); outrage=0; hurtEric(eric.x,eric.z,8); eq(eric.hp,50,'life'); near(outrage,6,'outrage',.1); eq(vetoes,3,'lives'); run(2); outrage=40; strikeAt(eric.x,1,eric.z,8,0,'missile'); ok(eric.gone&&eric.flown===1,'not flown out'); eq(vetoes,2,'lives'); eq(outrage,0,'outrage'); ok(!ledger.some(l=>/eric/i.test(l.name)),'Eric is in the list of the dead'); strikeAt(eric.x,1,eric.z,8,0,'missile'); eq(vetoes,2,'hit while he is in France'); });
+  test('Eric has a life bar: zero health ends the run even with lives left',()=>{ fresh(); outrage=0; hurtEric(eric.x,eric.z,8); eq(eric.hp,50,'life'); near(outrage,6,'outrage',.1); eq(vetoes,3,'lives'); run(2); outrage=40; strikeAt(eric.x,1,eric.z,8,0,'missile'); ok(eric.gone&&eric.flown===1,'not flown out'); eq(state,'halt','loss'); eq(vetoes,0,'lives'); ok(!ledger.some(l=>/eric/i.test(l.name)),'Eric is in the list of the dead'); strikeAt(eric.x,1,eric.z,8,0,'missile'); eq(vetoes,0,'hit while he is in France'); });
   test('Eric: far bombs do nothing, close ones hurt less than direct ones, and time heals him',()=>{ fresh(); hurtEric(eric.x+9,eric.z,8); eq(eric.hp,100,'far'); hurtEric(eric.x+6,eric.z,8); eq(eric.hp,75,'close'); run(20); ok(eric.hp>80,'he does not heal'); eric.hp=9; clearAir(); buildZone(1); lineReset(); eq(eric.hp,100,'next area'); });
   test('Eric: the aim says when he is too close',()=>{ fresh(); ok(ericNear(V(eric.x+3,0,eric.z),WEAP[0]),'close'); ok(!ericNear(V(eric.x+30,0,eric.z),WEAP[0]),'far'); airlift(); ok(!ericNear(V(eric.x,0,eric.z),WEAP[0]),'in France'); });
+  test('the donkey loss freezes queued game events and the report',()=>{
+    fresh(); eric.hp=10; let landed=false;
+    later(.5,()=>{landed=true;}); hurtEric(eric.x,eric.z,8);
+    const at=T; run(2); ok(!landed,'events continued after game over'); eq(T,at,'simulation advanced');
+  });
   test('Eric: the last life ends the game',()=>{ fresh(); vetoes=1; eric.hp=10; hurtEric(eric.x,eric.z,8); eq(state,'halt','state'); });
   test('a life lost to outrage brings it back to zero',()=>{ for(const id of ['strategy','quiet','time']){ fresh(id); outrage=mode.lim; run(.1); eq(vetoes,2,id+': lives'); ok(outrage<1,id+': outrage '+outrage); } });
   test('night: some people sleep outside, and come home at dawn',()=>{ fresh('rich'); const L=()=>builds.reduce((n,b)=>n+b.res.filter(p=>p.alive).length,0), a=L(); playT=DAY*(SUNUP-MORNING)-.2; run(1); ok(night,'no night'); const n=L(), w=builds.reduce((s,b)=>s+awayN(b),0); ok(n<a*.8&&n>a*.5,`${a} by day, ${n} at night`); eq(n+w,a,'somebody is lost'); eq(alive(),a,'the count of the living'); playT=DAY*(1-MORNING)-.2; run(1); ok(!night,'no morning'); eq(L(),a,'they did not come home'); });
@@ -56,50 +219,266 @@ const RULES=()=>{
   test('a veto gives a life back, never more than three',()=>{ fresh(); const [i,j]=card_('Order a veto'); ok(!play(i,j),'worked with three lives'); vetoes=1; ready(); ok(play(i,j),'could not play'); eq(vetoes,2,'lives'); });
   test('Low outrage: the limit is 50%',()=>{ fresh('quiet'); outrage=50; run(.1); eq(vetoes,2,'lives'); });
   test('no countdown in Strategy, a clock in Time trial',()=>{ fresh(); const v=voteT; run(60); eq(voteT,v,'clock'); eq(state,'play','state'); fresh('time'); const w=voteT; run(10); near(voteT,w-10,'clock',.2); });
-  test('Unlimited money stays unlimited, Small budget starts at $1.5M',()=>{ fresh('rich'); money=0; run(.1); ok(money>90,'money'); fresh('poor'); near(money,1.5,'money'); });
+  test('Unlimited money stays unlimited, Small budget starts at $1M',()=>{ fresh('rich'); money=0; run(.1); ok(money>90,'money'); fresh('poor'); near(money,1,'money'); });
   test('a warning costs $50K and people run',()=>{ fresh(); const b=builds.slice().sort((a,b)=>b.res.length-a.res.length)[0], m=money, n=b.res.length; ok(sendWarning(b),'not sent'); near(money,m-.05,'money'); run(9); ok(b.res.filter(p=>p.alive).length<n,'nobody left'); ok(!sendWarning(b),'warned twice'); });
-  test('deaths count double while a journalist is live',()=>{ const O=on=>{ fresh(); live.on=on; live.t=T+99; const p=builds.find(b=>b!==live.b).res[0]; die(p,null,'strike'); return outrage; }; near(O(true)/O(false),2,'times'); });
+  test('live TV doubles outrage and counts each death once',()=>{ const O=on=>{ fresh(); live.on=on; live.t=T+99; const p=builds.find(b=>b!==live.b).res[0]; die(p,null,'strike'); eq(ledger.length,1,'one person'); return outrage; }; near(O(true)/O(false),2,'times'); });
   test('locked weapons and cards stay locked',()=>{ fresh(); wi=weapon('bunker'); ok(!fire(V(builds[0].x,5,builds[0].z)),'fired a locked weapon'); const C=CATS.findIndex(C=>C.L.some(c=>c.z>0)), j=CATS[C].L.findIndex(c=>c.z>0); ok(!play(C,j),'played a locked card'); });
-  test('without money the stock can be used up, and then it is over until there is money',()=>{ fresh(); money=0; usb=0; wi=0; const n=ammo[0], b=builds[0], F=()=>fire(V(b.x,5,b.z)); for(let i=0;i<n;i++) ok(F(),'shot '+i+' did not fire'); eq(money,0,'money'); ok(!F(),'fired for nothing'); for(let i=0;i<400;i++){ update(1/20); money=0; outrage=0; home=60; } eq(ammo[0]|0,0,'bombs out of thin air'); money=.31; run(.1); near(money,.16,'one new missile',.02); });
-  test('a shot costs one replacement, also when several weapons are fired at once',()=>{ fresh('strategy',5); money=20; const m=money; let c=0; for(const i of [0,1,2,3,4]){ wi=i; ok(fire(V(builds[i*2].x,5,builds[i*2].z)),WEAP[i].name); c+=WEAP[i].cost; } near(m-money,c,'price',.001); eq(fired,5,'strikes'); run(30); for(const i of [0,1,2,3,4]) eq(ammo[i],WEAP[i].max,WEAP[i].name+' in stock'); ok(paid.every(p=>!p),'still on order'); });
-  test('actions do not exclude each other: all ready cards in a drawer can be played in the same second',()=>{ CATS.forEach((C,i)=>{ fresh('rich',6); vetoes=1; for(const b of byX().slice(0,8)) flatten(b); run(5); ready(); mic=2; const n=C.L.filter(c=>can(C,c)).length, p=played; for(let j=0;j<C.L.length;j++) if(can(C,C.L[j])) play(i,j); ok(n>4&&played-p>=n-2,`${C.n}: ${played-p} of ${n}`); }); });
-  test('$1M on the story brings free US bombs',()=>{ fresh('rich',6); let n=0; while(usGot===0&&n++<40){ ready(); const j=CATS[1].L.findIndex(c=>c.c&&can(CATS[1],c)); play(1,j); } near(usGot,GIFT,'gift'); });
+  test('nothing arrives that was not bought: the stock runs out and stays empty',()=>{ fresh(); money=2; wi=0; const n=ammo[0], b=builds[0], F=()=>fire(V(b.x,5,b.z)); for(let i=0;i<n;i++){ ok(F(),'shot '+i+' did not fire'); run(WEAP[0].rl+.1); } eq(money,2,'shooting costs nothing, buying does'); ok(!F(),'fired for nothing'); for(let i=0;i<400;i++){ update(1/20); outrage=0; home=60; } eq(ammo[0]|0,0,'bombs out of thin air'); eq(money,2,'money'); ok(buy(0),'buy'); near(money,1.85,'one new missile'); eq(ammo[0],1,'not there at once'); money=.1; ok(!buy(0),'bought without money'); near(money,.1,'charged for nothing'); });
+  test('buying: the price once, up to the shelf, several weapons at the same time',()=>{ fresh('strategy',5); money=20; const m=money; let c=0; for(const i of [0,1,2,3,4]){ ammo[i]=0; ok(buy(i),WEAP[i].name); c+=WEAP[i].cost; } near(m-money,c,'price',.001); run(30); for(const i of [0,1,2,3,4]) eq(ammo[i]|0,1,WEAP[i].name+' delivered'); money=99; let n=0; while(buy(0)) n++; eq(n,WEAP[0].max-1,'more than fits'); });
+  test('Unlimited money refills by itself, the other modes never do',()=>{ for(const m of MODES){ fresh(m.id); wi=0; ok(fire(V(builds[0].x,5,builds[0].z)),'shot'); const a=ammo[0]|0; run(20); eq((ammo[0]|0)>a,!!m.rich,m.id); } });
+  test('other drawers remain independent when the three excuse slots fill',()=>{ CATS.forEach((C,i)=>{ fresh('rich',6); vetoes=1; for(const b of byX().slice(0,8)) flatten(b); run(5); ready(); mic=2; const n=C.L.filter(c=>can(C,c)).length, p=played; for(let j=0;j<C.L.length;j++) if(can(C,C.L[j])) play(i,j); if(i===0){ eq(played-p,4,'three excuses and regrets'); return; } if(i<4){ eq(played-p,3,C.n); return; } ok(n>4&&played-p>=n-2,`${C.n}: ${played-p} of ${n}`); }); });
+  test('buying is instant, several in a row. Only the same weapon has to reload between two shots',()=>{ fresh(); money=5; ammo[0]=ammo[1]=0; ok(buy(0)&&buy(0)&&buy(1),'three clicks'); eq([ammo[0],ammo[1]].join(),'2,1','stock'); const b=byX().at(-1), P=()=>V(b.x,5,b.z); wi=0; ok(fire(P()),'first shot'); ok(!fire(P()),'no reload'); eq(ammo[0],1,'a refused shot was used up'); wi=1; ok(fire(P()),'the other weapon had to wait'); wi=0; run(WEAP[0].rl+.1); ok(fire(P()),'after the reload'); });
+  test('“It was the building.” only after a building fell on an ambulance, once for each',()=>{ fresh(); const [i,j,c]=card_('It was the building.'), S=()=>cardStatus(CATS[i],c); eq(S(),'need','at the start'); outrage=50; const A=()=>{ amb={x:0,z:0,crew:3,st:'dig',b:builds[0]}; }; A(); hitAmb(); eq(S(),'need','aimed at'); A(); hitAmb(builds[1]); ready(); eq(S(),'ready','a building fell on it'); ok(play(i,j),'said'); ready(); eq(S(),'need','said twice'); });
+  test('a card that sends weapons fills the stock and costs what it says',()=>{ fresh('strategy',6); for(const n of ['Weapons as a gift','Phone Washington','Phone London','Speak in Washington']){ ready(); const [i,j,c]=card_(n), g=c.g, was=WEAP.map((w,k)=>ammo[k]=0); ok(g,n+' sends nothing'); money=5; ok(play(i,j),n); near(money,5-(c.c||0),n+' price'); for(const [k,q] of crateList(g)) eq(ammo[k],q,n+' '+WEAP[k].name); ready(); for(const [k] of crateList(g))ammo[k]=WEAP[k].max; eq(cardStatus(CATS[i],c),i===2?'stocked':'ready',n+' with a full shelf'); } });
 };
 const ALL=()=>{
   test('every card can be played without an error',()=>{ CATS.forEach((C,i)=>C.L.forEach((c,j)=>{ fresh('rich',6); money=99; vetoes=2; for(const b of byX().slice(0,8)) flatten(b); run(5); ready(); if(c.after&&/^Stage/.test(c.n)) preT=T; try{ play(i,j); run(3); }catch(e){ throw new Error(c.n+': '+e.message); } ok(isFinite(money)&&isFinite(outrage),c.n+' broke a number'); })); });
   test('every weapon works in the last area',()=>{ WEAP.forEach((w,i)=>{ fresh('rich',5); if(w.hide) ammo[i]=1; const b=builds[6]; wi=i; ok(fire(V(b.x,b.h,b.z)),w.name+' did not fire'); run(9); ok(builds.some(b=>b.state!=='up'||b.hp<b.hp0),w.name+' did no damage'); }); });
 };
 // the real page: real buttons, real keys, real drawing
-const PAGE=()=>{ let ts=1000; const real=requestAnimationFrame; window.requestAnimationFrame=()=>0; const frames=s=>{ for(let i=0;i<s*30;i++) frame(ts+=33.4); }; quality=.55; resize();
-  test('start: click Strategy',()=>{ sim=false; const b=[...document.querySelectorAll('#card [data-m]')]; eq(b.length,5,'modes'); b[0].click(); frames(1); eq(state,'play','state'); eq(mode.id,'strategy','mode'); });
+const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.requestAnimationFrame=()=>0; const frames=s=>{ for(let i=0;i<s*30;i++) frame(ts+=33.4); }; quality=.55; resize();
+  test('start: click Strategy',()=>{ sim=false; const b=[...document.querySelectorAll('#card [data-m]')]; eq(b.length,5,'modes'); b[0].click(); frames(1); eq(state,'play','state'); eq(mode.id,'strategy','mode'); eq(modeFromURL(new URL(location.href)),mode,'URL'); });
+  test('paused reports over the same spot stay separate',()=>{
+    const old=paused; paused=true; panelsNow();
+    try{
+      for(const s of ['People lived here','Pulled out alive','On fire']) label([[s,1]],W/2,H/2,'center');
+      for(const [i,a] of labs.entries()) for(const b of labs.slice(i+1))
+        ok(a.y+a.h<=b.y||b.y+b.h<=a.y,a.s+' overlaps '+b.s);
+    }finally{ paused=old; }
+  });
+  test('the live broadcast explains the outrage multiplier',()=>{
+    live.on=false; live.t=T-1; updateLive();
+    tvRender(); ok(!/outrage|support/i.test($('tvl').textContent),'redundant caption');
+    ok(/outrage doubles/i.test(STOP.loud().join(' ')),'warning');
+  });
+  test('a paused hover follows the pointer and stays above reports',()=>{
+    const old=paused; paused=true;
+    try{
+      const a=frontier(), b=builds.find(b=>b!==a&&b.z>0), q=proj(b.x,b.h,b.z);
+      mark={pt:V(a.x,a.h,a.z),b:a,t:T};
+      cv.dispatchEvent(new PointerEvent('pointermove',{clientX:q[0],clientY:q[1]}));
+      floats.push({s:'News',t:T,x:b.x,y:b.h,z:b.z}); frames(.15);
+      ok(plan&&plan.one===aim.b&&plan.one!==a,'clicked building still owns hover');
+      ok(labs.at(-1).s.startsWith(plan.one.label),'a report covered the hover');
+      const badge=panels.find(([r])=>r.lock)?.[0]; ok(badge,'no lock badge');
+      for(const r of labs) ok(r.x+r.w<=badge.left||r.x>=badge.right||r.y+r.h<=badge.top||r.y>=badge.bottom,'lock covered '+r.s);
+      for(const b of builds) eq(U.sel.value[b.n],+(b===plan.one),'selected '+b.label);
+      const aabb=U.scan.value[plan.one.n];
+      near(aabb.x,plan.one.x,'scan centre'); near(aabb.z,plan.one.w/2,'scan width');
+      wi=weapon('carpet'); view(.01);
+      ok(plan.set.length>1,'one building for the entire strip');
+      for(const b of builds) eq(U.sel.value[b.n],+plan.set.includes(b),'strip '+b.label);
+    }finally{ paused=old; wi=0; mark=null; floats=[]; mx=my=-999; }
+  });
   test('Space stops the world and starts it again',()=>{ key(' '); const t=T; frames(1); eq(T,t,'time'); key(' '); frames(1); ok(T>t,'still stopped'); });
-  test('bombing with a drawer open: it stays open, and nothing slows down',()=>{ outrage=30; home=60; money=9; wi=0; ammo[0]=8; offer=null; $('tv').style.display='none'; key('s'); const b=builds.filter(b=>b.state==='up').find(b=>{ const q=proj(b.x,b.h,b.z), e=document.elementFromPoint(q[0],q[1]); return e===cv; }); ok(b,'no building beside the drawer'); const n=fired, q=proj(b.x,b.h,b.z), o={clientX:q[0],clientY:q[1],bubbles:true,pointerId:1}, click=()=>{ cv.dispatchEvent(new PointerEvent('pointerdown',o)); cv.dispatchEvent(new PointerEvent('pointerup',o)); }; click(); click(); eq(fired,n+1,'strikes'); eq(open_,1,'drawer'); $('tray').dispatchEvent(new PointerEvent('pointerenter')); const t=T; frames(1); ok(T-t>.9,'time crawls: '+(T-t).toFixed(2)); key('s'); key('s'); frames(.2); eq($('cap').children[2].children.length>=1,true,'the statement before is gone'); ok(tvQ.length>=1||show,'no scene'); key('escape'); eq(open_,-1,'closed'); outrage=0; frames(6); });
-  test('not enough money: a message in the middle, on the first click',()=>{ money=0; usb=0; wi=0; ammo[0]=0; paid[0]=0; ammo[1]=2; outrage=0; home=60; const b=builds.filter(b=>b.state==='up').find(b=>{ const q=proj(b.x,b.h,b.z); return document.elementFromPoint(q[0],q[1])===cv; }), q=proj(b.x,b.h,b.z), o={clientX:q[0],clientY:q[1],bubbles:true,pointerId:1}; cv.dispatchEvent(new PointerEvent('pointerdown',o)); cv.dispatchEvent(new PointerEvent('pointerup',o)); const e=$('broke'), r=e.getBoundingClientRect(); eq(e.style.display,'block','message'); ok(/Not enough money/.test(e.textContent)&&/2 left/.test(e.textContent),e.textContent); ok(Math.abs(r.left+r.width/2-W/2)<20,'not in the middle'); e.querySelectorAll('button')[1].click(); eq(wi,1,'the other weapon'); frames(.1); eq(e.style.display,'none','still there'); wi=0; noMoney(WEAP[0]); e.querySelector('button').click(); eq(open_,2,'Money'); shut(); money=9; ammo[0]=8; frames(.2); });
-  test('every click that does nothing says why',()=>{ const e=$('broke'), says=(f,re)=>{ brokeT=0; e.style.display='none'; f(); frames(.05); ok(e.style.display==='block'&&re.test(e.textContent),`${re}: ${e.style.display} ${e.textContent}`); }, sv=[money,ammo[0],paid[0]]; vetoes=3; outrage=0; home=60; says(()=>$('weap').querySelector('button.lock').click(),/Locked.*reach area/);
-    money=.05; usb=0; drawer(4); says(()=>{ const [,,c]=card_('Airlift the donkeys'); c.r=0; [...$('tray').querySelectorAll('.grid button')].find(b=>/Airlift the donkeys/.test(b.textContent)).click(); },/Not enough money.*costs \$150K\. You have \$50K/); shut(); money=9;
-    drawer(0); const k=CATS[0].L.findIndex(c=>c.n==='Blame Hamas.'); CATS[0].L[k].r=0; play(0,k); says(()=>play(0,k),/Too soon.*ready again in 1\d s/); shut(); wi=0; ammo[0]=.3; paid[0]=1; says(()=>fire(V(0,0,0)),/Reloading.*ready in 1 s/); says(()=>{ mark=null; aim=null; mx=my=-999; key('w'); },/Warn whom/); [money,ammo[0],paid[0]]=sv; money=9; ammo[0]=8; brokeT=0; frames(.2); });
+  test('a click hires debaters and the clapperboard clears before the next broadcast',()=>{
+    key('s');
+    const btn=[...$('tray').querySelectorAll('.grid button')].find(b=>b.textContent.includes('Hire influencers to debate'));
+    ok(btn,'no card'); btn.click(); key('escape'); frames(.1);
+    const scene=show.s;
+    ok(scene===setPool.debate,'wrong scene');
+    scene.t(.2); ok(scene.slate.visible,'no clapperboard');
+    scene.t(TURN/1000-.1); ok(!scene.slate.visible,'still blocking the conversation');
+    scene.t(0); ok(scene.slate.visible,'no slate on replay');
+    show.t0-=6000; frames(.1);
+  });
+  test('Change the headline: one order becomes three independent sources',()=>{
+    key('s');
+    const button=[...$('tray').querySelectorAll('.grid button')].find(b=>b.textContent.includes('Change the headline'));
+    button.click(); key('escape'); frames(.1);
+    eq(show.n,'Change the headline','broadcast');
+    const scene=show.s;
+    ok(scene===setPool.flock,'wrong TV scene');
+    const check=(t,count,announced)=>{
+      scene.t(t);
+      eq(scene.replies.filter(r=>r.visible).length,count,'replies at '+t);
+      eq(scene.banner.visible,announced,'source count at '+t);
+    };
+    check(.2,0,false);
+    ok(scene.G.getObjectByName('MEH')?.visible,'the goat speaks first');
+    eq(scene.replies.map(r=>r.name).join(' '),'BAH BAH BAH','the sheep');
+    check(.8,1,false); check(1.1,2,false); check(2,3,true); check(0,0,false);
+    show.t0-=6000; frames(.1);
+  });
+  test('bombing with a drawer open: it stays open, and nothing slows down',()=>{ outrage=30; home=60; money=9; wi=0; ammo[0]=8; offer=null; $('tv').style.display='none'; key('s'); const b=builds.filter(b=>b.state==='up').find(b=>{ const q=proj(b.x,b.h,b.z), e=document.elementFromPoint(q[0],q[1]); return e===cv; }); ok(b,'no building beside the drawer'); const n=fired, q=proj(b.x,b.h,b.z), o={clientX:q[0],clientY:q[1],bubbles:true,pointerId:1}, click=()=>{ cv.dispatchEvent(new PointerEvent('pointerdown',o)); cv.dispatchEvent(new PointerEvent('pointerup',o)); }; click(); eq(fired,n,'first click'); click(); eq(fired,n+1,'strikes'); eq(open_,1,'drawer'); $('tray').dispatchEvent(new PointerEvent('pointerenter')); const t=T; frames(1); ok(T-t>.9,'time crawls: '+(T-t).toFixed(2)); key('s'); key('s'); frames(.2); eq($('cap').children[2].children.length>=1,true,'the statement before is gone'); ok(tvQ.length>=1||show,'no scene'); key('escape'); eq(open_,-1,'closed'); outrage=0; frames(6); });
+  test('an empty weapon: a message in the middle, on the first click, with a way out',()=>{ money=0; wi=0; ammo[0]=0; ammo[1]=2; outrage=0; home=60; const b=builds.filter(b=>b.state==='up').find(b=>{ const q=proj(b.x,b.h,b.z); return document.elementFromPoint(q[0],q[1])===cv; }), q=proj(b.x,b.h,b.z), o={clientX:q[0],clientY:q[1],bubbles:true,pointerId:1}, click=()=>{ cv.dispatchEvent(new PointerEvent('pointerdown',o)); cv.dispatchEvent(new PointerEvent('pointerup',o)); }; click(); const e=$('broke'), r=e.getBoundingClientRect(); eq(e.style.display,'block','message'); ok(/Not enough money/.test(e.textContent)&&/2 left/.test(e.textContent),e.textContent); ok(Math.abs(r.left+r.width/2-W/2)<20,'not in the middle'); e.querySelector('[data-o]').click(); eq(wi,1,'the other weapon'); frames(.1); eq(e.style.display,'none','still there'); wi=0; noStock(0); e.querySelector('button').click(); eq(open_,2,'Money'); shut(); money=9; noStock(0); ok(/None left/.test(e.textContent),e.textContent); e.querySelector('[data-b]').click(); near(money,8.85,'bought'); eq(ammo[0],1,'in stock'); money=9; ammo[0]=8; frames(.2); });
+  test('the lighthouse and the water tower fall towards the house the aim names',()=>{ for(const [area,kind] of [[0,'light'],[1,'tower'],[4,'tower']]){ goArea(area); frames(.2); const p=things.find(p=>p.k===kind&&p.st==='up'&&thingHits(p).length); if(!p){ ok(kind!=='light','no lighthouse'); continue; } const b=thingHits(p)[0]; goneFx(p,b); const o=moving.find(o=>o.p===p&&o.f==='fall'); ok(o,'does not fall'); const d=V(0,1,0).applyAxisAngle(o.ax,1.4), q=V(b.x-p.x,0,b.z-p.z).normalize(); ok(d.x*q.x+d.z*q.z>.9,`${kind} falls away from ${b.label}`); frames(2); } goArea(0); frames(.3); });
+  test('the plane from Iran comes from far above, crosses Gaza and leaves on the other side',()=>{ fromSpace(WEAP.find(w=>w.hide)||WEAP[1]); const j=spaceJet, o=new T3.Vector3(), at=t=>spacePos(j,t,o).clone(), far=HX+HZ; ok(at(0).y>200,'starts at '+at(0).y); let near_=1e9; for(let t=0;t<j.dur;t+=.05){ const p=at(t); near_=Math.min(near_,Math.hypot(p.x,p.z)); } ok(near_<12,'passes Gaza at '+near_.toFixed(0)); const e=at(j.dur); ok(Math.hypot(e.x,e.z)>far,'gone too early'); ok(e.y>Math.max(...builds.map(b=>b.h)),'too low'); frames(9); });
+  test('the share prices show the full names of the companies',()=>{ frames(.1); const B=[...$('mkt').children]; eq(B.length,10,'companies'); STOCKS.forEach((s,i)=>{ ok(B[i].textContent.includes(s.n),s.n); const b=B[i].querySelector('b'); ok(b.scrollWidth<=b.clientWidth+1||getComputedStyle(b).overflow==='visible','cut '+s.n); }); });
+  test('one click on the yellow line moves it. Before that it says who is in the way',()=>{ const at=q=>{ for(const t of ['pointermove','pointerdown','pointerup']) cv.dispatchEvent(new PointerEvent(t,{clientX:q[0],clientY:q[1],bubbles:true,pointerId:1})); }, free=()=>lineTop().find(q=>q[0]>5&&q[0]<W-5&&q[1]>5&&q[1]<H-5&&document.elementFromPoint(q[0],q[1])===cv&&overLine(q[0],q[1]));
+    Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; updateCam(9); frames(.5); const n=fired; let q=free(); ok(q,'no block can be clicked'); brokeT=0; at(q); frames(.1); ok(/cannot move.*in the way/.test($('broke').textContent),$('broke').textContent); eq(lineT,-HX,'moved'); ok(!pendingLock,'locked a target');
+    brokeT=0; $('broke').style.display='none'; for(const b of builds.slice().sort((a,b)=>a.x-b.x).slice(0,5)) flatten(b); mx=my=-999; frames(3); ok(lineCan(),'cannot move'); ok(lineTag,'no arrow on the line'); mx=lineTag[0]; my=lineTag[1]; frames(.1); ok(lineHot&&cv.style.cursor==='pointer','does not look clickable'); ok(labs.some(l=>/Move the yellow line/.test(l.s)),'label'); const x0=lineX; at(lineTag); frames(12); ok(lineX>x0+3,'did not move'); eq(fired,n,'fired'); ok(scrapM()>0,'no scrap to sell'); mx=my=-999; frames(.1); });
+  test('a locked target shows the blast circle and every building it will hit',()=>{ Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; goArea(1); updateCam(9); frames(.3); wi=1; ammo[1]=3; let hits=0, more=0;
+    for(const b of builds.filter(b=>b.state==='up').slice(0,8)){ if(b.state!=='up') continue; const pt=V(b.x,b.h*.5,b.z+b.d/2); pendingLock={pt,b,weapon:1}; [mx,my]=proj(pt.x,pt.y,pt.z); let ring=0; const f=groundRing; groundRing=(...a)=>{ ring=a; return f(...a); }; try{ frames(.1); }finally{ groundRing=f; } if(!plan){ pendingLock=null; continue; } near(ring[2],WEAP[1].r*.62,'radius',.01); const set=plan.set.slice(), was=set.map(o=>o.hp), other=builds.filter(o=>o.state==='up'&&!set.includes(o)&&!plan.falls.includes(o)); for(const o of set) ok(U.sel.value[o.n]===1,o.label+' is not marked'); more+=set.length>1; const oh=other.map(o=>o.hp); ammo[1]=3; loadT[1]=-99; ok(fire(pt),'shot'); pendingLock=null; for(let i=0;i<60&&set.some((o,k)=>o.state==='up'&&o.hp===was[k]);i++) frames(.1); set.forEach((o,k)=>ok(o.state!=='up'||o.hp<was[k],o.label+' was marked and not hit')); hits++; } ok(hits>3,'shots '+hits); ok(more>0,'never more than one building'); wi=0; mx=my=-999; frames(1); });
+  test('the side you click decides which way a tower falls, and no arrows',()=>{ Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; goArea(3); const b=builds.find(tall), S=[[-1,0],[1,0],[0,-1],[0,1]]; wi=0; for(const [x,z] of S){ pendingLock={pt:V(b.x+x*b.w/2,b.h*.15,b.z+z*b.d/2),b,weapon:0}; const p=planAt(pendingLock); ok(p.push.nx===-x&&p.push.nz===-z,`${x},${z}: ${JSON.stringify(p.push)}`); plan=p; ok(/fall/.test(lockSays().map(q=>q[0]).join()),'the lock does not say where it falls'); } pendingLock=null; mx=my=-999; Game.start('strategy',{headless:false,seed:7}); offerT=T+9e9; frames(1); });
+  test('buying with the mouse and the keyboard',()=>{ money=9; ammo[0]=2; ammo[1]=1; wi=0; frames(.1); const B=$('weap').querySelectorAll('.wpn'); B[1].querySelector('.buy').click(); eq(ammo[1],2,'button'); eq(wi,0,'buying changed the weapon'); key('e'); eq(ammo[0],3,'E'); near(money,9-.15-.35,'price',.001); eq(document.activeElement===document.body||!$('weap').contains(document.activeElement),true,'focus stays on the button'); ammo[0]=8; ammo[1]=2; frames(.1); });
+  test('every click that does nothing says why',()=>{ const e=$('broke'), says=(f,re)=>{ brokeT=0; e.style.display='none'; f(); frames(.05); ok(e.style.display==='block'&&re.test(e.textContent),`${re}: ${e.style.display} ${e.textContent}`); }, sv=[money,ammo[0]]; vetoes=3; outrage=0; home=60; says(()=>$('weap').querySelector('button.lock').click(),/Locked.*reach area/);
+    money=.05; drawer(4); says(()=>{ const [,,c]=card_('Airlift the donkeys'); c.r=0; [...$('tray').querySelectorAll('.grid button')].find(b=>/Airlift the donkeys/.test(b.textContent)).click(); },/Not enough money.*costs \$150K\. You have \$50K/); shut(); money=9;
+    drawer(0); const k=CATS[0].L.findIndex(c=>c.n==='Blame Hamas.'); CATS[0].L[k].r=0; play(0,k); says(()=>play(0,k),/Too soon.*ready again in 1\d s/); shut(); wi=0; ammo[0]=2; loadT[0]=T+3; says(()=>fire(V(0,0,0)),/Reloading.*ready in \d+ s/); loadT[0]=-99; says(()=>{ mark=null; aim=null; mx=my=-999; key('w'); },/Warn whom/); [money,ammo[0]]=sv; money=9; ammo[0]=8; brokeT=0; frames(.2); });
   test('a life bar over every building that stands, and over Eric',()=>{ const f=lifeBar, L=[]; lifeBar=(...a)=>L.push(a); try{ overlay(); } finally{ lifeBar=f; } const up=builds.filter(b=>b.state==='up'); eq(L.length,up.length+(eric.gone?0:1),'bars'); up.forEach((b,i)=>eq([L[i][3],L[i][4]].join(),[b.hp0,b.hp].join(),b.label)); });
-  test('a sun instead of a day counter, and it moves',()=>{ ok(!/Day \d/.test($('stat').textContent),$('stat').textContent); const o=$('orb'), x=+o.getAttribute('cx'); ok($('sky').getBoundingClientRect().width>50,'no sky'); frames(3); ok(+o.getAttribute('cx')>x,'it stands still'); const p=playT, i=sun.intensity; playT=DAY*(SUNUP-MORNING+.18); outrage=0; frames(.2); ok(/Night/.test($('ckl').textContent),$('ckl').textContent); ok(sky.intensity<lightsOf(zone).k*.8,'as bright as by day'); playT=DAY-1; frames(.2); playT=p; frames(.2); });
+  test('the light tells the time: no sun, no day counter, no explanation in the panel',()=>{ frames(.1); ok(!$('sky')&&!/Day|lives|Yellow line|Each day/i.test($('stat').textContent),$('stat').textContent); const p=playT; playT=DAY*(SUNUP-MORNING+.18); outrage=0; frames(.2); ok(sky.intensity<lightsOf(zone).k*.8,'as bright as by day'); playT=DAY-1; frames(.2); playT=p; frames(.2); });
+  test('the panel says only what is happening',()=>{
+    const q=[quota.n,quota.of]; quota.n=1; quota.of=3; frames(.1);
+    eq($('qt').querySelectorAll('svg').length,3,'ambulances'); eq($('qt').querySelectorAll('svg.hit').length,1,'filled'); eq($('qt').textContent.trim(),'','words'); ok(/1 of 3/.test($('qt').title),'no name for it'); [quota.n,quota.of]=q;
+    eq($('land').children.length,7,'areas'); eq($('land').querySelectorAll('.now').length,1,'this area'); ok($('place').contains($('land')),'areas are not at the top');
+    ok(!/day/.test($('mM').textContent),$('mM').textContent);
+    for(const [id,n] of [['tM',nMed()],['tJ',nPress()],['tW',displaced]]) eq($(id).parentNode.hidden,!n,id);
+  });
+  test('a click on a price buys, the next one sells',()=>{
+    const m=money, i=units.slice(); money=5; units=FLAT.slice(); const B=$('mkt').children; frames(.1); B[0].click(); near(money,4,'paid',.01); ok(units[0]>0,'nothing bought'); frames(.1); ok(B[0].classList.contains('own'),'not marked');
+    price[0]*=1.5; frames(.1); ok(/\+\$/.test(B[0].textContent),B[0].textContent); B[0].click(); ok(money>5.3,'profit '+money); money=.2; brokeT=0; B[1].click(); ok(/Not enough money/.test($('broke').textContent),'no reason'); brokeT=0; money=m; units=i; frames(.2);
+  });
   test('F opens Diplomacy, a click plays the card and its scene',()=>{ key('f'); eq(open_,3,'drawer'); const b=[...$('tray').querySelectorAll('.grid button')].find(b=>/Francesca/.test(b.textContent)); ok(b,'no such card'); b.click(); frames(.5); ok(show,'no scene'); eq($('tv').style.display,'block','TV'); key('escape'); eq(open_,-1,'drawer'); });
   test('a missile, a falling tower, a yellow line that moves',()=>{ const b=frontier(), x=lineX; money=9; for(let i=0;i<12&&b.state==='up';i++){ ammo[0]=8; wi=0; outrage=0; fire(V(b.x,b.h*.5,b.z)); frames(1.6); } eq(b.state,'down','building'); frames(4); ok(lineX>=x,'line'); });
-  test('the offer appears as a button, and the button works',()=>{ offer=null; offerN=0; offerT=T; frames(.3); const e=$('offer'); eq(e.style.display,'block','offer'); ok(/way back from Iran/.test(e.textContent),e.textContent); e.querySelector('button').click(); eq(wi,LEFT,'armed'); fire(V(builds[8].x,4,builds[8].z)); frames(5); ok(wi!==LEFT,'still armed'); });
-  test('T shows the truth and the full number',()=>{ clean_=true; die(builds.flatMap(b=>b.res).find(p=>p.alive),null,'strike'); clean_=false; frames(.1); const a=+$('tK').textContent; key('t'); frames(.1); eq(+$('tK').textContent,ledger.length,'with the truth on'); ok(a<ledger.length,'the counter found them'); key('t'); });
-  for(let a=0;a<7;a++) test(`X goes to area ${a+1}, it runs, and it can be cleared`,()=>{ key('x'); $('dev').querySelector(`[data-a="${a}"]`).click(); vetoes=3; frames(1.5); eq(zi,a,'area'); eq(state,'play','state'); key('x'); $('dev').querySelector('[data-x="c"]').click(); key('x'); for(let i=0;i<30&&!['between','end'].includes(state);i++){ outrage=0; vetoes=3; frames(1); } eq(state,a<6?'between':'end','state'); if(a<6) ok(/people lived here/.test($('card').textContent),'no card with the names'); });
-  test('the report counts the donkeys, then Eric gets the last look',()=>{ eric.flown=1; ericF=3.4; over=performance.now()-60000; card(null); frames(.2); const t=$('card').textContent; ok(/Donkeys evacuated1/.test(t)&&/Children evacuated0/.test(t),'report'); advance(); ok(last,'no last look'); frames(.5); eq($('card').style.display,'none','card'); last-=2000; advance(); eq(state,'intro','state'); ok(!last,'still looking'); });
-  test('Eric sends a postcard from each new area',()=>{ $('card').querySelector('[data-m]').click(); airlift(); quota.n=quota.of; for(const b of builds) flatten(b); for(let i=0;i<30&&state!=='between';i++){ outrage=0; frames(1); } sim=true; nextZone(); sim=false; frames(9.5); ok(show&&show.n==='Eric, in France','no postcard'); });
-  test('one click aims, two clicks strike, and the camera stays where it is',()=>{ outrage=0; home=60; money=9; wi=0; ammo[0]=8; offer=null; const b=builds.filter(b=>b.state==='up'&&tall(b)).sort((a,b)=>b.z-a.z)[0]||frontier(), at=()=>{ const q=proj(b.x,b.h,b.z); return {clientX:q[0],clientY:q[1],bubbles:true,pointerId:1}; }, click=()=>{ const o=at(); cv.dispatchEvent(new PointerEvent('pointermove',o)); cv.dispatchEvent(new PointerEvent('pointerdown',o)); cv.dispatchEvent(new PointerEvent('pointerup',o)); }; frames(3); hot=-9999; lastTap=null; shots.length=0; const c=cam.position.clone(), n=fired; click(); frames(1); eq(fired,n,'one click fired'); ok(mark,'no mark'); eq(U.sec.value.w,tall(b)?1:0,'the lit part'); ok(cam.position.distanceTo(c)<1,'the camera moved '+cam.position.distanceTo(c).toFixed(1)); lastTap=null; click(); click(); eq(fired,n+1,'two clicks'); frames(3); });
+  test('the offer appears as a button, and the button works',()=>{ offer=null; offerN=0; offerT=T; frames(.3); const e=$('offer'); eq(e.style.display,'block','offer'); ok(/way back from Iran/.test(e.textContent),e.textContent); ok(/random/i.test(e.textContent),'random warning'); const n=fired, old=wi; e.querySelector('button').click(); eq(fired,n+1,'one click'); eq(wi,old,'weapon'); frames(5);
+    if(state==='stop'){
+      eq(stopK,'loud','unexpected stop'); eq(shots.length,0,'premature vote');
+      stopT-=2000; key('enter'); frames(.2);
+    }
+    eq(state,'play','after offer');
+  });
+  test('mode links round trip and ignore unknown modes',()=>{
+    for(const m of MODES){
+      const url=modeURL(m,new URL('https://example.org/game?x=1#help'));
+      eq(url.searchParams.get('x'),'1','other parameters');
+      eq(modeFromURL(url),m,m.id);
+      eq(modeFromURL(modeURL(m,new URL('file:///game.html'))),m,'local '+m.id);
+    }
+    eq(modeFromURL(new URL('https://example.org/?gameMode=oops')),undefined,'unknown mode');
+    history.replaceState(null,'','#gameMode=time-trial'); openingScreen();
+    eq(state,'play','linked start'); eq(mode.id,'time','time trial');
+    history.replaceState(null,'','#gameMode=infinite-money'); openingScreen();
+    eq(mode.id,'rich','infinite money');
+  });
+  test('T shows names, context and the full number',()=>{
+    // Isolate the counter from a live vote or delayed fire in the previous scenario.
+    Game.start('strategy',{seed:7,headless:false}); frames(.2);
+    clean_=true; die(builds.flatMap(b=>b.res).find(p=>p.alive),null,'strike'); clean_=false; frames(.1); const a=+$('tK').textContent; key('t'); frames(.1); eq(+$('tK').textContent,ledger.length,'with the truth on'); ok(a<ledger.length,'the counter found them'); key('t'); });
+  for(let a=0;a<7;a++) test(`X goes to area ${a+1}, it runs, and it can be cleared`,()=>{ key('x'); $('dev').querySelector(`[data-a="${a}"]`).click(); vetoes=3; frames(1.5); eq(zi,a,'area'); eq(state,'play','state'); key('x'); $('dev').querySelector('[data-x="c"]').click(); key('x'); for(let i=0;i<30&&!['between','end'].includes(state);i++){ outrage=0; vetoes=3; frames(1); } eq(state,a<6?'between':'end','state'); if(a<6) ok(/(people|person) no longer lives? there/.test($('card').textContent),'no card with the names'); });
+  test('the report counts the donkeys, then Eric gets the last look',()=>{ eric.flown=1; ericF=3.4; over=performance.now()-60000; card(null); frames(.2); const t=$('card').textContent; ok(/Donkeys evacuated1/.test(t)&&/Children evacuated0/.test(t),'report'); const print=window.print; let prints=0;
+    try{ window.print=()=>prints++; $('card').querySelectorAll('.endPoster button')[1].click(); }
+    finally{ window.print=print; }
+    eq(prints,1,'print request'); ok(!last,'printing closed the report');
+    advance(); ok(last,'no last look'); frames(.5); eq($('card').style.display,'none','card'); last-=2000; advance(); eq(state,'intro','state'); ok(!last,'still looking'); });
+  test('Eric gets a permanent shortcut in France and can post from it',()=>{
+    $('card').querySelector('[data-m]').click(); const btn=$('ericPost'); frames(.1); ok(btn.hidden,'before the flight');
+    airlift(); frames(.1); ok(!btn.hidden&&/influencer/.test(btn.textContent),'no shortcut');
+    outrage=40; money=5; btn.click(); frames(.1);
+    ok(ericF&&/Post as Eric/.test(btn.textContent),'no post button');
+    const o=outrage; btn.click(); frames(.1); ok(outrage<o-1,'no relief');
+    eq(open_,-1,'needed a drawer'); introCard();
+  });
+  half=2; if(HALF===2) sim=false;
+  test('Eric sends a postcard from each new area',()=>{ $('card').querySelector('[data-m]').click(); airlift(); quota.n=quota.of; for(const b of builds) flatten(b); for(let i=0;i<30&&state!=='between';i++){ outrage=0; frames(1); } sim=true; nextZone(); sim=false; frames(9.5); ok(!eric.gone&&eric.hp===100&&!$('ericPost').hidden,'fresh donkey and shortcut'); ok(show&&show.n==='Eric, in France','no postcard'); });
+  test('only the second centre click launches, a drag or cancelled press never fires',()=>{
+    outrage=0; home=60; money=9; wi=0; ammo[0]=8; offer=null;
+    const b=builds.filter(b=>b.state==='up'&&tall(b)).sort((a,b)=>b.z-a.z)[0]||frontier();
+    frames(3); shots.length=0; const c=cam.position.clone(), n=fired, [x,y]=proj(b.x,b.h,b.z);
+    const send=(type,dx=0,button=0)=>cv.dispatchEvent(new PointerEvent('pointer'+type,{clientX:x+dx,clientY:y,bubbles:true,pointerId:1,button}));
+    send('move'); frames(.2); eq(fired,n,'hover fired'); ok(aim?.b,'missing aim');
+    eq(U.sec.value.w,tall(aim.b)?1:0,'the lit part');
+    send('down'); send('up'); eq(fired,n,'lock only'); frames(.3); ok(pendingLock?.b,'first click missed lock');
+    const badge=panels.find(([r])=>r.lock)?.[0]; ok(badge&&markerCovered(badge.left+22,badge.top+26),'yellow marker over FIRE'); ok(!markerCovered(badge.right+12,badge.top+26),'unrelated marker hidden');
+    { const f=g.arc, C=[]; g.arc=function(...a){ C.push(g.fillStyle); f.apply(g,a); }; const at=dx=>{ C.length=0; send('move',dx); frames(.05); return C.includes('#ff2418'); }; try{ ok(at(0),'FIRE is not red under the pointer'); ok(!at(90),'FIRE is red without the pointer'); }finally{ delete g.arc; } send('move'); }
+    ok(getComputedStyle(cv).cursor!=='none','pointer vanished');
+    key('escape'); ok(!pendingLock,'escape left lock armed'); send('down'); send('up'); eq(fired,n,'cancelled lock fired');
+    send('down',42); send('up',42); eq(fired,n,'off centre');
+    send('down'); send('up'); eq(fired,n,'retarget'); frames(.1);
+    send('down'); send('up'); eq(fired,n+1,'second click'); eq(shots.length,1,'one missile');
+    eq(lockText(),'INCOMING','confirmation');
+    ok(cam.position.distanceTo(c)<1,'camera moved');
+    send('down',0,2); send('up',0,2); send('down'); send('cancel'); send('up');
+    send('down'); send('move',20); send('up',20); eq(fired,n+1,'stray launch');
+    camAt=camA; send('move'); frames(2.1); eq(lockText(),'BOOM','impact');
+    frames(.9); ok(!lockText(),'stuck lock');
+  });
+  test('the aircraft climbs and banks after its last release',()=>{
+    const jet=fly('jet',V(0,0,0),V(1,0,0),60,40,30,1);
+    jet.release=2; const t=T;
+    try{
+      T=jet.t0+1.9; updateShots(0); near(jet.m.position.y,60,'before release');
+      T=jet.t0+3.5; updateShots(0); ok(jet.m.position.y>60&&Math.abs(jet.m.rotation.z)>.1,'level exit');
+    } finally { T=t; jet.m.visible=false; jets.splice(jets.indexOf(jet),1); }
+  });
   test('the next area: ruins on the left, new houses on the right, and the camera travels',()=>{ frames(.1); if(!nxt) goArea(zi); ok(nxt&&nxt.root.position.x>HX&&nxt.i===zi+1,'no next area'); const a=zi, r=root, st0=setTimeout; for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); quota.n=quota.of; for(let i=0;i<30&&state!=='between';i++){ outrage=0; home=60; frames(1); } window.setTimeout=f=>f(); nextZone(); window.setTimeout=st0; eq(zi,a+1,'area'); ok(past[0]===r&&r.position.x<-HX,'the ruins are gone'); frames(.2); const x=cam.position.x; frames(7); ok(cam.position.x>x+40,`the camera went from ${x.toFixed(0)} to ${cam.position.x.toFixed(0)}`); ok(!trip,'still travelling'); frames(.1); eq(builds.filter(b=>b.mesh.geometry.attributes.aId.array[0]!==b.n).length,0,'building numbers'); outrage=0; });
   const stopTest=(why,re)=>{ frames(.2); eq(state,'stop','state'); eq($('card').style.display,'flex','card'); ok(re.test($('card').textContent),$('card').textContent.slice(0,160)); const t=T, n=fired; frames(2); eq(T,t,'time runs behind the warning'); advance(); eq(state,'stop','a quick click closed it'); stopT-=2000; key('a'); eq(open_,-1,'a drawer opened behind it'); };
   test('outrage at the limit: everything stops, the page says why, and you go on with one life less',()=>{ vetoes=3; home=60; outrage=100; stopTest('loud',/Too much outrage.*You lost a life\. 2 left/); $('card').click(); eq(state,'play','state'); eq(vetoes,2,'lives'); near(outrage,0,'outrage',.5); frames(.2); eq($('card').style.display,'none','card'); ok(show&&/Two lives left/.test(show.n),'no veto on TV'); });
-  test('support at 0%: the same warning from the other side',()=>{ outrage=0; homeAdd(-200); stopTest('soft',/Not enough outrage.*This is the last one/); key('enter'); eq(state,'play','state'); eq(vetoes,1,'lives'); near(home,48,'support',1); vetoes=3; home=60; outrage=0; });
+  test('a life lost gives a poster of that moment, and an order goes to the shop',()=>{
+    vetoes=3; home=60; outrage=100; frames(.2); eq(state,'stop','state'); const f=$('card').querySelector('.endPoster'), [order,print,save]=f.querySelectorAll('button'), img=f.querySelector('img');
+    ok(img.src.startsWith('data:image/jpeg')&&img.src.length>150000,'poster '+img.src.length); ok(order.hidden,'an order button without a shop'); stopT-=2000; save.dispatchEvent(new MouseEvent('click',{bubbles:true})); eq(state,'stop','saving closed the card');
+    const c=lossPoster('loud'), d=c.getContext('2d').getImageData(0,0,2400,1700).data; let lit=0; for(let i=0;i<d.length;i+=40000) lit+=d[i]>30; ok(c.width===2400&&c.height===3200&&lit>20,'an empty picture '+lit);
+    PRINT_SHOP='https://shop.example/'; card(''); addPoster('loud'); ok(!$('card').querySelector('.endPoster button').hidden,'no order button'); PRINT_SHOP=''; stopT-=2000; stopGo(); eq(state,'play','state'); vetoes=2; outrage=0; frames(.2);
+  });
+  test('support at 0%: the same warning from the other side',()=>{ outrage=0; homeAdd(-200); stopTest('soft',/You lost support at home.*This is the last one.*100%/); key('enter'); eq(state,'play','state'); eq(vetoes,1,'lives'); near(home,100,'support',1); vetoes=3; home=60; outrage=0; });
   test('the two bars run in opposite directions',()=>{ outrage=30; home=30; frames(.1); const f=id=>{ const i=$(id).children[1].getBoundingClientRect(), u=$(id).children[1].children[0].getBoundingClientRect(); return [u.left-i.left,i.right-u.right]; }, a=f('mO'), b=f('mH'); ok(a[0]<1&&a[1]>20,'outrage starts on the left: '+a); ok(b[1]<1&&b[0]>20,'support starts on the right: '+b); });
   test('both sliders are on the page, one under the other',()=>{ outrage=30; home=44; frames(.1); const a=$('mO').getBoundingClientRect(), b=$('mH').getBoundingClientRect(); ok(b.top>=a.bottom&&Math.abs(a.left-b.left)<2,'position'); ok(/Outrage overseas/.test($('mO').textContent)&&/Support at home4[34]%/.test($('mH').textContent),$('mH').textContent); eq([...document.querySelectorAll('.m i')].filter(e=>getComputedStyle(e).display!=='none').length,4,'bars'); const c=$('mM').getBoundingClientRect(), d=$('mF').getBoundingClientRect(); ok(d.top>=c.bottom&&Math.abs(c.left-d.left)<2,'money and flattened are not one under the other'); });
   test('a tower comes down on the graphics card and stays where it fell',()=>{ goArea(3); outrage=0; home=60; const b=builds.filter(tall)[0], n=b.pcs.length; ok(n>500,n+' pieces'); collapse(b,b.x+2,b.z+2,3,'missile'); ok(b.g,'it is not on the card'); for(let i=0;i<9;i++){ outrage=0; frames(1); } settleAll(); ok(!b.g&&!falling.length,'not read back'); const A=b.mesh.geometry.attributes.position.array; let top=-9,far=0,low=9,bad=0; for(let i=0;i<A.length;i+=3){ if(!isFinite(A[i]+A[i+1]+A[i+2])) bad++; top=Math.max(top,A[i+1]); low=Math.min(low,A[i+1]); far=Math.max(far,Math.abs(A[i]-b.x),Math.abs(A[i+2]-b.z)); } eq(bad,0,'broken numbers'); ok(top<11,`of a ${b.h.toFixed(0)} m tower something still hangs at `+top.toFixed(1)+' m'); ok(low>-4,'something sank to '+low.toFixed(1)); ok(far<b.h*2+20,'something flew '+far.toFixed(0)+' m'); eq(rowsUsed.reduce((a,b)=>a+b,0),0,'rows still taken'); });
   test('a computer without float textures still gets a ruin',()=>{ gpuOK=false; try{ const b=builds.filter(b=>b.state==='up'&&!b.tent).pop(); collapse(b,b.x,b.z,3,'missile'); for(let i=0;i<6;i++){ outrage=0; frames(1); } ok(!b.g&&!b.mesh.visible,'the building still stands'); ok(rubble.find(r=>r.b===b).k>.95,'no rubble'); } finally{ gpuOK=true; } });
   test('a strike that does not bring it down knocks pieces out, and they stay out',()=>{ const b=builds.filter(b=>b.state==='up'&&b.hp>3)[0]; hit(b,1,b.x,b.h*.5,b.z+b.d/2,8,'missile'); frames(4); settleAll(); eq(b.state,'up','state'); const c=()=>{ const A=b.mesh.geometry.attributes.position.array; let n=0; for(let i=1;i<A.length;i+=3) if(Math.abs(A[i]-b.p0[i])>1) n++; return n; }, n=c(); ok(n>50,'moved '+n); wake(b); frames(.2); settleAll(); ok(c()>=n*.9,'the hole closed'); outrage=0; });
   test('too much outrage: the picture swims, and stops when it is calm',()=>{ outrage=95; home=60; for(let i=0;i<3;i++){ outrage=95; frames(1); } ok(U.rage.value.x>.6,'rage '+U.rage.value.x); ok(document.body.classList.contains('rage'),'the panels are still'); for(let i=0;i<4;i++){ outrage=0; frames(1); } ok(U.rage.value.x<.05&&!document.body.classList.contains('rage'),'it does not stop'); });
-  test('too little support: protesters walk over the buttons, and the buttons still work',()=>{ home=9; for(let i=0;i<14;i++){ home=9; outrage=0; frames(1); } ok(pros.length>=5,pros.length+' protesters'); const b=$('weap').querySelector('button'), r=b.getBoundingClientRect(); ok(b.contains(document.elementFromPoint(r.left+20,r.top+8)),'they block the button'); for(let i=0;i<40&&pros.length;i++){ home=70; outrage=0; frames(1); } eq(pros.length,0,'they stay'); home=60; });
+  test('too little support: protesters stay by the support meter and affect the poll',()=>{ home=9; for(let i=0;i<14;i++){ home=9; outrage=0; frames(1); } ok(pros.length>=5,pros.length+' protesters');
+    const poll=$('mH').getBoundingClientRect(), target=pros[0].e, r0=target.getBoundingClientRect(), before=home, deaths=ledger.length;
+    ok(r0.left>=poll.left-2&&r0.right<=poll.right+2&&Math.abs(r0.top-poll.bottom)<35,'outside support');
+    target.click(); ok($('pros').textContent.includes('🩸'),'missing marker'); ok(home>before&&ledger.length===deaths+1&&outrage>0,'poll change and cost'); const b=$('weap').querySelector('button'), r=b.getBoundingClientRect(); ok(b.contains(document.elementFromPoint(r.left+20,r.top+8)),'they block the button'); for(let i=0;i<40&&pros.length;i++){ home=70; outrage=0; frames(1); } eq(pros.length,0,'they stay'); home=60; });
+  test('the shortcut sends all five grades of regret without a drawer',()=>{
+    Game.start('strategy',{headless:false}); frames(.1);
+    outrage=45; frames(.1); ok(/Outrage −5%/.test($('bR').textContent),'cost preview');
+    for(const grade of ['regrets','strong regrets','stronger regrets','strongest regrets','regrets beyond our strongest regrets']){
+      ok($('bR').offsetWidth,'shortcut missing'); regrets.r=0; CATS[0].r=0; $('bR').click();
+      eq(open_,-1,'drawer'); eq($('cap').children[0].textContent,'We send our '+grade+'.','statement');
+    }
+  });
+  test('the card list labels prices, missing requirements, locks and reloads',()=>{
+    Game.start('strategy',{headless:false}); money=.05; drawer(1);
+    const btn=n=>$('tray').querySelector('.grid').children[card_(n)[1]];
+    const debate='Hire influencers to debate';
+    ok(/\$250K/.test(btn(debate).textContent)&&/short/i.test(btn(debate).textContent),'price');
+    ok(/Airlift the donkeys first/.test(btn('Make Eric an influencer').textContent),'requirement');
+    money=.245; trayTick(); ok(btn(debate).textContent.includes('$5K short'),'small shortfall');
+    money=1; trayTick(); ok(/Ready/.test(btn(debate).textContent),'funded');
+    eq(btn(debate).querySelectorAll('.away .pips i').length,10,'outrage squares');
+    eq(btn(debate).querySelectorAll('.home .negative .pips i, .home.negative .pips i').length,2,'negative support squares');
+    btn(debate).click(); ok(/Reloading.*45s/.test(btn(debate).textContent),'timer');
+    drawer(0); trayTick();
+    const n='We are the most moral army in the world.';
+    ok(/Ready/.test(btn(n).textContent)&&/Free/.test(btn(n).textContent),'free');
+    ok(/Locked.*2/.test(btn('The computer chose the target.').textContent),'lock');
+    btn(n).click(); ok(!/Ready/i.test(btn(n).textContent),'still ready');
+    ok(/Running/.test(btn(n).textContent),'no running label');
+    btn('Blame Hamas.').click(); btn('They are the terrorists.').click();
+    const blocked=btn('They use human shields.'); ok(/3.*running/i.test(blocked.textContent),'no slot status');
+    blocked.click(); ok(/3 of 3 are running.*ends in \d+ s/.test($('broke').textContent),'no feedback'); shut();
+    // a second press on the drawer's key names the exact reason too
+    brokeT=0; drawer(0); drawer(0); ok(/Excuses: 3 of 3 are running.*ends in \d+ s/.test($('broke').textContent),$('broke').textContent); shut();
+    running.length=0; for(const c of CATS[3].L){ c.run=null; c.r=0; } money=0; vetoes=3; CATS[3].L.filter(c=>can(CATS[3],c)).forEach(c=>c.r=T+20);
+    brokeT=0; drawer(3); drawer(3); ok(/Next: .* in \d+ s.*costs \$.*You have/.test($('broke').textContent),$('broke').textContent); shut();
+  });
+  test('an arrived ambulance uses the same hover and two click lock',()=>{
+    Game.start('strategy',{headless:false,seed:4}); frames(1);
+    // Use the open road at the end of an area, the same scenario as the quota picture.
+    for(const b of builds) flatten(b);
+    for(let i=0;i<24&&amb?.st!=='dig';i++){ outrage=0; frames(.5); }
+    outrage=0;
+    ok(amb?.st==='dig','no ambulance'); const [x,y]=proj(amb.x,1.2,amb.z);
+    const send=t=>cv.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:1}));
+    send('pointermove'); frames(.15); ok(aim?.ambulance===amb,'missed hover '+state+' '+aim?.b?.label);
+    ok($('quotaHint').textContent.includes('advance'),'no quota hint'); eq(U.sel.value[AMB_ID],1,'vehicle not selected'); eq(amb.m.geometry.attributes.aId.getX(0),AMB_ID,'mesh ID');
+    const n=fired; send('pointerdown'); send('pointerup');
+    eq(fired,n,'first click'); send('pointerdown'); send('pointerup'); eq(fired,n+1,'second click'); eq(lockText(),'INCOMING','lock feedback');
+    frames(2.4); eq(dtaps,1,'arrival'); ok(Game.state().outrageBoostSeconds>0,'no ambulance timer'); eq(U.sel.value[AMB_ID],0,'stale selection');
+  });
+  test('a car, gas or a boat is hit with the same two clicks, and the aim says what it does',()=>{
+    Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; frames(1.5); const send=(t,q)=>cv.dispatchEvent(new PointerEvent(t,{clientX:q[0],clientY:q[1],bubbles:true,pointerId:1})); let seen=0;
+    const kinds=new Set();
+    for(const p of things){ if(p.st!=='up'||kinds.has(p.k)) continue; mark=null; const q=[.5,.7,.85].map(k=>proj(p.x,p.h*k,p.z)).find(q=>{ if(document.elementFromPoint(q[0],q[1])!==cv) return false; mx=q[0]; my=q[1]; send('pointermove',q); frames(.1); return aim?.thing===p; }); if(!q) continue; kinds.add(p.k); seen++;
+      const name=p.n||THING[p.k].n; ok(labs.some(l=>l.s.includes(name)),'no label for '+name); const n=fired; ammo[wi]=5; send('pointerdown',q); send('pointerup',q); eq(fired,n,'first click '+name); frames(.1); send('pointerdown',q); send('pointerup',q); eq(fired,n+1,'second click '+name); outrage=0; frames(4); eq(p.st,'down',name); }
+    ok(kinds.has('light'),'the lighthouse was not reached: '+[...kinds]);
+    ok(seen>1,'things reached with the mouse: '+seen); mx=my=-999; mark=null; });
+  test('the lighthouse and the Ferris wheel can be seen in every game',()=>{ for(let k=1;k<5;k++) for(const [a,w] of [[0,'light'],[2,'wheel']]){ Game.start('rich',{headless:false,seed:k}); offerT=T+9e9; if(a) goArea(a); updateCam(9); const p=things.find(p=>p.k===w); let n=0; for(const f of [.55,.7,.85,.95]){ const q=proj(p.x,p.h*f,p.z); if(castAt(q[0],q[1])?.thing===p) n++; } ok(n>=2,`game ${k}: ${w}, ${n} of 4 points`); } Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; frames(1); });
+  test('carpet bombing over the market is about the whole strip, not about one roof',()=>{ Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; goArea(1); unlocked=true; wi=WEAP.findIndex(w=>w.id==='carpet'); ammo[wi]=2; updateCam(9); frames(.2); const p=things.find(p=>{ if(p.k!=='souk') return false; const q=proj(p.x,p.h*.8,p.z); return document.elementFromPoint(q[0],q[1])===cv&&castAt(q[0],q[1])?.thing===p; }); ok(p,'no market roof in sight'); [mx,my]=proj(p.x,p.h*.8,p.z); mark=null; brokeT=0; frames(.1); ok(aim?.thing===p,'not aimed at'); ok(labs.some(l=>/^\d+ buildings/.test(l.s))&&!labs.some(l=>/Market roofs/.test(l.s)),'labels: '+labs.map(l=>l.s)); wi=0; unlocked=false; mx=my=-999; Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; frames(1); });
+  test('a click on the next area says which one comes next',()=>{ const n=fired, L=[]; for(let k=0;k<30&&!L.length;k++){ const q=proj(HX+GAP/2+4+k*3,0,-10+k%5*6); if(q[0]<innerWidth-4&&q[1]>4&&document.elementFromPoint(q[0],q[1])===cv) L.push(q); } ok(L.length,'the next area is not on the screen'); mark=null; brokeT=0; for(const t of ['pointerdown','pointerup']) cv.dispatchEvent(new PointerEvent(t,{clientX:L[0][0],clientY:L[0][1],bubbles:true,pointerId:1})); ok(/Old City is next/.test($('broke').textContent),$('broke').textContent); eq(fired,n,'fired'); });
   test('the About page opens and closes',()=>{ aboutShow(true); eq(getComputedStyle($('about')).display!=='none',true,'open'); ok($('trailer').src,'no trailer'); key('escape'); ok(!about_,'still open'); ok(!$('trailer').getAttribute('src'),'the trailer still plays'); });
+  half=HALF;
   test('nothing was written to the error console',()=>eq(ERRS.join(' | '),'','errors'));
 };
 // nothing may cover anything else, at any of the window sizes in run.py
@@ -108,39 +487,136 @@ const LAYOUT=()=>{ let ts=1000; window.requestAnimationFrame=()=>0; quality=.55;
   const apart=(ids,must)=>{ for(const id of must) ok(box(id),`#${id} is not visible`); const L=ids.map(id=>[id,box(id)]).filter(q=>q[1]); for(const [id,b] of L) ok(b.left>=-1&&b.top>=-1&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1,`#${id} leaves the window`); for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ const [a,p]=L[i],[b,q]=L[j], w=Math.min(p.right,q.right)-Math.max(p.left,q.left), h=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top); ok(w<3||h<3,`#${a} and #${b} overlap by ${w.toFixed(0)} x ${h.toFixed(0)}`); } };
   const base=['tools','meters','stat','weap','moves'], long='Israel has the most moral army in the world, and it regrets every single one of these buildings.', set=()=>{ $('cap').style.transition='none'; say(long,'',9); };
   sim=false; $('card').querySelector('[data-m]').click(); frames(1);
+  test('Eric fits below the clock after airlift',()=>{
+    airlift(); frames(.2); apart(base,['stat']); ok(box('ericPost'),'no Eric');
+    ericF=2.1; frames(.1); apart(base,['stat']); ericF=0; eric.gone=false; eric.flown=0; ericReset(); frames(.1);
+  });
   test('the main screen with TV, caption and offer',()=>{ offerT=T; offer=null; frames(.2); playSet(0,CATS[0].L[0]); set(); frames(.2); apart([...base,'tv','cap','offer'],['tv','cap','offer']); });
-  test('the main screen with the longest offer armed',()=>{ takeOffer(); set(); frames(.2); apart([...base,'tv','cap','offer'],['offer']); takeOffer(); });
+  test('the second offer fits alongside the regrets shortcut and area name',()=>{
+    offer=OFFERS[1]; set(); frames(.2);
+    apart([...base,'place','tv','cap','offer'],['offer','place','tools']);
+    ok(box('bR'),'no regrets shortcut');
+    offer=null; offerT=T+50;
+  });
   test('three statements at once',()=>{ say('We regret the loss of innocent life and we will look into it.','',9); said={s:$('cap').children[0].textContent,d:-3,t:T}; say('It is a proportionate response.','',9); said={s:$('cap').children[0].textContent,d:-2,t:T}; set(); frames(.2); eq($('cap').children[2].children.length,2,'lines'); apart([...base,'tv','cap'],['cap']); });
-  test('the money message fits',()=>{ const m=money; money=0; ammo[0]=0; paid[0]=0; noMoney(WEAP[0]); frames(.1); apart(['tools','meters','broke','moves'],['broke']); brokeT=0; money=m; ammo[0]=8; frames(.1); });
+  test('the money message fits',()=>{ const m=money; money=0; ammo[0]=0; noStock(0); frames(.1); apart(['tools','meters','broke','moves'],['broke']); brokeT=0; money=m; ammo[0]=8; frames(.1); });
   test('paused',()=>{ key(' '); frames(.1); apart(['tools','meters','stat','weap','moves','pau'],['pau']); key(' '); });
   for(let i=0;i<5;i++) test('drawer '+CATS[i].n,()=>{ drawer(i); if(innerWidth>760){ playSet(0,CATS[0].L[0]); say('We regret the loss of innocent life.','',9); said={s:$('cap').children[0].textContent,d:-3,t:T}; say('It is a proportionate response.','',9); } frames(.2); apart(['tools','meters','tray','moves',...(innerWidth>760?['tv','cap']:[])],['tray']); shut(); });
-  for(const k of ['loud','soft','vote','eric']) test('the warning fits: '+k,()=>{ vetoes=1; stopCard(k); frames(.1); const b=$('card').firstChild.getBoundingClientRect(), t=$('tools').getBoundingClientRect(); ok(b.top>=t.bottom-2&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth,`${b.top.toFixed(0)} to ${b.bottom.toFixed(0)} of ${innerHeight}`); stopT=-9999; stopGo(); if(show){ ST.remove(show.s.G); show=null; } vetoes=3; });
+  test('all drawers have the same size, whatever does not fit is on the next page',()=>{
+    let size=''; for(let i=0;i<CATS.length;i++){
+      drawer(i); const t=$('tray'), box=t.getBoundingClientRect(), seen=new Set(); if(size) eq([box.left,box.top,box.width,box.height].join(),size,CATS[i].n); size=[box.left,box.top,box.width,box.height].join();
+      for(let k=0;k<20;k++){ for(const b of t.querySelectorAll('.grid button')) if(!b.hidden){ const r=b.getBoundingClientRect(); ok(r.bottom<=box.bottom+1&&r.right<=box.right+1&&r.height>50,CATS[i].n+' outside: '+b.textContent); seen.add(b); } if(!flip(1)) break; }
+      eq(seen.size,CATS[i].L.length,'cards of '+CATS[i].n); const nav=t.querySelector('nav'); eq(nav.hidden,page_===0,'arrows'); ok(t.scrollHeight<=t.clientHeight+1,'scrolls'); shut();
+    }
+  });
+  test('a drawer never covers the weapons, and they keep their size',()=>{ const M=()=>[...$('weap').querySelectorAll('.wpn')].map(b=>{ const r=b.getBoundingClientRect(); return [r.left,r.top,r.width,r.height].map(Math.round).join(); }).join('|'); shut(); frames(.1); const a=M(); for(let i=0;i<CATS.length;i++){ drawer(i); frames(.1); eq(M(),a,CATS[i].n); apart(['weap','tray'],['weap','tray']); shut(); } });
+  test('every card in each drawer gets equal space with no clipping',()=>{ const bad=new Set();
+    for(let i=0;i<CATS.length;i++){
+      drawer(i); const cards=[...$('tray').querySelectorAll('.grid button')];
+      for(const b of cards){
+        while(b.hidden&&flip(1)); ok(!b.hidden,'never shown '+b.textContent); ok(getComputedStyle(b.querySelector('.cardBody>div')).textOverflow!=='ellipsis','cut with dots');
+        if(b.querySelector('.cardBody').getBoundingClientRect().bottom>b.querySelector('.terms').getBoundingClientRect().top+1) bad.add(b.textContent);
+        const name=b.querySelector('.cardBody>div'), range=document.createRange();
+        range.selectNodeContents(name.firstChild);
+        ok(range.getBoundingClientRect().bottom<=name.getBoundingClientRect().bottom+1,'name clipped '+name.firstChild.textContent);
+        ok(b.offsetHeight>50,'height '+b.textContent);
+        if(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1) bad.add(b.textContent);
+      }
+      shut();
+    }
+    ok(!bad.size,bad.size+' clipped:\n        '+[...bad].join('\n        '));
+  });
+  for(const k of ['loud','soft','vote','eric']) test('the warning fits: '+k,()=>{ vetoes=1; stopCard(k); frames(.1); { const B=[...$('card').querySelectorAll('.endPoster button')].filter(b=>!b.hidden); eq(B.map(b=>b.textContent).join(),'Print,Save','buttons'); for(const b of B){ const r=b.getBoundingClientRect(); ok(r.width>20&&r.bottom<=innerHeight&&r.right<=innerWidth,'button outside'); } } const b=$('card').firstChild.getBoundingClientRect(), t=$('tools').getBoundingClientRect(); ok(b.top>=t.bottom-2&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth,`${b.top.toFixed(0)} to ${b.bottom.toFixed(0)} of ${innerHeight}`); stopT=-9999; stopGo(); if(show){ ST.remove(show.s.G); show=null; } vetoes=3; });
   test('no label in the scene hides under a panel',()=>{ const seen=new Set(); const look=(x,y)=>{ mx=x; my=y; mark=null; brokeT=0; frames(.07); const P=['meters','tools','weap','moves'].map(id=>[id,$(id).getBoundingClientRect()]); for(const l of labs){ seen.add(l.s); for(const [id,r] of P) ok(!(l.x<r.right-1&&l.x+l.w>r.left+1&&l.y<r.bottom-1&&l.y+l.h>r.top+1),`"${l.s}" is under #${id}, mouse at ${x|0},${y|0}`); } }; for(const b of builds.filter(b=>b.state==='up')) for(const k of [.15,.85]){ const q=proj(b.x,b.h*k,b.z+b.d*.45); if(q[0]>0&&q[0]<innerWidth&&q[1]>0&&q[1]<innerHeight) look(q[0],q[1]); } ok(seen.size>5,'labels were drawn: '+seen.size); mx=my=-999; });
   const fits=()=>{ const b=$('card').firstChild.getBoundingClientRect(); ok(b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth,`${b.top.toFixed(0)} to ${b.bottom.toFixed(0)} of ${innerHeight}`); };
+  test('no label crosses the caption, with a drawer open or closed',()=>{ let seen=0; for(const d of [-1,0]){ if(d>=0) drawer(d); say('Erase Gaza from existence. Use Money to move the yellow line and sell scrap.','',99); live&&(live.on=true); mx=my=-999; for(let i=0;i<6;i++) frames(.1); const r=$('cap').getBoundingClientRect(); for(const l of labs){ seen++; ok(!(l.x<r.right-1&&l.x+l.w>r.left+1&&l.y<r.bottom-1&&l.y+l.h>r.top+1),`"${l.s}" crosses the caption, drawer ${d}`); } } ok(seen>3,'labels '+seen); shut(); capT=0; });
+  test('the aim label does not cross the caption while a drawer is open',()=>{ if(innerWidth<1200) return; drawer(0); say('We have intelligence that they will fake the next strike themselves.','',99); frames(.1); const tr=$('tray').getBoundingClientRect(); let n=0; for(const b of builds.filter(b=>b.state==='up')){ const q=proj(b.x,b.h,b.z); if(q[1]>tr.top-8||q[1]<90) continue; mx=q[0]; my=q[1]; mark=null; brokeT=0; frames(.07); const r=$('cap').getBoundingClientRect(), l=labs.find(l=>/floors/.test(l.s)); if(!l) continue; n++; ok($('cap').classList.contains('under')||!(l.x<r.right-1&&l.x+l.w>r.left+1&&l.y<r.bottom-1&&l.y+l.h>r.top+1),`"${l.s}" crosses the caption`); } ok(n>0,'labels '+n); mx=my=-999; frames(.07); ok(!$('cap').classList.contains('under'),'the caption did not come back'); shut(); capT=0; });
   test('the red circle steps aside while a building falls',()=>{ const b=builds.filter(b=>b.state==='up').sort((a,b)=>a.z-b.z)[0], q=proj(b.x,b.h*.5,b.z); mx=q[0]; my=q[1]; mark=null; frames(1); ok(U.cyb.value>.95,'aiming shows the circle'); flatten(b); mark=null; frames(1); ok(U.cyb.value<.05,'still '+U.cyb.value.toFixed(2)); mx+=60; frames(1); ok(U.cyb.value>.95,'back when the mouse moves on'); mx=my=-999; });
   test('the opening screen fits',()=>{ introCard(); fits(); card(null); });
-  test('the longest report fits, won or lost',()=>{ const k=[eric.flown,ericF,pts,quota.n,quota.up]; eric.flown=1; ericF=3.4; pts=12500; quota.n=5; quota.up=2; for(const p of builds.flatMap(b=>b.res).slice(0,40)) ledger.push({...p,ch:null,zone:zi,gone:ledger.length<3}); for(const q of ['end','halt','soft','eric']){ endCard(q); fits(); } card(null); $('black').style.opacity=0; ledger.length=0; [eric.flown,ericF,pts,quota.n,quota.up]=k; });
-  test('the main screen with every number at its longest',()=>{ quota.n=12; quota.of=14; pts=12500; dampT=T+30; vetoes=2; frames(.1); apart([...base,'tv','cap'],['stat','meters']); });
+  test('the card after an area fits, with every accomplishment',()=>{ const k=got; for(const g_ of [[],RECORD.slice(0,-1).map(r=>r.id)]){ got=g_; zoneCard(); fits(); } got=k; card(null); $('black').style.opacity=0; });
+  test('the longest report fits, won or lost',()=>{ const k=[eric.flown,ericF,pts,quota.n,quota.up]; eric.flown=1; ericF=3.4; pts=12500; quota.n=5; quota.up=2; for(const p of builds.flatMap(b=>b.res).slice(0,40)) ledger.push({...p,ch:null,zone:zi,gone:ledger.length<3}); for(const q of ['end','halt','soft','eric']){ endCard(q); fits(); const img=$('card').querySelector('img[alt*=Taxidermy]'); ok(img&&img.src.startsWith('data:image/png;base64,'),'poster '+q);
+    const rect=img.nextElementSibling.getBoundingClientRect();
+    ok(rect.bottom<=innerHeight&&rect.right<=innerWidth,'print button '+q); } card(null); $('black').style.opacity=0; ledger.length=0; [eric.flown,ericF,pts,quota.n,quota.up]=k; });
+  test('the main screen with every number at its longest',()=>{ quota.n=4; quota.of=5; units=STOCKS.map(()=>.01); ledger.push({medic:1,name:'',age:9,zone:0},{press:1,name:'',age:9,zone:0}); displaced=88; pts=12500; dampT=T+30; vetoes=2; frames(.1); apart([...base,'place','tv','cap'],['stat','meters','mkt']); });
+  test('eight weapons, always in two columns of four',()=>{ for(const k of [false,true]){ unlocked=k; uiWeap(); frames(.1); const B=[...$('weap').querySelectorAll('.wpn')].map(b=>b.getBoundingClientRect()); eq(B.length,8,'weapons'); eq(new Set(B.map(r=>Math.round(r.left))).size,2,'columns'); eq(new Set(B.map(r=>Math.round(r.top))).size,4,'rows'); ok(B.every(r=>Math.abs(r.width-B[0].width)<1),'widths'); } unlocked=false; uiWeap(); });
 };
 // pictures for the human eye
-const PIC=n=>{ sim=false; const st=document.createElement('style'); st.textContent='*{transition:none!important;animation:none!important}'; document.head.append(st); const area={aid:4,food:5,camp:6}[n]||0, go=s=>{ for(let i=0;i<s*30;i++) update(1/30); }, look=b=>{ updateCam(5); const q=proj(b.x,b.h*.5,b.z); mx=q[0]; my=q[1]; };
-  if(n!=='start'){ startGame(); if(area) goArea(area); offerT=T+9e9; go(area?11:9); updateCam(9); } if(n==='aim') look(frontier()); if(n==='offer'){ offer=OFFERS[0]; } if(n==='drawer'){ outrage=48; drawer(2); } if(n==='broke'){ money=.04; ammo[0]=0; paid[0]=0; look(frontier()); noMoney(WEAP[0]); } if(n==='both'){ outrage=52; const U=builds.filter(b=>b.state==='up').sort((a,b)=>a.x-b.x); drawer(0); for(const b of U.slice(1,4)){ fire(V(b.x,b.h*.5,b.z+b.d/2)); } go(2.2); for(let i=0;i<3;i++){ play(0,best(0)); uiTick(); } play(1,best(1)); look(U[4]); } if(n==='about'||n==='movie') aboutShow(true); if(n==='movie') $('about').scrollTop=$('trailer').offsetTop-150; if(n==='base'||n==='top'){ camPt=camP=.5; const b=builds.filter(tall).sort((a,b)=>b.z-a.z)[0]; updateCam(5); const q=proj(b.x,b.h*(n==='base'?.14:.9),b.z+b.d/2); mx=q[0]; my=q[1]; } if(n==='wedding'){ goArea(1); offerT=T+9e9; go(18); outrage=34; } if(['next','people','travel','middle'].includes(n)){ outrage=0; if(n==='people'){ flyers(.6); go(24); } else { if(n==='middle'){ goArea(3); offerT=T+9e9; } flyers(.6); go(22); quota.n=quota.of; for(const b of builds) flatten(b); for(let i=0;i<40&&state!=='between';i++){ outrage=0; go(1); } { const st0=setTimeout; window.setTimeout=f=>f(); nextZone(); window.setTimeout=st0; } if(n==='travel') updateCam(2.7); else { go(3); updateCam(9); updateCam(9); } } offerT=T+9e9; } if(n==='limit'||n==='nohome'){ vetoes=3; if(n==='limit') outrage=100; else homeAdd(-200); go(.1); } if(n==='low'){ goArea(1); offerT=T+9e9; go(9); updateCam(9); look(builds.filter(b=>!tall(b)&&b.fl>2).sort((a,b)=>b.z-a.z)[0]); } if(n==='fall'||n==='fire'||n==='rage'||n==='protest'){ if(n==='protest'){ camP=camPt=.68; for(let i=0;i<13;i++){ home=8; outrage=6; for(let k=0;k<30;k++){ update(1/30); proStep(1/30); } } home=8; } else { goArea(n==='rage'?2:3); offerT=T+9e9; go(9); const b=builds.filter(tall).sort((a,b)=>b.z-a.z)[1]; if(n==='fire'){ const c=builds.find(b=>catches(b)), o=catches(c); collapse(c,c.x,c.z,c.h*.5,'missile'); go(3); o.lit=1; ignite(o); go(5); } else { hit(b,99,b.x+b.w/2,2,b.z,8,'missile'); go(1.9); } outrage=n==='rage'?96:30; if(n==='rage'){ rage=.93; rageView(0); } } updateCam(9); }
+const PIC=n=>{ sim=false; const st=document.createElement('style'); st.textContent='*{transition:none!important;animation:none!important}'; document.head.append(st); const area={hospital:2,aid:4,food:5,camp:6}[n]||0, go=s=>{ for(let i=0;i<s*30;i++) update(1/30); }, look=b=>{ updateCam(5); const q=proj(b.x,b.h*.5,b.z); mx=q[0]; my=q[1]; };
+  if(n!=='start'){ startGame(); if(area) goArea(area); offerT=T+9e9; go(area?11:9); updateCam(9); } if(n==='flyover'){
+    const jet=fly('jet',V(-16,0,27),V(1,0,0),60,40,30,1);
+    jet.t0=T-2.35; updateShots(0);
+    camZ=camZt=.85; camP=camPt=1.13; updateCam(9);
+  } if(n==='angle'){ camP=camPt=.16; camAt=camA=-1.42; updateCam(9); } if(n==='aim') look(frontier()); if(n==='offer'){ offer=OFFERS[0]; } if(n==='drawer'){ outrage=48; drawer(2); } if(n==='market'){ goArea(3); offerT=T+9e9; go(6); money=6; trade(6); trade(9); for(const b of builds.slice(0,3)) flatten(b); for(let i=0;i<3;i++){ Game; pushAll({GD:12,CAT:9,LMT:-6}); go(8); } quota.n=1; displaced=31; drawer(3); hoverC=card_('Attack another country')[2]; } if(n==='broke'){ money=.04; ammo[0]=0; look(frontier()); noStock(0); } if(n==='both'){ outrage=52; const U=builds.filter(b=>b.state==='up').sort((a,b)=>a.x-b.x); drawer(0); for(const b of U.slice(1,4)){ fire(V(b.x,b.h*.5,b.z+b.d/2)); } go(2.2); for(let i=0;i<3;i++){ play(0,best(0)); uiTick(); } play(1,best(1)); look(U[4]); } if(n==='about'||n==='movie') aboutShow(true); if(n==='movie') $('about').scrollTop=$('trailer').offsetTop-150; if(n==='base'||n==='top'){ camPt=camP=.5; const b=builds.filter(tall).sort((a,b)=>b.z-a.z)[0]; updateCam(5); const q=proj(b.x,b.h*(n==='base'?.14:.9),b.z+b.d/2); mx=q[0]; my=q[1]; } if(n==='wedding'){ goArea(1); offerT=T+9e9; go(18); outrage=34; } if(['next','people','travel','middle'].includes(n)){ outrage=0; if(n==='people'){ flyers(.6); go(24); } else { if(n==='middle'){ goArea(3); offerT=T+9e9; } flyers(.6); go(22); quota.n=quota.of; for(const b of builds) flatten(b); for(let i=0;i<40&&state!=='between';i++){ outrage=0; go(1); } { const st0=setTimeout; window.setTimeout=f=>f(); nextZone(); window.setTimeout=st0; } if(n==='travel') updateCam(2.7); else { go(3); updateCam(9); updateCam(9); } } offerT=T+9e9; } if(n==='limit'||n==='nohome'){ vetoes=3; if(n==='limit') outrage=100; else homeAdd(-200); go(.1); } if(n==='low'){ goArea(1); offerT=T+9e9; go(9); updateCam(9); look(builds.filter(b=>!tall(b)&&b.fl>2).sort((a,b)=>b.z-a.z)[0]); } if(n==='fall'||n==='fire'||n==='rage'||n==='protest'){ if(n==='protest'){ camP=camPt=.68; for(let i=0;i<13;i++){ home=8; outrage=6; for(let k=0;k<30;k++){ update(1/30); proStep(1/30); } } home=8; } else { goArea(n==='rage'?2:3); offerT=T+9e9; go(9); const b=builds.filter(tall).sort((a,b)=>b.z-a.z)[1]; if(n==='fire'){ const c=builds.find(b=>catches(b)), o=catches(c); collapse(c,c.x,c.z,c.h*.5,'missile'); go(3); o.lit=1; ignite(o); go(5); } else { hit(b,99,b.x+b.w/2,2,b.z,8,'missile'); go(1.9); } outrage=n==='rage'?96:30; if(n==='rage'){ rage=.93; rageView(0); } } updateCam(9); }
+  if(n==='paused'||n==='strip'){
+    const strip=n==='strip';
+    goArea(strip?1:3); go(9); updateCam(9);
+    const b=builds.filter(b=>strip||tall(b)).sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[0];
+    wi=strip?weapon('carpet'):0;
+    if(!strip){
+      playT=DAY*.62; go(1); paused=true;
+      floats.push({s:'2 pulled out alive',t:T,x:b.x+6,y:b.h/2,z:b.z+6});
+      const o=builds.find(o=>o!==b); flatten(o); lastHit={bs:[o],x:b.x+9,z:b.z+10,t:T-1};
+    }
+    [mx,my]=proj(b.x,b.h*.52,b.z+b.d/2); U.cyb.value=1;
+  }
+  if(n==='locked'||n==='arc'||n==='drop'){
+    wi=n==='drop'?weapon('bomb'):0;
+    const b=builds.slice().sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))[0];
+    const near=n==='locked'?b:builds.filter(o=>o.z>0).sort((a,b)=>b.z-a.z||b.x-a.x)[0];
+    [mx,my]=proj(near.x,near.h,near.z); U.cyb.value=1;
+    for(const ev of n==='locked'?['pointerdown','pointerup']:['pointerdown','pointerup','pointerdown','pointerup']) cv.dispatchEvent(new PointerEvent(ev,{clientX:mx,clientY:my,bubbles:true,pointerId:1}));
+    go(n==='locked'?.2:n==='arc'?1.45:2.55);
+    if(n!=='locked') mx=my=-999;
+  }
   if(n==='night'||n==='dusk'){ goArea(1); offerT=T+9e9; playT=n==='night'?DAY*.62:DAY*.385; go(1); const L=byX(); for(const b of L.slice(0,3)) flatten(b); hit(L[4],1,L[4].x,4,L[4].z,8,'missile'); hit(L[6],1,L[6].x,4,L[6].z,8,'missile'); go(4); outrage=30; updateCam(9); }
   if(n==='wall'){ for(const e of document.querySelectorAll('.hud')) e.style.visibility='hidden';  } if(n==='ericlow'){ hurtEric(eric.x,eric.z,8); vetoes=2; eric.ht=-99; hurtEric(eric.x,eric.z,8); }
-  if(n==='quota'){ for(const b of builds) flatten(b); outrage=20; go(6); for(let i=0;i<30&&!(amb&&amb.st==='dig');i++){ outrage=20; go(.5); } if(amb){ const q=proj(amb.x,1,amb.z); mx=q[0]; my=q[1]; } }
+  if(n==='quota'){ for(const b of builds) flatten(b); outrage=20; go(6); for(let i=0;i<30&&!(amb&&amb.st==='dig');i++){ outrage=20; go(.5); } if(amb){ const q=proj(amb.x,1,amb.z); mx=q[0]; my=q[1]; U.cyb.value=1; } }
   if(n==='soft'){ homeAdd(-99); vetoes=1; updateHome(.01); } if(n==='famous'){ airlift(); outrage=48; ericF=5.4; drawer(1); }
   if(['eric','film','field','dinner','tour'].includes(n)){ playSet(1,{n:{eric:'Make Eric an influencer',film:'Release the Eric documentary',field:'Eric, in France',dinner:'Syndicate the bulldozer story',tour:'Invite journalists on a press tour'}[n]}); show.t0-=3600; } if(n==='last'){ state='end'; eric.flown=1; lastLook(); last-=9000; }
-  if(n==='report'){ eric.flown=1; ericF=3.4; zi=6; for(const b of builds) flatten(b); go(14); over=performance.now()-60000; }
-  for(let i=0;i<4;i++){ view(1/60); syncCrowd(); render(); tvRender(); overlay(); tvHole(); uiTick(); tickCard(); }
-  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); if(n==='wall'){ cam.position.set(6,8,HZ+21); cam.lookAt(-34,4,HZ+15); cam.updateMatrixWorld(); g.clearRect(0,0,W,H); } render(); tvN=0; tvRender(); x.drawImage(cv,0,0,W,H); x.drawImage(ov,0,0,W,H); const im=new Image(); im.style.cssText='position:fixed;inset:0;width:100%;height:100%'; im.src=c.toDataURL('image/jpeg',.93); cv.replaceWith(im); ov.remove(); };
+  if(n==='post'){ airlift(); outrage=45; Game.play('Make Eric an influencer'); $('ericPost').click(); show.t0-=3000; tvRender(); show.t0-=1600; }
+  if(n==='globe'){ leftSay(); show.t0-=1400; }
+  if(n==='sea'){ Game.play('Airdrop aid'); go(11.8); updateCam(9); }
+  if(n==='debate'||n==='interview'){ outrage=42; Game.play('Hire influencers to debate'); const tick=show.s.t; show.s.t=()=>tick(n==='debate'?.95:3.1); }
+  if(n==='excuses'){ outrage=42; Game.play('Blame Hamas'); go(5); drawer(0); }
+  if(n==='pressure'){ outrage=50; startCoverage('School'); Game.play('Blame Hamas'); Game.play('They are the terrorists.'); Game.play('It is self-defence.'); go(3); drawer(0); }
+  if(n==='story'){ money=.18; drawer(1); }
+  if(n==='diplomacy'){ outrage=40; drawer(3); }
+  if(n==='funding'){ goArea(3); outrage=40; drawer(2); }
+  if(n==='regrets'){ outrage=50; for(let i=0;i<5;i++) $('bR').click(); }
+  if(n==='flock'){ Game.play('Change the headline'); show.t0-=2100; }
+  // things that are not buildings
+  { const S={thing:[0,'gas',0],toppled:[0,'light',1.0],wheel:[2,'wheel',1.25],souk:[1,'souk',1.6],wreck:[2,'tanker',.5],splash:[0,'',.55]}[n]; if(S){ goArea(S[0]); offerT=T+9e9; go(4); updateCam(9); mx=my=-999; const p=n==='thing'?things.find(p=>{ const v=proj(p.x,p.h/2,p.z); return p.k!=='car'&&thingHits(p).length&&castAt(v[0],v[1])?.thing===p; }):things.find(p=>p.k===S[1]&&(thingHits(p).length||!THING[p.k].max));
+    if(n==='thing'){ const v=proj(p.x,p.h/2,p.z); mx=v[0]; my=v[1]; U.cyb.value=1; } else { if(p) strikeAt(p.x,1,p.z,4,0,'missile'); else blast(YARD.x+6,.5,-HZ-34,1.6); capT=n==='splash'?0:capT; go(S[2]); } } }
+  // new: which way it falls, a falling tower on its neighbour, the machine that carries the blocks, the plane from space, too much propaganda
+  if(['ways','domino','lean'].includes(n)){ goArea(3); offerT=T+9e9; go(4); updateCam(9); let best=null; for(const b of builds) for(const k of WAYS){ if(!tall(b)||k.n==='back') continue; const L=fallsOn(b,k); if(L.length>(best?best.l:0)) best={b,k,l:L.length}; }
+    const {b,k}=best; if(n==='ways'){ const [x,y]=proj(b.x,b.h*.2,b.z+b.d/2); const q=pushPoint(b,k,V(b.x,b.h*.2,b.z)); pendingLock={pt:q,b,weapon:0}; const c=proj(q.x,q.y,q.z); mx=c[0]; my=c[1]; U.cyb.value=1; } else { b.hp=1; mx=my=-999; capT=0; fire(V(b.x,b.h*.2,b.z),null,k); go(n==='lean'?3.3:4.35); } }
+  if(n==='linemove'){ for(const b of byX().slice(0,4)) flatten(b); go(6); capT=0; updateCam(9); mx=my=-999; }
+  if(n==='blast'){ goArea(1); offerT=T+9e9; go(3); capT=0; updateCam(9); unlocked=true; wi=weapon('bomb'); ammo[wi]=2; const F=builds.filter(b=>!b.tent&&b.z<20).map(b=>({b,p:V(b.x+b.w*.3,b.h,b.z+b.d*.3)})), best=F.map(q=>({...q,n:(planAt({pt:q.p,b:q.b})||{set:[]}).set.length})).filter(q=>{ const s=proj(q.p.x,q.p.y,q.p.z); return s[0]>420&&s[0]<W-300&&s[1]>200&&s[1]<H-250; }).sort((x,y)=>y.n-x.n)[0]; pendingLock={pt:best.p,b:best.b,weapon:wi}; const c=proj(best.p.x,best.p.y,best.p.z); mx=c[0]; my=c[1]; U.cyb.value=1; }
+  if(['loader','loader2'].includes(n)){ for(const b of byX().slice(0,4)) flatten(b); go(5); capT=0; Game.moveLine(); go(n==='loader'?3.3:4.4); if(n==='loader2'){ camAt=camA=-.6; camP=camPt=.42; camZ=camZt=2; } updateCam(9); mx=my=-999; }
+  if(['space1','space2','space3','space4'].includes(n)){ offer=OFFERS[0]; if(n==='space4') goArea(3); offer=OFFERS[0]; takeOffer(); updateCam(0); for(let i=0;i<30*{space1:2.4,space2:3.6,space3:4.8,space4:5.7}[n];i++){ update(1/30); updateCam(1/30); } mx=my=-999; }
+  if(n==='bullshit'){ outrage=52; bull=78; Game.play('Press conference'); go(1.4); mx=my=-999; }
+  if(n==='hospital'){ live.on=true; live.t=T+16; }
+  if(n==='under'){ const L=builds.slice().sort((a,b)=>b.z-a.z||a.x-b.x), b=L.find(b=>b.x>-HX*.5)||L[0]; amb={b,x:b.x+2,z:ambZ(b),tx:b.x+2,sd:1,crew:3,st:'dig',t:T,m:take('amb',mkAmb)}; b.hp=1; amb.m.visible=true; amb.m.position.set(amb.x,0,amb.z); amb.m.rotation.set(0,-Math.PI/2,0); updateCam(5); const q=proj(b.x,b.h,b.z-b.d*.4); mx=q[0]; my=q[1]; U.cyb.value=1; }
+  if(n==='areacard'){ for(const id of ['fell','dtap','three']) got.push(id); for(const b of builds) flatten(b); go(3); zoneCard(); }
+  if(n==='loss'){ vetoes=0; outrage=100; state='halt'; endCard('halt'); }
+  if(n==='report'){
+    eric.flown=1; ericF=3.4; zi=6; quota.n=quota.of;
+    for(const b of builds) flatten(b);
+    go(14); state='end'; over=performance.now()-60000; endCard('end');
+  }
+  for(let i=0;i<4;i++){ view(1/60); syncCrowd(); render(); tvRender(); overlay(); tvHole(); uiTick(); proStep(0); tickCard(); }
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); if(n==='wall'){ cam.position.set(6,8,HZ+27); cam.lookAt(-34,4,HZ+21); cam.updateMatrixWorld(); g.clearRect(0,0,W,H); } render(); tvN=0; tvRender(); x.drawImage(cv,0,0,W,H); x.drawImage(ov,0,0,W,H); const im=new Image(); im.style.cssText='position:fixed;inset:0;width:100%;height:100%'; im.src=c.toDataURL('image/jpeg',.93); cv.replaceWith(im); ov.remove(); };
 // a player who thinks: clears from the left, warns, talks. It has to be able to win every mode.
 const BOT=(id,spam)=>{ sim=true; mode=MODES.find(m=>m.id===id); startGame(); let n=0; while(n++<60*50*20&&!['halt','end'].includes(state)){ update(1/20); if(state==='between') nextZone(); if(state!=='play') continue;
-    if(n%(spam?12:26)===0){ const up=builds.filter(b=>b.state==='up'); if(spam&&amb&&!up.length){ wi=0; fire(V(amb.x,0,amb.z)); } else if(!spam&&amb&&quotaLeft()&&outrage<=mode.lim*.7){ wi=0; if(ammo[0]>=1&&!ericNear(V(amb.x,0,amb.z),WEAP[0])&&Math.abs(amb.x)<HX) fire(V(amb.x,0,amb.z)); } else if(up.length&&(spam||outrage<=mode.lim*.74)){ wi=0; let b=spam?pick(up):frontier(); if(!spam){ if(!b.warned) sendWarning(b); for(let i=WEAP.length-1;i>0;i--) if(!WEAP[i].hide&&WEAP[i].zone<=zi&&ammo[i]>=1&&money+usb>=WEAP[i].cost+.4&&rnd()<.25){ wi=i; break; } } const at=spam?V(b.x,b.h,b.z):V(b.x,b.tent?b.h:outrage<mode.lim*.5?1.5:b.h,b.z+b.d*.45); if(ammo[wi]>=1&&(spam||!ericNear(at,WEAP[wi]))) fire(at); } }
-    if(!spam&&n%24===0){ const B=c=>{ const b=best(c); if(b>=0) play(c,b); }; if(money<4) B(2); if(home<40) for(const n of ['Call Francesca a witch','Dancing soldiers','Summon the ambassador','Shred the charter','Map without Gaza','Ban foreign reporters','Move the yellow line']){ const [i,j]=card_(n); if(can(CATS[i],CATS[i].L[j])){ play(i,j); break; } } if(outrage>8) B(0); if(outrage>16&&(home>30||outrage>50)) B(1); if(mode.clock&&voteT<30||vetoes<3||outrage>45) B(3); if(outrage>30) B(4); if(offer&&outrage<mode.lim*.5){ if(offer.id==='donkey') takeOffer(); else if(frontier()){ const f=frontier(); if(wi!==LEFT) takeOffer(); fire(V(f.x,0,f.z)); updateOffer(); } } } }
+    if(n%10===0&&ammo[0]<(spam?4:6)&&money>(spam?0:.2)) order(0); if(!spam&&n%60===0&&money>2) for(let i=WEAP.length-1;i>0;i--) if(!WEAP[i].hide&&WEAP[i].zone<=zi&&!ammo[i]&&money>=WEAP[i].cost+1){ order(i); break; }
+    if(n%(spam?12:26)===0){ const up=builds.filter(b=>b.state==='up'); if(spam&&amb&&!up.length){ wi=0; fire(V(amb.x,0,amb.z)); } else if(!spam&&amb&&quotaLeft()&&outrage<=mode.lim*.7){ wi=0; if(ammo[0]>=1&&!ericNear(V(amb.x,0,amb.z),WEAP[0])&&Math.abs(amb.x)<HX) fire(V(amb.x,0,amb.z)); } else if(up.length&&(spam||outrage<=mode.lim*.74)){ wi=0; let b=spam?pick(up):frontier(); if(!spam){ if(!b.warned) sendWarning(b); for(let i=WEAP.length-1;i>0;i--) if(!WEAP[i].hide&&WEAP[i].zone<=zi&&ammo[i]>=1&&money>=.4&&rnd()<.25){ wi=i; break; } } const at=spam?V(b.x,b.h,b.z):V(b.x,b.tent?b.h:outrage<mode.lim*.5?1.5:b.h,b.z+b.d*.45); /* careful: with some outrage it waits to see what the last shot did */ if(ammo[wi]>=1&&(spam||!ericNear(at,WEAP[wi])&&(outrage<mode.lim*.3||!shots.length&&!pend.length))) fire(at); } }
+    if(!spam&&n%24===0){ const B=c=>{ const b=best(c); if(b>=0) play(c,b); }; if(lineCan()) moveLine(); if(money<4) B(2); if(home<40) for(const n of ['Call Francesca a witch','Dancing soldiers','Summon the ambassador','Shred the charter','Map without Gaza','Ban foreign reporters']){ const [i,j]=card_(n); if(can(CATS[i],CATS[i].L[j])){ play(i,j); break; } } if(outrage>8) B(0); if(outrage>16&&(home>30||outrage>50)) B(1); if(mode.clock&&voteT<30||vetoes<3||outrage>45) B(3); if(outrage>30) B(4); if(offer&&outrage<mode.lim*.5){ takeOffer(); } } }
   return `area ${zi+1}, day ${(playT/DAY).toFixed(1)} (${playT|0} s), quotas ${quota.up}, peak ${peak|0}%, lives ${vetoes}, support ${home|0}%, mandates lost ${homeLost}, ${usd(money)}, scrap sold ${usd(sold)}, ${fired} strikes`; };
 const BOTS=id=>{ const w=[0,0,0].map((_,i)=>{ SEED(i+1); const r=BOT(id); return [state,r]; }); const n=w.filter(q=>q[0]==='end').length; test(`a careful player can win: ${MODES.find(m=>m.id===id).n} (${n} of 3)`,()=>ok(n>=2,w.map(q=>q.join(' ')).join('\n        '))); OUT.push(...w.map(q=>'        '+q.join(': '))); };
+// plays the best card of each drawer in turn and always shoots, without looking at a single bar
+const BLIND=()=>{ const L=[]; for(let s=1;s<4;s++){ SEED(s); sim=true; mode=MODES[0]; startGame(); let n=0,turn=0; while(n++<20*60*20&&!['halt','end'].includes(state)){ update(1/20); if(state==='between') nextZone(); if(state!=='play') continue; if(n%10===0&&ammo[0]<5) order(0); if(n%40===0&&ammo[0]>=1){ wi=0; const f=frontier(), at=amb&&quotaLeft()&&Math.abs(amb.x)<HX?V(amb.x,0,amb.z):f?V(f.x,f.h,f.z):null; if(at&&!ericNear(at,WEAP[0])) fire(at); } if(n%60===0&&lineCan()) moveLine(); if(n%30===7){ const c=turn++%5, b=best(c); if(b>=0) play(c,b); } } L.push(`${state} in area ${zi+1}`); } test('playing every card without looking does not win either',()=>ok(!L.some(x=>/^end/.test(x)),L.join(', '))); OUT.push('        '+L.join(', ')); };
 const SPAM=()=>{ SEED(3); const r=BOT('strategy',1); test('clicking everywhere without thinking does not win',()=>ok(state!=='end'&&zi<3,r)); OUT.push('        '+r); };
 const G=location.hash.slice(1);
 /*PLAY*/
-try{ G.startsWith('pic-')?PIC(G.slice(4)):G.startsWith('layout')?LAYOUT():G==='unit'?UNIT():G==='rules'?RULES():G==='page'?PAGE():G==='play'?PLAY():G==='script'?SCRIPT():G==='cards'?ALL():G==='spam'?SPAM():BOTS(G.slice(4)); }catch(e){ fails++; OUT.push('FAIL  '+G+' stopped: '+e.stack); }
+try{ G.startsWith('pic-')?PIC(G.slice(4)):G.startsWith('layout')?LAYOUT():G==='unit'?UNIT():G==='rules'?RULES():G.startsWith('page')?(HALF=+G.slice(5),PAGE()):G.startsWith('play')?(SHARE=[+G.slice(5)-1,3],PLAY()):G==='script'?SCRIPT():G==='cards'?ALL():G==='spam'?(SPAM(),BLIND()):BOTS(G.slice(4)); }catch(e){ fails++; OUT.push('FAIL  '+G+' stopped: '+e.stack); }
 if(!G.startsWith('pic-')){ document.body.textContent=''; const pre_=document.createElement('pre'); pre_.id='result'; pre_.textContent=OUT.join('\n')+`\nDONE ${fails}`; document.body.append(pre_); }
