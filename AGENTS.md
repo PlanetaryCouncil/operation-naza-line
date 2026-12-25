@@ -2,23 +2,29 @@
 
 New here? Read this file, then `HANDOVER.md`: where the game stands, what is weak, what to do next. `RULES.md` is the rule book with every number, weapon and card.
 
-The game is one file, `naza.html`. Never edit it by hand: it is built from `src/`.
+The game is one file, `naza.html`. Never edit it by hand: it is built from `src/` and `excuses.json`.
+
+## One place for everything
+- `excuses.json`: every card, its texts and its numbers. The author edits it by hand. Read it before you change it, keep the author's wording, and never write it from a script. Its first lines explain the fields.
+- `src/cards.js`: only what a text cannot do (conditions, special effects), by the `id` of the card. Never put a card's text or number into the code. A test looks a card up by its id, never by its wording: every text may be rewritten at any time.
+- `src/`: all other rules. `RULES.md` is written from the running game, never by hand.
+- `PROMPTS.md`: the author's messages, word for word, newest first, and what each one changed. Add every message that changes something, in the same commit. Leave out anything private.
 
 ## Save progress as you work
 - Work on one small area at a time. Keep each change and its tests together. Only touch another module if this change requires it.
-- Before starting and after each small step, run `python3 checkpoint.py "Area changed, tests run, next step"`. Save partial work before long checks or a session limit. Keep the note specific enough to resume.
-- On resuming, compare the latest local `.checkpoints/*.zip` and its `RESUME.txt` with the working files. Preserve newer edits. The archive includes the last playable HTML, which may predate unfinished source changes.
+- Commit to Git after every finished step, with a message that says what changed. The author asked for this on 25 December, so do not ask each time. Nothing is pushed or published without being asked.
+- On resuming, look at `git log` and `git status` first. Uncommitted changes may be the author's own edits: keep them, and commit them separately.
 
 ## Every change
 1. Change `src/`. A new rule, card or weapon gets a test in `tests/tests.js`. A bug gets a test that fails first, then the fix.
 2. `python3 play.py "..."` plays the game without a window and prints the result as JSON (see below).
 3. `python3 check.py quick` while working (about 45 seconds, four browsers at once; more would overload the computer). It changes nothing. Only some groups: `python3 check.py play-1,page-2`. Groups: unit, rules, page-1, page-2, play-1 to play-3, layout at five sizes.
 4. `python3 check.py pictures` if something looks different, or only some: `python3 check.py pictures area,souk,wheel`. Look at `pictures/`.
-5. `python3 check.py` when done (about a minute). Only if every test passes does it replace `naza.html`. The version before is kept as `naza-previous.html`. It also writes `RULES.md` and `excuses.json` again (`rules.py`, texts in `tools/`). Never edit those two by hand. The few hand-written sentences in `tools/rules.js` must change with the rule.
+5. `python3 check.py` when done (about a minute). Only if every test passes does it replace `naza.html`. The version before is kept as `naza-previous.html`. It also writes `RULES.md` again (`rules.py`). The few hand-written sentences in `tools/rules.js` must change with the rule.
 6. The author plays it and says what is boring, confusing or wrong. Tests cannot tell if it is fun.
 
 ## Where things are
-- `src/g1.js` drawing, people, areas, buildings. `fall.js` how a building comes down. `g2.js` deaths, explosions, weapons. `g3.js` cards, yellow line, lives, buttons and keys. `g4.js` modes, special buildings, crowds, live TV, offers, low-poly scenes, developer mode. `g5.js` support at home, points, ambulance quota, wedding, base/middle/top. `g6.js` the world around the area you play (sea, fence, ruins behind, next area ahead, camera trip) and the people who walk to the next area. `day.js` day and night, Eric's life, life bars, ambulance quota. `record.js` a building that falls on an ambulance, accomplishments. `market.js` share prices. `print.js` posters, print, save, order. `wall.js` the barrier on the land side (fence, road, wall, towers). `crane.js` the machines that carry the yellow blocks. `orders.js` one optional order in every area. `around.js` everything that is not a building: cars, gas, towers, ruins, the sea, and the open grounds of areas 1 and 3. `moods.js` fire next door, arms makers' money, swimming picture, protesters, propaganda. `api.js` `window.Game`. `trophy.js` the ending. `shell.html` page, styles, About.
+- `src/g1.js` drawing, people, areas, buildings. `fall.js` how a building comes down. `g2.js` deaths, explosions, weapons. `cards.js` reads `excuses.json` and adds the special rules. `g3.js` cards, yellow line, lives, buttons and keys. `g4.js` modes, special buildings, crowds, live TV, offers, low-poly scenes, developer mode. `g5.js` support at home, points, ambulance quota, wedding, base/middle/top. `g6.js` the world around the area you play (sea, fence, ruins behind, next area ahead, camera trip) and the people who walk to the next area. `day.js` day and night, Eric's life, life bars, ambulance quota. `record.js` a building that falls on an ambulance, accomplishments. `market.js` share prices. `print.js` posters, print, save, order. `wall.js` the barrier on the land side (fence, road, wall, towers). `crane.js` the machines that carry the yellow blocks. `orders.js` one optional order in every area. `around.js` everything that is not a building: cars, gas, towers, ruins, the sea, and the open grounds of areas 1 and 3. `moods.js` fire next door, arms makers' money, swimming picture, protesters, propaganda. `api.js` `window.Game`. `trophy.js` the ending. `shell.html` page, styles, About.
 - `tests/play.js` gameplay: whole situations played through `window.Game`. New rules get their test here first.
 - `tests/tests.js` groups: unit, rules, cards (play every card, fire every weapon), page (real clicks and keys, all 7 areas), layout (nothing overlaps at 5 window sizes), spam and bot (a careful player can win every mode; a spammer who plays no cards cannot, and neither can one who plays every card without looking).
 - `tests/balance.js` is not a test but a table: how far a player gets without thinking. `python3 play.py tests/balance.js`, before and after every change to prices, cards or outrage.
@@ -35,7 +41,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - The bars run in opposite directions on purpose: outrage from the left, support from the right. That shows they are linked.
 - Losing a life to outrage resets outrage to 0%. Losing one to low support restores support to 100%.
 - Support drifts towards a level set by the outrage. Waiting alone never brings it to 0: thinking is free.
-- What each card does to support is in `HM` in `g5.js`. Cards that are not in it cost a little support for the calm they buy.
+- What each card does to support is `support` in `excuses.json`. Cards without it cost a little support for the calm they buy, if they are stories or diplomacy.
 - The careful bot should finish every mode with support mostly between 30% and 60%.
 
 ## Buy, then fire
@@ -104,7 +110,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 ## The market (`market.js`)
 - Ten real companies with their full names (`STOCKS`). `mk` in each row is the product a source documents. The prices are invented, and About and the hover text both say so. Sources: AFSC and Al Jazeera, linked in About. A new company needs a source first.
 - They are companies, never a people or a country.
-- `MOVES` says what each card does to the prices, `MAKERS` what each weapon does. A fallen building lifts CAT and PLTR (`fell_`). Pointing at a card shows it.
+- `shares` in `excuses.json` says what each card does to the prices, `MAKERS` in `market.js` what each weapon does. A fallen building lifts CAT and PLTR (`fell_`). Pointing at a card shows it.
 - A click on a price buys for $1M, the next click sells. Buying and selling without doing anything in between must never earn money. A test checks it.
 
 ## The yellow line (`crane.js`)

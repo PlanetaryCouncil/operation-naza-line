@@ -9,7 +9,8 @@ const run=s=>{ for(let i=0;i<s*20;i++) update(1/20); };
 // a fresh round without graphics
 const fresh=(id='strategy',area=0)=>{ sim=true; mode=MODES.find(m=>m.id===id); startGame(); if(area){ clearAir(); buildZone(area); lineReset(); ammo=WEAP.map(w=>w.max); } offerT=T+9e9; };
 const byX=()=>builds.slice().sort((a,b)=>(a.x-a.w/2)-(b.x-b.w/2)), flatten=b=>collapse(b,b.x,b.z), weapon=id=>WEAP.findIndex(w=>w.id===id);
-const card_=n=>{ for(let i=0;i<CATS.length;i++){ const j=CATS[i].L.findIndex(c=>c.n===n||(typeof c.s==='string'&&c.s===n)); if(j>=0) return [i,j,CATS[i].L[j]]; } throw new Error('no card called '+n); };
+const card_=n=>{ for(let i=0;i<CATS.length;i++){ const j=CATS[i].L.findIndex(c=>c.id===slug(n)); if(j>=0) return [i,j,CATS[i].L[j]]; } throw new Error('no card called '+n); };
+const cardName=n=>card_(n)[2].n, said_=(n,which,i)=>{ const q=TEXTS.excuses.concat(TEXTS.the_story,TEXTS.money,TEXTS.diplomacy,TEXTS.on_the_ground).find(q=>q.id===slug(n)); return i===undefined?q[which]:q[which].at(i); }; // tests find a card by its id and read the wording from excuses.json, so the author can rewrite every text
 const ready=()=>{ running.length=0; for(const C of CATS){ C.r=0; for(const c of C.L){ c.r=0; c.run=null; } } };
 const shoot=(id,b)=>{ wi=weapon(id); const n=fire(V(b.x,b.h,b.z)); run(6); return n; };
 const key=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
@@ -149,24 +150,22 @@ const UNIT=()=>{
     fresh(); const [i,,c]=card_('Investigate ourselves'), C=CATS[i];
     c.r=T+.05; ok(!can(C,c),'too soon'); c.r=T+1e-10; ok(can(C,c),'rounding');
   });
-  test('regrets stop escalating at five and reset in a new game',()=>{
+  test('regrets stop escalating at the last one and reset in a new game',()=>{
     fresh(); const [i,j,c]=card_('Send regrets');
-    for(let n=0;n<6;n++){ ready(); ok(play(i,j),'blocked'); }
-    ok(/beyond our strongest regrets/i.test(c.s()),'final wording');
-    fresh(); ok(play(i,j),'new game'); eq(c.s(),'We send our regrets.','reset');
+    for(let n=0;n<=REGRETS.length;n++){ ready(); ok(play(i,j),'blocked'); }
+    eq(c.s(),REGRETS.at(-1),'final wording');
+    fresh(); ok(play(i,j),'new game'); eq(c.s(),REGRETS[0],'reset');
   });
   test('the vaccination card distinguishes the fictional statement from the sourced campaign',()=>{
     fresh(); const [i,,c]=card_('Cite the polio vaccinations');
-    eq(i,1,'story'); ok(/560,000/.test(c.t),'context');
+    eq(i,1,'story');
     const li=$('about').querySelector('a[href*="who.int/news/item/13-09-2024"]')?.closest('li');
     ok(li&&/invented/.test(li.textContent)&&li.querySelector('a[href*="timesofisrael.com"]'),'sources');
   });
-  test('the debate card quotes the brief and About identifies the fictional retake',()=>{
+  test('About names the source of the debate card and identifies the fictional retake',()=>{
     fresh();
     const [i,,c]=card_('Hire influencers to debate');
     eq(CATS[i].n,'The story','drawer'); eq(c.z,0,'available immediately');
-    ok(/authentic, unscripted conversations/i.test(c.s),'missing pitch');
-    ok(/establish, train, deploy and promote/i.test(c.t),'missing brief');
     const link=$('about').querySelector('a[href*="7802-Exhibit-AB-20261120-2.pdf"]');
     ok(link&&/invented/.test(link.closest('li').textContent),'missing source or qualification');
   });
@@ -177,7 +176,7 @@ const UNIT=()=>{
   test('every death weighs the same, child or adult',()=>{ const H=k=>{ fresh(); const p=builds.flatMap(b=>b.res).find(p=>!!p.child===k&&!p.press&&!p.medic); die(p,null,'strike'); eq(ledger.length,1,'one person'); return outrage; }; const a=H(true),b=H(false); ok(a>0,'a death adds outrage'); near(a,b,'child and adult',1e-9); });
   test('a death never earns money',()=>{ fresh(); const m=money; for(const p of builds[0].res) die(p,builds[0],'strike'); eq(money,m,'money'); });
   test('no statement claims that a people or a country controls the media',()=>{ for(const C of CATS) for(const c of C.L) ok(!/(jews|israel)[^.]*control[^.]*media/i.test(c.n+c.t+c.s),c.n); });
-  test('blood libel gets more libellous each time',()=>{ fresh('strategy',6); const [i,j,c]=card_('It is a libellous blood libel.'), S=[]; const s0=say; for(let k=0;k<3;k++) S.push(c.s()); ok(S[0]!==S[1]&&S[1]!==S[2],S.join(' | ')); ok(/libellously libellous blood libel/.test(S[2]),S[2]); });
+  test('blood libel gets more libellous each time',()=>{ fresh('strategy',6); const [i,j,c]=card_('It is a libellous blood libel.'), S=[]; const s0=say; for(let k=0;k<3;k++) S.push(c.s()); ok(S[0]!==S[1]&&S[1]!==S[2],S.join(' | ')); eq(S[2],said_('It is a libellous blood libel.','says',-1),'the last one'); });
   test('About page: the film is there, the line about 2,000 is gone',()=>{ const t=$('about').textContent; ok($('trailer'),'trailer'); eq(document.querySelector('a.film').href,'https://www.theguardian.com/naza','film'); ok(/What is Naza\?/.test(t)&&/These guys are professionals/.test(t),'new text'); ok(/not crazy/.test(t)&&/optimistic about the future/.test(t)&&/better propaganda/.test(t)&&/Independent Tribunal/.test(t),'the author'); ok(!/2,000|psychopath|mildly crazy|mentally crazy|enough about the author|About the game/.test(t),'old text is still there'); for(const a of document.querySelectorAll('#about a[href]')) ok(/^https:/.test(a.href)&&a.rel.includes('noopener'),a.href); });
   test('opening screen: the goal is there',()=>{ introCard(); ok(/The goal: erase Gaza from existence\./.test($('card').textContent),'goal'); });
   test('the place is Gaza, the name Naza is for the title and the film',()=>{ const S=[document.body.innerHTML.match(/<div class="hud"[^]*?<div id="about"/)[0],JSON.stringify(POST)]; fresh('strategy',6); for(const C of CATS) for(const c of C.L) for(const x of [c.n,c.s,c.t]) S.push(String(x)); introCard(); S.push($('card').textContent); for(const x of S) ok(!/\bNaza\b(?!-a-mole| Tears)/.test(x),x.slice(0,200)); ok(TRAILER.startsWith('https://www.youtube.com/embed/YIBRLEEaueo'),TRAILER); });
@@ -273,7 +272,7 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
   test('Space stops the world and starts it again',()=>{ key(' '); const t=T; frames(1); eq(T,t,'time'); key(' '); frames(1); ok(T>t,'still stopped'); });
   test('a click hires debaters and the clapperboard clears before the next broadcast',()=>{
     key('s');
-    const btn=[...$('tray').querySelectorAll('.grid button')].find(b=>b.textContent.includes('Hire influencers to debate'));
+    const btn=$('tray').querySelector('.grid').children[card_('Hire influencers to debate')[1]];
     ok(btn,'no card'); btn.click(); key('escape'); frames(.1);
     const scene=show.s;
     ok(scene===setPool.debate,'wrong scene');
@@ -284,9 +283,9 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
   });
   test('Change the headline: one order becomes three independent sources',()=>{
     key('s');
-    const button=[...$('tray').querySelectorAll('.grid button')].find(b=>b.textContent.includes('Change the headline'));
+    const button=$('tray').querySelector('.grid').children[card_('Change the headline')[1]];
     button.click(); key('escape'); frames(.1);
-    eq(show.n,'Change the headline','broadcast');
+    eq(show.n,cardName('Change the headline'),'broadcast');
     const scene=show.s;
     ok(scene===setPool.flock,'wrong TV scene');
     const check=(t,count,announced)=>{
@@ -313,8 +312,8 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
   test('the side you click decides which way a tower falls, and no arrows',()=>{ Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; goArea(3); const b=builds.find(tall), S=[[-1,0],[1,0],[0,-1],[0,1]]; wi=0; for(const [x,z] of S){ pendingLock={pt:V(b.x+x*b.w/2,b.h*.15,b.z+z*b.d/2),b,weapon:0}; const p=planAt(pendingLock); ok(p.push.nx===-x&&p.push.nz===-z,`${x},${z}: ${JSON.stringify(p.push)}`); plan=p; ok(/fall/.test(lockSays().map(q=>q[0]).join()),'the lock does not say where it falls'); } pendingLock=null; mx=my=-999; Game.start('strategy',{headless:false,seed:7}); offerT=T+9e9; frames(1); });
   test('buying with the mouse and the keyboard',()=>{ money=9; ammo[0]=2; ammo[1]=1; wi=0; frames(.1); const B=$('weap').querySelectorAll('.wpn'); B[1].querySelector('.buy').click(); eq(ammo[1],2,'button'); eq(wi,0,'buying changed the weapon'); key('e'); eq(ammo[0],3,'E'); near(money,9-.15-.35,'price',.001); eq(document.activeElement===document.body||!$('weap').contains(document.activeElement),true,'focus stays on the button'); ammo[0]=8; ammo[1]=2; frames(.1); });
   test('every click that does nothing says why',()=>{ const e=$('broke'), says=(f,re)=>{ brokeT=0; e.style.display='none'; f(); frames(.05); ok(e.style.display==='block'&&re.test(e.textContent),`${re}: ${e.style.display} ${e.textContent}`); }, sv=[money,ammo[0]]; vetoes=3; outrage=0; home=60; says(()=>$('weap').querySelector('button.lock').click(),/Locked.*reach area/);
-    money=.05; drawer(4); says(()=>{ const [,,c]=card_('Airlift the donkeys'); c.r=0; [...$('tray').querySelectorAll('.grid button')].find(b=>/Airlift the donkeys/.test(b.textContent)).click(); },/Not enough money.*costs \$150K\. You have \$50K/); shut(); money=9;
-    drawer(0); const k=CATS[0].L.findIndex(c=>c.n==='Blame Hamas.'); CATS[0].L[k].r=0; play(0,k); says(()=>play(0,k),/Too soon.*ready again in 1\d s/); shut(); wi=0; ammo[0]=2; loadT[0]=T+3; says(()=>fire(V(0,0,0)),/Reloading.*ready in \d+ s/); loadT[0]=-99; says(()=>{ mark=null; aim=null; mx=my=-999; key('w'); },/Warn whom/); [money,ammo[0]]=sv; money=9; ammo[0]=8; brokeT=0; frames(.2); });
+    money=.05; drawer(4); says(()=>{ const [,,c]=card_('Airlift the donkeys'); c.r=0; $('tray').querySelector('.grid').children[card_('Airlift the donkeys')[1]].click(); },/Not enough money.*costs \$150K\. You have \$50K/); shut(); money=9;
+    drawer(0); const k=CATS[0].L.findIndex(c=>c.id==='blame-hamas'); CATS[0].L[k].r=0; play(0,k); says(()=>play(0,k),/Too soon.*ready again in 1\d s/); shut(); wi=0; ammo[0]=2; loadT[0]=T+3; says(()=>fire(V(0,0,0)),/Reloading.*ready in \d+ s/); loadT[0]=-99; says(()=>{ mark=null; aim=null; mx=my=-999; key('w'); },/Warn whom/); [money,ammo[0]]=sv; money=9; ammo[0]=8; brokeT=0; frames(.2); });
   test('a life bar over every building that stands, and over Eric',()=>{ const f=lifeBar, L=[]; lifeBar=(...a)=>L.push(a); try{ overlay(); } finally{ lifeBar=f; } const up=builds.filter(b=>b.state==='up'); eq(L.length,up.length+(eric.gone?0:1),'bars'); up.forEach((b,i)=>eq([L[i][3],L[i][4]].join(),[b.hp0,b.hp].join(),b.label)); });
   test('the light tells the time: no sun, no day counter, no explanation in the panel',()=>{ frames(.1); ok(!$('sky')&&!/Day|lives|Yellow line|Each day/i.test($('stat').textContent),$('stat').textContent); const p=playT; playT=DAY*(SUNUP-MORNING+.18); outrage=0; frames(.2); ok(sky.intensity<lightsOf(zone).k*.8,'as bright as by day'); playT=DAY-1; frames(.2); playT=p; frames(.2); });
   test('the panel says only what is happening',()=>{
@@ -328,7 +327,7 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
     const m=money, i=units.slice(); money=5; units=FLAT.slice(); const B=$('mkt').children; frames(.1); B[0].click(); near(money,4,'paid',.01); ok(units[0]>0,'nothing bought'); frames(.1); ok(B[0].classList.contains('own'),'not marked');
     price[0]*=1.5; frames(.1); ok(/\+\$/.test(B[0].textContent),B[0].textContent); B[0].click(); ok(money>5.3,'profit '+money); money=.2; brokeT=0; B[1].click(); ok(/Not enough money/.test($('broke').textContent),'no reason'); brokeT=0; money=m; units=i; frames(.2);
   });
-  test('F opens Diplomacy, a click plays the card and its scene',()=>{ key('f'); eq(open_,3,'drawer'); const b=[...$('tray').querySelectorAll('.grid button')].find(b=>/Francesca/.test(b.textContent)); ok(b,'no such card'); b.click(); frames(.5); ok(show,'no scene'); eq($('tv').style.display,'block','TV'); key('escape'); eq(open_,-1,'drawer'); });
+  test('F opens Diplomacy, a click plays the card and its scene',()=>{ key('f'); eq(open_,3,'drawer'); const b=$('tray').querySelector('.grid').children[card_('Call Francesca a witch')[1]]; ok(b,'no such card'); b.click(); frames(.5); ok(show,'no scene'); eq($('tv').style.display,'block','TV'); key('escape'); eq(open_,-1,'drawer'); });
   test('a missile, a falling tower, a yellow line that moves',()=>{ const b=frontier(), x=lineX; money=9; for(let i=0;i<12&&b.state==='up';i++){ ammo[0]=8; wi=0; outrage=0; fire(V(b.x,b.h*.5,b.z)); frames(1.6); } eq(b.state,'down','building'); frames(4); ok(lineX>=x,'line'); });
   test('the offer appears as a button, and the button works',()=>{ offer=null; offerN=0; offerT=T; frames(.3); const e=$('offer'); eq(e.style.display,'block','offer'); ok(/way back from Iran/.test(e.textContent),e.textContent); ok(/random/i.test(e.textContent),'random warning'); const n=fired, old=wi; e.querySelector('button').click(); eq(fired,n+1,'one click'); eq(wi,old,'weapon'); frames(5);
     if(state==='stop'){
@@ -423,9 +422,9 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
   test('the shortcut sends all five grades of regret without a drawer',()=>{
     Game.start('strategy',{headless:false}); frames(.1);
     outrage=45; frames(.1); ok(/Outrage −5%/.test($('bR').textContent),'cost preview');
-    for(const grade of ['regrets','strong regrets','stronger regrets','strongest regrets','regrets beyond our strongest regrets']){
+    for(const grade of REGRETS){
       ok($('bR').offsetWidth,'shortcut missing'); regrets.r=0; CATS[0].r=0; $('bR').click();
-      eq(open_,-1,'drawer'); eq($('cap').children[0].textContent,'We send our '+grade+'.','statement');
+      eq(open_,-1,'drawer'); eq($('cap').children[0].textContent,grade,'statement');
     }
   });
   test('the card list labels prices, missing requirements, locks and reloads',()=>{
@@ -433,7 +432,7 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
     const btn=n=>$('tray').querySelector('.grid').children[card_(n)[1]];
     const debate='Hire influencers to debate';
     ok(/\$250K/.test(btn(debate).textContent)&&/short/i.test(btn(debate).textContent),'price');
-    ok(/Airlift the donkeys first/.test(btn('Make Eric an influencer').textContent),'requirement');
+    ok(btn('Make Eric an influencer').textContent.includes(said_('Make Eric an influencer','needs')),'requirement');
     money=.245; trayTick(); ok(btn(debate).textContent.includes('$5K short'),'small shortfall');
     money=1; trayTick(); ok(/Ready/.test(btn(debate).textContent),'funded');
     eq(btn(debate).querySelectorAll('.away .pips i').length,10,'outrage squares');

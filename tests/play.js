@@ -4,7 +4,7 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
   test('each of the four public drawers runs three cards independently',()=>{
     start(); goTo(6); money=50; outrage=50;
     for(let i=0;i<4;i++){
-      const picks=()=>names().filter(c=>c.drawer===CATS[i].n&&c.ready&&c.name!=='Send regrets');
+      const picks=()=>names().filter(c=>c.drawer===CATS[i].n&&c.ready&&c.id!=='send-regrets');
       const list=picks(); ok(list.length>=4,CATS[i].n);
       for(const c of list.slice(0,3)) ok(Game.play(c.name).ok,c.name);
       eq(st().runningByDrawer[i],3,'active'); ok(/running/.test(Game.play(list[3].name).why),'fourth '+i);
@@ -16,7 +16,7 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
     for(const c of ['Blame Hamas.','They are the terrorists.','It is self-defence.']) ok(Game.play(c).ok,c);
     eq(st().outrage,60,'instant effect'); eq(st().excusesRunning,3,'slots');
     const reject=Game.play(n); ok(!reject.ok&&/running/.test(reject.why),'fourth excuse');
-    ok(!names().find(c=>c.name===n).ready,'fourth shown as ready');
+    ok(!names().find(c=>c.id===slug(n)).ready,'fourth shown as ready');
     Game.wait(5); near(st().outrage,60-8-1.1,'halfway',.1);
     ok(Game.play('Send regrets').ok,'regrets'); ok(Game.play('Investigate ourselves').ok,'story');
     Game.wait(5); eq(st().excusesRunning,0,'released'); ok(Game.play(n).ok,'fresh slot');
@@ -29,18 +29,18 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
   });
   test('funding can raise outrage and either gain or cost support at home',()=>{
     for(const [n,o,h] of [['Emergency funds',3,-2],['War bonds',0,2],['Pre-sell the beach',6,3]]){
-      start(); goTo(names().find(c=>c.name===n).area); outrage=25; const before=st(), a=Game.play(n);
+      start(); goTo(names().find(c=>c.id===slug(n)).area); outrage=25; const before=st(), a=Game.play(n);
       ok(a.ok,a.why); ok(a.state.money>before.money,'no funding');
       eq(a.state.outrage,25+o,n+' outrage'); eq(a.state.support,before.support+h,n+' support');
     }
   });
   test('the debate pilot charges once, changes both polls and respects its cooldown',()=>{
     start(); outrage=40; const name='Hire influencers to debate', before=st();
-    const c=names().find(c=>c.name===name); ok(c&&c.ready,'unavailable');
+    const c=names().find(c=>c.id===slug(name)); ok(c&&c.ready,'unavailable');
     const a=Game.play(name); ok(a.ok,a.why);
     near(before.money-a.state.money,.25,'pilot cost');
     eq(a.state.outrage,30,'outrage'); eq(a.state.support,before.support-2,'support');
-    eq(c.outrage,-10,'preview'); ok(/four to six/.test(a.state.lastTruth),'team size');
+    eq(c.outrage,-10,'preview');
     const repeat=Game.play(name); ok(!repeat.ok&&repeat.why==='Not ready yet','instant repeat');
     eq(repeat.state.money,a.state.money,'charged twice');
     Game.wait(44.95); ok(!Game.play(name).ok,'early reload');
@@ -73,7 +73,6 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
   test('diplomacy moves the prices: Washington up, a ceasefire down',()=>{
     start(); unlocked=true; const a=st().prices; eq(a.LMT,100,'start'); ok(Game.play('Phone Washington').ok,'card'); near(st().prices.LMT,112,'after the call',.3); eq(st().prices.RYCEY,100,'London is not Washington'); Game.play('Phone London'); near(st().prices.RYCEY,112,'London',.3);
     Game.wait(6); const b=st().prices; Game.play('Accept the ceasefire'); const c=st().prices; ok(c.LMT<b.LMT*.8&&c.CAT>b.CAT,'ceasefire '+JSON.stringify(c));
-    for(const n of Object.keys(MOVES)) ok(CATS.some(C=>C.L.some(c=>c.n===n)),'no card called '+n);
   });
   test('buy, call Washington, sell: a profit. Buy, accept the ceasefire, sell: a loss',()=>{
     start(); let m=st().money; ok(Game.trade('LMT').ok,'buy'); near(st().money,m-1,'price',.001); Game.play('Phone Washington'); ok(Game.trade('LMT').ok,'sell'); near(st().money-m,.12,'profit',.011); ok(st().accomplished.includes('shares'),'accomplished');
@@ -81,7 +80,7 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
     start(); money=.5; ok(!Game.trade('CAT').ok,'bought without money'); eq(st().shares.CAT,0,'shares');
   });
   test('a shot moves the shares of whoever made it, and buying them first pays',()=>{
-    for(const w of WEAP) ok(MAKERS[w.id],'nobody makes '+w.name); for(const m of [...Object.values(MOVES),...Object.values(MAKERS)]) for(const k in m) ok(GROUP[k]||k in SID,'no share called '+k);
+    for(const w of WEAP) ok(MAKERS[w.id],'nobody makes '+w.name); for(const m of [...CATS.flatMap(C=>C.L.map(c=>c.mv||{})),...Object.values(MAKERS)]) for(const k in m) ok(GROUP[k]||k in SID,'no share called '+k);
     start(); const m=st().money, a=st().prices; Game.trade('GD'); Game.strike('next',{weapon:'bomb'}); const b=st().prices; ok(b.GD>a.GD*1.015&&b.BA>a.BA*1.015,'bomb '+JSON.stringify(b)); ok(b.RTX<=100.1,'RTX did not make it'); ok(st().shares.GD>1.01,'no gain');
   });
   test('buying and selling again and again earns nothing',()=>{ start(); const m=st().money, t0=playT; for(let i=0;i<40;i++){ Game.trade(STOCKS[i%10].id); Game.wait(1); Game.trade(STOCKS[i%10].id); } ok(st().money-m-(playT-t0)/DAY*.6<.05,'money for nothing: '+(st().money-m)); });

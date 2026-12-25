@@ -10,7 +10,8 @@ Newest, 25 December, second round. 353 tests. The author's word for some of the 
 - **The side you click decides** where a tower falls and which neighbours are hit. The four arrows are gone.
 - **Bombs are there the moment you buy them.** The only delay is the reload of the same weapon.
 - **"It was the building."** only after a building fell on an ambulance.
-- **`RULES.md` and `excuses.json`** are written out of the running game by `rules.py`, after every release.
+- **`excuses.json` is the original of every card**, edited by the author by hand. `src/cards.js` holds only the special rules. `RULES.md` is written out of the running game after every release.
+- **Git is used now**: a commit after every finished step. `PROMPTS.md` keeps the author's messages and what they changed. `checkpoint.py` is no longer needed.
 
 What to watch in play: does the player find the yellow arrow on the line? Is the blast circle clear behind tall buildings? In Seafront Towers the houses stand so far apart that missiles and bombs almost never reach a neighbour.
 
@@ -54,7 +55,7 @@ python3 play.py tests/balance.js
 ```
 Then open `naza.html` in a window of 1440 x 900 and play two areas yourself, before you change anything.
 
-- The working directory is a Git repository. Use local checkpoints for work in progress. `check.py` keeps one older version, `naza-previous.html`.
+- The working directory is a Git repository without a remote. Commit after every finished step. `check.py` keeps one older version, `naza-previous.html`.
 - Work on it one agent at a time. Two agents in `src/` will overwrite each other.
 - `naza-classic.html` is the first version. Leave it.
 
@@ -106,5 +107,5 @@ While the author plays, watch for: the moment they stop reading the cards, the f
 ## Working with the author
 - Answer in the language of the last message, Polish or English. Short and plain.
 - They send long lists. Do all of it, and say what you decided where it was open.
-- Do not ask about git or about putting the game online. Do not publish, send or commit anything without being asked. Keep their name and email out of anything that leaves this computer.
+- Commit after every finished step without asking. Do not ask about putting the game online. Do not publish, push or send anything without being asked. Keep the author's name and email out of anything that leaves this computer.
 - Show, then ask: a picture or a playable version is worth more than a plan.

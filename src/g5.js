@@ -3,12 +3,8 @@
 // Drift alone never reaches zero, so thinking is free. Only a soft decision can finish it.
 const HOME0=60, SOFT=26; let home=HOME0, homeLost=0, softTold=false, homeFell=false;
 const homeTo=()=>18+72*Math.min(1,outrage/mode.lim), homeAdd=(n,scaled=false)=>{ home=clamp(home+n*(scaled?1:pollMul()),0,100); if(home<=0) homeFell=true; };
-const HM={'Send regrets':-3,'Cite the polio vaccinations':-2,'Blame Hamas.':1,'They are the terrorists.':2,'It was a tragic mishap.':-3,'We will look into it.':-2,'The court is waging war on us.':3,'They voted for this.':2,'War is hell.':1,
-  'Airdrop aid':-6,'Hire influencers to debate':-2,'Investigate ourselves':-4,'Invite journalists on a press tour':-2,'Dancing soldiers':4,'Show the beach resort':3,'Deplatform critics':2,'Ban foreign reporters':3,'Hold a document up':0,'Post as Eric':-2,'Make Eric an influencer':-2,'Release the Eric documentary':-5,'Syndicate the bulldozer story':5,
-  'Emergency funds':-2,'Weapons as a gift':2,'Pre-sell the beach':3,'War bonds':2,'Order a veto':0,'Accept the ceasefire':-15,'Speak in Washington':4,'Send in the arms lobbyists':2,'Phone London':-1,'Phone Washington':1,'Phone Brussels':-1,'Board of Peace':-4,'Nominate a friend':2,'Shred the charter':8,'Sanction the judges':5,'Call it antisemitism':2,'Use Holocaust guilt':2,'Summon the ambassador':4,'Map without Gaza':7,'Call Francesca a witch':5,'Attack another country':12,'Defund the refugee agency':6,
-  'Pay an anti-Hamas militia':-2,'Let four trucks in':-8,'Drop flyers':-2,'Numbered map with a QR code':-2,'Humanitarian zone':-4,'Airlift the donkeys':-1,'Count the calories':2,'Ban dangerous goods':4,'Loudspeakers at the fence':3,'Turn off the internet':1,'Send in the bulldozers':4,'Return the bodies':-4};
 // any other story or diplomacy card costs a little support for the calm it buys
-const homeOf=c=>pollMul()*(HM[c.n]??(c.cat===1||c.cat===3?-Math.round(Math.min(worth(c),outrage)*.4):0));
+const homeOf=c=>pollMul()*(c.hm??(c.cat===1||c.cat===3?-Math.round(Math.min(worth(c),outrage)*.4):0));
 function updateHome(dt){ home+=clamp((homeTo()-home)*.02,-.5,.4)*dt; if(home<SOFT&&!softTold){ softTold=true; say('At home they say you are too soft.','Many thousands of Israelis have marched for a ceasefire. This poll did not ask them.',7); } if(home>SOFT+12) softTold=false; if(home>0&&!homeFell) return true; homeFell=false; return mandate(); }
 function mandate(){ vetoes--; homeLost++; if(vetoes>0){ home=100; softTold=false; if(!sim){ stopCard('soft'); return true; } say('You are seen as too soft. You have lost your mandate.','The new coalition is the old coalition, with one more general in it.',8); return true; } vetoes=0; state='halt'; doneT=T; endCard('soft'); return false; }
 

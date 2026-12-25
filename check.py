@@ -10,7 +10,9 @@ sys.path.insert(0,str(R/'tests')); import run
 what=sys.argv[1] if len(sys.argv)>1 else 'all'
 some=what.split(',') if set(what.split(','))<=set(run.ALL) else None
 if what not in ('all','quick','pictures') and not some: sys.exit(__doc__)
+import texts
 new=page()
+if what!='pictures' and texts.check(): sys.exit(1)
 if what=='pictures': sys.exit(run.pictures(new,R/'pictures',sys.argv[2].split(',') if len(sys.argv)>2 else None))
 bad=run.tests(new,some if some else run.QUICK if what=='quick' else run.ALL)
 if bad: sys.exit('\nNot released. naza.html is still the last good version.')

@@ -16,13 +16,10 @@ const LOT=1, STOCKS=[
 // groups of shares, and how a card names them
 const GROUP={ALL:STOCKS.map(s=>s.id),US:['PLTR','LMT','RTX','NOC','GD','BA','CAT'],UK:['BAESY','RYCEY']}, GNAME={ALL:'All shares',US:'US shares',UK:'UK shares'};
 const spreadOut=m=>{ const o=STOCKS.map(()=>0); for(const k in m) for(const id of GROUP[k]||[k]) o[SID[id]]=m[k]; return o; };
-// what a card does to the prices, in percent. The card shows the biggest one. Later entries overrule earlier ones.
-const MOVES={'Phone Washington':{US:12},'Speak in Washington':{US:10},'Order a veto':{ALL:7},'Send in the arms lobbyists':{US:9},'Phone London':{UK:12},'Accept the ceasefire':{ALL:-25,CAT:10},'Board of Peace':{US:-10,UK:-10,ESLT:-10,CAT:20},'Shred the charter':{ALL:5},'Sanction the judges':{ALL:6},'Map without Gaza':{CAT:15},'Call Francesca a witch':{ALL:8},'Attack another country':{ALL:20},
-  'Weapons as a gift':{US:7},'Emergency funds':{US:8},'Weapons trade show':{ESLT:14,UK:6},'Sell the target software':{PLTR:12},'Pre-sell the beach':{CAT:10},'Show the beach resort':{CAT:7},'Feed the chatbots':{PLTR:10},'The computer chose the target.':{PLTR:8}};
 // what a shot does to whoever made it, in percent
 const MAKERS={missile:{LMT:1.5,NOC:.6},bomb:{GD:2.5,BA:2.5},carpet:{GD:5,BA:3.5,NOC:1},wp:{BAESY:5},bunker:{RTX:7},robot:{RYCEY:6,ESLT:3},demo:{CAT:7},thermo:{GD:4,BA:4},left:{GD:3}};
-const FLAT=STOCKS.map(()=>0), movesOf=c=>MOVES[c.n]?spreadOut(MOVES[c.n]):FLAT;
-const moveText=c=>{ const m=MOVES[c.n]; if(!m) return ''; const k=Object.keys(m).sort((a,b)=>Math.abs(m[b])-Math.abs(m[a]))[0]; return `${GNAME[k]||STOCKS[SID[k]].n} ${m[k]>0?'+':'−'}${Math.abs(m[k])}%`; };
+const FLAT=STOCKS.map(()=>0), movesOf=c=>c.mv?spreadOut(c.mv):FLAT;
+const moveText=c=>{ const m=c.mv; if(!m) return ''; const k=Object.keys(m).sort((a,b)=>Math.abs(m[b])-Math.abs(m[a]))[0]; return `${GNAME[k]||STOCKS[SID[k]].n} ${m[k]>0?'+':'−'}${Math.abs(m[k])}%`; };
 let price=STOCKS.map(()=>100), units=STOCKS.map(()=>0), trail=STOCKS.map(()=>[]), trailT=0, marketTold=false;
 function marketReset(){ price=STOCKS.map(()=>100); units=STOCKS.map(()=>0); trail=STOCKS.map(()=>[100]); trailT=0; marketTold=false; }
 const cents=x=>Math.round(x*100)/100, stake=i=>cents(units[i]*price[i]);

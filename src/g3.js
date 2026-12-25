@@ -152,144 +152,10 @@ const usd=m=>m<=0?'$0':m<.995?`$${Math.round(m*100)*10}K`:`$${(Math.round(m*10)/
 const cashOnHand=m=>m<=0?'$0':m<1?`$${Math.floor(m*1000+1e-8)}K`:`$${Math.floor(m*100+1e-8)/100}M`;
 const demoN=()=>Object.values(DEMO).reduce((a,b)=>a+b,0), demoVal=()=>{ const n=demoN(); return n?Math.min(1.3,Math.round((n*.04+Object.keys(DEMO).length*.2)*10)/10):0; };
 const youngest=()=>ledger.reduce((a,l)=>!a||l.age<a.age?l:a,null), nPress=()=>ledger.filter(l=>l.press).length, nMed=()=>ledger.filter(l=>l.medic).length;
-const X=(n,t,o={})=>({n,s:n,t,k:5,cd:44,wear:.78,...o});
-const REGRETS=['regrets','strong regrets','stronger regrets','strongest regrets','regrets beyond our strongest regrets'];
-const regretGrade=n=>REGRETS[clamp(n,0,REGRETS.length-1)];
-const regrets=X('Send regrets','The adjective changed. The orders stayed the same.',{
-  k:5,cd:8,wear:1,s(){ return `We send our ${regretGrade(this.u-1)}.`; }
-});
-// Recycled press lines always carry the rejoinder, even with context hidden.
-const recycled=(claim,reply)=>X('“'+claim+'”',reply,{recycled:true,s:'“'+claim+'” '+reply});
-const CATS=[
-{k:'A',n:'Excuses',note:'Up to 3 at once. Every one of them is propaganda.',L:[
-  X('Blame Hamas.','Hamas murdered people on 7 October. The people in this building did not. It works for a school, a bakery and a tent.',{k:6,cd:14,wear:.95}),
-  X('They are the terrorists.',()=>{ const y=youngest(); return y?`The youngest person killed so far was ${who(y)}. Armed people found: 0.`:'Nobody has been killed yet. The sentence was ready.'; }),
-  X('It is a proportionate response.',()=>`${num(ledger.length,'person').replace('persons','people')} killed so far, ${ledger.filter(l=>l.child).length} of them children. Nobody has said proportionate to what.`),
-  X('It is self-defence.',()=>`${ledger.length} people killed so far. None of them was holding a weapon.`),
-  X('We are the most moral army in the world.',()=>dtaps?`Ambulances hit: ${dtaps}.`:'The army checked. The army agreed.'),
-  X('They use human shields.','They were at home. The building was their home.'),
-  X('There was a base under the hospital.','There were patients in the hospital.'),
-  X('The journalist was a terrorist with a camera.',()=>`Journalists killed so far: ${nPress()}. Each one was filming.`),
-  X('The computer chose the target.','A person had twenty seconds to check. They checked that it was a man.'),
-  X('It was a tragic mishap.','It was the third one this week.'),
-  X('It was a misfired rocket. Theirs.','The video was deleted when somebody checked the time on it.'),
-  X('We called ahead.','A recorded voice said five minutes. Eight floors, no lift, one grandmother.'),
-  X('We knocked first.','The knock was a smaller bomb.'),
-  X('The numbers come from their ministry.','In earlier wars the UN checked the ministry\'s numbers. They held up.'),
-  X('That child is a doll.','The doll has a birth certificate, and now a death certificate.'),
-  X('They are all actors.','It is a very large cast. Nobody comes back for the next scene.'),
-  X('They voted for this.','Half of them were not born at the last election.'),
-  X('What would you do?','Not this.'),
-  regrets,
-  recycled('No innocents in Gaza.','The form had no box for innocent.'),
-  recycled('Everyone is a military target.','The map was a phone book.'),
-  recycled('Children grow up to be Arabs.','The analyst had filed ancestry under weapons.'),
-
-  X('War is hell.','A war has two armies in it.'),
-  X('We are the only democracy in the region.','Nobody in Gaza can vote for the people bombing them.'),
-  X('We are the real victims.',()=>`Israelis were murdered on 7 October. That is true. So are the ${ledger.length} names in this game's list.`),
-  X('It is a libellous blood libel.','That is libel twice. The blood libel was a real lie. It got Jewish people murdered for centuries. This is a hospital\'s list of names.',{k:5.5,cd:20,wear:.9,s:()=>['This is a blood libel.','This is a libellous blood libel.','This is a libellously libellous blood libel.'][Math.min(2,libN++)]}),
-  X('We never signed the Rome Statute.','The place where it happened did.'),
-  X('The court is waging war on us.','With law and evidence.'),
-  X('Why are you not talking about other wars?','Those are wrong too.'),
-  X('Hamas steals the aid.','A US government review of 156 thefts and losses found no report that Hamas took the supplies. The trucks still did not come.'),
-  X('We will look into it.','They looked into it. It was dark.',{k:4,cd:10,wear:.97}),
-  X('It is complicated.','A tower fell on people who were asleep.'),
-  X('They hate us because we dance.','They live in a tent.'),
-  X('Children are not freezing. It is warm outside.','At least 11 children were reported dead from the cold in one winter, UNICEF said.'),
-  X('It was the building.','The building was standing until you hit it.',{k:9,cd:4,wear:1,need:()=>blame?'':'No ambulance under a building',w:'it only works after a building fell on an ambulance.',after:()=>{ blame=0; }}),
-  X('They were warning shots.','The UN counted at least 1,373 people killed while trying to get food, from May to July 2025.'),
-  X('If they were starving, they could not walk.','They walked all night because they were starving.'),
-  X('It was a meeting of commanders.','It was a wedding. The only uniform there was a white dress.'),
-  X('There is nobody to negotiate with.','There was a building for that.'),
-  X('They still have the sea.','It is salt water. The plant that took the salt out is gone.'),
-  X('The bakery was dual use.','It made bread. People also ate it.'),
-  X('Nobody can judge us after 1945.','Survivors have asked for their dead not to be used for this. It made things worse.',{k:0,h:4,eff:'backfires'}),
-]},
-{k:'S',n:'The story',note:'Most of it is free. All of it is propaganda.',L:[
-  {n:'Press conference',c:0,k:4,s:'Here is a 3D animation of the command centre under the building.',t:'The animation was made in an office. Under the building there was a laundry room.'},
-  {n:'Change the headline',c:0,k:4,s:'"Strike kills 40" now reads "40 dead after building incident".',t:'The building did not do it.'},
-  {n:'Airdrop aid',c:0.3,k:11,fx:'air',d:()=>zone?.coast?'Two pallets drift out to sea':'Eight pallets over land',s:'Aid is being delivered. We are doing everything we can.',t:'Eight pallets, filmed from the plane. Less than one truckload. Most of it is out of date.'},
-  {n:'Cite the polio vaccinations',k:7,cd:40,s:'We made time for polio drops. Please give us credit for the pause.',
-    t:'Health workers vaccinated about 560,000 children in the first round. Each local pause lasted nine hours a day.'},
-  {n:'Investigate ourselves',c:0,k:5,cd:60,s:'We investigated ourselves and found no wrongdoing.',t:'It took nine seconds. They asked the people who did it.'},
-  {n:'Pre-bunk a false flag',c:0.1,k:4,damp:20,cd:50,s:'We have intelligence that they will fake the next strike themselves.',t:'It is said first, so that nobody believes the pictures later.',after:()=>{ preT=T; }},
-  {n:'Stage a false flag',c:0.4,k:15,cd:70,need:()=>T-preT<60?'':'Pre-bunk it first',s:'They attacked themselves. Exactly as we warned you.',t:'This card is invented. 7 October was not a false flag. Hamas did it, and killed about 1,200 people.',after:()=>{ preT=-99; }},
-  {n:'Buy search ads',c:0.6,k:6,damp:20,s:'Sponsored: "There is food in Gaza. Any other claim is a lie."',t:'People searching for "famine" see this first.'},
-  {n:'Win the song contest',c:0.4,k:6,damp:16,s:'It is only music! You can vote up to twenty times.',t:'The government\'s advertising agency bought the adverts that said so.'},
-  {n:'Hire influencers to debate',c:.25,k:10,cd:45,d:()=>'Authentic, unscripted',
-    s:'“Authentic, unscripted conversations.” Take seven.',
-    t:'The brief says “establish, train, deploy and promote” a team of four to six debaters. The pilot budget was $250,000.'},
-  {n:'Pay influencers',c:0.1,k:7,s:'"Guys, I am literally here and the market is SO full."',t:'The trip was four hours long. The market was built for it.'},
-  {n:'Make Eric an influencer',e:1,c:0.1,k:8,cd:50,wear:1,need:()=>eric.flown?'':'Airlift the donkeys first',d:()=>ericF?`${fol()} followers`:'More followers, stronger Eric',s:()=>ERIC_S[Math.min(ERIC_S.length-1,ericU)],t:()=>`Eric has ${fol()} followers. The journalist who filmed his street had 900. Her account has been removed.`,after:()=>{ ericU=ericF?ericU+1:0; ericF=ericF?ericF*1.6:2.1; }},
-  {n:'Post as Eric',e:1,c:0,k:3,cd:0,wear:1,need:()=>ericF?'':'Make Eric an influencer first',d:()=>`${fol()} followers`,s:()=>`Eric posts “${POST[postN++%POST.length][0]}”`,t:()=>POST[postN%POST.length][1]},
-  {n:'Release the Eric documentary',e:1,c:0.7,k:20,cd:90,wear:.6,need:()=>ericF?'':'Make Eric an influencer first',s:'"ERIC. One donkey. One journey." An eleven-minute standing ovation.',t:'The film is 94 minutes long. The family who raised him is in it for eleven seconds, out of focus.',after:()=>{ ericF*=2; ericDoc++; }},
-  {n:'Show the beach resort',c:0.05,k:6,s:'Coming soon: Gaza Riviera. Towers, yachts, a golden statue.',t:'The video was made by a computer. It put palm trees where the people were.'},
-  {n:'Feed the chatbots',c:0.8,k:5,damp:28,s:'We are correcting misinformation at the source.',t:'Hundreds of new websites, written for machines to read. Ask about the famine. It now says: "Reports vary."'},
-  {n:'Deplatform critics',c:0,k:4,s:'Harmful content has been removed.',t:'The post said the platform\'s policy chief used to work for the government. That was true.'},
-  {n:'Dancing soldiers',c:0,k:3,s:'Our heroes have a new dance. Two million likes.',t:'They filmed it in somebody\'s living room. The curtains were still up.'},
-  {n:'Publish a report',c:0.1,k:8,s:'A new study shows more food per person than before the war.',t:'There is more food per person because there are fewer people.'},
-  {n:'Hold a document up',c:0,k:4,s:'This document proves the clinic was a base. We cannot show you the document.',t:'The document was a calendar.'},
-  {n:'Rename the famine',c:0,k:4,s:'There is no famine. There is a challenging food environment.',t:'The word changed. The weight of the children did not.'},
-  {n:'Appoint a panel',c:0.05,k:6,s:'An independent panel, appointed by us, has cleared us.',t:'The panel met once, over lunch.'},
-  {n:'Ban foreign reporters',c:0,k:3,damp:14,cd:60,s:'No foreign press, for their own safety.',t:'Then, on television: "No independent journalist can confirm this."'},
-  {n:'Invite journalists on a press tour',c:0.1,k:9,cd:50,s:'Reporters have been shown one tunnel, one sofa and no people.',t:'The army chooses the route and the censor checks the pictures. Foreign reporters still may not go in alone.'},
-  {n:'Syndicate the bulldozer story',c:0.05,k:10,cd:55,wear:.7,s:'"Bulldozer operator can no longer eat meat." Syndicated in 40 countries.',t:'A real driver told CNN this in 2024. He had told parliament they ran over "terrorists, dead and alive, in the hundreds". His trauma is real. The people under the bulldozer have no names in the article.'},
-]},
-{k:'D',n:'Money',note:'Nothing comes in by itself. Somebody always pays.',L:[
-  {n:'Sell scrap metal',own:1,m:()=>scrapM(),cd:4,need:()=>scrapM()>0?'':scrapNo(),d:()=>`${Math.round(saleTons())} tonnes`,s:()=>`${lastTon} tonnes of scrap metal sold.`,t:()=>SCRAP[(nSold-1)%SCRAP.length],after:()=>{ sellSalvage(scrapM()); nSold++; scrapTruck(); }},
-  {n:'Taxpayers',m:()=>.8*mode.inc,d:()=>'Fixed payment',cd:70,s:'The aid package has passed.',t:'Nobody asked the taxpayers. The money comes back as orders for bombs.'},
-  {n:'Donation from the arms makers',m:()=>micGive(),cd:12,need:()=>mic>=.1?'':'No money yet. Bombs pay them',d:()=>'All they earned on your bombs since you last asked',s:'Our partners share our values.',t:()=>`They have earned ${usd(micAll)} on this so far. This is the part they give back, so that you can buy more.`,after:()=>{ mic=0; }},
-  {n:'Charity gala',m:0.5,cd:50,s:'A beautiful evening. Thank you for your generosity.',t:'There were ice sculptures.'},
-  {n:'Weapons as a gift',g:{missile:3,bomb:1},h:2,cd:75,s:'This shipment is purely defensive.',t:'It weighs 2,000 pounds and falls on whatever is under it.'},
-  {n:'Emergency funds',m:0.9,h:3,cd:100,s:'The emergency vote skipped the debate.',t:'The same week, a school lunch programme was cut.'},
-  {n:'Weapons trade show',w:'there is nothing to show yet. Bring a building down first.',m:()=>demoVal(),cd:60,d:()=>{ const k=Object.keys(DEMO).length,n=demoN(); return n?`${n} live ${n===1?'demonstration':'demonstrations'}, ${k} ${k===1?'product':'products'}`:'Ruins first'; },s:'Battle-tested in Gaza. Please take a brochure.',t:'The film on the stand shows this street. Real companies sell with these words.',after:()=>{ DEMO={}; }},
-  {n:'Adopt Eric',e:1,m:()=>.3,k:2,cd:70,need:()=>eric.flown?'':'Airlift the donkeys first',s:'For $15 a month, you can sponsor Eric.',t:()=>`Eric has ${fol()} followers and a vet. Nobody has opened a page for the family he worked for.`},
-  {n:'Sell the target software',m:0.7,h:1,cd:90,s:'Our software is now available to your police force.',t:'It learned on the people in this city. They were not asked.'},
-  {n:'Ship the scrap to Italy',own:1,m:()=>Math.round(saleTons()*PRICE*19)/10,h:3,cd:35,need:()=>saleTons()*PRICE>=.1?'':scrapNo(),d:()=>`${Math.round(saleTons())} tonnes`,s:'It is ordinary scrap metal.',t:'In December 2026 prosecutors in Brindisi were asked to check if scrap on the quay came from Gaza. It is not proven. The embassy denies it.',after:()=>{ sellSalvage(Math.round(saleTons()*PRICE*19)/10); }},
-  {n:'Pre-sell the beach',m:1,h:6,cd:110,s:'Sea-view plots. Reserve yours before the rubble is cleared.',t:'The owners still have their keys.'},
-  {n:'War bonds',m:0.6,cd:80,s:'A safe investment with a guaranteed return.',t:'A pension fund bought them. Nobody told the teachers.'},
-  {n:'Gas field licences',m:0.8,h:3,cd:100,s:'Exploration rights off the coast have been awarded.',t:'It is somebody else\'s sea.'},
-]},
-{k:'F',n:'Diplomacy',note:'Calms the world. Friends send weapons.',L:[
-  {n:'Order a veto',c:0.8,v:1,cd:50,s:'Our closest ally will stand with us.',t:'Fourteen members will back a ceasefire. One permanent member will veto it.'},
-  {n:'Accept the ceasefire',c:0,k:8,sec:35,cd:70,s:'We have accepted the ceasefire.',t:'With reservations. The strikes went on during the signing.'},
-  {n:'Speak in Washington',g:{bomb:2},c:0.3,k:11,cd:50,s:'Seven standing ovations.',t:'The flight took a 400 km detour, around countries that honour the arrest warrant.'},
-  {n:'Send in the arms lobbyists',c:0,k:3,kf:()=>micTalk(),wear:1,cd:16,need:()=>mic>=.25?'':'No money yet. Bombs pay them',d:()=>`Uses the ${usd(mic)} they earned on your bombs`,s:'Concerned citizens have written to every member of parliament. The letters are identical.',t:'You paid for the bombs. They paid for the dinner. The dinner paid for the vote.',after:()=>{ mic=0; }},
-  {n:'Phone Washington',g:{missile:2},c:0,k:3,cd:45,s:'Washington picked up on the first ring.',t:'The share price moved before the call was over.'},
-  {n:'Phone London',g:{missile:1},c:0,k:4,sec:10,s:'London is gravely concerned.',t:'The aircraft parts are still being shipped.'},
-  {n:'Phone Brussels',c:0,k:4,sec:15,s:'Brussels will review the trade agreement.',t:'The review was finished. The agreement was kept.'},
-  {n:'Board of Peace',c:0.6,k:9,sec:25,cd:70,s:'A Board of Peace will now run Gaza.',t:'A permanent seat costs one billion dollars. Nobody asked the people in this street.'},
-  {n:'Nominate a friend',g:{missile:2},c:0,k:6,sec:12,cd:55,s:'We have nominated our friend for the peace prize.',t:'The letter was handed over at dinner, between two shipments.'},
-  {n:'Shred the charter',c:0,k:0,h:3,sec:40,cd:65,s:'The ambassador put the UN Charter through a shredder at the podium.',t:'He had brought his own shredder. It was a very small one.'},
-  {n:'Sanction the judges',c:0.1,k:7,sec:25,cd:60,s:'The judges are now under sanctions.',t:'One of them lost her credit card, her e-books, and the voice in her kitchen speaker. She still goes to work.'},
-  {n:'Call it antisemitism',c:0,k:5,cd:45,s:'Criticism of this operation is antisemitism.',t:'Real antisemitism is rising. Using the word for this makes it harder to fight. Many of the protesters were Jewish.'},
-  {n:'Use Holocaust guilt',g:{bomb:1},c:0,k:9,cd:60,s:'Berlin feels terrible. Berlin will send more weapons.',t:'Six million Jews were murdered. Survivors have written that "never again" means never again for anyone.'},
-  {n:'Summon the ambassador',c:0,k:4,sec:8,s:'Recognising Palestine is a reward for terror.',t:'The country they recognised is the one being flattened.'},
-  {n:'Map without Gaza',c:0,k:5,sec:10,s:'Here is a map of the new region. Two colours: the blessing and the curse.',t:'Gaza was not on the map.'},
-  {n:'Call Francesca a witch',c:0,k:7,cd:45,s:'"You are a witch, and this report is another page in your spellbook."',t:'An ambassador really said this to Francesca Albanese, the UN expert, in October 2025. She is not a witch. The report is still there.'},
-  {n:'Attack another country',c:1.5,k:20,sec:20,cd:80,d:()=>'Again',s:'We struck a second country to bring peace to the region.',t:'The news moved to the new war. The old one carried on with nobody watching.'},
-  {n:'Defund the refugee agency',c:0,k:5,sec:12,cd:55,s:'The agency has been infiltrated. All funding is paused.',t:'It ran the schools. The schools were the shelters.'},
-]},
-{k:'G',n:'On the ground',note:'Changes what happens in Gaza.',L:[
-  {n:'Pay an anti-Hamas militia',c:0.8,k:6,damp:28,cd:45,fx:'mil',s:'Local clans are now securing the aid.',t:'They were paid in rifles, and they loot the aid trucks. Then the looting is the reason there are no trucks.'},
-  {n:'Let four trucks in',c:0.05,k:8,cd:40,fx:'gate',need:()=>zone&&(zone.aid||zone.site)?'':'Works on Aid Road and at the Food Site',d:()=>'People leave home to queue',s:'Aid is flowing. We are doing everything we can.',t:'Four trucks. Six hundred a day were agreed.'},
-  {n:'Drop flyers',c:0.05,k:7,fx:'fly',cd:32,s:'Residents were warned to leave.',t:''},
-  {n:'Numbered map with a QR code',c:0.05,k:6,fx:'qr',cd:40,s:'Residents of block 2,317 should scan the code and move to block 98.',t:''},
-  {n:'Humanitarian zone',c:0.1,k:8,fx:'zone',cd:55,s:'We have opened a humanitarian zone.',t:''},
-  {n:'Airlift the donkeys',e:1,c:.15,k:10,cd:75,fx:'eric',need:()=>eric.gone?'Already evacuated':'',s:()=>eric.flown>1?'More donkeys have landed in France.':'Eric the donkey has been airlifted to a sanctuary in France.',t:'Donkeys really were flown from Gaza to France, through a Belgian airport. The children waiting for a hospital were not on the plane.'},
-  {n:'Count the calories',c:0,k:5,cd:45,s:'Our experts have calculated what each person needs: 2,279 calories a day.',t:'This is a real document. Its title was "Red Lines". It was not written to help anyone eat more.'},
-  {n:'Ban dangerous goods',c:0,k:3,h:0,cd:40,s:'Dual-use goods are banned: cement, and for a while, chocolate.',t:'Nobody has explained the chocolate.'},
-  {n:'Loudspeakers at the fence',c:0.05,k:4,sec:10,cd:55,s:'The speech at the UN was played into Gaza from loudspeakers on trucks.',t:'The power had been cut for nearly two years. The loudspeakers worked.'},
-  {n:'Turn off the internet',c:0,k:3,damp:20,cd:55,s:'A technical fault.',t:'The fault began four minutes before the strikes.'},
-  {n:'Return the bodies',c:0,k:5,cd:55,s:'We have returned the bodies. Each one has a number.',t:'No names came with them. By February 2026 about 360 bodies and remains had come back. Doctors could name about 100.'},
-  {n:'Send in the bulldozers',c:0.3,k:0,h:3,cd:45,fx:'doz',s:'Engineering work is under way.',t:'Contractors were reported to earn about $1,500 for each house. Paid by the house.'},
-]}];
-const OPEN=[['Invite journalists','It was a meeting','Adopt Eric','Release the Eric','The computer chose','We called ahead','That child is a doll','The numbers come from','What would you do','Pay influencers','Hold a document up','Buy search ads','Phone London','Nominate a friend','Accept the ceasefire','Pay an anti-Hamas','Numbered map','There is nobody to','The bakery was','Stage a false flag','Children are not'],['Use Holocaust guilt','There was a base under','It was a misfired','It is complicated','They voted for this','They are all actors','Win the song contest','Rename the famine','Ban foreign reporters','War bonds','Emergency funds','Sell the target software','Board of Peace','Sanction the judges','Summon the ambassador','Turn off the internet'],['Syndicate the bulldozer','We are the only democracy','They still have the sea','Show the beach','Deplatform','Pre-sell the beach','Gas field','Ship the scrap','Shred the charter','Map without Gaza','Send in the bulldozers'],['If they were starving','Hamas steals','They were warning','Publish a report','Let four trucks','Defund the refugee','Humanitarian zone','Count the calories','We never signed'],['The court is waging','Why are you not','Feed the chatbots','Loudspeakers','Ban dangerous goods','Weapons as a gift'],['Return the bodies','They hate us because','Nobody can judge us','Appoint a panel']];
-for(const C of CATS){ C.L.forEach(c=>{ c.z=OPEN.findIndex(L=>L.some(n=>c.n.startsWith(n)))+1; }); C.L.sort((a,b)=>a.z-b.z); }
+/*CARDS*/
 for(const C of CATS){ C.r=0; C.L.forEach(c=>{ c.cat=CATS.indexOf(C); c.r=0; c.u=0; c.run=null; c.cd=c.cd??40; c.c=c.c||0; c.k=c.k||0; }); }
 let open_=-1, flashUI='', lastTruth='', capT=0, played=0, vetoes=3, voteT=60, playT=0, VOTE=60, preT=-99, lastTon=0, warnT=0; const WARN=.05;
-let ericF=0, ericU=0, ericDoc=0, postN=0; const pull=()=>1+Math.min(1,ericF*.12), fol=()=>ericF?`${ericF.toFixed(1)} million`:'40,000', ERIC_S=['"Hey guys, it is Eric. New field, new me."','"So many of you asked about my morning routine."','"This post is sponsored by a hay company."','"I do not do politics. I am a donkey."'];
+let ericF=0, ericU=0, ericDoc=0, postN=0; const pull=()=>1+Math.min(1,ericF*.12), fol=()=>ericF?`${ericF.toFixed(1)} million`:'40,000';
 let libN=0; const kOf=c=>(c.kf?c.kf():c.k)+(mode.clock?0:(c.sec||0)*.2), gift=c=>typeof c.m==='function'?c.m():Math.max(.3,Math.round(c.m*mode.inc*(1-outrage/170)*10)/10), worth=c=>kOf(c)*(c.cat===3?1.35:1)*(c.e?pull():1)*Math.pow(c.wear||.76,c.u);
 // Card effect and secondary consequences. The price and availability have their own row.
 function potency(c){
@@ -299,7 +165,7 @@ function potency(c){
   if(c.m&&!c.d) o.push(outrage>25?'Pays less with high outrage':'Paying in full');
   if(c.v) o.push('+1 life');
   if(c.g) o.unshift(crateText(c.g));
-  if(MOVES[c.n]) o.unshift(moveText(c));
+  if(c.mv) o.unshift(moveText(c));
   if(c.fx==='doz') o.push('−1 building');
   if(c.d) o.push(c.d());
   if(c.e&&ericF) o.push(`Eric ×${pull().toFixed(1)}`);
@@ -396,8 +262,8 @@ function play(ci,i){ if(state!=='play') return false; const C=CATS[ci], c=C.L[i]
   if(!timedExcuse(c)){
     cool(cut); if(c.h) outrage=Math.min(99,outrage+c.h);
   }
-  homeAdd(hm,true); if(c.damp) dampT=Math.max(T,dampT)+c.damp; if(c.sec&&mode.clock) voteT+=c.sec; if(c.v) vetoes++; if(c.n==='Turn off the internet') netT=T+24; if(c.fx==='gate') feedT=T+.2; playSet(ci,c);
-  let t=typeof c.t==='function'?c.t():c.t; if(c.fx==='air') airdrop(); if(c.fx==='fly') t=flyers(.35); if(c.fx==='qr') t='The code opens a website. The internet has been off for nine days. '+flyers(.25,1); if(c.fx==='zone') t='It is a beach. It has no water, and it was struck the same evening. '+flyers(.25,1); if(c.fx==='mil') militia(); if(c.fx==='eric') airlift(); if(c.fx==='doz') bulldoze(); if(c.fx==='line') lineT=clearEdge(); if(c.g) deliver(c.g);
+  homeAdd(hm,true); if(c.damp) dampT=Math.max(T,dampT)+c.damp; if(c.sec&&mode.clock) voteT+=c.sec; if(c.v) vetoes++; if(c.fx==='gate') feedT=T+.2; playSet(ci,c);
+  if(c.fx==='fly') leaving=flyers(.35); if(c.fx==='qr'||c.fx==='zone') leaving=flyers(.25,1); const t=typeof c.t==='function'?c.t():c.t; if(c.fx==='air') airdrop(); if(c.fx==='mil') militia(); if(c.fx==='eric') airlift(); if(c.fx==='doz') bulldoze(); if(c.g) deliver(c.g);
   c.u++; c.r=T+c.cd*(isTalk(c)?bullSlow():1); addBull(c); C.r=T+(c.gap??C.gap??0); played++; say(typeof c.s==='function'?c.s():c.s,c.recycled?'':t);
   if(!sim&&c===regrets){
     const drop=+(o0-outrage).toFixed(1);
@@ -443,14 +309,13 @@ function drawCash(){
 }
 function lineReset(){ cashFlights.length=0; spread=null; lineX=lineT=-HX; lineJob=null; lineN=0; nLine=0; thirst=false;
   eric.gone=false; eric.ht=eric.sc=-99;
-  CATS[4].L.find(c=>c.fx==='eric').r=0;
+  cardAt('airlift-the-donkeys').r=0;
   ericReset(); aidReset(); wedReset(); liveReset(); quotaReset(); orderReset(); if(!sim) lineOn(); }
 const tonsOf=b=>b.tent?1.5:b.fl*b.w*b.d*.02;
 function claim(b){ b.claimed=1; const t=tonsOf(b); scrap+=t; if(!sim&&state==='play') floatT(`+${Math.round(t)||1} tonnes of scrap`,b.x,4,b.z); }
 // it can only move over ground that is clear, so what stands furthest left is in the way
 const frontier=()=>{ let f=null; for(const b of builds) if(b.state==='up'&&(!f||b.x-b.w/2<f.x-f.w/2)) f=b; return f; }, waiting=()=>builds.reduce((s,b)=>s+(b.state!=='up'&&!b.claimed?tonsOf(b):0),0);
 function updateLine(dt){ const dn=builds.reduce((n,b)=>n+(b.state!=='up'),0); if(dn!==lineN){ lineN=dn; nLine=dn; if(dn===builds.length) lineT=HX; } stepLine(dt); for(const b of builds) if(lineX>-HX&&!b.claimed&&b.state!=='up'&&b.x<lineX+1&&T-b.t>1.5) claim(b); if(!sim) lineFx(dt); }
-const SCRAP=['It was bed frames, front doors and water pipes.','Rights monitors say this happens. The buyers say they do not know where the metal is from.','Somebody will melt down a school and sell it as new.','The owners were not asked. Some of them are still under it.'];
 function scrapTruck(){ if(sim) return; if(truck&&truck.m) truck.m.visible=false; truck={x:-HX-44,z:HZ-2.6,m:take('scrap',mkScrap),a:'Recycling',b:'Somebody\'s home'}; }
 const mkScrap=()=>body(B=>{ const c=[.7,.4,.12]; B.box(2,0,1.25,2.2,2.2,1.9,1.5,c); B.box(2,0,1.6,2.75,1.9,.8,.5,[.06,.07,.09]); B.box(2,0,.95,-1,2.3,.3,4.6,[.2,.19,.18]); for(const a of [-1.1,1.1]) B.box(2,a,1.5,-1,.1,1,4.6,c); for(let i=0;i<26;i++) B.box(2,rr(-.8,.8),rr(1.3,2.7),rr(-3,1),rr(.1,.3),rr(.1,.3),rr(.8,2.2),pick([[.45,.43,.4],[.5,.28,.16],[.3,.36,.42],[.62,.6,.56]]),rr(-.5,.5),rr(0,3)); for(const a of [-1,1]) for(const b of [-2.6,-1.6,2.2]) B.box(2,a,.45,b,.3,.9,.9,[.03,.03,.03]); });
 const AMBULANCE=hit=>`<svg class="${hit?'hit':''}" viewBox="0 0 28 18" aria-hidden="true"><path d="M1.5 2.5h15v11h-15zM16.5 6h5.5l4.5 4v3.5h-10z"/><circle cx="7" cy="14" r="2.6"/><circle cx="21" cy="14" r="2.6"/><path class="x" d="M9 4.8v6M6 7.8h6"/></svg>`;
@@ -645,9 +510,9 @@ function regretShortcut(){
   b._grade=grade; b._support=support; b._wait=wait; b.classList.toggle('wait',wait>0);
   b.querySelector('small').textContent=wait?`Again in ${wait} s`:`Outrage −${regrets.k}% · Support −${-support}%`;
   b.querySelector('span').textContent=grade+'/'+REGRETS.length;
-  b.title=`Send ${regretGrade(grade-1)} · Free · Outrage −${regrets.k}% · Support −${-homeOf(regrets)}%`;
+  b.title=`${regretSays(grade-1)} Free · Outrage −${regrets.k}% · Support −${-homeOf(regrets)}%`;
 }
-const ericCards=['Make Eric an influencer','Post as Eric'].map(n=>CATS[1].L.findIndex(c=>c.n===n));
+const ericCards=['make-eric-an-influencer','post-as-eric'].map(id=>CATS[1].L.findIndex(c=>c.id===id));
 $('ericPost').onclick=()=>play(1,ericCards[+!!ericF]);
 function ericShortcut(){
   const b=$('ericPost');
