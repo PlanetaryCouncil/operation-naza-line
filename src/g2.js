@@ -48,7 +48,7 @@ function makeRubble(b,to){ const B=new GB(), w=b.w,d=b.d, top=Math.min(4.6,.9+b.
 
 // ---------- how a building comes down ----------
 const ledger=[]; let outrage=0,money=4,saved=0,displaced=0,spentW=0,spentS=0,given=0,claimed=0,frozenN=0,dtaps=0, lastHit=null;
-const fatigue=()=>Math.pow(CONF.outrage.each_new_area,zi);
+const fatigue=()=>Math.pow(CONF.outrage.each_new_area,zi)*(CONF.areas[zi].outrage??1); // the world gets used to it, and it looks closer at some places
 function heat(n){ outrage=clamp(outrage+n*fatigue()*liveMul()*(T<dampT?.5:1),0,100); }
 // One carpet run makes one broadcast, even when the next run is already in the air.
 const reported=n=>n<=1?n:.65*n+.35*Math.sqrt(n);
@@ -69,12 +69,12 @@ function topple(b,k){
   o.knocked=1; if(!b.chain) chainDead=0;
   impactLater(1.9,()=>{
     if(!sim) slam(b,o,k); if(o.state!=='up'){ dominoEnd(b); return; }
-    const n0=ledger.length; o.chain=(b.chain||1)+1;
+    const n0=ledger.length, at=o.chain=(b.chain||1)+1; // the last one in the row ends the chain while it is hit
     knocked=true; try{ hit(o,CONF.falling.damage_to_the_next_building,o.x-k.nx*o.w/2,Math.min(o.h,b.h*.4),o.z-k.nz*o.d/2,9,tall(o)?'domino':'bomb',undefined,k); } finally{ knocked=false; }
     chainDead+=ledger.length-n0;
     if(o.state==='up'){ if(!sim) floatT(`It fell on ${o.label}`,o.x,o.h,o.z); o.chain=0; dominoEnd(b); return; }
-    const n=POINTS.domino*(o.chain-1); pts+=n; if(!sim) floatT(`${o.chain>2?`Domino ${o.chain}`:`It fell on ${o.label}`}. +${n.toLocaleString('en-US')} points`,o.x,o.h,o.z);
-    done('two'); if(o.chain>=5) done('domino'); obey('topple'); obey('dominoes',o.chain); if(!tall(o)) dominoEnd(o);
+    const n=POINTS.domino*(at-1); pts+=n; if(!sim) floatT(`${at>2?`Domino ${at}`:`It fell on ${o.label}`}. +${n.toLocaleString('en-US')} points`,o.x,o.h,o.z);
+    done('two'); if(at>=5) done('domino'); obey('topple'); obey('dominoes',at); if(!tall(o)) dominoEnd(o);
   });
 }
 // the last one is down: say what the whole row was
@@ -84,6 +84,7 @@ function hit(b,dmg,x,y,z,r,kind,report,push){ if(b.state!=='up') return; const l
   if(b.hp<=0){ if(kind!=='debris'&&kind!=='domino') DEMO[kind||'wp']=(DEMO[kind||'wp']||0)+1; fell_(); homeAdd(CONF.support[b.tent?'row_of_tents_down':'building_down']); if(b.warned) obey('warned'); if(night) obey('night'); collapse(b,low?b.x+low.nx*b.w:x,low?b.z+low.nz*b.d:z,low?0:y,low?'weak':kind,report); fallOnAmb(b,low); if(low) topple(b,low); else if(kind==='missile'&&!(tall(b)&&y>b.h*2/3)) spark(b); if(b.school) startCoverage('School'); return; }
   for(const c of L) c.st=2; punch(b,x,y,z,r*.62+1.5,9); killIn(b,p=>L.includes(p.ch),undefined,report); killIn(b,p=>Math.hypot(p.x-x,p.y-y,p.z-z)<r,.35,report); b.smoke=T+20; b.hurt=b.dead>0; smolder.push({x,y:Math.min(y,b.h),z,r:1.4,t1:T+14}); reportHit(b); if(b.school) startCoverage('School'); }
 function collapse(b,x,z,y=0,kind='',report){ if(b.state!=='up') return; b.state='down'; b.t=T; if(!sim) fell={b,t:T,mx,my}; liveDown(b); killIn(b,()=>true,undefined,report); if(b.sym) symLoss(b); reportHit(b); smolder.push({x:b.x,y:b.tent?1:3,z:b.z,r:b.tent?1.5:2.6,t1:T+(b.tent?9:16)}); if(smolder.length>9) smolder.shift();
+  tearDown(b);
   if(sim) return;
   if(b.tent) dropTent(b); else { startFall(b,x,z,y,kind); if(kind==='missile'||kind==='weak'||kind==='bomb') punch(b,x,y,z,kind==='bomb'?9:6.5,11); }
   b.mesh.geometry.setAttribute('dead',new T3.BufferAttribute(new Float32Array(b.mesh.geometry.attributes.position.count).fill(1),1)); if(b.tent){ const c=b.mesh.geometry.attributes.color, a=c.array, D=[.09,.08,.075]; for(let i=0;i<a.length;i++) a[i]=lerp(a[i],D[i%3],.78); c.needsUpdate=true; } if(!b.tent){ makeRubble(b); sfx.fall(); }

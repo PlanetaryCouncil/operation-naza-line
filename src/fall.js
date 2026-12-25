@@ -104,7 +104,8 @@ function settleDown(b,now){ const g=b.g; if(g.busy&&!now) return; const L=AW*g.r
 const settleAll=()=>{ for(const b of falling.slice()) settleDown(b,true); }, dropAll=()=>{ falling.length=0; rowsUsed.fill(0); };
 
 // the first fall must not wait for the card to prepare its programs: one house is woken and put back before the game starts
-function warmUp(){ const b=builds.find(b=>!b.tent); if(!b||!wake(b)) return; gpuStep(.001,true); render(); settleDown(b,true); b.kept=null; }
+function warmUp(){ const b=[...builds,...(nxt?nxt.builds:[])].find(b=>!b.tent); // the first area has only tents: take a house of the next one
+  if(!b||!wake(b)) return; gpuStep(.001,true); render(); settleDown(b,true); b.kept=null; }
 
 // ---------- the storeys: momentum, one floor onto the next ----------
 function startFall(b,x,z,y,kind){ // which storey gives way first, and which way it leans

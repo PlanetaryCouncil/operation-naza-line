@@ -2,6 +2,45 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: babies in cots
+
+> Maybe add some little children and babies in the cots. This is Naza after all. Naza the original.
+
+- The little people inside a building are now adults, children by age, small ones with big heads, and babies in cots that rock a little. About one child in ten is a baby.
+
+## 25 December 2026: feedback from playing
+
+> When the yellow line is moving, it's a little bit hilarious with these two vehicles. And actually, this is hilarious. Maybe the guys should not be these two vehicles. They should not be there all the time. They should only appear when I move the yellow line. That's my vibe. And the line should not be visible. The line should not be visible. And also, as I'm bombing the market, it's yeah. I think that as I'm moving the yellow line, it should not be visible. And also in the area 1 and 2, the outrage overseas was too low. Like, it is too easy. The outrage is too low. So I need to have more. I need to generate outrage higher. But yeah, when moving the yellow line, it should. I don't like the uneven number. It's a little bit strange. But yeah, I love it. And yeah, basically I was able to bomb some buildings, but some stuff remained. The market, for example, looks too good. If you could figure out some physics that make it better, that would be cool. And actually, I think we were discussing that we should start from refugee camps or from something small. That as we progress, initially are just flat buildings, and then we go to the cool buildings. Yeah, and we need to learn. I need to learn how to attack towers. Oh wow, that is so cool. Excuses. That is so cool. Toppling down towers. It's such a great vibe. Yeah, this is a trick. I'm not interested in knowing the people who will die. It's just completely random. But I'm more interested in viewing little humans inside. I think that seeing human inside is actually better, to be fair.
+>
+> Some feedback from human game play...
+>
+> Too repetetive...
+>
+> Need to start small (small buildings)
+>
+> And then bigger and cooler buildings.
+>
+> Maybe 5 levels enough to complete the game.
+>
+> I want people to buy my stuff.
+
+- The two machines drive in when the line moves and drive away after it. No arrow and no highlight while it moves.
+- "Uneven number" was read as the number of blocks: it is always even now, so both machines finish together.
+- Five areas instead of seven, from tents to towers. Aid Road and the Food Site are gone.
+- About double outrage in areas 1 and 2, a third more in area 3.
+- The market comes apart: roofs, poles and stalls fly and stay as wreckage. A house falling next to it tears it down.
+- Little people inside the building instead of names. The names come with T.
+- Selling prints still needs a print shop and a payment service. Open.
+
+## 25 December 2026: missiles, bombs and single-use excuses
+
+> Tak się trochę zastanawiam, czy celowanie rakietami pomiędzy budynki jest efektywne, czy to by działało dobrze. Może nagróbmy tak, że rakiety mogą celować tylko w jeden konkretny budynek, ale bomby mogą spadać obok budynków, żeby właśnie rozróżnić różny typ broni, żeby każdy typ broni był trochę inny, że rakieta jest ukierunkowana i może wycelować w którą stronę budynku, a z kolei bomba spada z góry. I rakieta może tylko jeden budynek atakować, ale jak jest trochę debris w okolicach uderzenia, a z kolei bomba może kilka budynków wokół siebie. I jako strateg ktoś może celować bombami pomiędzy budynkami. Ale to jest, wiesz, to jest takie pitolonko i może też zrobimy tak, że pewne rzeczy, że każda excuse może być wykorzystana tylko raz i w ogóle skup tą etykietkę ready, że ready to jest defaultowo i może troszeczkę też zmniejsz wysokość, żeby się mieściło na ekranie, bo ja nie lubię dwóch stron. Możemy, powiedzmy, to podzielić na kilka różnych typów, że są excuses, story, maybe just have one section, excuses that always work no matter what, bo mamy dużo, 26 ready, to jest bardzo dużo niestety, mamy bardzo dużo różnych excuses, ale spoko, możemy to sobie fajnie zrobić, żeby wszystko było dostępne. Ciekawa gra, bardzo ciekawa. I jeżeli mamy w mani jakieś tam różne w mani section, jeżeli jest support 0% or outrage 0%, jeżeli coś jest 0%, to nawet to nie musimy dawać do tego ikonki, że dajemy tylko same kropeczki, wiesz, możemy dawać same kropeczki, a jeżeli coś jest niedostępne, to nawet nie pisz, bo żeby człowiek nie musiał analizować, tylko daj takie trochę może zablurowane, albo nawet daj zablurowane, żeby nie dało się przeczytać, żeby ktoś to miał motywację, żeby to odblokować.
+
+- A missile hits one building, on the side and at the height you choose. Bombs fall from above and can fall between buildings.
+- Every excuse works once in a game. Five always work and are marked ∞.
+- No "ready". Lower cards, all on one page. Dots instead of numbers, nothing for 0%.
+- Closed cards, weapons and drawers are blurred.
+
 ## 25 December 2026: the plane from Iran
 
 > I don't like "B" bombs from Iran changing view

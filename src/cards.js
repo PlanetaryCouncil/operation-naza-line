@@ -28,7 +28,7 @@ const RULE={
   'weapons-trade-show':{m:()=>demoVal(),d:()=>{ const k=Object.keys(DEMO).length,n=demoN(); return n?`${n} live ${n===1?'demonstration':'demonstrations'}, ${k} ${k===1?'product':'products'}`:'Ruins first'; },after:()=>{ DEMO={}; }},
   'send-in-the-arms-lobbyists':{kf:()=>micTalk(),need:()=>mic>=.25,d:()=>`Uses the ${usd(mic)} they earned on your bombs`,after:()=>{ mic=0; }},
   'pay-an-anti-hamas-militia':{fx:'mil'},
-  'let-four-trucks-in':{fx:'gate',need:()=>zone&&(zone.aid||zone.site)},
+  'let-four-trucks-in':{fx:'gate',need:()=>zone&&zone.aid},
   'drop-flyers':{fx:'fly'},
   'numbered-map-with-a-qr-code':{fx:'qr'},
   'humanitarian-zone':{fx:'zone'},

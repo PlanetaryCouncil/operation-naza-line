@@ -52,7 +52,7 @@ const refuse=(x,z)=>{ const at=whereIs(x,z); return at==='next'?[`${ZONES[zi+1].
 // ---------- the picture of it ----------
 const softly=(p,f,k)=>{ if(p.m) p.m.traverse(o=>{ if(!o.isMesh) return; const c=o.geometry.attributes.color, a=c.array; for(let i=0;i<a.length;i++) a[i]*=f; c.needsUpdate=true; }); if(k) smolder.push({x:p.x,y:1,z:p.z,r:k,t1:T+16}); };
 function splash(x,z,k){ sfx.boom(k*.6); shake=Math.max(shake,k*.3); for(let i=0;i<60*k;i++){ const a=rnd()*6.283, s=rr(0,5)*k; puffs(x+Math.cos(a),0,z+Math.sin(a),Math.cos(a)*s,rr(8,30)*Math.sqrt(k),Math.sin(a)*s,rr(1.2,2.6),.7,rr(1.6,3.6)*k,[.86,.95,.98],rr(.5,.85),{k:.7,g:15}); } for(let i=0;i<34;i++){ const a=i/34*6.283; puffs(x+Math.cos(a)*2,-.2,z+Math.sin(a)*2,Math.cos(a)*13*k,.3,Math.sin(a)*13*k,rr(1.5,2.4),1.2,3.4,[.8,.92,.95],.45,{k:1.7}); } }
-function goneFx(p,b){
+function goneFx(p,b,crushed){
   if(sim) return; const m=p.m, burst=(k,o)=>blast(p.x,1,p.z,k,o);
   if(p.k==='ruin'){ for(let i=0;i<46;i++){ const a=rnd()*6.283,s=rr(7,21); lump(p.x+rr(-3,3),1.5,p.z+rr(-3,3),Math.cos(a)*s,rr(8,22),Math.sin(a)*s,rr(.3,1.3),i%3===0); } return; }
   if(!m) return;
@@ -61,10 +61,29 @@ function goneFx(p,b){
   if(p.k==='gas'){ burst(1.35,{crater:2.6,lumps:8}); m.visible=false; for(let i=0;i<9;i++){ const a=rnd()*6.283; lump(p.x,1.4,p.z,Math.cos(a)*rr(5,16),rr(14,30),Math.sin(a)*rr(5,16),.55,true); } smolder.push({x:p.x,y:.8,z:p.z,r:1.3,t1:T+12}); }
   if(p.k==='boat'){ softly(p,.2,1.6); moving.push({p,f:'sink',t:0}); if(p.wet) splash(p.x,p.z,.7); }
   if(p.k==='tree') softly(p,.14,1.2);
-  if(p.k==='souk'){ moving.push({p,f:'burn',t:0}); for(let i=-1;i<2;i++) smolder.push({x:p.x+i*3.4,y:4.6,z:p.z,r:1.9,t1:T+7}); }
+  if(p.k==='souk') tearRoofs(p,!crushed);
   if(p.k==='tower'||p.k==='light'){ const tx=b?b.x:p.x+(p.x<0?-9:9), tz=b?b.z:p.z; burst(1,{crater:2.2,lumps:10}); moving.push({p,f:'fall',t:0,ax:V(tz-p.z,0,p.x-tx).normalize(),a:0,w:.25,b}); }
   if(p.k==='wheel'){ const d=b?Math.sign(b.x-p.x):p.x<0?-1:1, far=b?Math.max(3,Math.abs(b.x-p.x)-b.w/2-5):HX+30-Math.abs(p.x); burst(1.2,{crater:2.6,lumps:16}); moving.push({p,f:'roll',t:0,d,far,b,x0:p.x}); }
 }
+// The market roofs: every cloth, stall and pole flies off by itself, turns, falls, slides and stays where it lands.
+function tearRoofs(p,fire){
+  const Y=p.w||8, put=(mk,x,y,z,flat,k)=>{ const m=body(mk); m.visible=true; m.position.set(p.x+x,y,p.z+z); m.traverse(o=>{ o.frustumCulled=false; o.castShadow=o.receiveShadow=true; }); p.m.parent.add(m); const a=Math.atan2(z,x)+rr(-.7,.7), s=rr(2,7)*k; return {m,flat,v:[Math.cos(a)*s,rr(4,11)*k,Math.sin(a)*s],w:[rr(-5,5),rr(-4,4),rr(-5,5)],to:[rr(-.12,.12),rnd()*6.283,rr(-.12,.12)],y:flat?rr(.12,.5):rr(.2,.45),drag:flat?1.5:.25}; };
+  const parts=[], burnt=()=>fire?rr(.12,.5):rr(.55,.8);
+  for(let i=0;i<4;i++) for(const s of [-1,1]){ const c=PAINTS[(p.i*4+i)%PAINTS.length], q=[0,1,2,3].map(()=>burnt()), L=Y/2*rr(.6,.95); // half a cloth, creased and holed, with a scorched edge
+    parts.push(put(B=>{ for(let j=0;j<4;j++) for(const u of [-1,1]){ if(rnd()<.14) continue; const z0=(j/4-.5)*L,z1=((j+1)/4-.5)*L, f=(a,b)=>.42*Math.sin(a*2.7+i)+.34*Math.sin(b*2.1+j); B.quad(2,[Math.min(0,u*1.15),f(0,z0),z0,Math.min(0,u*1.15),f(1,z1),z1,Math.max(0,u*1.15),f(2,z1),z1,Math.max(0,u*1.15),f(3,z0),z0],[0,1,0],[0,0,0,1,1,1,1,0],c.map(v=>v*q[j])); } },(i-1.5)*2.5,4.3,s*Y/4,true,1)); }
+  for(let i=0;i<6;i++){ const k=burnt(), s=i%2?1:-1; parts.push(put(B=>{ B.box(2,-.35,0,0,.75,.13,1.1,[.5*k,.36*k,.22*k],0,0,.35); B.box(2,.4,.06,.1,.7,.13,1,[.44*k,.32*k,.2*k],.2,0,-.5); B.box(2,0,-.1,.2,1.1,.5,.12,[.4*k,.3*k,.2*k],0,.4); },(i-2.5)*1.65,.9,s*(Y/2-1.1),false,.8)); }
+  for(let i=0;i<5;i++) parts.push(put(B=>B.box(2,0,0,0,.11,.11,rr(1.6,3.6),[.2,.14,.1]),rr(-5,5),3.6,rr(-Y/2,Y/2),false,1.1));
+  parts.push(...[0,1,2].map(()=>put(B=>{ for(let k=0;k<9;k++) B.ball(2,rr(-1.6,1.6),0,rr(-1.2,1.2),.17,[[.9,.5,.1],[.75,.15,.1],[.85,.75,.2],[.3,.5,.15]][k%4]); },rr(-3,3),1,rr(-Y/2+1,Y/2-1),true,.6)));
+  p.m.visible=false; moving.push({p,f:'torn',t:0,parts,fire}); if(fire) for(let i=-1;i<2;i++) smolder.push({x:p.x+i*3.4,y:.6,z:p.z,r:1.9,t1:T+16}); puffs(p.x,1,p.z,0,2,0,3,1.6,6,DUST,.5);
+}
+function tornFall(o,dt){ const p=o.p; let left=0;
+  for(const q of o.parts){ if(q.done) continue; const m=q.m; left++; q.v[1]-=(q.flat?9:22)*dt; const d=Math.exp(-q.drag*dt); q.v[0]*=d; q.v[2]*=d; if(q.flat) q.v[1]=Math.max(q.v[1],-4.5); // cloth sails, wood drops
+    m.position.x+=q.v[0]*dt; m.position.y+=q.v[1]*dt; m.position.z+=q.v[2]*dt; m.rotation.x+=q.w[0]*dt; m.rotation.y+=q.w[1]*dt; m.rotation.z+=q.w[2]*dt;
+    if(m.position.y<=q.y){ m.position.y=q.y; if(!q.flat&&q.v[1]<-6&&!q.hop){ q.hop=1; q.v[1]*=-.28; q.v[0]*=.5; q.v[2]*=.5; } else { q.down=(q.down||0)+dt; q.v[1]=0; q.v[0]*=.86; q.v[2]*=.86; q.w=[0,0,0]; const k=1-Math.exp(-14*dt), near=(a,b)=>a+(b-a-Math.round((b-a)/6.2832)*6.2832)*k; m.rotation.x=near(m.rotation.x,q.to[0]); m.rotation.z=near(m.rotation.z,q.to[2]); if(q.down>.6) q.done=1; } } }
+  if(o.fire&&o.t<6&&rnd()<dt*45*(1-o.t/6)){ const q=pick(o.parts).m.position; puffs(q.x,q.y+.4,q.z,0,rr(1,3.4),0,rr(.5,1.1),1.1,.4,WHITE,.8,{add:1,fire:1,k:.6}); }
+  return !left&&o.t>6; }
+// a building that comes down takes the market roofs next to it along. They set nothing on fire
+function tearDown(b){ for(const p of things) if(p.k==='souk'&&p.st==='up'&&blastDistance(b,p.x,p.z)<5){ p.st='down'; if(!sim&&p.m) goneFx(p,null,true); } }
 function aroundFx(dt){
   if(WATER&&WATER.normalMap){ WATER.normalMap.offset.set(T*.012%1,T*.02%1); }
   for(const p of things) if(p.k==='wheel'&&p.st==='up'&&p.m) p.m.wh.rotation.z+=dt*.07;
@@ -72,7 +91,7 @@ function aroundFx(dt){
     const o=moving[i], p=o.p, m=p.m; o.t+=dt; let end=false;
     if(o.f==='flip'){ o.vy-=24*dt; o.y+=o.vy*dt; m.position.x+=o.vx*dt; m.position.z+=o.vz*dt; m.rotation.x+=o.w[0]*dt; m.rotation.y+=o.w[1]*dt; m.rotation.z+=o.w[2]*dt; if(o.y<=0&&o.vy<0){ o.y=.25; m.rotation.x=0; m.rotation.z=Math.PI*(rnd()<.5?1:.94); m.position.y=1.7; puffs(m.position.x,.6,m.position.z,0,2,0,2,1.5,5,DUST,.5); end=true; } else m.position.y=o.y; if(rnd()<dt*40) puffs(m.position.x,m.position.y+1,m.position.z,0,1,0,1.6,.6,2.4,[.12,.11,.1],.5); }
     if(o.f==='sink'){ m.position.y-=dt*.14; m.rotation.z+=dt*.07; if(o.t>9){ m.visible=false; end=true; } }
-    if(o.f==='burn'){ if(rnd()<dt*60) puffs(p.x+rr(-5,5),rr(4,5.6),p.z+rr(-3,3),0,rr(1,4),0,rr(.6,1.2),1.4,.4,WHITE,.8,{add:1,fire:1,k:.6}); m.scale.y=Math.max(.02,1-o.t/3.2); m.position.y=5*o.t/3.2*.2; if(o.t>.5&&!o.dark){ o.dark=1; softly(p,.3); } if(o.t>3.2){ m.visible=false; end=true; } }
+    if(o.f==='torn') end=tornFall(o,dt);
     if(o.f==='fall'){ o.w+=2.1*Math.sin(Math.max(.12,o.a))*dt*3; o.a+=o.w*dt; m.quaternion.setFromAxisAngle(o.ax,Math.min(o.a,1.5)); if(o.a>=1.35||o.t>1.35){ const d=V(0,1,0).applyQuaternion(m.quaternion); for(let k=0;k<26;k++){ const q=rr(2,p.h||15); puffs(p.x+d.x*q,1+d.y*q,p.z+d.z*q,rr(-5,5),rr(1,5),rr(-5,5),rr(2,4),1.4,rr(3.5,6),DUST,.5,{k:1.5}); lump(p.x+d.x*q,2+d.y*q,p.z+d.z*q,rr(-7,7),rr(3,10),rr(-7,7),rr(.3,.9)); } shake=Math.max(shake,1); sfx.boom(.8); m.visible=false; end=true; } }
     if(o.f==='roll'){ const u=clamp(o.t/1.7,0,1), s=o.d*o.far*u*u; m.position.x=o.x0+s; m.wh.rotation.z-=o.d*2*o.far*u/1.7*dt/9.2; m.wh.position.y=lerp(11,9.3,Math.min(1,u*4)); m.fr.visible=u<.08; if(rnd()<dt*70) puffs(m.position.x,.5,p.z,rr(-2,2),rr(1,4),rr(-2,2),rr(1.5,3),1,3.6,DUST,.5); if(u>=1){ blast(m.position.x+o.d*5,8,p.z,1.7,{lumps:44}); m.visible=false; end=true; } }
     if(end) moving.splice(i,1);
@@ -106,7 +125,7 @@ function placeThings(z,builds,root){
     p.m=k==='wheel'?wheelMesh():partMesh(B=>DRAW[k](B,p)); p.m.position.set(x,p.y||0,zz); if(p.ry) p.m.rotation.y=p.ry; root.add(p.m); L.push(p); return p; };
   if(z.camp) return L;
   const SD=(z.st||8.5)/2, side=q=>q%2?1:-1, carC=[[.72,.71,.68],[.3,.32,.34],[.42,.16,.13],[.24,.31,.4],[.6,.54,.42]];
-  if(!z.site&&!z.souk) for(let q=0;q<4;q++){ const x=-HX+10+q*(2*HX-20)/3+rr(-5,5); if(q===2&&z.fuel) add('tanker',x,MAIN+side(q)*(SD-1.5),{hx:3.9}); else add('car',x,MAIN+side(q)*(SD-1.55),{c:pick(carC)}); }
+  if(!z.souk) for(let q=0;q<4;q++){ const x=-HX+10+q*(2*HX-20)/3+rr(-5,5); if(q===2&&z.fuel) add('tanker',x,MAIN+side(q)*(SD-1.5),{hx:3.9}); else add('car',x,MAIN+side(q)*(SD-1.55),{c:pick(carC)}); }
   for(let q=0;q<3;q++) add('tree',rr(-HX+4,HX-4),MAIN+(rnd()<.5?-1:1)*(SD-.15));
   if(YARD&&!YARD.full) for(const s of [-1,1]) add('tree',YARD.x+s*(YARD.w/2-1),YARD.z-YARD.d/2+1.2);
   // gas cylinders stand where a house meets the lane, each at another house

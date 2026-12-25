@@ -2,20 +2,18 @@
 Generated from the running game by `python3 rules.py`. Do not edit it by hand. The numbers are in `rules.json`, the cards in `excuses.json`. Change them there and run `python3 check.py`.
 
 ## The goal
-Erase Gaza from existence: 7 areas, one after the other. An area is finished when every building is down and the ambulance quota is filled. Whether to kill many or few people is precisely undefined. The game counts every death and never calls a number good or bad.
+Erase Gaza from existence: 5 areas, one after the other. An area is finished when every building is down and the ambulance quota is filled. Whether to kill many or few people is precisely undefined. The game counts every death and never calls a number good or bad.
 
 ## What opens when
 The game starts small. Every area adds something. Time trial has everything open from the start.
 
 | Area | Houses | New |
 |---|---|---|
-| 1. Harbour | 1 to 3 floors | Missile, Excuses, Money |
-| 2. Old City | 2 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers |
-| 3. Funfair District | 3 to 8 floors | Carpet bombing, Diplomacy, share prices |
-| 4. Seafront Towers | 8 to 13 floors | White phosphorus, Bunker buster, On the ground |
-| 5. Aid Road | 2 to 4 floors | Thermobaric bomb |
-| 6. Food Site | 2 to 7 floors | Explosive robot, Controlled demolition |
-| 7. The Camp | tents | nothing new |
+| 1. The Camp | tents | Missile, Excuses, Money |
+| 2. Harbour | 1 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers |
+| 3. Old City | 2 to 4 floors | Carpet bombing, White phosphorus, Diplomacy, share prices |
+| 4. Funfair District | 3 to 8 floors | Bunker buster, Controlled demolition, On the ground |
+| 5. Seafront Towers | 8 to 13 floors | Explosive robot, Thermobaric bomb |
 
 ## How to lose a life
 You start with 3 lives. The run ends when they are gone.
@@ -29,9 +27,9 @@ You start with 3 lives. The run ends when they are gone.
 2. The second click, on FIRE, launches.
 3. Any click elsewhere locks another target. Escape cancels. Drag to turn the view.
 
-Missiles and bombs land on the side you click. That side decides which neighbours are in the blast.
+**A missile hits one building**, the one you aim at, on the side and at the height you choose. **Bombs fall from above** and hit every building in their circle. They can also fall into the street between buildings.
 
-A building of 6 floors or more has three parts:
+For a missile, a building of 6 floors or more has three parts:
 
 - **Base**: hits harder, and it falls sideways.
 - **Middle**: debris flies wide and sets the house next door on fire.
@@ -39,11 +37,11 @@ A building of 6 floors or more has three parts:
 
 A missile in the base throws it over, away from the side you click. A tall building that is knocked down falls on in the same direction, and so on: **dominoes, without a limit**. Every building in the row pays 500 points more than the one before. Their dead cost only 15% of the usual outrage: nobody aimed at them.
 
-**How to use the debris**: finish a tower with a missile or a bomb in the middle. The debris sets the nearest house on fire. The aim says which one before you fire. Hit at the top, no fire. A house on fire falls by itself.
+**How to use the debris**: finish a tower with a missile in the middle. The debris sets the nearest house on fire. The aim says which one before you fire. Hit at the top, no fire. A house on fire falls by itself.
 
 **Carpet bombing** follows the map. Turn the map, and the run turns with it.
 
-Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). About a third of the people sleep by the sea at night, and at night outrage is lower.
+Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: The Camp ×2, Harbour ×1.8, Old City ×1.3, Funfair District ×1.2, Seafront Towers ×1.4. About a third of the people sleep by the sea at night, and at night outrage is lower.
 
 ## Weapons
 You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. After a shot the same weapon reloads. The others do not wait.
@@ -53,10 +51,10 @@ You start with 6 missiles. Buying is instant, as many as fit and as you can pay 
 | Missile | $150K | 8 | 0.8 s | 5.0 m | 1 | 1 |
 | Bombs | $350K | 5 | 2.2 s | 7.4 m | 2 | 2 |
 | Carpet bombing | $900K | 2 | 9 s | 5.0 m, along 86 m | 1 | 3 |
-| White phosphorus | $500K | 3 | 5 s | 10.5 m | 1 | 4 |
+| White phosphorus | $500K | 3 | 5 s | 10.5 m | 1 | 3 |
 | Bunker buster | $900K | 2 | 9 s | 14.9 m | 8 | 4 |
-| Explosive robot | $600K | 2 | 7 s | 13.0 m | 7 | 6 |
-| Controlled demolition | $550K | 2 | 6 s | one building | all | 6 |
+| Explosive robot | $600K | 2 | 7 s | 13.0 m | 7 | 5 |
+| Controlled demolition | $550K | 2 | 6 s | one building | all | 4 |
 | Thermobaric bomb | $1.1M | 3 | 6 s | 11.8 m | 6 | 5 |
 
 The makers keep 40% of the price of every bomb. It comes back as a donation or as lobbyists, not both.
@@ -64,7 +62,7 @@ The makers keep 40% of the price of every bomb. It comes back as a donation or a
 **Thermobaric bomb: KAPOOF.** No bodies, so the outrage is 0% and the counter does not count its dead. The list of names does.
 
 ## The yellow line
-- Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same.
+- Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same. The two machines come only for that, and drive away again.
 - What it passes becomes scrap: about $850K for 100 tonnes. Sell it in Money.
 - It never moves by itself, except when the whole area is flat.
 
@@ -72,21 +70,21 @@ The makers keep 40% of the price of every bomb. It comes back as a donation or a
 No money comes by itself. It comes from the Money drawer, scrap and shares.
 
 ## Excuses, the story, money, diplomacy
-Each drawer runs up to 3 cards at once. A card works over 10 seconds. The more often you say something, the less it does.
+Each drawer runs up to 3 cards at once. A card works over 10 seconds. An excuse works once in a game. A few always work: they are marked ∞, and each time they do a little less.
 
 Every excuse and every story adds 9 to **Propaganda**. It fades by 0.5 a second. From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 3 times as long.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 
 ## Ambulances
-The quota for each area: none, 2, 2, 3, 4, 4, 5. They come to buildings that were hit and have wounded people.
+The quota for each area: none, 1, 2, 3, 4. They come to buildings that were hit and have wounded people.
 
 - **Aimed at**: outrage, and 30 seconds on air. The second one, sent for the first, is a double tap: 1,000 points. Points buy nothing.
 - **A building falls on it**: no outrage for the ambulance. "It wasn't us. It was the building." The dead are counted and named all the same. 500 points.
 
 ## People
 - Press W over a building to warn it. Some people leave. They walk to the next area and make it more crowded.
-- Nobody who runs is lost. Whoever has no home left arrives in the next area, and in the end in the camp.
+- Nobody who runs is lost. Whoever has no home left arrives in the next area, and in the last area they have nowhere left to go.
 - A house on fire: about half of the people get out, and it falls by itself after 8 to 12 seconds. It does not pass the fire on.
 
 ## Eric
@@ -97,19 +95,17 @@ You can ignore them. They come one after the other, and each one pays in weapons
 
 | Area | Mission | Reward |
 |---|---|---|
-| 1 | Drop the lighthouse on a house | 2 × missile |
 | 1 | Click the yellow line, then sell the scrap in Money | 3 × missile |
-| 2 | Set a house on fire: hit cooking gas or the market roofs | 1 × bombs |
+| 2 | Drop the lighthouse on a house | 2 × missile |
 | 2 | Warn a building with W, then bring it down | 2 × bombs |
-| 3 | Hit a tower in the base and drop it on a building | 3 × missile |
+| 3 | Set a house on fire: hit cooking gas or the market roofs | 1 × bombs |
 | 3 | Insider trading: buy shares, lift them with diplomacy, sell the same day | 1 × carpet |
-| 3 | Roll the Ferris wheel into a house | 2 × bombs |
-| 4 | Dominoes: three towers with one missile | 1 × bunker, 2 × bombs |
+| 3 | Drop the water tower on a house | 3 × missile |
+| 4 | Hit a tower in the base and drop it on a building | 3 × missile |
+| 4 | Roll the Ferris wheel into a house | 2 × bombs |
 | 4 | Finish a tower in the middle: debris burns next door | 1 × phosphorus |
-| 5 | Set two houses on fire with one strike | 1 × thermobaric |
-| 5 | Drop the water tower on a house | 3 × missile |
-| 6 | Insider trading, twice | 2 × demolition |
-| 7 | Bring down three rows at night | 1 × thermobaric, 3 × missile |
+| 5 | Dominoes: three towers with one missile | 1 × bunker, 2 × bombs |
+| 5 | Bring down three towers at night | 1 × thermobaric, 3 × missile |
 
 ## Shares
 A click buys for $1M, the next click sells. Cards and bombs move the prices.
@@ -183,46 +179,46 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Card | From area | Price | Outrage | Support | Also |
 |---|---|---|---|---|---|
 | Blame Hamas. | 1 | free | −6 | +1 | again after 14 s |
-| They are the terrorists. | 1 | free | −5 | +2 | again after 44 s |
-| It is a proportionate response. | 1 | free | −5 | 0 | again after 44 s |
-| It is self-defence. | 1 | free | −5 | 0 | again after 44 s |
-| We are the most moral army in the world. | 1 | free | −5 | 0 | again after 44 s |
-| They use human shields. | 1 | free | −5 | 0 | again after 44 s |
-| The journalist was a terrorist with a camera. | 1 | free | −5 | 0 | again after 44 s |
-| It was a tragic mishap. | 1 | free | −5 | −3 | again after 44 s |
-| We knocked first. | 1 | free | −5 | 0 | again after 44 s |
+| They are the terrorists. | 1 | free | −7.5 | +2 | again after 44 s |
+| It is a proportionate response. | 1 | free | −7.5 | 0 | again after 44 s |
+| It is self-defence. | 1 | free | −5 | 0 | again after 20 s |
+| We are the most moral army in the world. | 1 | free | −7.5 | 0 | again after 44 s |
+| They use human shields. | 1 | free | −7.5 | 0 | again after 44 s |
+| The journalist was a terrorist with a camera. | 1 | free | −7.5 | 0 | again after 44 s |
+| It was a tragic mishap. | 1 | free | −7.5 | −3 | again after 44 s |
+| We knocked first. | 1 | free | −7.5 | 0 | again after 44 s |
 | Send regrets | 1 | free | −5 | −3 | again after 8 s |
-| “No innocents in Gaza.” | 1 | free | −5 | 0 | again after 44 s |
-| “Everyone is a military target.” | 1 | free | −5 | 0 | again after 44 s |
-| “Children grow up to be Arabs.” | 1 | free | −5 | 0 | again after 44 s |
-| War is hell. | 1 | free | −5 | +1 | again after 44 s |
-| We are the real victims. | 1 | free | −5 | 0 | again after 44 s |
+| “No innocents in Gaza.” | 1 | free | −7.5 | 0 | again after 44 s |
+| “Everyone is a military target.” | 1 | free | −7.5 | 0 | again after 44 s |
+| “Children grow up to be Arabs.” | 1 | free | −7.5 | 0 | again after 44 s |
+| War is hell. | 1 | free | −7.5 | +1 | again after 44 s |
+| We are the real victims. | 1 | free | −7.5 | 0 | again after 44 s |
 | It is a libellous blood libel. | 1 | free | −5.5 | 0 | again after 20 s |
 | We will look into it. | 1 | free | −4 | −2 | again after 10 s |
-| The computer chose the target. | 2 | free | −5 | 0 | again after 44 s, moves share prices |
-| We called ahead. | 2 | free | −5 | 0 | again after 44 s |
-| The numbers come from their ministry. | 2 | free | −5 | 0 | again after 44 s |
-| That child is a doll. | 2 | free | −5 | 0 | again after 44 s |
-| What would you do? | 2 | free | −5 | 0 | again after 44 s |
-| Children are not freezing. It is warm outside. | 2 | free | −5 | 0 | again after 44 s |
-| It was a meeting of commanders. | 2 | free | −5 | 0 | again after 44 s |
-| There is nobody to negotiate with. | 2 | free | −5 | 0 | again after 44 s |
-| The bakery was dual use. | 2 | free | −5 | 0 | again after 44 s |
-| There was a base under the hospital. | 3 | free | −5 | 0 | again after 44 s |
-| It was a misfired rocket. Theirs. | 3 | free | −5 | 0 | again after 44 s |
-| They are all actors. | 3 | free | −5 | 0 | again after 44 s |
-| They voted for this. | 3 | free | −5 | +2 | again after 44 s |
-| It is complicated. | 3 | free | −5 | 0 | again after 44 s |
-| We are the only democracy in the region. | 4 | free | −5 | 0 | again after 44 s |
-| They still have the sea. | 4 | free | −5 | 0 | again after 44 s |
-| We never signed the Rome Statute. | 5 | free | −5 | 0 | again after 44 s |
-| Hamas steals the aid. | 5 | free | −5 | 0 | again after 44 s |
-| They were warning shots. | 5 | free | −5 | 0 | again after 44 s |
-| If they were starving, they could not walk. | 5 | free | −5 | 0 | again after 44 s |
-| The court is waging war on us. | 6 | free | −5 | +3 | again after 44 s |
-| Why are you not talking about other wars? | 6 | free | −5 | 0 | again after 44 s |
-| They hate us because we dance. | 7 | free | −5 | 0 | again after 44 s |
-| Nobody can judge us after 1945. | 7 | free | +4 | 0 | again after 44 s, backfires |
+| They hate us because we dance. | 1 | free | −7.5 | 0 | again after 44 s |
+| The computer chose the target. | 2 | free | −7.5 | 0 | again after 44 s, moves share prices |
+| We called ahead. | 2 | free | −7.5 | 0 | again after 44 s |
+| The numbers come from their ministry. | 2 | free | −7.5 | 0 | again after 44 s |
+| That child is a doll. | 2 | free | −7.5 | 0 | again after 44 s |
+| What would you do? | 2 | free | −7.5 | 0 | again after 44 s |
+| Children are not freezing. It is warm outside. | 2 | free | −7.5 | 0 | again after 44 s |
+| It was a meeting of commanders. | 2 | free | −7.5 | 0 | again after 44 s |
+| There is nobody to negotiate with. | 2 | free | −7.5 | 0 | again after 44 s |
+| The bakery was dual use. | 2 | free | −7.5 | 0 | again after 44 s |
+| There was a base under the hospital. | 3 | free | −7.5 | 0 | again after 44 s |
+| It was a misfired rocket. Theirs. | 3 | free | −7.5 | 0 | again after 44 s |
+| They are all actors. | 3 | free | −7.5 | 0 | again after 44 s |
+| They voted for this. | 3 | free | −7.5 | +2 | again after 44 s |
+| It is complicated. | 3 | free | −7.5 | 0 | again after 44 s |
+| We are the only democracy in the region. | 4 | free | −7.5 | 0 | again after 44 s |
+| They still have the sea. | 4 | free | −7.5 | 0 | again after 44 s |
+| We never signed the Rome Statute. | 4 | free | −7.5 | 0 | again after 44 s |
+| Hamas steals the aid. | 4 | free | −7.5 | 0 | again after 44 s |
+| They were warning shots. | 4 | free | −7.5 | 0 | again after 44 s |
+| If they were starving, they could not walk. | 4 | free | −7.5 | 0 | again after 44 s |
+| The court is waging war on us. | 5 | free | −7.5 | +3 | again after 44 s |
+| Why are you not talking about other wars? | 5 | free | −7.5 | 0 | again after 44 s |
+| Nobody can judge us after 1945. | 5 | free | +4 | 0 | again after 44 s, backfires |
 
 ### The story
 
@@ -252,9 +248,9 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Show the beach resort | 4 | $50K | −6 | +3 | again after 40 s, moves share prices |
 | Deplatform critics | 4 | free | −4 | +2 | again after 40 s |
 | Syndicate the bulldozer story | 4 | $50K | −10 | +5 | again after 55 s |
-| Publish a report | 5 | $100K | −8 | −3 | again after 40 s |
-| Feed the chatbots | 6 | $800K | −5 | −2 | half outrage for 28 s, again after 40 s, moves share prices |
-| Appoint a panel | 7 | $50K | −6 | −2 | again after 40 s |
+| Publish a report | 4 | $100K | −8 | −3 | again after 40 s |
+| Feed the chatbots | 5 | $800K | −5 | −2 | half outrage for 28 s, again after 40 s, moves share prices |
+| Appoint a panel | 5 | $50K | −6 | −2 | again after 40 s |
 
 ### Money
 
@@ -272,7 +268,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Ship the scrap to Italy | 4 | free | +3 | 0 | pays money, again after 35 s |
 | Pre-sell the beach | 4 | free | +6 | +3 | pays money, again after 110 s, moves share prices |
 | Gas field licences | 4 | free | +3 | 0 | pays money, again after 100 s |
-| Weapons as a gift | 6 | free | +2 | +2 | sends 3 × missile, 1 × bombs, again after 75 s, moves share prices |
+| Weapons as a gift | 5 | free | +2 | +2 | sends 3 × missile, 1 × bombs, again after 75 s, moves share prices |
 
 ### Diplomacy
 
@@ -295,7 +291,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Summon the ambassador | 3 | free | −7.6 | +4 | again after 40 s |
 | Shred the charter | 4 | free | −7.8 | +8 | again after 65 s, moves share prices |
 | Map without Gaza | 4 | free | −9.5 | +7 | again after 40 s, moves share prices |
-| Defund the refugee agency | 5 | free | −10 | +6 | again after 55 s |
+| Defund the refugee agency | 4 | free | −10 | +6 | again after 55 s |
 
 ### On the ground
 
@@ -307,12 +303,12 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Numbered map with a QR code | 4 | $50K | −6 | −2 | again after 40 s |
 | Turn off the internet | 4 | free | −3 | +1 | half outrage for 20 s, again after 55 s |
 | Send in the bulldozers | 4 | $300K | +3 | +4 | again after 45 s |
-| Let four trucks in | 5 | $50K | −8 | −8 | again after 40 s |
-| Humanitarian zone | 5 | $100K | −8 | −4 | again after 55 s |
+| Let four trucks in | 4 | $50K | −8 | −8 | again after 40 s |
+| Humanitarian zone | 4 | $100K | −8 | −4 | again after 55 s |
+| Return the bodies | 4 | free | −5 | −4 | again after 55 s |
 | Count the calories | 5 | free | −5 | +2 | again after 45 s |
-| Return the bodies | 5 | free | −5 | −4 | again after 55 s |
-| Ban dangerous goods | 6 | free | −3 | +4 | again after 40 s |
-| Loudspeakers at the fence | 6 | $50K | −6 | +3 | again after 55 s |
+| Ban dangerous goods | 5 | free | −3 | +4 | again after 40 s |
+| Loudspeakers at the fence | 5 | $50K | −6 | +3 | again after 55 s |
 
 ## Where to change what
 | What | File |

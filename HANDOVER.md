@@ -4,7 +4,18 @@ State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game 
 
 ## Latest checkpoint
 
-Newest, 25 December, third round. The author read the rule book and asked for one big thing: every number in a file they can edit. Details are in AGENTS.md and PROMPTS.md.
+Newest, 25 December, fourth round, after the author played it. Details are in AGENTS.md and PROMPTS.md.
+- **Five areas, small to tall**: tents, low houses, then towers. Aid Road and the Food Site are gone. The aid trucks are in the Funfair District now.
+- **More outrage early**: `outrage` of an area in `rules.json` (2, 1.8, 1.3, 1.2, 1.4). With 1 in the last two areas the blind player won 5 of 6 games, because the game is two areas shorter now. With these numbers it wins 2 of 6, with one life left. The one who thinks wins 6 of 6 with three.
+- **Missiles aim at one building, bombs fall from above**, also between buildings.
+- **Each excuse works once**, a few always work. Cards are a name and dots, all on one page. What is closed is blurred.
+- **Little people in the building** you point at, babies in cots. Names only with T.
+- **The machines come only when the yellow line moves.** The market comes apart when it is bombed.
+- A bug is gone: the last tower of a row took 500 points away instead of adding them.
+
+What to watch in play: is the first area hard in a good way, or unfair, with double outrage and only two drawers? Do people see the cots from the normal distance? Does the game feel less repetitive with five areas, or does each area still play alike?
+
+The round before, 25 December, third round. The author read the rule book and asked for one big thing: every number in a file they can edit. Details are in AGENTS.md and PROMPTS.md.
 - **`rules.json`** is the original of every number, as `excuses.json` is of every card.
 - **It starts small** and opens step by step. The author found the game monotonous and too full at the start.
 - **Dominoes** without a limit, in rows of six towers. **KAPOOF**: the thermobaric bomb has an advert and no outrage. **Bonus missions**, with insider trading. "It was the building." by itself. A D9 pushes out the scrap.
@@ -35,7 +46,7 @@ The round before, the same day, after a long list from the author. 347 tests.
 
 | `tests/balance.js`, Strategy | Before | Now |
 |---|---|---|
-| plays every card without looking | wins 6 of 6, $35M or more left | loses, mostly in area 6 or 7 |
+| plays every card without looking | wins 6 of 6, $35M or more left | loses, mostly in area 3 or 4 of five |
 | warns, holds fire, plays when needed | wins in 12 minutes | gets through with all three lives, about 20 minutes |
 | no cards | loses in area 2 | stuck in area 1, without money |
 
@@ -79,7 +90,7 @@ Then open `naza.html` in a window of 1440 x 900 and play two areas yourself, bef
 
 **1. Thinking pays now, but only just.** The player who never looks loses, but late. If the author still finds it easy: raise `per_death` in `rules.json` a little, or lower the money cards. Change one number at a time and run `tests/balance.js` before and after. The careful bot must keep winning every mode. Low outrage is the closest: it wins 2 of 3.
 
-**2. The areas play alike.** Areas 1 to 3 look different now and have different things to blow up, but the rules are the same. The orders are a first step: one different problem in each area. The parts exist: weddings, live TV, refugees who arrive, the camp.
+**2. The areas play alike.** The areas look different now and have different things to blow up, but the rules are the same. The orders are a first step: one different problem in each area. The parts exist: weddings, live TV, refugees who arrive, the camp.
 
 **3. An open drawer covers the right half of the area,** so buildings there cannot be bombed while it is open. That works against "many things at once".
 

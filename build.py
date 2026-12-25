@@ -1,6 +1,7 @@
 """Puts src/, rules.json and excuses.json together into one page. check.py uses this; you do not need to run it yourself."""
 import base64, json, pathlib, re, sys
 R=pathlib.Path(__file__).resolve().parent
+AREAS=5 # as many as LOOK in src/g1.js
 DRAWERS=['excuses','the_story','money','diplomacy','on_the_ground']
 TEXT={'id','name','needs','detail','why_not'}; MANY={'says','truth'}; NUMBER={'area','calms','angers','support','price','pays','wait','repeat','extra_lives','half_outrage_seconds','vote_seconds'}
 def read(name,raw):
@@ -13,7 +14,7 @@ def read(name,raw):
 # what every entry of a list in rules.json has. A question mark: it may be left out
 SHAPE={
  'weapons':{'id':str,'name':str,'area':'area','price':float,'room':int,'reload':float,'blast':float,'damage':float,'?length':float,'?width':float,'?outrage':float,'?shares':'shares','?short':str,'how':str},
- 'areas':{'name':str,'floors':'floors','?crowded':float,'ambulance_quota':int,'special':'special'},
+ 'areas':{'name':str,'floors':'floors','?crowded':float,'?outrage':float,'ambulance_quota':int,'special':'special'},
  'missions':{'area':'area','goal':'goal','text':str,'?times':int,'sends':'sends'},
  'special_buildings':{'id':str,'name':str,'outrage':float,'people':int,'says':str,'truth':str},
  'things':{'id':str,'name':str,'does':str,'?reach':float,'?hits':int,'?damage':float,'?fire':bool,'says':str,'truth':str},
@@ -44,7 +45,7 @@ def rules(raw=None):
         if t in (int,float) and not num(v): return bad.append(f'{w} must be a number without quotes.')
         if t in (int,float) and v<0: return bad.append(f'{w} cannot be below 0.')
         if t is int and v!=int(v): return bad.append(f'{w} must be a whole number.')
-        if t=='area' and (not num(v) or v not in range(1,8)): return bad.append(f'{w} is a whole number from 1 to 7.')
+        if t=='area' and (not num(v) or v not in range(1,AREAS+1)): return bad.append(f'{w} is a whole number from 1 to {AREAS}.')
         if t=='goal' and v not in GOALS: return bad.append(f'{w} does not know "{v}". Possible: {", ".join(GOALS)}.')
         if t=='floors' and not (isinstance(v,list) and len(v)==2 and all(num(x) and x==int(x) for x in v) and 1<=v[0]<=v[1]<=20): return bad.append(f'{w} must look like [2, 5]: the lowest and the tallest house, up to 20.')
         if t=='sends': counts(w,v,weapons,'{"missile": 2}')
@@ -77,7 +78,7 @@ def rules(raw=None):
                 if have.count(i)!=1: bad.append(f'{k}: there must be exactly one entry with the id "{i}".')
             for i in have:
                 if i not in want: bad.append(f'{k}: the code does not know the id "{i}".')
-    if isinstance(d.get('areas'),list) and len(d['areas'])!=7: bad.append('areas: the map has seven areas, not more and not fewer.')
+    if isinstance(d.get('areas'),list) and len(d['areas'])!=AREAS: bad.append(f'areas: the map has {AREAS} areas, not more and not fewer.')
     if bad: sys.exit('rules.json needs a correction:\n'+'\n'.join('  - '+b for b in bad))
     return d
 def texts(raw=None):
@@ -119,7 +120,7 @@ def texts(raw=None):
                 elif q=='posts':
                     if not (isinstance(v,list) and v and all(isinstance(x,dict) and isinstance(x.get('post'),str) and isinstance(x.get('truth'),str) for x in v)): no('every one of the "posts" needs "post" and "truth".')
                 else: no(f'"{q}" is not known here. Is it misspelt?')
-            if isinstance(c.get('area'),(int,float)) and c['area'] not in range(1,8): no('"area" is a whole number from 1 to 7.')
+            if isinstance(c.get('area'),(int,float)) and c['area'] not in range(1,AREAS+1): no(f'"area" is a whole number from 1 to {AREAS}.')
             for x in re.findall(r'\{(\w*)\}',json.dumps([c.get('says'),c.get('truth')])):
                 if x not in words: no(f'the game cannot fill in {{{x}}}. Possible: {", ".join(sorted(words))}.')
     for i in sorted(rules-set(ids)): bad.append(f'"{i}" is gone, but it has rules of its own in src/cards.js. Put it back, or take those out as well.')

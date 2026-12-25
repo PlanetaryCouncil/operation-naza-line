@@ -150,7 +150,7 @@ body.rage #weap,body.rage #moves,body.rage #meters,body.rage #stat,body.rage #ov
 #tray .grid{gap:4px;padding:6px;grid-auto-rows:60px}
 #tray .grid button{min-width:0;gap:0;padding:5px 7px;font-size:12px;line-height:15px}
 #tray .grid button{padding-block:3px}
-#bR small{color:#77e3a6}
+#bR small{color:#77e3a6;min-height:12px}#bR small .pips.away{color:#ff7d68}#bR small .pips.home{color:#77e3a6}
 #tray{background:#0c0b0c;z-index:3}
 @media(max-width:900px){#tools #bX{display:none}}
 /* ---------- the drawer: one size for all five, cards of one size, pages instead of scrolling ---------- */
@@ -223,7 +223,7 @@ body.rage #weap,body.rage #moves,body.rage #meters,body.rage #stat,body.rage #ov
 .endPoster>div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.endPoster button[hidden]{display:none}#card:has(.stop) .endPoster{width:min(27vw,44vh,400px)}#card:has(.stop) .endPoster img{aspect-ratio:3/4}
 #about .fine{font-size:13px;color:var(--dim)}#about .woof{font-size:30px;font-weight:800;margin-top:44px}
 @media(min-width:761px) and (max-height:820px){#stat{top:84px}#toll{margin-top:8px}#mkt{margin-top:8px;gap:0}}
-@media(min-width:761px) and (max-height:820px){#mkt button{grid-template-columns:118px 38px 1fr;line-height:14px;font-size:11px}#mkt svg{display:none}}
+@media(min-width:761px) and (max-height:820px){#mkt button{grid-template-columns:118px 38px 1fr;line-height:13px;font-size:11px}#mkt button{padding-block:1px}#mkt svg{display:none}}
 @media(max-width:940px){#card:has(.stop) .endPoster{width:auto}#card:has(.stop) .endPoster img{display:none}}
 @media(max-width:760px){#place{display:none}#weap{grid-template-columns:1fr 1fr}#stat{top:196px}#tv{top:262px!important}#toll{margin:0}#mkt{order:5;width:100%;margin:4px 0 0;grid-template-columns:repeat(5,1fr)}#mkt button{display:block;text-align:center;padding:1px 0;font-size:10px;line-height:12px}#mkt b,#mkt span{display:block;text-align:center}#mkt svg,#mkt em{display:none}#cap{bottom:270px}#pau,#offer{bottom:336px!important}}
 #kapoof{display:none;position:fixed;left:50%;top:17%;width:min(560px,92vw);height:300px;margin-left:calc(min(560px,92vw)/-2);z-index:5;pointer-events:none;overflow:hidden;border:6px solid #ffe14a;outline:4px solid #ff2d1f;background:#ff2d9a;color:#fff;font-family:Impact,"Arial Black",sans-serif;text-align:left}

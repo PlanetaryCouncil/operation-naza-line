@@ -99,10 +99,10 @@ const TOT=['asleep','asleep','being held','learning to walk','holding a hand','l
 const ADULT=['praying','making dinner','reading the news','telling a story','fixing the generator','nursing a baby','studying for an exam','sweeping the stairs','baking bread','sorting medicine','charging phones','asleep','washing clothes by hand','on the phone to a cousin','mending a shirt','counting what is left'];
 const MEDIC=['paramedic, digging with bare hands','paramedic, carrying a stretcher','paramedic, calling for silence to listen','ambulance driver, keeping the engine running','paramedic, holding a torch over the gap'];
 function person(r){
-  const child=r()<.48, female=r()<.5, age=child?(r()*16|0):16+(r()*64|0);
+  const child=r()<.48, female=r()<.5, age=child?Math.max(0,Math.ceil(r()*17-1.8)):16+(r()*64|0); // about one child in ten is a baby
   const pool=child?(female?GIRLS:BOYS):(female?WOMEN:MEN);
   return {name:pool[r()*pool.length|0],age,ageStr:age===0?`${2+(r()*10|0)} months`:String(age),child,
-    act:age===0?'being held':(L=>L[r()*L.length|0])(age<4?TOT:child?KID:ADULT),alive:true,shown:false};
+    act:age===0?'asleep in a cot':(L=>L[r()*L.length|0])(age<4?TOT:child?KID:ADULT),alive:true,shown:false};
 }
 function medic(i){
   const f=rnd()<.35, pool=f?WOMEN:MEN, age=22+(rnd()*30|0);
@@ -113,18 +113,16 @@ const PRESS=['journalist, filming from the window','journalist, charging a camer
 function reporter(){ const f=rnd()<.4, pool=f?WOMEN:MEN, age=23+(rnd()*22|0); return {name:pool[rnd()*pool.length|0],age,ageStr:String(age),child:false,press:true,act:pick(PRESS),alive:true}; }
 const who=p=>`${p.name}, ${p.ageStr}`;
 
-// ---------- the seven areas. Each one is bigger than the one before ----------
+// ---------- the five areas, from tents to towers. Each one is bigger than the one before ----------
 // Names, floors, special buildings and quotas are in rules.json. LOOK is only what they look like.
 const SPECIAL={hospital:'hosp',school:'school',water_plant:'water',parliament:'parl',bakery:'bakery',mosque:'mosque',university:'uni'}, SPECIAL_POP=Object.fromEntries(CONF.special_buildings.map(s=>[SPECIAL[s.id],s.people]));
 const LOOK=[
+  {cols:3,rows:3,cw:18.5,cd:17,camp:1,sun:[0xb4c6de,2.3,[-50,90,60]],sky:[0x9fb2cc,0x57524c,2],ex:1.4,tone:'#7a6d58',rain:1},
   // open: a wide place without houses in one row. paint: colours of the houses. domes, souk, lamps: see makeBuilding and around.js
   {coast:true,W:66,rows:[4,3,4],bw:[3,4],gap:3,main:1,open:'harbour',at:[0,8],gas:1,fac:[0,3],paint:[[.72,.98,1.16],[1.18,.86,.74],[1.14,1.06,.76],[.78,1.08,.92],[1.14,1.12,1.08],[1.12,.78,.8]],sun:[0xfff0d6,3.7,[-70,95,50]],sky:[0xa9d8f5,0x7a6850,1.25],ex:.98,tone:'#c3ab82'},
-  {W:78,rows:[3,3,3,3],bw:[3,4],gap:1.5,main:1,souk:1,domes:1,fac:[2],shops:1,paint:[[1.16,1.02,.8],[1.1,.96,.76],[1.2,1.08,.88],[1.06,.92,.74]],sun:[0xffc27e,4.2,[-88,62,66]],sky:[0xb4c2da,0x96703f,1.15],ex:1.08,tone:'#b9965f'},
-  {W:92,rows:[4,4,3,4],bw:[3,5],gap:3.2,main:1,open:'fair',at:[1,8],lamps:.85,fuel:1,fac:[3,1],paint:[[.9,.94,1.08],[1.04,1.04,1.1],[.82,.9,1.08],[1.08,.96,1.02]],sun:[0xb9a6ff,2.1,[60,100,40]],sky:[0x8f9cf0,0x5a4f78,1.75],ex:1.16,tone:'#8a8496'},
+  {W:78,rows:[3,3,3,3],bw:[3,4],gap:1.5,main:1,souk:1,domes:1,tank:1,fac:[2],shops:1,paint:[[1.16,1.02,.8],[1.1,.96,.76],[1.2,1.08,.88],[1.06,.92,.74]],sun:[0xffc27e,4.2,[-88,62,66]],sky:[0xb4c2da,0x96703f,1.15],ex:1.08,tone:'#b9965f'},
+  {W:92,rows:[4,4,3,4],bw:[3,5],gap:3.2,main:1,open:'fair',at:[1,8],lamps:.85,fuel:1,aid:1,fac:[3,1],paint:[[.9,.94,1.08],[1.04,1.04,1.1],[.82,.9,1.08],[1.08,.96,1.02]],sun:[0xb9a6ff,2.1,[60,100,40]],sky:[0x8f9cf0,0x5a4f78,1.75],ex:1.16,tone:'#8a8496'},
   {coast:true,W:104,rows:[6,6,6],bw:[3,4],gap:5,main:1,st:9,fuel:1,fac:[1,3],sun:[0xff9d5c,3.7,[100,42,55]],sky:[0x8ea0cc,0x6b4e42,.85],ex:1,tone:'#a48f72'},
-  {W:108,rows:[4,3,3,4],bw:[3,5],gap:3,main:1,st:19,aid:1,tank:1,fuel:1,fac:[0,2],sun:[0xffe6c0,3.6,[-60,80,70]],sky:[0xc4cfdf,0x86704e,1.2],ex:1,tone:'#b39c74'},
-  {W:112,rows:[4,4,3,3],bw:[3,5],gap:3,main:1,st:30,site:1,tank:1,fac:[3,0],sun:[0xffc48a,3.8,[80,52,60]],sky:[0xaebcd6,0x8a6c4a,1.1],ex:1.02,tone:'#b79f77'},
-  {cols:7,rows:5,cw:18.5,cd:19,camp:1,sun:[0xb4c6de,1.9,[-50,90,60]],sky:[0x9fb2cc,0x57524c,2],ex:1.35,tone:'#6e6351',rain:1},
 ], ZONES=LOOK.map((z,i)=>{ const a=CONF.areas[i]; return {...z,name:a.name,fl:a.floors,quota:a.ambulance_quota,crowd:a.crowded,sp:Object.fromEntries(Object.entries(a.special).map(([k,n])=>[n,SPECIAL[k]]))}; });
 let zone=null, zi=0, builds=[], root=null, HX=60,HZ=55;
 const zoneHX=z=>z.camp?z.cols*z.cw/2+5:z.W/2+3.5, zoneHZ=z=>z.camp?z.rows*z.cd/2+5:(z.rows.reduce((a,r)=>a+r*3.5,0)+(z.gap+.8)*(z.rows.length-2)+(z.st||8.5))/2+3.5;
@@ -142,7 +140,7 @@ function groundTex(z){ const w=2*(HX+RIM),d=2*(HZ+RIM), S=2048/w, c=mk(2048,Math
   blot(1100,['rgba(255,240,210,.08)','rgba(40,28,16,.1)','rgba(120,96,64,.12)'],8,90);
   if(!z.camp){ // packed earth between the houses, one worn street, no lanes
     for(const l of LOTS){ const [a,b]=P(l.x-l.bx*1.75-1.1,l.z-l.bz*1.75-1.1); x.fillStyle='rgba(58,46,34,.34)'; x.fillRect(a,b,(l.bx*3.5+2.2)*S,(l.bz*3.5+2.2)*S); x.fillStyle='rgba(176,164,146,.55)'; if(rnd()<.6) x.fillRect(a+.5*S,b+(l.bz*3.5+1)*S,(l.bx*3.5+1.2)*S,.9*S); }
-    const [,m]=P(0,MAIN), RW=z.site?3.1:z.st?1.75:1; for(let q=0;q<c.width;q+=6){ const e=3.4*RW+.9*nz(q*.5,40)+.5*nz(q*2.2,90), f=3.4*RW+.9*nz(q*.5,240)+.5*nz(q*2.2,290); x.fillStyle=`rgba(96,90,83,${.8+.15*nz(q,9)})`; x.fillRect(q,m-e*S,7,(e+f)*S); }
+    const [,m]=P(0,MAIN), RW=z.st?1.75:1; for(let q=0;q<c.width;q+=6){ const e=3.4*RW+.9*nz(q*.5,40)+.5*nz(q*2.2,90), f=3.4*RW+.9*nz(q*.5,240)+.5*nz(q*2.2,290); x.fillStyle=`rgba(96,90,83,${.8+.15*nz(q,9)})`; x.fillRect(q,m-e*S,7,(e+f)*S); }
     for(let i=0;i<90;i++){ x.fillStyle=pick(['rgba(178,156,122,.4)','rgba(196,172,134,.28)','rgba(52,47,42,.4)']); x.beginPath(); x.ellipse(rnd()*c.width,m+rr(-4,4)*S,rr(10,80),rr(4,22),rr(-.2,.2),0,7); x.fill(); }
     x.lineWidth=.35*S; for(const l of LOTS) if(rnd()<.5) for(const o of [-.8,.8]){ x.strokeStyle='rgba(60,46,32,.22)'; x.beginPath(); const [,b]=P(0,l.lane+o); for(let q=0;q<=14;q++){ const a=P(l.x-9+q*1.3,0)[0]; x.lineTo(a,b+Math.sin(q*.7+l.x)*4); } x.stroke(); }
     if(z.open==='fair'){ const [a,b]=P(YARD.x-YARD.w/2-1,YARD.z-YARD.d/2-1); x.fillStyle='rgba(74,112,58,.92)'; x.fillRect(a,b,(YARD.w+2)*S,(YARD.d+2)*S); x.strokeStyle='rgba(216,196,170,.9)'; x.lineWidth=1.6*S; x.beginPath(); x.moveTo(a,b+YARD.d*.72*S); x.lineTo(a+(YARD.w+2)*S,b+YARD.d*.72*S); x.stroke(); }
@@ -218,7 +216,6 @@ function makeZone(i){ // builds an area without entering it
     // poles, and wires sagging between them
     const N=6, px=i=>-HX+5+i*(2*HX-10)/(N-1); for(let i=0;i<N;i++){ E.cyl(2,px(i),0,MAIN-SD+.45,.12,.09,7.4,[.3,.23,.17],6); E.box(2,px(i),6.9,MAIN-SD+.45,.1,.1,1.5,[.3,.23,.17]); if(i) for(const o of [-.6,0,.6]) for(let k=0;k<6;k++){ const a=k/6,b=(k+1)/6,sg=t=>6.95-1.1*4*t*(1-t), x0=lerp(px(i-1),px(i),a),x1=lerp(px(i-1),px(i),b); E.box(2,(x0+x1)/2,(sg(a)+sg(b))/2,MAIN-SD+.45+o,Math.hypot(x1-x0,sg(b)-sg(a)),.045,.045,[.05,.05,.05],0,0,Math.atan2(sg(b)-sg(a),x1-x0)); } }
     if(YARD&&!YARD.full){ const Y=YARD; for(const s of [-1,1]){ const gx=Y.x+s*(Y.w/2-1.3); for(const o of [-1.3,1.3]) E.cyl(2,gx,0,Y.z+o,.07,.07,1.9,[.85,.85,.82],6); E.box(2,gx,1.9,Y.z,.12,.12,2.7,[.85,.85,.82]); } E.ball(2,Y.x+1.4,.28,Y.z+.6,.28,[.9,.9,.88],1); }
-    if(z.site) siteYard(E);
     for(let q=0;q<34;q++){ const l=pick(LOTS), s=rnd()<.5?1:-1; if(rnd()<.5) E.cyl(2,l.x+rr(-1,1)*l.bx*1.6,0,l.z+s*(l.bz*1.75+.7),.33,.33,.9,pick([[.1,.2,.45],[.62,.6,.54],[.5,.1,.08],[.07,.07,.07]]),9); else E.box(2,l.x+rr(-1,1)*l.bx*1.6,.4,l.z+s*(l.bz*1.75+.7),rr(.6,1.4),.8,.7,pick([[.5,.42,.3],[.4,.36,.3],[.66,.63,.57]]),0,rnd()); }
   } else for(let q=0;q<26;q++){ const x=rr(-HX+3,HX-3), zz=Z(rnd()*(z.rows+1)|0)+rr(-1.5,1.5); E.cyl(2,x,0,zz,.35,.35,.9,pick([[.1,.2,.45],[.7,.68,.62],[.5,.1,.08]]),9); }
   root.add(E.mesh([FAC[0],CON,PLAIN],0));

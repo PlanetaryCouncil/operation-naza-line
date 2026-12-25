@@ -5,7 +5,7 @@
   "name: what the button says. says: what the spokesperson says (left out when it is the same as the name). truth: the line the game answers with.",
   "A list of texts in [ ] is used one after the other, or depending on what has happened.",
   "Words in { } are filled in by the game: {dead} {people} {children} {youngest} {journalists} {ambulances} {followers} {tonnes} {earned} {leaving} {post} {post_truth} {name} {truth}",
-  "area: 1 to 7, where the card opens. calms, angers: how much outrage it takes away or adds. support: change of support at home (left out: worked out by the game).",
+  "area: 1 to 5, where the card opens. calms, angers: how much outrage it takes away or adds. support: change of support at home (left out: worked out by the game).",
   "price, pays: in millions of dollars. wait: seconds until it can be used again. repeat: how much of the effect is left each time you say it again (0.78 = 78%; 0.76 if left out).",
   "always: only for excuses. Each excuse works once in a game and is then gone. The ones with \"always\": true work every time, at full strength. So wait and repeat mean nothing for the others.",
   "automatic: the game says it by itself when its moment comes. It is in no drawer.",
@@ -246,49 +246,49 @@
     "id": "we-never-signed-the-rome-statute",
     "name": "We never signed the Rome Statute.",
     "truth": "The place where it happened did.",
-    "area": 5, "calms": 5, "wait": 44, "repeat": 0.78
+    "area": 4, "calms": 5, "wait": 44, "repeat": 0.78
   },
   {
     "id": "hamas-steals-the-aid",
     "name": "Hamas steals the aid.",
     "truth": "A US government review of 156 thefts and losses found no report that Hamas took the supplies. The trucks still did not come.",
-    "area": 5, "calms": 5, "wait": 44, "repeat": 0.78
+    "area": 4, "calms": 5, "wait": 44, "repeat": 0.78
   },
   {
     "id": "they-were-warning-shots",
     "name": "They were warning shots.",
     "truth": "The UN counted at least 1,373 people killed while trying to get food, from May to July 2025.",
-    "area": 5, "calms": 5, "wait": 44, "repeat": 0.78
+    "area": 4, "calms": 5, "wait": 44, "repeat": 0.78
   },
   {
     "id": "if-they-were-starving-they-could-not-walk",
     "name": "If they were starving, they could not walk.",
     "truth": "They walked all night because they were starving.",
-    "area": 5, "calms": 5, "wait": 44, "repeat": 0.78
+    "area": 4, "calms": 5, "wait": 44, "repeat": 0.78
   },
   {
     "id": "the-court-is-waging-war-on-us",
     "name": "The court is waging war on us.",
     "truth": "With law and evidence.",
-    "area": 6, "calms": 5, "support": 3, "wait": 44, "repeat": 0.78
+    "area": 5, "calms": 5, "support": 3, "wait": 44, "repeat": 0.78
   },
   {
     "id": "why-are-you-not-talking-about-other-wars",
     "name": "Why are you not talking about other wars?",
     "truth": "Those are wrong too.",
-    "area": 6, "calms": 5, "wait": 44, "repeat": 0.78
+    "area": 5, "calms": 5, "wait": 44, "repeat": 0.78
   },
   {
     "id": "they-hate-us-because-we-dance",
     "name": "They hate us because we dance.",
     "truth": "They live in a tent.",
-    "area": 7, "calms": 5, "wait": 44, "repeat": 0.78
+    "area": 1, "calms": 5, "wait": 44, "repeat": 0.78
   },
   {
     "id": "nobody-can-judge-us-after-1945",
     "name": "Nobody can judge us after 1945.",
     "truth": "Survivors have asked for their dead not to be used for this. It made things worse.",
-    "area": 7, "angers": 4, "wait": 44, "repeat": 0.78
+    "area": 5, "angers": 4, "wait": 44, "repeat": 0.78
   }
 ],
 
@@ -489,14 +489,14 @@
     "name": "Publish a report",
     "says": "A new study shows more food per person than before the war.",
     "truth": "There is more food per person because there are fewer people.",
-    "area": 5, "calms": 8, "price": 0.1, "wait": 40
+    "area": 4, "calms": 8, "price": 0.1, "wait": 40
   },
   {
     "id": "feed-the-chatbots",
     "name": "Feed the chatbots",
     "says": "We are correcting misinformation at the source.",
     "truth": "Hundreds of new websites, written for machines to read. Ask about the famine. It now says: \"Reports vary.\"",
-    "area": 6, "calms": 5, "price": 0.8, "wait": 40,
+    "area": 5, "calms": 5, "price": 0.8, "wait": 40,
     "half_outrage_seconds": 28, "shares": {"PLTR": 10}
   },
   {
@@ -504,7 +504,7 @@
     "name": "Appoint a panel",
     "says": "An independent panel, appointed by us, has cleared us.",
     "truth": "The panel met once, over lunch.",
-    "area": 7, "calms": 6, "price": 0.05, "wait": 40
+    "area": 5, "calms": 6, "price": 0.05, "wait": 40
   }
 ],
 
@@ -612,7 +612,7 @@
     "name": "Weapons as a gift",
     "says": "This shipment is purely defensive.",
     "truth": "It weighs 2,000 pounds and falls on whatever is under it.",
-    "area": 6, "angers": 2, "support": 2, "wait": 75,
+    "area": 5, "angers": 2, "support": 2, "wait": 75,
     "sends": {"missile": 3, "bomb": 1}, "shares": {"US": 7}
   }
 ],
@@ -760,7 +760,7 @@
     "name": "Defund the refugee agency",
     "says": "The agency has been infiltrated. All funding is paused.",
     "truth": "It ran the schools. The schools were the shelters.",
-    "area": 5, "calms": 5, "support": 6, "wait": 55,
+    "area": 4, "calms": 5, "support": 6, "wait": 55,
     "vote_seconds": 12
   }
 ],
@@ -818,16 +818,16 @@
     "name": "Let four trucks in",
     "says": "Aid is flowing. We are doing everything we can.",
     "truth": "Four trucks. Six hundred a day were agreed.",
-    "needs": "Works on Aid Road and at the Food Site",
+    "needs": "Works in the Funfair District",
     "detail": "People leave home to queue",
-    "area": 5, "calms": 8, "support": -8, "price": 0.05, "wait": 40
+    "area": 4, "calms": 8, "support": -8, "price": 0.05, "wait": 40
   },
   {
     "id": "humanitarian-zone",
     "name": "Humanitarian zone",
     "says": "We have opened a humanitarian zone.",
     "truth": "It is a beach. It has no water, and it was struck the same evening. {leaving}",
-    "area": 5, "calms": 8, "support": -4, "price": 0.1, "wait": 55
+    "area": 4, "calms": 8, "support": -4, "price": 0.1, "wait": 55
   },
   {
     "id": "count-the-calories",
@@ -841,14 +841,14 @@
     "name": "Ban dangerous goods",
     "says": "Dual-use goods are banned: cement, and for a while, chocolate.",
     "truth": "Nobody has explained the chocolate.",
-    "area": 6, "calms": 3, "support": 4, "wait": 40
+    "area": 5, "calms": 3, "support": 4, "wait": 40
   },
   {
     "id": "loudspeakers-at-the-fence",
     "name": "Loudspeakers at the fence",
     "says": "The speech at the UN was played into Gaza from loudspeakers on trucks.",
     "truth": "The power had been cut for nearly two years. The loudspeakers worked.",
-    "area": 6, "calms": 4, "support": 3, "price": 0.05, "wait": 55,
+    "area": 5, "calms": 4, "support": 3, "price": 0.05, "wait": 55,
     "vote_seconds": 10
   },
   {
@@ -864,7 +864,7 @@
       "Many had limbs missing. Some of it was loose parts. Nobody could say how many people that was.",
       "They were wrapped in blue nylon and closed with zip ties. DNA kits were not let into Gaza."
     ],
-    "area": 5, "calms": 5, "support": -4, "wait": 55
+    "area": 4, "calms": 5, "support": -4, "wait": 55
   }
 ]
 }

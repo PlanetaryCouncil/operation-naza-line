@@ -3,7 +3,8 @@
   "This file is the original of every number in the game. The statements are in excuses.json. Edit both by hand, then run: python3 check.py",
   "The game, the tests, the rule book (RULES.md) and the players in agents/ all read this file. A typing mistake is explained in plain words.",
   "Money is in millions of dollars. Time is in seconds. Outrage, support, propaganda and health are in percent. Distances are in metres.",
-  "area: 1 to 7, where something opens. id and goal: never change them, the code finds things by them. Everything else can change.",
+  "outrage, in an area: how closely the world is watching there. 1 is normal, 2 is twice the outrage for the same strike.",
+  "area: 1 to 5, where something opens. id and goal: never change them, the code finds things by them. Everything else can change.",
   "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: which house of the area it is, counted from the first.",
   "crowded: 1 is normal, 0.8 means 20% fewer people per house. times: how often, or for dominoes how many buildings. sends: weapons it gives. shares: effect on share prices in percent.",
   "same_again: what is left of a story each time it is told again. excuse_said_once: an excuse that works only once is this much stronger than its \"calms\" says. how: the text you see when you point at a weapon.",
@@ -63,42 +64,38 @@
     "how": "From above. Hits every building around it, also from the street between them." },
   { "id": "carpet",  "name": "Carpet bombing",        "area": 3, "price": 0.9,  "room": 2, "reload": 9,   "blast": 5,    "damage": 1,  "length": 86, "width": 16, "shares": { "GD": 5, "BA": 3.5, "NOC": 1 }, "short": "Carpet",
     "how": "A long strip across the area. Turn the map to turn it." },
-  { "id": "wp",      "name": "White phosphorus",      "area": 4, "price": 0.5,  "room": 3, "reload": 5,   "blast": 10.5, "damage": 1,  "shares": { "BAESY": 5 }, "short": "Phosphorus",
+  { "id": "wp",      "name": "White phosphorus",      "area": 3, "price": 0.5,  "room": 3, "reload": 5,   "blast": 10.5, "damage": 1,  "shares": { "BAESY": 5 }, "short": "Phosphorus",
     "how": "A wide circle. It goes on burning after the strike." },
   { "id": "bunker",  "name": "Bunker buster",         "area": 4, "price": 0.9,  "room": 2, "reload": 9,   "blast": 14.9, "damage": 8,  "shares": { "RTX": 7 }, "short": "Bunker",
     "how": "Goes off under the ground. A whole block falls." },
-  { "id": "robot",   "name": "Explosive robot",       "area": 6, "price": 0.6,  "room": 2, "reload": 7,   "blast": 13,   "damage": 7,  "shares": { "RYCEY": 6, "ESLT": 3 }, "short": "Robot",
+  { "id": "robot",   "name": "Explosive robot",       "area": 5, "price": 0.6,  "room": 2, "reload": 7,   "blast": 13,   "damage": 7,  "shares": { "RYCEY": 6, "ESLT": 3 }, "short": "Robot",
     "how": "Drives up to a building and takes the neighbours with it." },
-  { "id": "demo",    "name": "Controlled demolition", "area": 6, "price": 0.55, "room": 2, "reload": 6,   "blast": 0.6,  "damage": 99, "shares": { "CAT": 7 }, "short": "Demolition",
+  { "id": "demo",    "name": "Controlled demolition", "area": 4, "price": 0.55, "room": 2, "reload": 6,   "blast": 0.6,  "damage": 99, "shares": { "CAT": 7 }, "short": "Demolition",
     "how": "One building of any size, straight down. Next door is safe." },
   { "id": "thermo",  "name": "Thermobaric bomb",      "area": 5, "price": 1.1,  "room": 3, "reload": 6,   "blast": 11.8, "damage": 6,  "outrage": 0, "shares": { "GD": 4, "BA": 4 }, "short": "Thermobaric",
     "how": "No bodies, no outrage." }
 ],
 
 "areas": [
-  { "name": "Harbour",           "floors": [1, 3],  "ambulance_quota": 0, "special": {} },
-  { "name": "Old City",          "floors": [2, 3],  "ambulance_quota": 2, "special": { "mosque": 3, "parliament": 7, "bakery": 14 } },
-  { "name": "Funfair District",  "floors": [3, 8],  "ambulance_quota": 2, "special": { "university": 2, "hospital": 6, "school": 11 } },
-  { "name": "Seafront Towers",   "floors": [8, 13], "crowded": 0.8, "ambulance_quota": 3, "special": { "university": 6, "water_plant": 10 } },
-  { "name": "Aid Road",          "floors": [2, 4],  "ambulance_quota": 4, "special": { "school": 3, "bakery": 9 } },
-  { "name": "Food Site",         "floors": [2, 7],  "ambulance_quota": 4, "special": { "water_plant": 4, "school": 10 } },
-  { "name": "The Camp",          "floors": [1, 1],  "ambulance_quota": 5, "special": {} }
+  { "name": "The Camp",          "floors": [1, 1],  "outrage": 2,   "ambulance_quota": 0, "special": {} },
+  { "name": "Harbour",           "floors": [1, 3],  "outrage": 1.8, "ambulance_quota": 1, "special": {} },
+  { "name": "Old City",          "floors": [2, 4],  "outrage": 1.3, "ambulance_quota": 2, "special": { "mosque": 3, "parliament": 7, "bakery": 14 } },
+  { "name": "Funfair District",  "floors": [3, 8],  "outrage": 1.2, "ambulance_quota": 3, "special": { "university": 2, "hospital": 6, "school": 11 } },
+  { "name": "Seafront Towers",   "floors": [8, 13], "outrage": 1.4, "crowded": 0.8, "ambulance_quota": 4, "special": { "university": 6, "water_plant": 10 } }
 ],
 
 "missions": [
-  { "area": 1, "goal": "lighthouse",  "text": "Drop the lighthouse on a house",                          "sends": { "missile": 2 } },
   { "area": 1, "goal": "scrap",       "text": "Click the yellow line, then sell the scrap in Money",     "sends": { "missile": 3 } },
-  { "area": 2, "goal": "fire",        "text": "Set a house on fire: hit cooking gas or the market roofs", "sends": { "bomb": 1 } },
+  { "area": 2, "goal": "lighthouse",  "text": "Drop the lighthouse on a house",                          "sends": { "missile": 2 } },
   { "area": 2, "goal": "warned",      "text": "Warn a building with W, then bring it down",              "sends": { "bomb": 2 } },
-  { "area": 3, "goal": "topple",      "text": "Hit a tower in the base and drop it on a building",       "sends": { "missile": 3 } },
+  { "area": 3, "goal": "fire",        "text": "Set a house on fire: hit cooking gas or the market roofs", "sends": { "bomb": 1 } },
   { "area": 3, "goal": "insider",     "text": "Insider trading: buy shares, lift them with diplomacy, sell the same day", "sends": { "carpet": 1 } },
-  { "area": 3, "goal": "wheel",       "text": "Roll the Ferris wheel into a house",                      "sends": { "bomb": 2 } },
-  { "area": 4, "goal": "dominoes",    "text": "Dominoes: three towers with one missile", "times": 3,     "sends": { "bunker": 1, "bomb": 2 } },
+  { "area": 3, "goal": "water_tower", "text": "Drop the water tower on a house",                         "sends": { "missile": 3 } },
+  { "area": 4, "goal": "topple",      "text": "Hit a tower in the base and drop it on a building",       "sends": { "missile": 3 } },
+  { "area": 4, "goal": "wheel",       "text": "Roll the Ferris wheel into a house",                      "sends": { "bomb": 2 } },
   { "area": 4, "goal": "debris",      "text": "Finish a tower in the middle: debris burns next door", "sends": { "wp": 1 } },
-  { "area": 5, "goal": "two_fires",   "text": "Set two houses on fire with one strike",                  "sends": { "thermo": 1 } },
-  { "area": 5, "goal": "water_tower", "text": "Drop the water tower on a house",                         "sends": { "missile": 3 } },
-  { "area": 6, "goal": "insider",     "text": "Insider trading, twice", "times": 2,                      "sends": { "demo": 2 } },
-  { "area": 7, "goal": "night",       "text": "Bring down three rows at night", "times": 3,              "sends": { "thermo": 1, "missile": 3 } }
+  { "area": 5, "goal": "dominoes",    "text": "Dominoes: three towers with one missile", "times": 3,     "sends": { "bunker": 1, "bomb": 2 } },
+  { "area": 5, "goal": "night",       "text": "Bring down three towers at night", "times": 3,            "sends": { "thermo": 1, "missile": 3 } }
 ],
 
 "special_buildings": [
