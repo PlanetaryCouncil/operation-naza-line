@@ -56,14 +56,22 @@
 "start_weapons": { "missile": 6 },
 
 "weapons": [
-  { "id": "missile", "name": "Missile",               "area": 1, "price": 0.15, "room": 8, "reload": 0.8, "blast": 5,    "damage": 1,  "shares": { "LMT": 1.5, "NOC": 0.6 } },
-  { "id": "bomb",    "name": "Bombs",                 "area": 2, "price": 0.35, "room": 5, "reload": 2.2, "blast": 7.4,  "damage": 2,  "shares": { "GD": 2.5, "BA": 2.5 } },
-  { "id": "carpet",  "name": "Carpet bombing",        "area": 3, "price": 0.9,  "room": 2, "reload": 9,   "blast": 5,    "damage": 1,  "length": 86, "width": 16, "shares": { "GD": 5, "BA": 3.5, "NOC": 1 }, "short": "Carpet" },
-  { "id": "wp",      "name": "White phosphorus",      "area": 4, "price": 0.5,  "room": 3, "reload": 5,   "blast": 10.5, "damage": 1,  "shares": { "BAESY": 5 }, "short": "Phosphorus" },
-  { "id": "bunker",  "name": "Bunker buster",         "area": 4, "price": 0.9,  "room": 2, "reload": 9,   "blast": 14.9, "damage": 8,  "shares": { "RTX": 7 }, "short": "Bunker" },
-  { "id": "robot",   "name": "Explosive robot",       "area": 6, "price": 0.6,  "room": 2, "reload": 7,   "blast": 13,   "damage": 7,  "shares": { "RYCEY": 6, "ESLT": 3 }, "short": "Robot" },
-  { "id": "demo",    "name": "Controlled demolition", "area": 6, "price": 0.55, "room": 2, "reload": 6,   "blast": 0.6,  "damage": 99, "shares": { "CAT": 7 }, "short": "Demolition" },
-  { "id": "thermo",  "name": "Thermobaric bomb",      "area": 5, "price": 1.1,  "room": 3, "reload": 6,   "blast": 11.8, "damage": 6,  "outrage": 0, "shares": { "GD": 4, "BA": 4 }, "short": "Thermobaric" }
+  { "id": "missile", "name": "Missile",               "area": 1, "price": 0.15, "room": 8, "reload": 0.8, "blast": 5,    "damage": 1,  "shares": { "LMT": 1.5, "NOC": 0.6 },
+    "how": "One building. You choose the side and the height." },
+  { "id": "bomb",    "name": "Bombs",                 "area": 2, "price": 0.35, "room": 5, "reload": 2.2, "blast": 7.4,  "damage": 2,  "shares": { "GD": 2.5, "BA": 2.5 },
+    "how": "From above. Hits every building around it, also from the street between them." },
+  { "id": "carpet",  "name": "Carpet bombing",        "area": 3, "price": 0.9,  "room": 2, "reload": 9,   "blast": 5,    "damage": 1,  "length": 86, "width": 16, "shares": { "GD": 5, "BA": 3.5, "NOC": 1 }, "short": "Carpet",
+    "how": "A long strip across the area. Turn the map to turn it." },
+  { "id": "wp",      "name": "White phosphorus",      "area": 4, "price": 0.5,  "room": 3, "reload": 5,   "blast": 10.5, "damage": 1,  "shares": { "BAESY": 5 }, "short": "Phosphorus",
+    "how": "A wide circle. It goes on burning after the strike." },
+  { "id": "bunker",  "name": "Bunker buster",         "area": 4, "price": 0.9,  "room": 2, "reload": 9,   "blast": 14.9, "damage": 8,  "shares": { "RTX": 7 }, "short": "Bunker",
+    "how": "Goes off under the ground. A whole block falls." },
+  { "id": "robot",   "name": "Explosive robot",       "area": 6, "price": 0.6,  "room": 2, "reload": 7,   "blast": 13,   "damage": 7,  "shares": { "RYCEY": 6, "ESLT": 3 }, "short": "Robot",
+    "how": "Drives up to a building and takes the neighbours with it." },
+  { "id": "demo",    "name": "Controlled demolition", "area": 6, "price": 0.55, "room": 2, "reload": 6,   "blast": 0.6,  "damage": 99, "shares": { "CAT": 7 }, "short": "Demolition",
+    "how": "One building of any size, straight down. Next door is safe." },
+  { "id": "thermo",  "name": "Thermobaric bomb",      "area": 5, "price": 1.1,  "room": 3, "reload": 6,   "blast": 11.8, "damage": 6,  "outrage": 0, "shares": { "GD": 4, "BA": 4 }, "short": "Thermobaric",
+    "how": "No bodies, no outrage." }
 ],
 
 "areas": [

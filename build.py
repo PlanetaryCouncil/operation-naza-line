@@ -12,7 +12,7 @@ def read(name,raw):
         sys.exit(f'{name} cannot be read, at line {e.lineno}: {e.msg}.\n'+'\n'.join(f'{i+1:5}  {L[i]}' for i in range(a,min(len(L),e.lineno+1)))+'\nUsually a comma is missing at the end of the line before, or there is one too many before a ] or }. Inside a text, write " as \\".')
 # what every entry of a list in rules.json has. A question mark: it may be left out
 SHAPE={
- 'weapons':{'id':str,'name':str,'area':'area','price':float,'room':int,'reload':float,'blast':float,'damage':float,'?length':float,'?width':float,'?outrage':float,'?shares':'shares','?short':str},
+ 'weapons':{'id':str,'name':str,'area':'area','price':float,'room':int,'reload':float,'blast':float,'damage':float,'?length':float,'?width':float,'?outrage':float,'?shares':'shares','?short':str,'how':str},
  'areas':{'name':str,'floors':'floors','?crowded':float,'ambulance_quota':int,'special':'special'},
  'missions':{'area':'area','goal':'goal','text':str,'?times':int,'sends':'sends'},
  'special_buildings':{'id':str,'name':str,'outrage':float,'people':int,'says':str,'truth':str},

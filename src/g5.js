@@ -27,7 +27,7 @@ function wedHit(n){ if(!wed||wed.hit) return; wed.hit=1; startCoverage('Wedding'
 // ---------- which part of the building: base, middle or top. Only tall buildings have parts ----------
 const TALL=CONF.game.tall_from_floors, tall=b=>!!b&&!b.tent&&b.fl>=TALL;
 const PART=['Base','Middle','Top'], LAUNCH=CONF.outrage.per_strike, PSAY=['hits harder, and it falls sideways','debris flies wide and sets the house next door on fire','it falls straight down, next door is safe'];
-const partOf=(b,y)=>!tall(b)||!['missile','bomb'].includes(WEAP[wi].id)?-1:y<b.h/3?0:y<b.h*2/3?1:2;
+const partOf=(b,y)=>!tall(b)||WEAP[wi].id!=='missile'?-1:y<b.h/3?0:y<b.h*2/3?1:2;
 const partDmg=k=>k===0?1:0; // the outrage is the same wherever it hits
 const faceOf=(b,x,z)=>{ const dx=(x-b.x)/b.w,dz=(z-b.z)/b.d; return Math.abs(dx)>Math.abs(dz)?{nx:Math.sign(dx)||1,nz:0}:{nx:0,nz:Math.sign(dz)||1}; };
 

@@ -98,13 +98,13 @@ function castAt(x,y){ _nd.set(x/W*2-1,-(y/H)*2+1,.5).unproject(cam).sub(cam.posi
 let plan=null;
 function planAt(a){
   const w=WEAP[wi], target=a.b;
-  if(!target&&(w.id==='demo'||w.id==='robot')) return null;
+  if(!target&&['demo','robot','missile'].includes(w.id)) return null;
   const push=target&&canPush(w,target,a.pt.y)?awayFrom(target,a.pt.x,a.pt.z):null;
   const pt=push?pushPoint(target,push,a.pt):impactPoint(w,a.pt,target), pk=partOf(target,a.pt.y);
   const drops=w.len?stripDrops(w,pt,stripDir()).filter(o=>!refuse(o.x,o.z)):[pt];
   const set=[]; let heatN=0,dominoN=0,extra=0,n=0,kids=0,down=0,tons=0,sup=0,falls=[];
   for(const b of builds){
-    if(b.state!=='up'||w.id==='demo'&&b!==target) continue;
+    if(b.state!=='up'||(w.id==='demo'||w.id==='missile')&&b!==target) continue;
     let dm=0;
     for(const o of drops){
       const d=blastDistance(b,o.x,o.z);
@@ -125,7 +125,7 @@ function planAt(a){
   const one=set.includes(target)?target:set[0];
   const amb_=ambulanceFate(target,set,drops,w,b=>b===target?push:null);
   for(const o of falls) if(!set.includes(o)){ const L=o.res.filter(p=>p.alive).length*.93, k=CONF.outrage.building_knocked_down_by_another; heatN+=L*k; dominoN+=L*(1-k); } // everybody counts as dead, only part of it as outrage
-  const out=crowd.filter(c=>inBlast(c,pt.x,pt.z,w)).length; heatN+=out; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,tons,pk,ambulance:amb_,sup:sup*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:w.id!=='thermo'&&(pk===1||pk<0)?catches(one):null}; }
+  const out=crowd.filter(c=>inBlast(c,pt.x,pt.z,w)).length; heatN+=out; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,tons,pk,ambulance:amb_,sup:sup*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
 
 // ---------- Eric ----------
 const eric={x:0,z:0,y:0,v:1,gone:false,flown:0,t:0,sc:-99,hp:100,ht:-99,m:null}; const mkEric=()=>body(B=>{ const c=[.47,.42,.38],d=[.3,.26,.24],w=[.82,.79,.74]; B.box(2,0,1.35,0,.75,.8,1.75,c); B.box(2,0,1.8,1.05,.36,.85,.5,c,0,0,0); B.box(2,0,2.3,1.45,.36,.4,.85,c); B.box(2,0,2.2,1.86,.3,.3,.2,w); for(const a of [-1,1]){ B.box(2,a*.16,2.75,1.15,.11,.62,.16,d); for(const b of [-.65,.6]){ B.box(2,a*.24,.5,b,.2,1,.22,c); B.box(2,a*.24,.08,b,.22,.16,.26,d); } } B.box(2,0,1.4,-.98,.09,.8,.1,d); B.box(2,0,1.79,-.05,.8,.1,.9,[.6,.13,.1]); });
@@ -462,7 +462,7 @@ function nextZone(){ if(state!=='between') return; state='fade'; const go=()=>{ 
 const card=h=>{ if(sim) return; const c=$('card'); c.style.display=h?'flex':'none'; c.innerHTML=h||''; for(const e of document.querySelectorAll('.hud')) if(e.id!=='tools') e.style.opacity=h?0:e.id==='cap'?e.style.opacity:1; };
 function uiTools(){ $('bE').innerHTML=`<kbd>T</kbd>${expose?'Hide the truth':'Show the truth'}`; $('bE').classList.toggle('on',expose); $('bP').innerHTML=`<kbd>Space</kbd>${paused?'Go on':'Pause'}`; $('bP').classList.toggle('on',paused); $('bS').innerHTML=`<kbd>M</kbd>Sound ${snd?'on':'off'}`; }
 function pickWeap(i){ const w=WEAP[i]; if(!w) return; if(w.zone>lvl()){ if(state==='play') nope('Locked',`${w.name}: reach area ${w.zone+1} to unlock it.`); return; } pendingLock=null; wi=i; brokeT=0; if(state==='play'&&empty(i)) noStock(i); uiTick(); }
-function uiWeap(){ if(sim) return; $('weap').innerHTML=''; WEAP.forEach((w,i)=>{ if(w.hide) return; const d=document.createElement('div'), b=document.createElement('button'), L=w.zone>lvl(); d.className='wpn'; b.innerHTML=`<s></s><kbd>${i+1}</kbd>${w.short||w.name}<small>${L?`Area ${w.zone+1}`:'<u></u>'}</small><em class="pw" title="Power"><i style="width:${Math.min(100,w.dmg/8*100)}%"></i></em><em class="pw ar" title="Area"><i style="width:${(w.len?1:Math.max(.05,w.r/26))*100}%"></i></em>`; b.onpointerenter=()=>{ hoverW=i; }; b.onpointerleave=()=>{ hoverW=-1; }; b.className=L?'gun lock':'gun'; b.onclick=()=>pickWeap(i); b.dataset.i=i; b.title=w.name; d.append(b);
+function uiWeap(){ if(sim) return; $('weap').innerHTML=''; WEAP.forEach((w,i)=>{ if(w.hide) return; const d=document.createElement('div'), b=document.createElement('button'), L=w.zone>lvl(); d.className='wpn'; b.innerHTML=`<s></s><kbd>${i+1}</kbd>${w.short||w.name}<small>${L?`Area ${w.zone+1}`:'<u></u>'}</small><em class="pw" title="Power"><i style="width:${Math.min(100,w.dmg/8*100)}%"></i></em><em class="pw ar" title="Area"><i style="width:${(w.len?1:Math.max(.05,w.r/26))*100}%"></i></em>`; b.onpointerenter=()=>{ hoverW=i; }; b.onpointerleave=()=>{ hoverW=-1; }; b.className=L?'gun lock':'gun'; b.onclick=()=>pickWeap(i); b.dataset.i=i; b.title=L?`Opens in area ${w.zone+1}`:`${w.name}. ${w.how}`; d.append(b);
   if(!L){ const q=document.createElement('button'); q.className='buy'; q.innerHTML=`<b>+</b>${usd(w.cost)}`; q.title=`Buy one: ${w.name}, ${usd(w.cost)} (Shift+${i+1})`; q.setAttribute('aria-label',q.title); q.onclick=()=>buy(i); d.append(q); } $('weap').append(d); }); $('moves').innerHTML='<div id="prop"><div><span>Propaganda</span><b></b></div><i><u></u><em></em></i></div>'; CATS.forEach((C,i)=>{ const b=document.createElement('button'); b.innerHTML=`<s></s><kbd>${C.k}</kbd>${C.n}<small></small>`; b.onclick=()=>open_===i?shut():drawer(i); b.dataset.i=i; b.classList.toggle('lock',drawerShut(C)); $('moves').append(b); }); $('prop').hidden=!isOpen('the_story'); }
 function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><span>${C.note} Press ${C.k} again for the best one.</span><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
     b.innerHTML=`<div class="cardBody"><div>${esc(c.n)}<small></small></div><aside></aside></div><div class="terms"><span></span><b class="${c.c||c.m?'price':''}"></b></div><i></i>`;
@@ -638,7 +638,7 @@ function lockPoint(){
   return proj(p.x,p.y,p.z);
 }
 // ---------- the blast: a circle on the ground, as big as it is. Every building it touches is hit ----------
-const blastR=w=>w.id==='demo'?0:w.r*.62;
+const blastR=w=>w.id==='demo'||w.id==='missile'?0:w.r*.62;
 function groundRing(x,z,r){ let ok=true; g.beginPath(); for(let i=0;i<=44;i++){ const a=i/44*6.2832, q=proj(x+Math.cos(a)*r,.3,z+Math.sin(a)*r); if(!q[2]){ ok=false; break; } i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]); } return ok; }
 function drawBlast(){
   const lock=!!pendingLock, w=WEAP[wi], r=blastR(w); if(state!=='play'||!aim||down?.drag&&!(lock&&w.len)||!lock&&(mx<-900||watching()&&!aim.ambulance)) return;
@@ -772,6 +772,7 @@ addEventListener('pointerup',e=>{
   const a=castAt(d.x,d.y);
   if(!a) return; // the sky
   { const no=refuse(a.pt.x,a.pt.z); if(no){ nope(...no); return; } }
+  if(needsTarget(WEAP[wi],a.pt,a.ambulance)){ nope(...NO_TARGET); return; }
   if(ammo[wi]<1||(!a.b&&['demo','robot'].includes(WEAP[wi].id))){ fire(a.pt); return; }
   pendingLock={...a,weapon:wi}; mark=null; brokeT=0;
 });
