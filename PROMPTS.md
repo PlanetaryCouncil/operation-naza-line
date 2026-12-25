@@ -2,6 +2,12 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: the bullshit level is a surprise
+
+> Actually, don't give a warning. It will be a nice surprise when there's this bullshit level. The player needs to discover that when the bullshit level is exceeded, they lose life. It will be a nice little surprise for them that that even y- too much too much bullshit. Even you stopped believing your own bullshit. Bullshit level exceeded, even you stopped believing it. So the losing life will become a surprise.
+
+- No warning on the bar and none in its hover text. The message says "Bullshit level exceeded. Even you stopped believing it."
+
 ## 25 December 2026: bullshit level exceeded
 
 > We need to have a lose condition here as welll ----> bullshit level exceeded...

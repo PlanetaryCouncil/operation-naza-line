@@ -20,7 +20,7 @@ You start with 3 lives. The run ends when they are gone.
 
 - **Outrage overseas** reaches the limit (100%, in Low outrage 60%): one life. Outrage goes back to 0%.
 - **Support at home** reaches 0%: one life. Support goes back to 100%. It falls by itself, faster the calmer it is overseas, but never to 0 by waiting alone. Each person killed lifts it by 0.2%, each building by 0.2%. On air both count double. The poll does not ask who they were.
-- **Propaganda** reaches 100%: one life. It goes back to 0%, and everything that was still being said stops working. The bar says so before the last statement.
+- **Propaganda** reaches 100%: one life. It goes back to 0%, and everything that was still being said stops working. The game never says so before: it is meant to be a surprise.
 - **Eric the donkey** reaches zero health: he is evacuated, and the run is over at once. He is hurt, never killed.
 
 ## Firing
