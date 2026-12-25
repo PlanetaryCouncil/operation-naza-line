@@ -2,6 +2,18 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: no empty room, no ambulance through the wall
+
+> Skip empty room
+
+(with a picture of the Excuses drawer, half of it empty)
+
+> Ambulances should not be able to leave behind the wall
+
+- A drawer ends where its cards end. Width and lower edge are the same for all.
+- In the first and the last area ambulances came and left through the wall at the end of the land. Now they use the open side.
+- Labels in the scene no longer stick out from behind an open drawer.
+
 ## 25 December 2026: no missiles left for the ambulance
 
 > There is a bug when you have 0 missiles and you want to attack the ambulance. It tells you that a missile needs a target, but it should be a different error because I can missile the ambulance. It's just that then when I have 0 missiles, the error message is wrong. Okay, we can also attack churches, of course. I wasn't even aware that there are churches in Gaza. Yeah, thank you very much, bro, for helping.

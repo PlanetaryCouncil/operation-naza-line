@@ -462,7 +462,7 @@ let amb=null, ambNext=0; const mkAmb=()=>body(B=>{ B.box(2,0,1.15,-.3,2,1.8,3.6,
 const ambZ=b=>Math.min(b.lane,b.z+b.d/2+2.6);
 function updateAmb(dt){ if(!amb){ if(T<ambNext||!isOpen('ambulances')) return; const waits=b=>b.res.some(p=>p.trap&&p.alive)&&T-(b.t||0)>4&&(b.state==='down'||T-(b.smoke||0)>-16);
   // first the crew of the last ambulance, then a building that was hit and still stands, then everybody else
-  const b=builds.find(b=>b.tap&&waits(b))||builds.find(b=>b.state==='up'&&b.hurt&&T-b.smoke>-17)||builds.find(waits)||(quotaLeft()&&allDown()?pick(builds):null); if(!b) return; b.hurt=0; const sd=b.x<0?-1:1, z=ambZ(b); amb={b,x:sd*(HX+40),z,tx:b.x+sd*2,sd,crew:3,st:'in',t:0,m:sim?null:take('amb',mkAmb)}; if(!sim) ambHint(); return; }
+  const b=builds.find(b=>b.tap&&waits(b))||builds.find(b=>b.state==='up'&&b.hurt&&T-b.smoke>-17)||builds.find(waits)||(quotaLeft()&&allDown()?pick(builds):null); if(!b) return; b.hurt=0; const sd=zi===0||zi===ZONES.length-1?sideOut():b.x<0?-1:1, z=ambZ(b); /* at both ends of the land there is a wall: there they come and go on the open side */ amb={b,x:sd*(HX+40),z,tx:b.x+sd*2,sd,crew:3,st:'in',t:0,m:sim?null:take('amb',mkAmb)}; if(!sim) ambHint(); return; }
   const a=amb, sp=Math.abs(a.x)>HX+2?60:15; if(a.under){} else if(a.st==='in'){ a.x-=a.sd*sp*dt; if((a.x-a.tx)*a.sd<=0){ a.st='dig'; a.t=T; } } else if(a.st==='dig'){ if(T-a.t>7){ let n=0; for(const p of a.b.res) if(p.trap&&p.alive){ p.trap=false; p.gone=true; n++; } a.b.res=a.b.res.filter(p=>!p.gone); saved+=n; a.n=n; a.st='out'; if(!sim&&n) floatT(`${n} pulled out alive`,a.b.x,5,a.b.z); } } else { a.x+=a.sd*sp*dt; if(Math.abs(a.x)>HX+42){ if(a.m) a.m.visible=false; amb=null; ambNext=T+6; return; } }
   if(a.m){ a.m.position.set(a.x,0,a.z); a.m.rotation.set(0,(a.st==='out'?a.sd:-a.sd)*Math.PI/2,0); } }
 // by: the building that fell on it. Without one, everybody saw that it was you.
@@ -509,7 +509,7 @@ function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.dis
     b.onclick=()=>play(open_,i); G.append(b);
   }); trayTick(); fitTray();
 }
-// Every drawer has the same size. All cards that are open fit on one page: more columns first, then lower cards.
+// A drawer is as high as its cards, never higher: no empty room. Width and lower edge are the same for all of them. All cards that are open fit on one page: more columns first, then lower cards.
 // What opens later fills the room that is left, blurred. Only in a very small window there is a second page.
 // A card never changes its place: used ones turn grey where they are. The author found moving cards unintuitive.
 const placeOf=(C,c)=>c===regrets||c===netCard||c===flyCard?'gone':c.z>lvl()?'later':'open', placesOf=C=>C.L.map(c=>placeOf(C,c)[0]).join('');
@@ -519,6 +519,7 @@ function fitTray(){
   const is=k=>C.L.map((c,i)=>i).filter(i=>placeOf(C,C.L[i])===k); t._places=placesOf(C);
   // what always works comes first, then by area: so what opens later is added at the end
   const by=L=>L.sort((a,b)=>!!C.L[b].always-!!C.L[a].always||C.L[a].z-C.L[b].z), main=by(is('open')), later=by(is('later'));
+  t.style.height=''; // the most it may take, from the style sheet
   const w=t.clientWidth-12, h=t.clientHeight-t.firstElementChild.offsetHeight-12, fit=(room,size)=>Math.max(1,Math.floor((room+CARD_GAP)/(size+CARD_GAP)));
   let cols=fit(w,CARD_W); const low=n=>(w+CARD_GAP)/n-CARD_GAP<CARD_W?CARD_H+14:CARD_H, room=n=>n*fit(h,low(n)), most=fit(w,CARD_MIN); // a narrow card needs a third line for its name
   for(let n=cols,best=room(n);n<=most&&room(cols)<main.length;n++) if(room(n)>best){ best=room(n); cols=n; }
@@ -527,6 +528,7 @@ function fitTray(){
   const used=Math.max(1,Math.ceil(list.length/cols)), H=clamp(Math.floor((h+CARD_GAP)/used)-CARD_GAP,low(cols),Math.max(low(cols),CARD_HI));
   grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'; grid.style.gridTemplateRows='repeat('+used+','+H+'px)';
   all.forEach((b,i)=>{ const k=list.indexOf(i); b.hidden=k<0; if(k>=0){ b.style.gridRow=(k/cols|0)+1; b.style.gridColumn=k%cols+1; } });
+  if(pages<2) t.style.height=t.offsetHeight-t.clientHeight+t.firstElementChild.offsetHeight+12+used*(H+CARD_GAP)-CARD_GAP+'px';
   { const q=Math.round((w+CARD_GAP)/cols-CARD_GAP); if(q!==cardW){ cardW=q; trayTick(); } }
   const nav=t.querySelector('nav'); nav.hidden=pages<2; nav.querySelector('i').textContent=`${page_+1} of ${pages}`;
   const N=nav.querySelectorAll('button'); N[0].disabled=page_===0; N[1].disabled=page_===pages-1;
@@ -652,7 +654,7 @@ function labelPosition(x,y,w,h,hover){
   }
   return pos;
 }
-function label(lines,x,y,al='left'){ g.font=`600 14px ${MONO}`; const w=Math.max(...lines.map(l=>{ g.font=`${l[1]?700:500} ${l[1]?15:13}px ${MONO}`; return g.measureText(l[0]).width; }))+22, h=lines.length*19+12; if(al==='center') x-=w/2; x=clamp(x,8,W-w-(W>760&&W<=1330?200:8)); y=clamp(y,8,H-h-8); if(al==='left'&&open_>=0){ const r=$('tray').getBoundingClientRect(); if(my>r.top&&x+w>r.left&&y+h>r.top&&r.left>w+16) x=r.left-w-8; } if(tvBox&&x+w>tvBox.left&&y<tvBox.bottom+6&&y+h>tvBox.top) y=tvBox.bottom+8; y=clearOf(x,y,w,h); if(al==='left'||paused||hitsCap(x,y,w,h)||panels.some(([r])=>r.lock&&x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top)||labs.some(l=>x<l.x+l.w&&x+w>l.x&&y<l.y+l.h&&y+h>l.y)) [x,y]=labelPosition(x,y,w,h,al==='left'); labs.push({x,y,w,h,al,s:lines[0][0]}); g.fillStyle=al==='left'?'rgba(8,7,7,.97)':'rgba(8,7,7,.8)'; g.fillRect(x,y,w,h); lines.forEach((l,i)=>txt(l[0],x+11,y+22+i*19,l[1]?15:13,l[2]||'#f3efe9','left',l[1]?'700':'500')); }
+function label(lines,x,y,al='left'){ g.font=`600 14px ${MONO}`; const w=Math.max(...lines.map(l=>{ g.font=`${l[1]?700:500} ${l[1]?15:13}px ${MONO}`; return g.measureText(l[0]).width; }))+22, h=lines.length*19+12; if(al==='center') x-=w/2; x=clamp(x,8,W-w-(W>760&&W<=1330?200:8)); y=clamp(y,8,H-h-8); if(al==='left'&&open_>=0){ const r=$('tray').getBoundingClientRect(); if(my>r.top&&x+w>r.left&&y+h>r.top&&r.left>w+16) x=r.left-w-8; } if(tvBox&&x+w>tvBox.left&&y<tvBox.bottom+6&&y+h>tvBox.top) y=tvBox.bottom+8; y=clearOf(x,y,w,h); if(al==='center'&&open_>=0){ const r=$('tray').getBoundingClientRect(); if(x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top) return; } /* what it names is under the drawer */ if(al==='left'||paused||hitsCap(x,y,w,h)||panels.some(([r])=>r.lock&&x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top)||labs.some(l=>x<l.x+l.w&&x+w>l.x&&y<l.y+l.h&&y+h>l.y)) [x,y]=labelPosition(x,y,w,h,al==='left'); labs.push({x,y,w,h,al,s:lines[0][0]}); g.fillStyle=al==='left'?'rgba(8,7,7,.97)':'rgba(8,7,7,.8)'; g.fillRect(x,y,w,h); lines.forEach((l,i)=>txt(l[0],x+11,y+22+i*19,l[1]?15:13,l[2]||'#f3efe9','left',l[1]?'700':'500')); }
 // The reticle itself is the one-click control. The last lock stays in world
 // space while the pointer is free to inspect another building.
 function lockText(){
