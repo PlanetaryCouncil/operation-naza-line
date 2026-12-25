@@ -2,6 +2,16 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: bullshit level exceeded
+
+> We need to have a lose condition here as welll ----> bullshit level exceeded...
+>
+> Nice thing, we use excuses to reduce outrage, then too many excuses and bullshit level... I love such circular dependency, one needs to be strategic
+
+- A full propaganda bar costs a life: "Bullshit level exceeded." It starts again at 0%, and what was still being said stops working.
+- Just before, the bar says "One more costs a life".
+- It fades a little faster (0.7% a second, not 0.5), or Low outrage could hardly be won.
+
 ## 25 December 2026: no empty room, no ambulance through the wall
 
 > Skip empty room

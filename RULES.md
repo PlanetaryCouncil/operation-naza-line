@@ -20,6 +20,7 @@ You start with 3 lives. The run ends when they are gone.
 
 - **Outrage overseas** reaches the limit (100%, in Low outrage 60%): one life. Outrage goes back to 0%.
 - **Support at home** reaches 0%: one life. Support goes back to 100%. It falls by itself, faster the calmer it is overseas, but never to 0 by waiting alone. Each person killed lifts it by 0.2%, each building by 0.2%. On air both count double. The poll does not ask who they were.
+- **Propaganda** reaches 100%: one life. It goes back to 0%, and everything that was still being said stops working. The bar says so before the last statement.
 - **Eric the donkey** reaches zero health: he is evacuated, and the run is over at once. He is hurt, never killed.
 
 ## Firing
@@ -74,7 +75,7 @@ Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 se
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
-Every excuse and every story adds 9 to **Propaganda**. It fades by 0.5 a second. From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 5 times as long.
+Every excuse and every story adds 9 to **Propaganda**. It fades by 0.7 a second. From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 5 times as long.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 

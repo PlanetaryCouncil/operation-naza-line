@@ -226,6 +226,11 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
     const a=L(0), b=L(45), c=L(90); eq(a,10,'normal'); ok(b>=16&&b<=18,'level 1: '+b); const l2=EXCUSE_TIME*CONF.propaganda.level_2_slower; ok(c>=l2*.6&&c<=l2+1,'level 2: '+c);
     start(); eq(st().bullshitLevel,0,'start'); let k=0; for(const q of CATS[0].L.concat(CATS[1].L)) if(!q.z&&!q.c&&k<5&&Game.play(q.n).ok){ k++; for(const r of running) r.left=0; stepExcuses(0); } ok(st().bullshitLevel>=1,k+' statements, propaganda '+st().propaganda); const m=st().propaganda; Game.wait(20); ok(st().propaganda<m-8,'it does not fade'); Game.play('Phone Washington'); ok(st().propaganda<=m-8,'a phone call is not propaganda');
   });
+  test('bullshit level exceeded: a full bar costs a life, regrets and phone calls never fill it, and the third time is the end',()=>{
+    start(); money=50; const say_=()=>{ const c=CATS[0].L.concat(CATS[1].L).find(c=>c!==regrets&&!c.auto&&can(CATS[c.cat],c)); return play(c.cat,CATS[c.cat].L.indexOf(c)); };
+    bull=BULL_MAX-1; ok(st().oneMoreStatementCostsALife,'no warning'); ok(Game.play('Send regrets').ok&&Game.play('Phone Washington').ok,'free'); Game.wait(1); eq(st().lives,3,'regrets or a phone call cost a life');
+    bull=BULL_MAX-1; ok(say_(),'statement'); Game.wait(1); eq(st().lives,2,'lives'); ok(st().propaganda<2,'propaganda '+st().propaganda); eq(activeCount(0)+activeCount(1),0,'still talking');
+    Game.wait(60); bull=BULL_MAX-1; say_(); Game.wait(1); eq(st().lives,1,'second'); Game.wait(60); bull=BULL_MAX-1; outrage=0; home=60; say_(); Game.wait(1); eq(st().state,'halt','the end'); });
   test('regrets are always there: whatever else is running, at any bullshit level, one after the other. Each one costs support',()=>{
     start(); goTo(5); outrage=90; home=60; bull=100; for(const c of CATS[0].L) if(c!==regrets&&can(CATS[0],c)) play(0,CATS[0].L.indexOf(c)); eq(activeCount(0),slotsOf(0),'all slots full'); const b=bull, h=home, n=activeCount(0); let k=0; for(let i=0;i<5;i++) k+=Game.play('Send regrets').ok; eq(k,5,'refused'); eq(bull,b,'propaganda'); eq(activeCount(0),n,'it took a slot'); ok(home<=h-14.9,'it cost no support: '+home);
     start(); outrage=60; for(let i=0;i<9;i++){ const q=best(0); if(q<0) break; ok(CATS[0].L[q]!==regrets,'A sent regrets'); play(0,q); }
