@@ -124,7 +124,7 @@ function planAt(a){
   if(!set.length) return null;
   const one=set.includes(target)?target:set[0];
   const amb_=ambulanceFate(target,set,drops,w,b=>b===target?push:null);
-  for(const o of falls) if(!set.includes(o)) heatN+=o.res.filter(p=>p.alive).length*.93*CONF.outrage.building_knocked_down_by_another;
+  for(const o of falls) if(!set.includes(o)){ const L=o.res.filter(p=>p.alive).length*.93, k=CONF.outrage.building_knocked_down_by_another; heatN+=L*k; dominoN+=L*(1-k); } // everybody counts as dead, only part of it as outrage
   const out=crowd.filter(c=>inBlast(c,pt.x,pt.z,w)).length; heatN+=out; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,tons,pk,ambulance:amb_,sup:sup*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:w.id!=='thermo'&&(pk===1||pk<0)?catches(one):null}; }
 
 // ---------- Eric ----------
@@ -283,7 +283,7 @@ function shut(){ hoverC=null; overTray=false; if(open_<0) return; open_=-1; uiTr
 function bulldoze(){ const L=builds.filter(b=>b.state==='up').sort((a,b)=>a.res.filter(p=>p.alive).length-b.res.filter(p=>p.alive).length); if(L[0]) collapse(L[0],L[0].x-L[0].w,L[0].z,0,'bunker'); }
 let truck=null; const mkTruck=()=>body(B=>{ const c=[.62,.58,.5]; B.box(2,0,.85,1.2,1.8,.9,2,c); B.box(2,0,1.55,.8,1.6,.7,1.2,[.06,.07,.09]); B.box(2,0,1.92,.8,1.6,.08,1.2,c); B.box(2,0,.75,-1.1,1.8,.5,2.6,c); for(const a of [-1,1]) for(const b of [-1.3,1.4]) B.box(2,a*.85,.38,b,.24,.76,.76,[.03,.03,.03]); for(const [x,z] of [[-.45,-.5],[.45,-.9],[-.3,-1.7]]){ B.box(2,x,1.55,z,.42,1.15,.3,[.16,.18,.14]); B.box(2,x,2.3,z,.26,.3,.26,[.1,.1,.1]); B.box(2,x+.25,1.7,z+.15,.06,.95,.06,[.02,.02,.02],.4); } });
 function militia(){ for(const c of crates) if(c.m&&c.t>5) c.m.visible=false; if(sim) return; if(truck&&truck.m) truck.m.visible=false; const l=HZ-2.6; truck={x:-HX-44,z:l,m:take('truck',mkTruck),a:'Local partners',b:'Paid in rifles'}; }
-function updateTruck(dt){ if(!truck) return; const t=truck; t.x+=dt*(Math.abs(t.x)<4?3:Math.abs(t.x)>HX?40:12); t.m.position.set(t.x,0,t.z+1); t.m.rotation.set(0,Math.PI/2,0); if(t.x>HX+44){ t.m.visible=false; truck=null; } }
+function updateTruck(dt){ if(!truck) return; const t=truck; t.x+=dt*(Math.abs(t.x)<4?3:Math.abs(t.x)>HX?40:12); t.m.position.set(t.x,0,t.z+1); t.m.rotation.set(0,Math.PI/2,0); if((t.puff-=dt)<0){ t.puff=.12; puffs(t.x+1.9,6.4,t.z+1.5,rr(-.6,0),rr(1.6,2.6),0,rr(.3,.5),1.4,rr(1,1.8),[.16,.15,.14],.5); puffs(t.x+6.5,.5,t.z+rr(-2,3.6),rr(.5,2),rr(.4,1.2),rr(-.6,.6),rr(.5,.9),1.5,rr(1.2,2),[.62,.54,.43],.35); } if(t.x>HX+44){ t.m.visible=false; truck=null; } }
 // ---------- the yellow line: what is behind it is yours to sell ----------
 let nLine=0, lineX=-99, lineT=-99, lineN=0, scrap=0, sold=0, nSold=0;
 const PRICE=CONF.money.scrap_per_tonne, held=()=>zi+clamp((lineX+HX)/(2*HX),0,1), scrapM=()=>Math.floor(saleTons()*PRICE*100)/100;
@@ -322,8 +322,23 @@ function claim(b){ b.claimed=1; const t=tonsOf(b); scrap+=t; if(!sim&&state==='p
 // it can only move over ground that is clear, so what stands furthest left is in the way
 const frontier=()=>{ let f=null; for(const b of builds) if(b.state==='up'&&(!f||b.x-b.w/2<f.x-f.w/2)) f=b; return f; }, waiting=()=>builds.reduce((s,b)=>s+(b.state!=='up'&&!b.claimed?tonsOf(b):0),0);
 function updateLine(dt){ const dn=builds.reduce((n,b)=>n+(b.state!=='up'),0); if(dn!==lineN){ lineN=dn; nLine=dn; if(dn===builds.length) lineT=HX; } stepLine(dt); for(const b of builds) if(lineX>-HX&&!b.claimed&&b.state!=='up'&&b.x<lineX+1&&T-b.t>1.5) claim(b); if(!sim) lineFx(dt); }
-function scrapTruck(){ if(sim) return; if(truck&&truck.m) truck.m.visible=false; truck={x:-HX-44,z:HZ-2.6,m:take('scrap',mkScrap),a:'Recycling',b:'Somebody\'s home'}; }
-const mkScrap=()=>body(B=>{ const c=[.7,.4,.12]; B.box(2,0,1.25,2.2,2.2,1.9,1.5,c); B.box(2,0,1.6,2.75,1.9,.8,.5,[.06,.07,.09]); B.box(2,0,.95,-1,2.3,.3,4.6,[.2,.19,.18]); for(const a of [-1.1,1.1]) B.box(2,a,1.5,-1,.1,1,4.6,c); for(let i=0;i<26;i++) B.box(2,rr(-.8,.8),rr(1.3,2.7),rr(-3,1),rr(.1,.3),rr(.1,.3),rr(.8,2.2),pick([[.45,.43,.4],[.5,.28,.16],[.3,.36,.42],[.62,.6,.56]]),rr(-.5,.5),rr(0,3)); for(const a of [-1,1]) for(const b of [-2.6,-1.6,2.2]) B.box(2,a,.45,b,.3,.9,.9,[.03,.03,.03]); });
+function scrapTruck(){ if(sim) return; if(truck&&truck.m) truck.m.visible=false; truck={x:-HX-44,z:HZ-2.6,puff:0,m:take('d9',mkD9),a:'D9 bulldozer',b:'Somebody\'s home'}; }
+// a D9 pushes the scrap out: big blade with side plates, two lift cylinders, high tracks like a triangle, black cab, ripper behind. The front is +z
+const mkD9=()=>{ const m=body(B=>{ const Y=[.95,.62,.05], D=[.8,.5,.04], K=[.05,.05,.05], S=[.34,.33,.31];
+  for(const a of [-1.35,1.35]){ // tracks: low in front and behind, the drive wheel high up
+    const T=[[.5,2.1],[.5,-2.1],[1.95,-.95]]; T.forEach(([y,z],i)=>{ const [y1,z1]=T[(i+1)%3], l=Math.hypot(y1-y,z1-z), r=Math.atan2(-(y1-y),z1-z); const n=Math.round(l/.42); B.box(2,a,(y+y1)/2,(z+z1)/2,.62,.2,l,K,r); for(let k=0;k<n;k++){ const u=(k+.5)/n, o=.17, s=i===0?-1:1; B.box(2,a,lerp(y,y1,u)+s*Math.cos(r)*o*(i===0?1:1),lerp(z,z1,u)+(i===0?0:(i===1?-1:1)*Math.abs(Math.sin(r))*o),.72,.1,.2,[.12,.115,.11],r); } });
+    T.forEach(([y,z],i)=>{ const d=i===2?.78:.86; for(const q of [0,.524,1.047]) B.box(2,a,y,z,.58,d,d,i===2?Y:K,q); B.box(2,a*1.18,y,z,.12,.34,.34,Y,.6); });
+    B.box(2,a,.75,.1,.5,.5,3.2,D); B.box(2,a*1.22,.75,1.9,.2,.34,3.7,Y); // frame and push arm
+  }
+  B.box(2,0,1.75,1.15,1.5,1.35,2.7,Y); B.box(2,0,2.46,1.15,1.3,.1,2.5,D); for(const a of [-.76,.76]) for(let k=0;k<5;k++) B.box(2,a,1.8,.3+k*.4,.03,.8,.2,K); B.box(2,0,1.7,2.52,1.2,1.1,.06,K); // engine
+  B.cyl(2,.42,2.5,1.5,.1,.1,1,K,8); B.cyl(2,-.42,2.5,1.2,.15,.15,.65,K,8);
+  B.box(2,0,1.5,-1,1.7,1.1,1.9,Y); B.box(2,0,3,-.85,1.75,1.75,1.6,[.07,.075,.08]); for(const a of [-.89,.89]) B.box(2,a,3.1,-.85,.04,1,1.1,[.2,.28,.32]); B.box(2,0,3.1,-.03,1.4,1,.04,[.2,.28,.32]); B.box(2,0,3.95,-.85,2,.16,1.9,K); // cab
+  for(const a of [-.62,.62]) B.box(2,a,4.08,-.05,.24,.16,.12,[1.6,1.5,1.1]);
+  for(const a of [-.42,.42]){ B.box(2,a,2.05,3.05,.2,.2,1.5,K,.62); B.box(2,a,1.72,3.5,.11,.11,1.1,[.75,.75,.74],.62); } // lift cylinders
+  B.box(2,0,1.25,4.05,4.5,1.7,.2,Y,-.12); B.box(2,0,.32,4.2,4.6,.3,.22,S,.3); B.box(2,0,2.12,4.02,4.3,.26,.16,D,-.4); for(const a of [-2.3,2.3]) B.box(2,a,1.2,4.35,.14,1.9,.95,Y); // blade
+  B.box(2,0,1.15,-2.6,1.5,.3,.9,Y); B.box(2,0,.85,-3.15,2.2,.34,.3,D); for(const a of [-.7,0,.7]) B.box(2,a,.55,-3.35,.18,1.1,.3,S,.25); // ripper
+  for(let i=0;i<46;i++){ const x=rr(-2,2), h=(1-Math.abs(x)/2.8)*1.5; B.box(2,x,rr(.1,h),rr(4.7,6.3),rr(.1,.45),rr(.08,.35),rr(.6,1.9),pick([[.45,.43,.4],[.5,.28,.16],[.3,.36,.42],[.62,.6,.56]]),rr(-.7,.7),rr(0,3),rr(-.4,.4)); } // what it pushes: somebody's home
+ }); m.scale.setScalar(1.25); return m; };
 const AMBULANCE=hit=>`<svg class="${hit?'hit':''}" viewBox="0 0 28 18" aria-hidden="true"><path d="M1.5 2.5h15v11h-15zM16.5 6h5.5l4.5 4v3.5h-10z"/><circle cx="7" cy="14" r="2.6"/><circle cx="21" cy="14" r="2.6"/><path class="x" d="M9 4.8v6M6 7.8h6"/></svg>`;
 const strip=()=>ZONES.map((z,i)=>`<i><u style="width:${clamp(held()-i,0,1)*100}%"></u></i>`).join('');
 // what opens with an area besides weapons and cards

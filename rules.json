@@ -4,6 +4,8 @@
   "The game, the tests, the rule book (RULES.md) and the players in agents/ all read this file. A typing mistake is explained in plain words.",
   "Money is in millions of dollars. Time is in seconds. Outrage, support, propaganda and health are in percent. Distances are in metres.",
   "area: 1 to 7, where something opens. id and goal: never change them, the code finds things by them. Everything else can change.",
+  "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: which house of the area it is, counted from the first.",
+  "crowded: 1 is normal, 0.8 means 20% fewer people per house. times: how often, or for dominoes how many buildings. sends: weapons it gives. shares: effect on share prices in percent.",
   "Want to know what a change does? python3 arena.py lets the computer players in agents/ play before and after it."
 ],
 
@@ -14,11 +16,11 @@
 
 "game": {
   "lives": 3, "seconds_per_day": 110, "night_share_of_day": 0.36, "sleep_outside_at_night": 0.35,
-  "cards_at_once": 3, "card_seconds": 10, "seconds_to_the_vote": 60, "warning_price": 0.05, "tall_from_floors": 6
+  "cards_at_once": 3, "card_seconds": 10, "seconds_to_the_vote": 60, "warning_price": 0.05, "tall_from_floors": 6, "square_metres_per_person": 75
 },
 
 "outrage": {
-  "per_death": 1.25, "per_strike": 2, "building_knocked_down_by_another": 0.4,
+  "per_death": 1.25, "per_strike": 2, "building_knocked_down_by_another": 0.15,
   "fades_per_second": 0.22, "fades_without_water": 0.12, "each_new_area": 0.97,
   "at_night": 0.7, "on_television": 2, "hospital_on_television": 5, "television_seconds": 30, "donkey_hurt": 6
 },
@@ -68,7 +70,7 @@
   { "name": "Harbour",           "floors": [1, 3],  "ambulance_quota": 0, "special": {} },
   { "name": "Old City",          "floors": [2, 3],  "ambulance_quota": 2, "special": { "mosque": 3, "parliament": 7, "bakery": 14 } },
   { "name": "Funfair District",  "floors": [3, 8],  "ambulance_quota": 2, "special": { "university": 2, "hospital": 6, "school": 11 } },
-  { "name": "Seafront Towers",   "floors": [8, 13], "ambulance_quota": 3, "special": { "university": 6, "water_plant": 10 } },
+  { "name": "Seafront Towers",   "floors": [8, 13], "crowded": 0.8, "ambulance_quota": 3, "special": { "university": 6, "water_plant": 10 } },
   { "name": "Aid Road",          "floors": [2, 4],  "ambulance_quota": 4, "special": { "school": 3, "bakery": 9 } },
   { "name": "Food Site",         "floors": [2, 7],  "ambulance_quota": 4, "special": { "water_plant": 4, "school": 10 } },
   { "name": "The Camp",          "floors": [1, 1],  "ambulance_quota": 5, "special": {} }
@@ -83,7 +85,7 @@
   { "area": 3, "goal": "insider",     "text": "Insider trading: buy shares, lift them with diplomacy, sell the same day", "sends": { "carpet": 1 } },
   { "area": 3, "goal": "wheel",       "text": "Roll the Ferris wheel into a house",                      "sends": { "bomb": 2 } },
   { "area": 4, "goal": "dominoes",    "text": "Dominoes: three towers with one missile", "times": 3,     "sends": { "bunker": 1, "bomb": 2 } },
-  { "area": 4, "goal": "debris",      "text": "Finish a tower in the middle: the debris burns the house next door", "sends": { "wp": 1 } },
+  { "area": 4, "goal": "debris",      "text": "Finish a tower in the middle: debris burns next door", "sends": { "wp": 1 } },
   { "area": 5, "goal": "two_fires",   "text": "Set two houses on fire with one strike",                  "sends": { "thermo": 1 } },
   { "area": 5, "goal": "water_tower", "text": "Drop the water tower on a house",                         "sends": { "missile": 3 } },
   { "area": 6, "goal": "insider",     "text": "Insider trading, twice", "times": 2,                      "sends": { "demo": 2 } },
@@ -91,13 +93,13 @@
 ],
 
 "special_buildings": [
-  { "id": "hospital",    "name": "The hospital",    "outrage": 8, "says": "The hospital is gone.",    "truth": "It was the last one with an incubator." },
-  { "id": "school",      "name": "The school",      "outrage": 5, "says": "The school is gone.",      "truth": "Nobody had lessons there. People slept in the classrooms." },
-  { "id": "water_plant", "name": "The water plant", "outrage": 5, "says": "The water plant is gone. Outrage now fades more slowly here.", "truth": "It took the salt out of the sea. Now people drink the salt." },
-  { "id": "parliament",  "name": "The parliament",  "outrage": 4, "says": "The parliament is gone. The dome is worth a lot as scrap.", "truth": "The next statement will say there is nobody to negotiate with." },
-  { "id": "bakery",      "name": "The bakery",      "outrage": 4, "says": "The bakery is gone.",      "truth": "The queue outside was longer than the street." },
-  { "id": "mosque",      "name": "The old mosque",  "outrage": 5, "says": "The old mosque is gone.",  "truth": "It had stood for eight hundred years. It took one afternoon." },
-  { "id": "university",  "name": "The university",  "outrage": 4, "says": "The university is gone.",  "truth": "Somebody had finished a thesis that morning." }
+  { "id": "hospital",    "name": "The hospital",    "outrage": 8, "people": 46, "says": "The hospital is gone.",    "truth": "It was the last one with an incubator." },
+  { "id": "school",      "name": "The school",      "outrage": 5, "people": 38, "says": "The school is gone.",      "truth": "Nobody had lessons there. People slept in the classrooms." },
+  { "id": "water_plant", "name": "The water plant", "outrage": 5, "people": 9, "says": "The water plant is gone. Outrage now fades more slowly here.", "truth": "It took the salt out of the sea. Now people drink the salt." },
+  { "id": "parliament",  "name": "The parliament",  "outrage": 4, "people": 14, "says": "The parliament is gone. The dome is worth a lot as scrap.", "truth": "The next statement will say there is nobody to negotiate with." },
+  { "id": "bakery",      "name": "The bakery",      "outrage": 4, "people": 17, "says": "The bakery is gone.",      "truth": "The queue outside was longer than the street." },
+  { "id": "mosque",      "name": "The old mosque",  "outrage": 5, "people": 12, "says": "The old mosque is gone.",  "truth": "It had stood for eight hundred years. It took one afternoon." },
+  { "id": "university",  "name": "The university",  "outrage": 4, "people": 26, "says": "The university is gone.",  "truth": "Somebody had finished a thesis that morning." }
 ],
 
 "things": [

@@ -43,10 +43,13 @@ The author's messages, word for word, and what each one changed. Newest first. I
 - `rules.json` is now the original of every number: weapons, prices, areas, missions, outrage, support, shares, modes, points, accomplishments. It is edited by hand, and typing mistakes are explained, as in `excuses.json`.
 - The game starts small: low houses, one weapon, two drawers, no ambulances. Every area adds something. `opens_in_area` in `rules.json` decides when.
 - Dominoes have no limit. The tower area has rows of six now. Each building in the row pays more points than the one before.
-- The thermobaric bomb causes no outrage.
+- The thermobaric bomb causes no outrage. Its advert (`src/kapoof.js`) says the author's words, and one line of truth below.
+- A yellow D9 pushes the scrap out when it is sold.
 - "It was the building." is said by itself.
 - The orders are now bonus missions, two or three in most areas. They teach things: how debris sets the next house on fire, how to make dominoes. Insider trading is one of them.
 - The bombing run turns with the map. The R key is gone.
+- Agents can play: `agent.py` keeps a game open and answers in JSON, `Game.forecast` says what a strike would do, and `arena.py` compares the strategies in `agents/`.
+- `README.md` is new, with the ideas for the future and their sources.
 - Two new cards: healing trips to India and Thailand.
 
 ## 25 December 2026: commits, one file for the texts, this log

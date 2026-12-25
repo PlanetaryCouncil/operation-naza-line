@@ -4,7 +4,17 @@ State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game 
 
 ## Latest checkpoint
 
-Newest, 25 December, second round. 353 tests. The author's word for some of the mechanics was "too obscure and too complicated", so this round removes more than it adds. Details are in AGENTS.md.
+Newest, 25 December, third round. The author read the rule book and asked for one big thing: every number in a file they can edit. Details are in AGENTS.md and PROMPTS.md.
+- **`rules.json`** is the original of every number, as `excuses.json` is of every card.
+- **It starts small** and opens step by step. The author found the game monotonous and too full at the start.
+- **Dominoes** without a limit, in rows of six towers. **KAPOOF**: the thermobaric bomb has an advert and no outrage. **Bonus missions**, with insider trading. "It was the building." by itself. A D9 pushes out the scrap.
+- **Agents can play**: `agent.py`, `arena.py`, `agents/`. In the arena `domino` wins faster than `careful`. `masher` loses in area 3.
+
+What to watch in play: is area 1 too thin now? Is the thermobaric bomb too good, now that it costs no outrage? Its price (1.1) and its area (5) are the brakes. Does anybody find the dominoes without the mission?
+
+The round before:
+
+25 December, second round. 353 tests. The author's word for some of the mechanics was "too obscure and too complicated", so this round removes more than it adds. Details are in AGENTS.md.
 - **One click on the yellow line moves it.** Then the scrap behind it can be sold. The card "Move the yellow line" is gone.
 - **A locked target shows the blast**: circle, every building it hits, the life it takes, where a tower falls.
 - **The side you click decides** where a tower falls and which neighbours are hit. The four arrows are gone.
@@ -67,13 +77,13 @@ Then open `naza.html` in a window of 1440 x 900 and play two areas yourself, bef
 
 ## What is weak
 
-**1. Thinking pays now, but only just.** The player who never looks loses, but late. If the author still finds it easy: raise `HEAT` in `src/g2.js` a little, or lower the money cards. Change one number at a time and run `tests/balance.js` before and after. The careful bot must keep winning every mode. Low outrage is the closest: it wins 2 of 3.
+**1. Thinking pays now, but only just.** The player who never looks loses, but late. If the author still finds it easy: raise `per_death` in `rules.json` a little, or lower the money cards. Change one number at a time and run `tests/balance.js` before and after. The careful bot must keep winning every mode. Low outrage is the closest: it wins 2 of 3.
 
 **2. The areas play alike.** Areas 1 to 3 look different now and have different things to blow up, but the rules are the same. The orders are a first step: one different problem in each area. The parts exist: weddings, live TV, refugees who arrive, the camp.
 
 **3. An open drawer covers the right half of the area,** so buildings there cannot be bombed while it is open. That works against "many things at once".
 
-**4. Too much to read at the start.** Five drawers with about 100 cards, eight weapons, four bars, counters and a quota. Try opening the drawers one at a time in area 1.
+**4. Too much to read later on.** The start is small now, but from area 4 there are five drawers with about 100 cards and up to eight weapons.
 
 **5. The aim label is long,** up to ten lines. Keep the people, the hits needed and the outrage. Show the rest when paused.
 
@@ -100,7 +110,7 @@ The author wants to go this way. More real means more recognisable, not bloodier
 
 ## Ask the author
 1. Is it hard in the right places now, or only slower?
-2. Which orders were fun, and which were ignored?
+2. Which missions were fun, and which were ignored?
 
 While the author plays, watch for: the moment they stop reading the cards, the first time they are confused, and whether they laugh or go quiet. Both are good.
 

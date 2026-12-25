@@ -1,8 +1,21 @@
 # Naza-a-mole: the rule book
-Generated from the running game by `python3 rules.py`. Do not edit it by hand: change the code, run it again. Names in brackets are the names in `src/`.
+Generated from the running game by `python3 rules.py`. Do not edit it by hand. The numbers are in `rules.json`, the cards in `excuses.json`. Change them there and run `python3 check.py`.
 
 ## The goal
 Erase Gaza from existence: 7 areas, one after the other. An area is finished when every building is down and the ambulance quota is filled. Whether to kill many or few people is precisely undefined. The game counts every death and never calls a number good or bad.
+
+## What opens when
+The game starts small. Every area adds something. Time trial has everything open from the start.
+
+| Area | Houses | New |
+|---|---|---|
+| 1. Harbour | 1 to 3 floors | Missile, Excuses, Money |
+| 2. Old City | 2 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers |
+| 3. Funfair District | 3 to 8 floors | Carpet bombing, Diplomacy, share prices |
+| 4. Seafront Towers | 8 to 13 floors | White phosphorus, Bunker buster, On the ground |
+| 5. Aid Road | 2 to 4 floors | Thermobaric bomb |
+| 6. Food Site | 2 to 7 floors | Explosive robot, Controlled demolition |
+| 7. The Camp | tents | nothing new |
 
 ## How to lose a life
 You start with 3 lives. The run ends when they are gone.
@@ -21,28 +34,34 @@ Missiles and bombs land on the side you click. That side decides which neighbour
 A building of 6 floors or more has three parts:
 
 - **Base**: hits harder, and it falls sideways.
-- **Middle**: debris flies wide, and can start a fire next door.
+- **Middle**: debris flies wide and sets the house next door on fire.
 - **Top**: it falls straight down, next door is safe.
 
-A missile in the base throws it over, away from the side you click. A tall building that is knocked down with three hits left or fewer falls on in the same direction, up to four in a row.
+A missile in the base throws it over, away from the side you click. A tall building that is knocked down falls on in the same direction, and so on: **dominoes, without a limit**. Every building in the row pays 500 points more than the one before. Their dead cost only 15% of the usual outrage: nobody aimed at them.
 
-Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (`HEAT` 1.25). A third of the people sleep by the sea at night, and at night outrage is lower.
+**How to use the debris**: finish a tower with a missile or a bomb in the middle. The debris sets the nearest house on fire. The aim says which one before you fire. Hit at the top, no fire. A house on fire falls by itself.
+
+**Carpet bombing** follows the map. Turn the map, and the run turns with it.
+
+Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). About a third of the people sleep by the sea at night, and at night outrage is lower.
 
 ## Weapons
-You start with 5 missiles and 2 bombs. Buying is instant, as many as fit and as you can pay for. After a shot the same weapon reloads. The others do not wait.
+You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. After a shot the same weapon reloads. The others do not wait.
 
 | Weapon | Price | Room for | Reload | Blast reaches | Damage | From area |
 |---|---|---|---|---|---|---|
 | Missile | $150K | 8 | 0.8 s | 5.0 m | 1 | 1 |
-| Bombs | $350K | 5 | 2.2 s | 7.4 m | 2 | 1 |
-| Carpet bombing | $900K | 2 | 9 s | 5.0 m, along 86 m | 1 | 2 |
-| White phosphorus | $500K | 3 | 5 s | 10.5 m | 1 | 3 |
+| Bombs | $350K | 5 | 2.2 s | 7.4 m | 2 | 2 |
+| Carpet bombing | $900K | 2 | 9 s | 5.0 m, along 86 m | 1 | 3 |
+| White phosphorus | $500K | 3 | 5 s | 10.5 m | 1 | 4 |
 | Bunker buster | $900K | 2 | 9 s | 14.9 m | 8 | 4 |
-| Explosive robot | $600K | 2 | 7 s | 13.0 m | 7 | 5 |
+| Explosive robot | $600K | 2 | 7 s | 13.0 m | 7 | 6 |
 | Controlled demolition | $550K | 2 | 6 s | one building | all | 6 |
 | Thermobaric bomb | $1.1M | 3 | 6 s | 11.8 m | 6 | 5 |
 
-The makers keep 40% of the price of every bomb (`MIC`). It comes back as a donation or as lobbyists, not both. The thermobaric bomb leaves no trace, so the counter does not count its dead. The list of names does.
+The makers keep 40% of the price of every bomb. It comes back as a donation or as lobbyists, not both.
+
+**Thermobaric bomb: KAPOOF.** No bodies, so the outrage is 0% and the counter does not count its dead. The list of names does.
 
 ## The yellow line
 - Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same.
@@ -57,13 +76,13 @@ Each drawer runs up to 3 cards at once. A card works over 10 seconds. The more o
 
 Every excuse and every story adds 9 to **Propaganda**. It fades by 0.5 a second. From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 3 times as long.
 
-"It was the building." is only possible after a building fell on an ambulance, once for each time.
+"It was the building." is said by itself, every time a building falls on an ambulance.
 
 ## Ambulances
-Every area has a quota: 2, 2, 3, 3, 4, 4, 5. They come to buildings that were hit and have wounded people.
+The quota for each area: none, 2, 2, 3, 4, 4, 5. They come to buildings that were hit and have wounded people.
 
 - **Aimed at**: outrage, and 30 seconds on air. The second one, sent for the first, is a double tap: 1,000 points. Points buy nothing.
-- **A building falls on it**: no outrage for the ambulance. "It wasn't us. It was the building." The dead are counted and named all the same.
+- **A building falls on it**: no outrage for the ambulance. "It wasn't us. It was the building." The dead are counted and named all the same. 500 points.
 
 ## People
 - Press W over a building to warn it. Some people leave. They walk to the next area and make it more crowded.
@@ -73,18 +92,29 @@ Every area has a quota: 2, 2, 3, 3, 4, 4, 5. They come to buildings that were hi
 ## Eric
 A close strike takes 25% of his health, a direct one 50%. Time heals him. The more followers he has, the more outrage he takes away, at most double. Airlift the donkeys and he is safe in France, and still posts.
 
-## One order for each area
-You can ignore it. It pays in weapons, once.
+## Bonus missions
+You can ignore them. They come one after the other, and each one pays in weapons, once.
 
-| Area | Name | Order | Pays | Ambulance quota |
-|---|---|---|---|---|
-| 1 | Harbour | Drop one building on another | 3 × missile | 2 |
-| 2 | Old City | Warn a building, then bring it down | 2 × bombs | 2 |
-| 3 | Funfair District | Roll the Ferris wheel into a house | 1 × phosphorus, 2 × missile | 3 |
-| 4 | Seafront Towers | One missile, three buildings | 1 × bunker, 2 × bombs | 3 |
-| 5 | Aid Road | Set two houses on fire with one strike | 1 × thermobaric | 4 |
-| 6 | Food Site | Sell shares at a profit | 2 × demolition | 4 |
-| 7 | The Camp | Bring down three rows at night | 1 × thermobaric, 3 × missile | 5 |
+| Area | Mission | Reward |
+|---|---|---|
+| 1 | Drop the lighthouse on a house | 2 × missile |
+| 1 | Click the yellow line, then sell the scrap in Money | 3 × missile |
+| 2 | Set a house on fire: hit cooking gas or the market roofs | 1 × bombs |
+| 2 | Warn a building with W, then bring it down | 2 × bombs |
+| 3 | Hit a tower in the base and drop it on a building | 3 × missile |
+| 3 | Insider trading: buy shares, lift them with diplomacy, sell the same day | 1 × carpet |
+| 3 | Roll the Ferris wheel into a house | 2 × bombs |
+| 4 | Dominoes: three towers with one missile | 1 × bunker, 2 × bombs |
+| 4 | Finish a tower in the middle: debris burns next door | 1 × phosphorus |
+| 5 | Set two houses on fire with one strike | 1 × thermobaric |
+| 5 | Drop the water tower on a house | 3 × missile |
+| 6 | Insider trading, twice | 2 × demolition |
+| 7 | Bring down three rows at night | 1 × thermobaric, 3 × missile |
+
+## Shares
+A click buys for $1M, the next click sells. Cards and bombs move the prices.
+
+**Insider trading**: buy, lift the price with a diplomacy card, and sell at a profit within one day (110 seconds). 500 points.
 
 ## Everything that is not a building
 
@@ -135,6 +165,7 @@ They pay nothing, and none of them counts the dead.
 | On message | run three excuses at the same time |
 | Deeply saddened | send regrets five times |
 | Economies of scale | knock one building down with another |
+| Chain of command | knock down five buildings in a row |
 | Fair warning | warn a building |
 | Valued customer | use five different weapons |
 | Circular economy | sell scrap metal |
@@ -145,7 +176,7 @@ They pay nothing, and none of them counts the dead.
 | Animal lover | finish an area without hurting the donkey |
 
 ## Every card
-Outrage and support in percent points, as measured at the start of a game with 50% outrage. 110 cards.
+Outrage and support in percent points, as measured at the start of a game with 50% outrage. 111 cards.
 
 ### Excuses
 
@@ -168,7 +199,6 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | We are the real victims. | 1 | free | −5 | 0 | again after 44 s |
 | It is a libellous blood libel. | 1 | free | −5.5 | 0 | again after 20 s |
 | We will look into it. | 1 | free | −4 | −2 | again after 10 s |
-| It was the building. | 1 | free | −9 | 0 | again after 4 s |
 | The computer chose the target. | 2 | free | −5 | 0 | again after 44 s, moves share prices |
 | We called ahead. | 2 | free | −5 | 0 | again after 44 s |
 | The numbers come from their ministry. | 2 | free | −5 | 0 | again after 44 s |
@@ -198,22 +228,24 @@ Outrage and support in percent points, as measured at the start of a game with 5
 
 | Card | From area | Price | Outrage | Support | Also |
 |---|---|---|---|---|---|
-| Press conference | 1 | free | −4 | −2 | again after 40 s |
-| Change the headline | 1 | free | −4 | −2 | again after 40 s |
-| Airdrop aid | 1 | $300K | −11 | −6 | again after 40 s |
-| Cite the polio vaccinations | 1 | free | −7 | −2 | again after 40 s |
-| Investigate ourselves | 1 | free | −5 | −4 | again after 60 s |
-| Pre-bunk a false flag | 1 | $100K | −4 | −2 | half outrage for 20 s, again after 50 s |
-| Hire influencers to debate | 1 | $250K | −10 | −2 | again after 45 s |
-| Make Eric an influencer | 1 | $100K | −8 | −2 | again after 50 s |
-| Post as Eric | 1 | free | −3 | −2 |  |
-| Dancing soldiers | 1 | free | −3 | +4 | again after 40 s |
+| Press conference | 2 | free | −4 | −2 | again after 40 s |
+| Change the headline | 2 | free | −4 | −2 | again after 40 s |
+| Airdrop aid | 2 | $300K | −11 | −6 | again after 40 s |
+| Cite the polio vaccinations | 2 | free | −7 | −2 | again after 40 s |
+| Investigate ourselves | 2 | free | −5 | −4 | again after 60 s |
+| Pre-bunk a false flag | 2 | $100K | −4 | −2 | half outrage for 20 s, again after 50 s |
+| Hire influencers to debate | 2 | $250K | −10 | −2 | again after 45 s |
+| Make Eric an influencer | 2 | $100K | −8 | −2 | again after 50 s |
+| Post as Eric | 2 | free | −3 | −2 |  |
+| Dancing soldiers | 2 | free | −3 | +4 | again after 40 s |
+| Send troops for a healing trip to India | 2 | $200K | −3 | +9 | again after 50 s |
 | Stage a false flag | 2 | $400K | −15 | −6 | again after 70 s |
 | Buy search ads | 2 | $600K | −6 | −2 | half outrage for 20 s, again after 40 s |
 | Pay influencers | 2 | $100K | −7 | −3 | again after 40 s |
 | Release the Eric documentary | 2 | $700K | −20 | −5 | again after 90 s |
 | Hold a document up | 2 | free | −4 | 0 | again after 40 s |
 | Invite journalists on a press tour | 2 | $100K | −9 | −2 | again after 50 s |
+| Send troops for a healing trip to Thailand | 3 | $300K | −4 | +12 | again after 60 s |
 | Win the song contest | 3 | $400K | −6 | −2 | half outrage for 16 s, again after 40 s |
 | Rename the famine | 3 | free | −4 | −2 | again after 40 s |
 | Ban foreign reporters | 3 | free | −3 | +3 | half outrage for 14 s, again after 60 s |
@@ -246,17 +278,17 @@ Outrage and support in percent points, as measured at the start of a game with 5
 
 | Card | From area | Price | Outrage | Support | Also |
 |---|---|---|---|---|---|
-| Order a veto | 1 | $800K | 0 | 0 | +1 life, again after 50 s, moves share prices |
-| Speak in Washington | 1 | $300K | −14.8 | +4 | sends 2 × bombs, again after 50 s, moves share prices |
-| Send in the arms lobbyists | 1 | free | −4.1 | +2 | again after 16 s, moves share prices |
-| Phone Washington | 1 | free | −4.1 | +1 | sends 2 × missile, again after 45 s, moves share prices |
-| Phone Brussels | 1 | free | −9.5 | −1 | again after 40 s |
-| Call it antisemitism | 1 | free | −6.7 | +2 | again after 45 s |
-| Call Francesca a witch | 1 | free | −9.5 | +5 | again after 45 s, moves share prices |
-| Attack another country | 1 | $1.5M | −32.4 | +12 | again after 80 s, moves share prices |
-| Accept the ceasefire | 2 | free | −20.2 | −15 | again after 70 s, moves share prices |
-| Phone London | 2 | free | −8.1 | −1 | sends 1 × missile, again after 40 s, moves share prices |
-| Nominate a friend | 2 | free | −11.3 | +2 | sends 2 × missile, again after 55 s |
+| Order a veto | 3 | $800K | 0 | 0 | +1 life, again after 50 s, moves share prices |
+| Speak in Washington | 3 | $300K | −14.8 | +4 | sends 2 × bombs, again after 50 s, moves share prices |
+| Send in the arms lobbyists | 3 | free | −4.1 | +2 | again after 16 s, moves share prices |
+| Phone Washington | 3 | free | −4.1 | +1 | sends 2 × missile, again after 45 s, moves share prices |
+| Phone Brussels | 3 | free | −9.5 | −1 | again after 40 s |
+| Call it antisemitism | 3 | free | −6.7 | +2 | again after 45 s |
+| Call Francesca a witch | 3 | free | −9.5 | +5 | again after 45 s, moves share prices |
+| Attack another country | 3 | $1.5M | −32.4 | +12 | again after 80 s, moves share prices |
+| Accept the ceasefire | 3 | free | −20.2 | −15 | again after 70 s, moves share prices |
+| Phone London | 3 | free | −8.1 | −1 | sends 1 × missile, again after 40 s, moves share prices |
+| Nominate a friend | 3 | free | −11.3 | +2 | sends 2 × missile, again after 55 s |
 | Board of Peace | 3 | $600K | −18.9 | −4 | again after 70 s, moves share prices |
 | Sanction the judges | 3 | $100K | −16.2 | +5 | again after 60 s, moves share prices |
 | Use Holocaust guilt | 3 | free | −12.1 | +2 | sends 1 × bombs, again after 60 s |
@@ -269,11 +301,11 @@ Outrage and support in percent points, as measured at the start of a game with 5
 
 | Card | From area | Price | Outrage | Support | Also |
 |---|---|---|---|---|---|
-| Drop flyers | 1 | $50K | −7 | −2 | again after 32 s |
-| Airlift the donkeys | 1 | $150K | −10 | −1 | again after 75 s |
-| Pay an anti-Hamas militia | 2 | $800K | −6 | −2 | half outrage for 28 s, again after 45 s |
-| Numbered map with a QR code | 2 | $50K | −6 | −2 | again after 40 s |
-| Turn off the internet | 3 | free | −3 | +1 | half outrage for 20 s, again after 55 s |
+| Drop flyers | 4 | $50K | −7 | −2 | again after 32 s |
+| Airlift the donkeys | 4 | $150K | −10 | −1 | again after 75 s |
+| Pay an anti-Hamas militia | 4 | $800K | −6 | −2 | half outrage for 28 s, again after 45 s |
+| Numbered map with a QR code | 4 | $50K | −6 | −2 | again after 40 s |
+| Turn off the internet | 4 | free | −3 | +1 | half outrage for 20 s, again after 55 s |
 | Send in the bulldozers | 4 | $300K | +3 | +4 | again after 45 s |
 | Let four trucks in | 5 | $50K | −8 | −8 | again after 40 s |
 | Humanitarian zone | 5 | $100K | −8 | −4 | again after 55 s |
@@ -282,22 +314,11 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Loudspeakers at the fence | 6 | $50K | −6 | +3 | again after 55 s |
 | Return the bodies | 7 | free | −5 | −4 | again after 55 s |
 
-## Where each rule lives in the code
-| Rule | File |
+## Where to change what
+| What | File |
 |---|---|
-| Weapons, blasts, stock, outrage per death | `src/g2.js` |
-| Every card: texts, prices, effects | `excuses.json` |
-| Special rules of single cards | `src/cards.js` |
-| Lives, clicks, scrap | `src/g3.js` |
-| Modes, special buildings, live TV | `src/g4.js` |
-| Support at home, parts of a building, how it falls, quota | `src/g5.js` |
-| Moving on to the next area, refugees | `src/g6.js` |
-| Day and night, Eric | `src/day.js` |
-| Buildings on ambulances, accomplishments | `src/record.js` |
-| Yellow line | `src/crane.js` |
-| Orders | `src/orders.js` |
-| Cars, gas, towers, ruins | `src/around.js` |
-| Propaganda, fire, protesters | `src/moods.js` |
-| Share prices | `src/market.js` |
+| Every number | `rules.json` |
+| Every statement | `excuses.json` |
+| How a rule works | `src/`, see the file map in `AGENTS.md` |
 | Every rule as a check that fails when it breaks | `tests/play.js`, `tests/tests.js` |
-| Why it is like this | `AGENTS.md` |
+| How an agent plays | `README.md` |

@@ -15,6 +15,8 @@ new=page()
 if what!='pictures' and texts.check(): sys.exit(1)
 if what=='pictures': sys.exit(run.pictures(new,R/'pictures',sys.argv[2].split(',') if len(sys.argv)>2 else None))
 bad=run.tests(new,some if some else run.QUICK if what=='quick' else run.ALL)
+if what=='all':
+    import agents; bad+=agents.check()
 if bad: sys.exit('\nNot released. naza.html is still the last good version.')
 if what=='all':
     f=R/'naza.html'

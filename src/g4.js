@@ -322,7 +322,7 @@ function takeOffer(){ if(state!=='play') return false; if(!offer){ nope('No offe
    }
   if(eric.gone){ offer=null; offerT=T+50; nope('Already evacuated','The donkey is safe.'); return false; }
   offer=null; offerT=T+50; airlift(); cool(10*pull()); say(eric.flown>1?'More donkeys have landed in France.':'Eric the donkey has been airlifted to a sanctuary in France.','The children waiting for a hospital were not on the plane.'); playSet(4,{n:'Airlift the donkeys'}); sfx.ok(); return true; }
-function noTrace(n){ if(n&&!sim){ later(.9,()=>say('Clean technology. No trace, no casualties.',`${n} ${n===1?'person was':'people were'} there. Families searched and found nothing to bury.`,7)); } }
+function noTrace(n){ if(n&&!sim) later(.5,()=>kapoof(n)); }
 function leftSay(){ offer=null; offerT=T+50; playSet(3,{n:'On the way back from Iran'}); say('It would be a shame to waste them.','The Israeli newspaper Maariv reported this in July 2025: pilots coming back from Iran offered their leftover bombs for Gaza.',7); }
 let ofK=''; function uiOffer(){ if(sim) return; const on=offer&&state==='play'&&open_<0, k=on?offer.id+offer.d:''; if(k===ofK) return; ofK=k; const e=$('offer'); e.style.display=on?'block':'none'; if(on) e.innerHTML=`<button><kbd>B</kbd>${offer.n}<small>${offer.d}</small></button>`; if(on) e.firstChild.onclick=takeOffer; }
 

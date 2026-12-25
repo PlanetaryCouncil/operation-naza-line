@@ -2,10 +2,11 @@
 
 New here? Read this file, then `HANDOVER.md`: where the game stands, what is weak, what to do next. `RULES.md` is the rule book with every number, weapon and card.
 
-The game is one file, `naza.html`. Never edit it by hand: it is built from `src/` and `excuses.json`.
+The game is one file, `naza.html`. Never edit it by hand: it is built from `src/`, `rules.json` and `excuses.json`.
 
 ## One place for everything
 - `excuses.json`: every card, its texts and its numbers. The author edits it by hand. Read it before you change it, keep the author's wording, and never write it from a script. Its first lines explain the fields.
+- `rules.json`: every number, and the texts of weapons, areas, missions, things, modes and accomplishments. The same rules as for `excuses.json`: the author edits it, read it before you change it. `src/config.js` hands it to the code as `CONF`. Never put a number of the rules into the code. `build.py` checks both files (`SHAPE`, `NUMBERS`): a new key has to be added there.
 - `src/cards.js`: only what a text cannot do (conditions, special effects), by the `id` of the card. Never put a card's text or number into the code. A test looks a card up by its id, never by its wording: every text may be rewritten at any time.
 - `src/`: all other rules. `RULES.md` is written from the running game, never by hand.
 - `PROMPTS.md`: the author's messages, word for word, newest first, and what each one changed. Add every message that changes something, in the same commit. Leave out anything private.
@@ -18,13 +19,14 @@ The game is one file, `naza.html`. Never edit it by hand: it is built from `src/
 ## Every change
 1. Change `src/`. A new rule, card or weapon gets a test in `tests/tests.js`. A bug gets a test that fails first, then the fix.
 2. `python3 play.py "..."` plays the game without a window and prints the result as JSON (see below).
+   `python3 arena.py` lets the strategies in `agents/` play. Run it before and after a change of numbers: `careful` must win, `masher` must not.
 3. `python3 check.py quick` while working (about 45 seconds, four browsers at once; more would overload the computer). It changes nothing. Only some groups: `python3 check.py play-1,page-2`. Groups: unit, rules, page-1, page-2, play-1 to play-3, layout at five sizes.
 4. `python3 check.py pictures` if something looks different, or only some: `python3 check.py pictures area,souk,wheel`. Look at `pictures/`.
 5. `python3 check.py` when done (about a minute). Only if every test passes does it replace `naza.html`. The version before is kept as `naza-previous.html`. It also writes `RULES.md` again (`rules.py`). The few hand-written sentences in `tools/rules.js` must change with the rule.
 6. The author plays it and says what is boring, confusing or wrong. Tests cannot tell if it is fun.
 
 ## Where things are
-- `src/g1.js` drawing, people, areas, buildings. `fall.js` how a building comes down. `g2.js` deaths, explosions, weapons. `cards.js` reads `excuses.json` and adds the special rules. `g3.js` cards, yellow line, lives, buttons and keys. `g4.js` modes, special buildings, crowds, live TV, offers, low-poly scenes, developer mode. `g5.js` support at home, points, ambulance quota, wedding, base/middle/top. `g6.js` the world around the area you play (sea, fence, ruins behind, next area ahead, camera trip) and the people who walk to the next area. `day.js` day and night, Eric's life, life bars, ambulance quota. `record.js` a building that falls on an ambulance, accomplishments. `market.js` share prices. `print.js` posters, print, save, order. `wall.js` the barrier on the land side (fence, road, wall, towers). `crane.js` the machines that carry the yellow blocks. `orders.js` one optional order in every area. `around.js` everything that is not a building: cars, gas, towers, ruins, the sea, and the open grounds of areas 1 and 3. `moods.js` fire next door, arms makers' money, swimming picture, protesters, propaganda. `api.js` `window.Game`. `trophy.js` the ending. `shell.html` page, styles, About.
+- `src/g1.js` drawing, people, areas, buildings. `fall.js` how a building comes down. `g2.js` deaths, explosions, weapons. `cards.js` reads `excuses.json` and adds the special rules. `g3.js` cards, yellow line, lives, buttons and keys. `g4.js` modes, special buildings, crowds, live TV, offers, low-poly scenes, developer mode. `g5.js` support at home, points, ambulance quota, wedding, base/middle/top. `g6.js` the world around the area you play (sea, fence, ruins behind, next area ahead, camera trip) and the people who walk to the next area. `day.js` day and night, Eric's life, life bars, ambulance quota. `record.js` a building that falls on an ambulance, accomplishments. `market.js` share prices. `print.js` posters, print, save, order. `wall.js` the barrier on the land side (fence, road, wall, towers). `crane.js` the machines that carry the yellow blocks. `orders.js` bonus missions. `kapoof.js` the advert of the thermobaric bomb. `config.js` rules.json as `CONF`, and what is open yet (`isOpen`). `around.js` everything that is not a building: cars, gas, towers, ruins, the sea, and the open grounds of areas 1 and 3. `moods.js` fire next door, arms makers' money, swimming picture, protesters, propaganda. `api.js` `window.Game`. `trophy.js` the ending. `shell.html` page, styles, About.
 - `tests/play.js` gameplay: whole situations played through `window.Game`. New rules get their test here first.
 - `tests/tests.js` groups: unit, rules, cards (play every card, fire every weapon), page (real clicks and keys, all 7 areas), layout (nothing overlaps at 5 window sizes), spam and bot (a careful player can win every mode; a spammer who plays no cards cannot, and neither can one who plays every card without looking).
 - `tests/balance.js` is not a test but a table: how far a player gets without thinking. `python3 play.py tests/balance.js`, before and after every change to prices, cards or outrage.
@@ -34,7 +36,13 @@ The game is one file, `naza.html`. Never edit it by hand: it is built from `src/
 ```
 python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'missile',part:'base'}); Game.play('Blame Hamas'); Game.wait(10); return Game.state()"
 ```
-`start(mode,{seed})`, `state()`, `buildings()`, `cards()`, `weapons()`, `strike(id,{weapon,part,falls})` (falls: back, front, left, right), `buy(weapon,count)`, `warn(id)`, `play(card)`, `strikeAmbulance()`, `strikeWedding()`, `offer()`, `wait(seconds)`, `next()`. Modes: strategy, quiet, poor, rich, time.
+`start(mode,{seed})`, `state()`, `buildings()`, `cards()`, `weapons()`, `strike(id,{weapon,part,falls})` (falls: back, front, left, right), `buy(weapon,count)`, `warn(id)`, `play(card)`, `strikeAmbulance()`, `strikeWedding()`, `offer()`, `wait(seconds)`, `next()`, `help()`, `rules()`, and `forecast(id,{weapon,part,falls})`: what a strike would do, without firing. Modes: strategy, quiet, poor, rich, time.
+
+`agent.py` keeps one game open between commands (a hidden Chrome and a small server that only this computer can reach). `tests/agents.py` tests it.
+
+## It starts small
+- Area 1: low houses, missiles, two drawers. `opens_in_area` in `rules.json` says when the rest opens, `openAll` in `g3.js` does it. Whatever is closed is not on the screen. Time trial has everything open.
+- Most tests want everything open. `OPEN` in `tests/tests.js` does that. Bots, `play.py`, `agent.py` and the arena play the real thing.
 
 ## The two sliders that pull against each other
 - Outrage overseas at the limit costs a life. Support at home at 0% costs a life too ("too soft"). Both open the same warning (`stopCard` in `g3.js`, state `stop`): time stands still, the page says what happened and how to do better, and the player goes on. In `sim` there is no warning, only the life.
@@ -52,15 +60,16 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 
 ## Propaganda (`moods.js`)
 - Every excuse and every story adds to one bar above those two buttons (`bull`). From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 3 times as long. It fades by itself. Money, diplomacy and the ground do not add to it.
-- "It was the building." is only possible after a building fell on an ambulance, once for each time (`blame`).
+- "It was the building." is said by itself after a building fell on an ambulance (`"automatic": true` in `excuses.json`, `byItself` in `g3.js`). It is in no drawer.
 - "Send regrets" needs a pause of 8 seconds, longer at a bullshit level, and costs 3 support.
 - The next area starts with 0 outrage and 0 propaganda.
 
-## Orders (`orders.js`)
-- One line under the counters. It can be ignored. It pays in weapons, once. It is about how, never about how many people, and never about an ambulance. A test checks that.
+## Bonus missions (`orders.js`, texts in `rules.json`)
+- One at a time, under the counters. They can be ignored. Each one pays in weapons, once. It is about how, never about how many people, and never about an ambulance. A test checks that.
+- They also teach: the debris, the dominoes. Insider trading is one: buy, lift the price with a diplomacy card, sell at a profit within one day (`tipOff`, `inside` in `market.js`).
 
 ## Base, middle and top
-- The side you click decides. A missile at the base of a tall building throws it over, away from that side (`awayFrom`). A missile or bomb lands on that side, so it also decides which neighbours are in the blast. No arrows and no extra key: the author found them too much. `falls` in the API is only for tests. A tower with three hits left or fewer falls on in the same direction (`fallsOn`, up to four).
+- The side you click decides. A missile at the base of a tall building throws it over, away from that side (`awayFrom`). A missile or bomb lands on that side, so it also decides which neighbours are in the blast. No arrows and no extra key: the author found them too much. `falls` in the API is only for tests. Whatever it hits comes down, and if that is tall it falls on in the same direction, without a limit (`fallsOn`, `topple`). Seafront Towers has rows of six for this. Each building in the row pays more points. Its dead cost little outrage, because nobody aimed at it.
 - A locked target shows what the shot will do: the blast circle on the ground at its true size (`drawBlast`), every building it hits in red, the life it takes from each as a blinking part of the life bar, a yellow arrow on the ground where a tower falls, and one or two lines (`lockSays`). A test fires and checks that it was true.
 - Only buildings of six floors or more (`TALL` in `g5.js`) have parts. On a lower building there is one strike, and it never falls on a neighbour.
 - The outrage of the strike itself is the same everywhere (`LAUNCH`). The part decides how it falls. Base: one more damage, and it falls sideways, the way the player chose, onto a neighbour. Middle: debris can set the house next door on fire (`spark`). Top: straight down, nobody next door is touched.

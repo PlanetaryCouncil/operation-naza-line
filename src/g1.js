@@ -115,7 +115,7 @@ const who=p=>`${p.name}, ${p.ageStr}`;
 
 // ---------- the seven areas. Each one is bigger than the one before ----------
 // Names, floors, special buildings and quotas are in rules.json. LOOK is only what they look like.
-const SPECIAL={hospital:'hosp',school:'school',water_plant:'water',parliament:'parl',bakery:'bakery',mosque:'mosque',university:'uni'};
+const SPECIAL={hospital:'hosp',school:'school',water_plant:'water',parliament:'parl',bakery:'bakery',mosque:'mosque',university:'uni'}, SPECIAL_POP=Object.fromEntries(CONF.special_buildings.map(s=>[SPECIAL[s.id],s.people]));
 const LOOK=[
   // open: a wide place without houses in one row. paint: colours of the houses. domes, souk, lamps: see makeBuilding and around.js
   {coast:true,W:66,rows:[4,3,4],bw:[3,4],gap:3,main:1,open:'harbour',at:[0,8],gas:1,fac:[0,3],paint:[[.72,.98,1.16],[1.18,.86,.74],[1.14,1.06,.76],[.78,1.08,.92],[1.14,1.12,1.08],[1.12,.78,.8]],sun:[0xfff0d6,3.7,[-70,95,50]],sky:[0xa9d8f5,0x7a6850,1.25],ex:.98,tone:'#c3ab82'},
@@ -125,7 +125,7 @@ const LOOK=[
   {W:108,rows:[4,3,3,4],bw:[3,5],gap:3,main:1,st:19,aid:1,tank:1,fuel:1,fac:[0,2],sun:[0xffe6c0,3.6,[-60,80,70]],sky:[0xc4cfdf,0x86704e,1.2],ex:1,tone:'#b39c74'},
   {W:112,rows:[4,4,3,3],bw:[3,5],gap:3,main:1,st:30,site:1,tank:1,fac:[3,0],sun:[0xffc48a,3.8,[80,52,60]],sky:[0xaebcd6,0x8a6c4a,1.1],ex:1.02,tone:'#b79f77'},
   {cols:7,rows:5,cw:18.5,cd:19,camp:1,sun:[0xb4c6de,1.9,[-50,90,60]],sky:[0x9fb2cc,0x57524c,2],ex:1.35,tone:'#6e6351',rain:1},
-], ZONES=LOOK.map((z,i)=>{ const a=CONF.areas[i]; return {...z,name:a.name,fl:a.floors,quota:a.ambulance_quota,sp:Object.fromEntries(Object.entries(a.special).map(([k,n])=>[n,SPECIAL[k]]))}; });
+], ZONES=LOOK.map((z,i)=>{ const a=CONF.areas[i]; return {...z,name:a.name,fl:a.floors,quota:a.ambulance_quota,crowd:a.crowded,sp:Object.fromEntries(Object.entries(a.special).map(([k,n])=>[n,SPECIAL[k]]))}; });
 let zone=null, zi=0, builds=[], root=null, HX=60,HZ=55;
 const zoneHX=z=>z.camp?z.cols*z.cw/2+5:z.W/2+3.5, zoneHZ=z=>z.camp?z.rows*z.cd/2+5:(z.rows.reduce((a,r)=>a+r*3.5,0)+(z.gap+.8)*(z.rows.length-2)+(z.st||8.5))/2+3.5;
 
@@ -202,7 +202,7 @@ function makeBuilding(z,lot,n){
     if(hosp) add({x:cx,y:F*FH,z:cz+d/2,f:F-1},()=>addHospital(B,b,F*FH)); if(sym&&!hosp) addSpecial(B,b,add);
     b.box=new T3.Box3(V(cx-w/2,0,cz-d/2),V(cx+w/2,F*FH,cz+d/2));
   }
-  const pop=b.tent?(rr(5,9)|0):b.hosp?46:b.school?38:b.sym?{water:9,parl:14,bakery:17,uni:26,mosque:12}[b.sym]:Math.max(5,Math.round(b.fl*b.w*b.d/75*rr(.7,1.2)));
+  const pop=b.tent?(rr(5,9)|0):SPECIAL_POP[b.hosp?'hosp':b.sym]??Math.max(5,Math.round(b.fl*b.w*b.d/CONF.game.square_metres_per_person*(z.crowd??1)*rr(.7,1.2)));
   for(let k=0;k<pop;k++){ const c=pick(b.chunks), p=!b.tent&&(b.hosp?k<3:rnd()<.018)||b.tent&&rnd()<.02?reporter():person(rnd); if(b.school&&p.child&&p.age>5) p.act=pick(['doing homework','learning to count','reading aloud','writing a letter']); if(b.tent&&!p.press){ p.act=p.child?p.act.replace('upstairs','to the tent'):`living in this tent for ${2+(rnd()*20|0)} months`; } p.ch=c; p.x=c.x+rr(-1.4,1.4); p.y=b.tent?.9:c.f*3.2+1.2; p.z=c.z+rr(-1.4,1.4); b.res.push(p); }
   b.total=pop; b.kids=b.res.filter(p=>p.child).length; b.hp0=b.hp; b.pcs=B.pcs.filter((q,i,L)=>q.s<(i+1<L.length?L[i+1].s:B.count)); b.mesh=B.mesh([b.fac||FAC[0],CON,PLAIN],n,true); b.p0=new Float32Array(B.p); b.n0=new Float32Array(B.n); return b;
 }

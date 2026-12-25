@@ -15,5 +15,5 @@ function obey(goal,size){
 }
 function uiMission(){
   const e=$('mission'), m=mission(), n=MISSIONS[zi].length, k=[zi,missionI,missionN,state==='play'].join(); if(e._k===k) return; e._k=k;
-  e.innerHTML=m?`<b>Bonus mission${n>1?` ${missionI+1} of ${n}`:''}<i>${crateText(m.sends)}</i></b>${m.text}${missionN?` (${missionN} of ${m.times})`:''}`:'';
+  e.innerHTML=m?`<b>Bonus mission${n>1?` ${missionI+1} of ${n}`:''}</b>${m.text}${missionN?` (${missionN} of ${m.times})`:''} <i>${crateText(m.sends)}</i>`:'';
 }
