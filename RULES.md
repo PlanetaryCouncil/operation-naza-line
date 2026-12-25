@@ -19,7 +19,7 @@ The game starts small. Every area adds something. Time trial has everything open
 You start with 3 lives. The run ends when they are gone.
 
 - **Outrage overseas** reaches the limit (100%, in Low outrage 60%): one life. Outrage goes back to 0%.
-- **Support at home** reaches 0%: one life. Support goes back to 100%.
+- **Support at home** reaches 0%: one life. Support goes back to 100%. It falls by itself, faster the calmer it is overseas, but never to 0 by waiting alone. Each person killed lifts it by 0.2%, each building by 0.2%. On air both count double. The poll does not ask who they were.
 - **Eric the donkey** reaches zero health: he is evacuated, and the run is over at once. He is hurt, never killed.
 
 ## Firing
@@ -70,7 +70,7 @@ The makers keep 40% of the price of every bomb. It comes back as a donation or a
 No money comes by itself. It comes from the Money drawer, scrap and shares.
 
 ## Excuses, the story, money, diplomacy
-Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 seconds. An excuse works once in each area and stays in the drawer, on the right. A few always work: they are marked ∞.
+Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 seconds. An excuse works once in each area and keeps its place in the drawer. The blue square is filled until it is used. A few have no blue square: they always work.
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
@@ -313,7 +313,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Card | From area | Price | Outrage | Support | Also |
 |---|---|---|---|---|---|
 | Drop flyers | 4 | $50K | −7 | −2 | again after 32 s |
-| Airlift the donkeys | 4 | $150K | −10 | −1 | again after 75 s |
+| Airlift the donkeys | 1 | $150K | −10 | −1 | half outrage for 20 s, again after 75 s |
 | Pay an anti-Hamas militia | 4 | $800K | −6 | −2 | half outrage for 28 s, again after 45 s |
 | Numbered map with a QR code | 4 | $50K | −6 | −2 | again after 40 s |
 | Turn off the internet | 2 | free | −3 | +1 | half outrage for 20 s, nobody can film for 24 s, again after 55 s |

@@ -2,7 +2,7 @@
 // The area you play is always at the centre of the world (x 0, z 0). When you move on, the whole world shifts left by one area:
 // the ruins you made stay where they were, the next area is already standing on the right, and the camera travels from one to the other.
 // The world is only scenery. In sim there is none, and no rule may depend on it.
-const GAP=16; let cur=null, past=[], nxt=null, far=[], land=null, trip=null, camX=0, camS=0, expo=1;
+const GAP=16; let cur=null, past=[], nxt=null, land=null, trip=null, camX=0, camS=0, expo=1;
 const zoneMain=z=>{ if(z.camp) return 0; const g=z.gap+.8; let y=-zoneHZ(z)+3.5; for(let j=0;j<=z.main;j++) y+=z.rows[j]*3.5+(j===z.main?(z.st||8.5)/2:g); return y; };
 const ZX=[0]; for(let i=1;i<ZONES.length;i++) ZX[i]=ZX[i-1]+zoneHX(ZONES[i-1])+GAP+zoneHX(ZONES[i]);
 const X0=-zoneHX(ZONES[0])-19, X1=ZX.at(-1)+zoneHX(ZONES.at(-1))+19;
@@ -12,12 +12,16 @@ const setIds=(o,on)=>{ for(const b of o.builds){ const a=b.mesh.geometry.attribu
 const lightsOf=z=>({c:new T3.Color(z.sun[0]),i:z.sun[1],p:V(...z.sun[2]).multiplyScalar(1.6),s:new T3.Color(z.sky[0]),g:new T3.Color(z.sky[1]),k:z.sky[2],e:z.ex});
 function setLights(a,b,u){ sun.color.copy(a.c).lerp(b.c,u); sun.intensity=lerp(a.i,b.i,u); sun.position.copy(a.p).lerp(b.p,u); sun.position.x+=camX; sun.target.position.x=camX; sky.color.copy(a.s).lerp(b.s,u); sky.groundColor.copy(a.g).lerp(b.g,u); sky.intensity=lerp(a.k,b.k,u); expo=lerp(a.e,b.e,u); skyLight(); }
 
-function activate(o){ cur=o; ({root,builds,things,LOTS,MAIN,YARD,HX,HZ}=o); moving=[]; zi=o.i; zone=ZONES[zi]; root.position.x=0; scene.add(root); setIds(o,true); decalReset(); rubbleReset(); camX=0; camS=HX+HZ; const L=lightsOf(zone); setLights(L,L,1);
+function activate(o){ cur=o; ({root,builds,things,LOTS,MAIN,YARD,HX,HZ}=o); moving=[]; zi=o.i; zone=ZONES[zi]; root.position.x=0; root.visible=true; scene.add(root); setIds(o,true); decalReset(); rubbleReset(); camX=0; camS=HX+HZ; const L=lightsOf(zone); setLights(L,L,1);
   const c=sun.shadow.camera, r=Math.hypot(HX,HZ)+26; c.left=-r;c.right=r;c.top=r;c.bottom=-r;c.near=10;c.far=520;c.updateProjectionMatrix(); }
-function emptyWorld(){ dropAll(); if(cur) trash(cur.root); if(nxt) trash(nxt.root); for(const R of [...past,...far]) trash(R); cur=nxt=null; past=[]; far=[]; trip=null; if(land) land.visible=false; }
+function emptyWorld(){ dropAll(); if(cur) trash(cur.root); if(nxt) trash(nxt.root); for(const R of past) trash(R); cur=nxt=null; past=[]; trip=null; if(land) land.visible=false; }
 function buildZone(i){ emptyWorld(); activate(makeZone(i)); if(sim) return; for(let k=i-1,x=0;k>=Math.max(0,i-2);k--){ const R=ruinsOf(k); x-=zoneHX(ZONES[k+1])+GAP+zoneHX(ZONES[k]); R.position.x=x; past.push(R); } neighbours(); }
-function neighbours(){ if(!land) land=mkLand(); land.visible=true; land.position.x=-ZX[zi]; for(const R of far) trash(R); far=[]; if(zi+1<ZONES.length){ nxt=makeZone(zi+1); nxt.off=ZX[zi+1]-ZX[zi]; nxt.root.position.x=nxt.off; setIds(nxt,false); scene.add(nxt.root); }
-  for(let k=zi+2;k<Math.min(ZONES.length,zi+4);k++){ const R=blocksOf(k); R.position.x=ZX[k]-ZX[zi]; far.push(R); } }
+function neighbours(){ if(!land) land=mkLand(); land.visible=true; land.position.x=-ZX[zi]; if(zi+1<ZONES.length){ nxt=makeZone(zi+1); nxt.off=ZX[zi+1]-ZX[zi]; nxt.root.position.x=nxt.off; setIds(nxt,false); nxt.root.visible=false; scene.add(nxt.root); } }
+// Fog of war: what comes next is not shown, so nothing tall stands in the way when you look from that side.
+// The next area is already built, but hidden under a low bank of fog (drawn in the last shader, `fw`). The fog draws back while the camera travels.
+const FOGH=7, fogEdge=()=>{ const u=trip?1-camX/trip.x:1; return lerp(-HX-GAP/2,HX+GAP/2,u); };
+function fogSet(){ const on=zi+1<ZONES.length||!!trip; U.fw.value.set(fogEdge(),X1-ZX[zi]+30,Math.max(...ZONES.slice(zi).map(zoneHZ))+16,on?FOGH:0); }
+function fogLabel(){ if(state!=='play'||zi+1>=ZONES.length||trip) return; for(const d of [14,24,8]){ const q=proj(HX+GAP/2+d,FOGH,0); if(q[2]&&q[0]>90&&q[0]<W-90&&q[1]>60&&q[1]<H-60&&document.elementFromPoint(q[0],q[1])===cv){ label([['Fog of war',0]],q[0],q[1]-16,'center'); return; } } }
 // leave this area behind and make the next one the centre. Returns how far the world moved
 function moveOn(){ const D=ZX[zi+1]-ZX[zi]; if(sim){ buildZone(zi+1); return D; }
   settleAll(); const o=cur, was={x:-D,s:HX+HZ,l:lightsOf(zone),t:0}; for(const r of rubble){ r.m.scale.y=1; } lineOff(); setIds(o,false); root.traverse(m=>{ if(m.isMesh){ m.geometry.computeBoundingSphere(); m.frustumCulled=true; } });
@@ -25,12 +29,11 @@ function moveOn(){ const D=ZX[zi+1]-ZX[zi]; if(sim){ buildZone(zi+1); return D; 
   const n=nxt||makeZone(zi+1); nxt=null; activate(n); neighbours(); trip=was; camX=-D; camS=was.s; return D; }
 function travel(dt){ if(!trip){ camX=0; camS=HX+HZ; const L=LIT[zi]||(LIT[zi]=lightsOf(zone)); setLights(L,L,1); return; } trip.t+=dt; const u=ss(.5,5.2,trip.t); camX=trip.x*(1-u); camS=lerp(trip.s,HX+HZ,u); setLights(trip.l,lightsOf(zone),u); if(u>=1) trip=null; }
 
-// ruins of an area nobody saw fall (developer mode), and plain blocks for areas that are still far away
+// ruins of an area nobody saw fall (developer mode)
 const borrow=(i,f)=>{ const k=[LOTS,MAIN,YARD,HX,HZ]; layout(ZONES[i]); const R=f(ZONES[i]); [LOTS,MAIN,YARD,HX,HZ]=k; scene.add(R); return R; };
 const ruinsOf=i=>borrow(i,z=>{ const R=new T3.Group(); R.add(groundOf(z));
   if(z.camp){ const B=new GB(); for(const l of LOTS) for(let q=0;q<9;q++){ const k=rr(.1,.45); B.box(2,l.x+rr(-6,6),rr(.1,.3),l.z+rr(-6,6),rr(1.4,3.6),.12,rr(1.2,3.4),pick([[.8,.8,.78],[.2,.34,.6],[.6,.55,.46]]).map(v=>v*k),rr(-.12,.12),rnd()*3,rr(-.12,.12)); } R.add(B.mesh([FAC[0],CON,PLAIN],0)); return R; } // burnt canvas
   LOTS.forEach((l,n)=>makeRubble({x:l.x,z:l.z,w:l.bx*3.5,d:l.bz*3.5,fl:lerp(...z.fl,.5),n,seed:n*7.3},R)); return R; });
-const blocksOf=i=>borrow(i,z=>{ const R=new T3.Group(), B=new GB(); R.add(groundOf(z)); for(const l of LOTS){ if(z.camp){ for(let q=0;q<6;q++) B.box(2,l.x+(q%3-1)*4.9,.9,l.z+((q/3|0)-.5)*6.6,3.4,1.8,4.8,pick([[.8,.8,.78],[.2,.34,.6],[.6,.55,.46]]),0,0,rr(-.1,.1)); continue; } const w=l.bx*3.5,d=l.bz*3.5,F=Math.round(rr(...z.fl)),k=rr(.55,.75); B.box(1,l.x,F*1.6,l.z,w,F*3.2,d,[k,k*.94,k*.84]); for(let f=0;f<F;f++){ B.box(2,l.x,f*3.2+1.8,l.z,w*.8,1.1,d+.08,[.12,.13,.14]); B.box(2,l.x,f*3.2+1.8,l.z,w+.08,1.1,d*.8,[.12,.13,.14]); } B.cyl(2,l.x+rr(-2,2),F*3.2,l.z+rr(-2,2),.7,.7,1.6,[.1,.1,.11],8); } R.add(B.mesh([FAC[0],CON,PLAIN],0)); return R; });
 
 // The street turns inland twice. Blend the distance to the shore across the area boundaries.
 function shoreDistance(x){

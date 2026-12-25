@@ -796,7 +796,8 @@
       "More donkeys have landed in France."
     ],
     "truth": "Donkeys really were flown from Gaza to France, through a Belgian airport. The children waiting for a hospital were not on the plane.",
-    "area": 1, "calms": 10, "support": -1, "price": 0.15, "wait": 75
+    "area": 1, "calms": 10, "support": -1, "price": 0.15, "wait": 75,
+    "half_outrage_seconds": 20
   },
   {
     "id": "pay-an-anti-hamas-militia",

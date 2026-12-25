@@ -2,6 +2,54 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: fog of war, the donkey's plane, support at home
+
+> D9 bulldozer zeby mialy lepsze kolka / gasienice
+>
+> Kiedy text wyskakuje, zeby "." nie bylo polaczone z ":"
+>
+> 5 light bombs from iran? Maybe just call them "bombs" (not light bombs) and they fall randomly... If donkey has low health ----> add extra warning ----> 'donkey has low health and bombs fall at random"
+>
+> Improve the wording: "Intentionally unknown and explicitly defined, without ambiguity, as precisely unspecified."
+>
+> As I'm stacking excuses ----> they should have the same font size on the screen
+>
+> Excuses shift places  UI moves, unintuitive ---> don't shift, just keep the excuses grayed out in a consistent place
+>
+> Some excuses are infinite, but infinite symbol looks like squares... maybe the amount of times is like a blue square that becomes from filled into empty
+>
+> Buy / Sell button to be green / red
+>
+> Old church? We are GAza... No churches there
+>
+> Support at home -----> we shoule rebalance to require to kill more people
+>
+> -----
+>
+> Good fixes.
+>
+> Enjoying it?
+
+> Just stack the squares in a few lines... Don't squeeze
+
+> I also like the wording that whenever I attack a building and something collapses or is destroyed, I much prefer the wording, X amount of people no longer live there, because that's very positive, like a positive neutral. And I think that the option to airlift a donkey should be earlier. Like, or maybe I can airlift a donkey that maybe cost some money, reduces the outrage. Yeah, the airlifting the donkey should have some features.
+
+> it is an issue that if you attack from this side, you don't see because the other buildings obstruct the view. So we need to maybe just have a fog of war. Just don't show what's next. Just have a little fog underneath, and it just says explicitly fog of war. Have a fog of war there, yes. So I can better attack from that angle.
+
+- The D9 has a real track: wheels, rollers, a sprocket with teeth, plates that move.
+- No full stop before a colon in messages. Statements on top of each other have one size.
+- The offer says "bombs", and warns when the donkey has low health.
+- The goal in About uses the author's sentence.
+- Cards never change place. A blue square means once in each area: filled, then empty. Cards without it always work. The ∞ is gone.
+- Squares have one size and stand in rows. The legend has clearer words.
+- Buy is green, Sell is red.
+- The church stays, because Gaza has three (About says which), but it no longer looks European: old stone, thick walls, a small belfry. To remove it, delete `"church"` in `rules.json`.
+- Support at home falls faster, and rises with each person killed (`support` in `rules.json`).
+- After a building falls: "12 people no longer live there."
+- The donkey has a button of his own from area 1 on: $150K, less outrage, then half outrage for 20 seconds, and no bomb can hurt him. The card and the free offer are gone.
+- The next area is hidden under a low fog that says "Fog of war". Nothing stands in the way any more when looking from that side.
+- Found on the way: a school or a wedding in the news did not always show the television, so the internet could not be turned off.
+
 ## 25 December 2026: regrets, ambulances, achievements
 
 > I'm pressing "SSS" to get many excuses ASAP and that affects my "send regrets" in the upper right... Maybe send regrets should be always available, no matter what.

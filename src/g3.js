@@ -9,9 +9,10 @@ attribute float aId; varying vec3 vN; varying float vD,vI; void main(){ vec3 tra
  vec4 m=modelViewMatrix*p; vN=normalMatrix*n; vD=-m.z; vI=aId; gl_Position=projectionMatrix*m; }`,fragmentShader:`varying vec3 vN; varying float vD,vI; void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; gl_FragColor=vec4(n.xy,vD,vI); }`});
 const FS=`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 const BLUR=new T3.ShaderMaterial({uniforms:{t:{value:null},d:{value:new T3.Vector2()},thr:{value:0}},depthTest:false,vertexShader:FS,fragmentShader:`uniform sampler2D t; uniform vec2 d; uniform float thr; varying vec2 vUv; void main(){ if(thr>0.){ vec3 q=vec3(0.); for(int i=0;i<4;i++) for(int j=0;j<4;j++){ vec3 c=texture2D(t,vUv+d*(vec2(float(i),float(j))-1.5)).rgb; q+=min(max(c-thr,0.),vec3(8.)); } gl_FragColor=vec4(q/16.,1.); return; } vec3 s=vec3(0.); float w=0.; for(int i=-6;i<=6;i++){ float k=exp(-float(i*i)/14.); vec3 c=texture2D(t,vUv+d*float(i)).rgb; s+=c*k; w+=k; } gl_FragColor=vec4(s/w,1.); }`});
-const U={daylight:{value:1},tC:{value:colRT.texture},tG:{value:geoRT.texture},tB:{value:blA.texture},res:{value:new T3.Vector2()},cur:{value:new T3.Vector2(-999,-999)},lens:{value:150},ex:{value:0},cw:{value:new T3.Matrix4()},cp:{value:V()},tanF:{value:new T3.Vector2()},sel:{value:new Float32Array(40)},scan:{value:Array.from({length:40},()=>new T3.Vector4())},sec:{value:new T3.Vector4()},ar:{value:new T3.Vector4()},time:{value:0},expo:{value:1},px:{value:1},cyb:{value:1},rage:{value:V()},wv:{value:[new T3.Vector4(),new T3.Vector4(),new T3.Vector4(),new T3.Vector4()]}};
+const U={daylight:{value:1},tC:{value:colRT.texture},tG:{value:geoRT.texture},tB:{value:blA.texture},res:{value:new T3.Vector2()},cur:{value:new T3.Vector2(-999,-999)},lens:{value:150},ex:{value:0},cw:{value:new T3.Matrix4()},cp:{value:V()},tanF:{value:new T3.Vector2()},sel:{value:new Float32Array(40)},scan:{value:Array.from({length:40},()=>new T3.Vector4())},sec:{value:new T3.Vector4()},ar:{value:new T3.Vector4()},fw:{value:new T3.Vector4()},time:{value:0},expo:{value:1},px:{value:1},cyb:{value:1},rage:{value:V()},wv:{value:[new T3.Vector4(),new T3.Vector4(),new T3.Vector4(),new T3.Vector4()]}};
 const COMP=new T3.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,vertexShader:FS,fragmentShader:`
-uniform sampler2D tC,tG,tB; uniform vec2 res,cur,tanF; uniform float lens,ex,time,expo,px,cyb,daylight; uniform mat4 cw; uniform vec3 cp; uniform vec4 sec,ar; uniform float sel[40]; uniform vec4 scan[40]; uniform vec3 rage; uniform vec4 wv[4]; varying vec2 vUv;
+uniform sampler2D tC,tG,tB; uniform vec2 res,cur,tanF; uniform float lens,ex,time,expo,px,cyb,daylight; uniform mat4 cw; uniform vec3 cp; uniform vec4 sec,ar,fw; uniform float sel[40]; uniform vec4 scan[40]; uniform vec3 rage; uniform vec4 wv[4]; varying vec2 vUv;
+float fogH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float fogN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(fogH(i),fogH(i+vec2(1.,0.)),f.x),mix(fogH(i+vec2(0.,1.)),fogH(i+vec2(1.,1.)),f.x),f.y); }
 vec3 vp(vec2 uv,float z){ return vec3((uv*2.-1.)*tanF*z,-z); }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
@@ -58,6 +59,15 @@ void main(){ vec2 uv=vUv, e=1./res; if(rage.x>.01){ float t=rage.z, a=rage.x*rag
   }
   // everything outside the area you play is quieter, and fades into the dark
   if(!bg){ float d=length(max(abs(W.xz-ar.xy)-ar.zw,0.)), k=smoothstep(2.,19.,d), l=dot(out3,vec3(.3,.55,.15)); out3=mix(out3,mix(out3,vec3(l),.82)*.53,k); out3=mix(out3,vec3(.010,.012,.015),smoothstep(70.,230.,d)*.97); }
+  // the fog of war: a low bank over everything that comes next. fw: where it begins, where it ends, half its depth, how high
+  if(fw.w>0.&&!bg){
+    vec3 R=W-cp, a0=(vec3(fw.x,0.,-fw.z)-cp)/R, a1=(vec3(fw.y,fw.w,fw.z)-cp)/R, lo=min(a0,a1), hi=max(a0,a1);
+    float in0=max(max(lo.x,lo.z),max(lo.y,0.)), in1=min(min(hi.x,hi.z),min(max(hi.y,1.),1.)); in1=min(in1,1.);
+    if(W.y<fw.w&&in1>in0){ vec3 P=cp+R*mix(in0,in1,.5); vec2 q=P.xz*.075+vec2(time*.035,time*.012);
+      float n=.55*fogN(q)+.3*fogN(q*2.3+7.)+.15*fogN(q*5.1-time*.05);
+      float side=smoothstep(0.,9.,P.x-fw.x+n*6.-3.)*smoothstep(0.,12.,fw.z-abs(P.z)+n*8.-4.);
+      float d=(1.-exp(-length(R)*(in1-in0)*.32))*side*(.72+.36*n);
+      out3=mix(out3,mix(vec3(.05,.06,.075),vec3(.23,.24,.25),daylight)*(.6+.9*n),clamp(d,0.,.97)); } }
   out3=aces(out3); out3=pow(out3,vec3(1./2.2)); vec2 vg=uv-.5; out3*=1.-dot(vg,vg)*.55; out3+=(fract(sin(dot(fc+time*60.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;
   if(rage.x>.01){ float beat=pow(.5+.5*sin(rage.z*(3.+3.5*rage.x)),3.)*rage.y, k=rage.x*smoothstep(.16,.74,length(vg*vec2(1.,.92)))*(.62+.38*beat); out3=mix(out3,vec3(dot(out3,vec3(.3,.5,.2))*.9+.13,.012,.008),clamp(k*1.15,0.,.9)); }
   if(bg&&dot(c,vec3(1.))<.004){
@@ -69,7 +79,7 @@ void main(){ vec2 uv=vUv, e=1./res; if(rage.x>.01){ float t=rage.z, a=rage.x*rag
 const fsq=new T3.Mesh(new T3.PlaneGeometry(2,2),COMP), fsS=new T3.Scene(), fsC=new T3.OrthographicCamera(-1,1,1,-1,0,1); fsq.frustumCulled=false; fsS.add(fsq);
 let quality=1;
 function resize(){ W=innerWidth; H=innerHeight; const d=Math.min(devicePixelRatio||1,2); DPR=d; let r=d*quality; if(W*H*r*r>5.2e6) r=Math.sqrt(5.2e6/(W*H)); R3.setPixelRatio(r); R3.setSize(W,H,false); const w=Math.max(2,Math.floor(W*r)),h=Math.max(2,Math.floor(H*r)); geoRT.setSize(w,h); colRT.setSize(w,h); blA.setSize(w>>2,h>>2); blB.setSize(w>>2,h>>2); U.res.value.set(w,h); PM.uniforms.res.value.set(w,h); U.px.value=Math.max(1,r); U.k=r; cam.aspect=W/H; cam.updateProjectionMatrix(); ov.width=W*d; ov.height=H*d; }
-function render(){ syncParts(); syncLumps(); const y=cam.fov*Math.PI/360; U.tanF.value.set(Math.tan(y)*cam.aspect,Math.tan(y)); U.cw.value.copy(cam.matrixWorld); U.cp.value.copy(cam.position); U.time.value=T%1000; U.expo.value=expo; U.daylight.value=dayLight; { const q=trip?1-camX/trip.x:1; U.ar.value.set(camX,0,lerp(trip?trip.s*.56:HX,HX,q),lerp(trip?trip.s*.44:HZ,HZ,q)); } if(seaT) seaT.offset.set(T*.004,T*.006); for(let i=0;i<4;i++){ const w=waves[waves.length-1-i]; if(w){ const k=(T-w.t)/.6; U.wv.value[i].set(w.x,w.z,k*w.r*1.6,1-k); } else U.wv.value[i].w=0; }
+function render(){ syncParts(); syncLumps(); const y=cam.fov*Math.PI/360; U.tanF.value.set(Math.tan(y)*cam.aspect,Math.tan(y)); U.cw.value.copy(cam.matrixWorld); U.cp.value.copy(cam.position); U.time.value=T%1000; U.expo.value=expo; U.daylight.value=dayLight; { const q=trip?1-camX/trip.x:1; U.ar.value.set(camX,0,lerp(trip?trip.s*.56:HX,HX,q),lerp(trip?trip.s*.44:HZ,HZ,q)); } fogSet(); if(seaT) seaT.offset.set(T*.004,T*.006); for(let i=0;i<4;i++){ const w=waves[waves.length-1-i]; if(w){ const k=(T-w.t)/.6; U.wv.value[i].set(w.x,w.z,k*w.r*1.6,1-k); } else U.wv.value[i].w=0; }
   PM.uniforms.sunC.value.copy(sun.color).multiplyScalar(sun.intensity*.33); PM.uniforms.skyC.value.copy(sky.color).multiplyScalar(sky.intensity*.5); PM.uniforms.tG.value=null;
   cam.layers.set(0); scene.overrideMaterial=GEO; const au=R3.shadowMap.autoUpdate; R3.shadowMap.autoUpdate=false; R3.setRenderTarget(geoRT); R3.clear(); R3.render(scene,cam); scene.overrideMaterial=null; R3.shadowMap.autoUpdate=au;
   PM.uniforms.tG.value=geoRT.texture; cam.layers.enable(1); R3.setRenderTarget(colRT); R3.clear(); R3.render(scene,cam);
@@ -126,7 +136,7 @@ function planAt(a){
   const amb_=ambulanceFate(target,set,drops,w,b=>b===target?push:null);
   for(const o of falls) if(!set.includes(o)){ const L=o.res.filter(p=>p.alive).length*.93, k=CONF.outrage.building_knocked_down_by_another; heatN+=L*k; dominoN+=L*(1-k); } // everybody counts as dead, only part of it as outrage
   const under=new Set(target&&push&&target._dm>=target.hp&&set.includes(target)?[target,...falls].flatMap(b=>underIt(b,push)):[]), hitT=new Set(drops.flatMap(o=>trucksAt(o.x,o.z,w.r)));
-  const hitC=c=>inBlast(c,pt.x,pt.z,w), inQ=c=>hitC(c)||under.has(c), out=crowd.filter(hitC).length, fellOn=crowd.filter(c=>under.has(c)&&!hitC(c)).length, inQueue=crowd.filter(c=>c.kind==='aid'&&inQ(c)).length; { const k=CONF.outrage.building_knocked_down_by_another; heatN+=out+hitT.size*2+fellOn*k; dominoN+=fellOn*(1-k); } if(hitT.size&&!feedOff) extra+=FEED.outrage; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,inQueue,trucks:hitT.size,tons,pk,ambulance:amb_,sup:sup*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
+  const hitC=c=>inBlast(c,pt.x,pt.z,w), inQ=c=>hitC(c)||under.has(c), out=crowd.filter(hitC).length, fellOn=crowd.filter(c=>under.has(c)&&!hitC(c)).length, inQueue=crowd.filter(c=>c.kind==='aid'&&inQ(c)).length; { const k=CONF.outrage.building_knocked_down_by_another; heatN+=out+hitT.size*2+fellOn*k; dominoN+=fellOn*(1-k); } if(hitT.size&&!feedOff) extra+=FEED.outrage; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,inQueue,trucks:hitT.size,tons,pk,ambulance:amb_,sup:(sup+(w.clean?0:naza*CONF.support.per_person_killed))*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
 
 // ---------- Eric ----------
 const eric={x:0,z:0,y:0,v:1,gone:false,flown:0,t:0,sc:-99,hp:100,ht:-99,m:null}; const mkEric=()=>body(B=>{ const c=[.47,.42,.38],d=[.3,.26,.24],w=[.82,.79,.74]; B.box(2,0,1.35,0,.75,.8,1.75,c); B.box(2,0,1.8,1.05,.36,.85,.5,c,0,0,0); B.box(2,0,2.3,1.45,.36,.4,.85,c); B.box(2,0,2.2,1.86,.3,.3,.2,w); for(const a of [-1,1]){ B.box(2,a*.16,2.75,1.15,.11,.62,.16,d); for(const b of [-.65,.6]){ B.box(2,a*.24,.5,b,.2,1,.22,c); B.box(2,a*.24,.08,b,.22,.16,.26,d); } } B.box(2,0,1.4,-.98,.09,.8,.1,d); B.box(2,0,1.79,-.05,.8,.1,.9,[.6,.13,.1]); });
@@ -157,7 +167,8 @@ const youngest=()=>ledger.reduce((a,l)=>!a||l.age<a.age?l:a,null), nPress=()=>le
 for(const C of [...CATS,{L:AUTO}]){ C.r=0; C.L.forEach(c=>{ c.z0=c.z; c.cat=Math.max(0,CATS.indexOf(C)); c.r=0; c.u=0; c.at=-1; c.run=null; c.cd=c.cd??40; c.once=C.key==='excuses'&&!c.always&&!c.auto; c.c=c.c||0; c.k=c.k||0; }); }
 // a card opens with its area or with its drawer, whichever comes later
 const netCard=cardAt('turn-off-the-internet'); // not in a drawer: its button is on the television
-function openAll(v){ everything=v; for(const C of CATS) for(const c of C.L) c.z=v?c.z0:Math.max(c.z0,CONF.opens_in_area[c===netCard?'journalists':C.key]-1); }
+const flyCard=cardAt('airlift-the-donkeys'); // not in a drawer either: the donkey has a button of his own, from area 1 on
+function openAll(v){ everything=v; for(const C of CATS) for(const c of C.L) c.z=v?c.z0:Math.max(c.z0,c===flyCard?0:CONF.opens_in_area[c===netCard?'journalists':C.key]-1); }
 openAll(false);
 // a card that nobody has to click
 function byItself(id){ const c=cardAt(id), o0=outrage; cool(worth(c)); c.u++; used.excuse.add(c.n); if(sim) return; playSet(0,c); said={s:$('cap').children[0].textContent,d:Math.round(outrage-o0),t:T}; }
@@ -183,7 +194,9 @@ function potency(c){
   return {away,home,gain:c.m?gift(c):0,det:o.join(' · ')};
 }
 // squares instead of numbers, one for each percent: filled is more, outlined is less. Nothing at all for zero
-const dots=(kind,n)=>n?`<span class="pips ${kind}${n<0?' less':''}" aria-hidden="true">${'<i></i>'.repeat(Math.abs(n))}</span>`:'';
+// always the same size. More than a dozen stand in rows, both blocks of a card in the same number of rows
+const rowsOf=(a,h=0,room=999)=>{ for(let r=1;r<5;r++){ const A=Math.ceil(Math.abs(a)/r), B=Math.ceil(Math.abs(h)/r); if(Math.max(A,B)<=12&&8*(A+B)+(a&&h?7:0)<=room) return r; } return 5; };
+const dots=(kind,n,rows=rowsOf(n))=>n?`<span class="pips ${kind}${n<0?' less':''}" style="grid-template-columns:repeat(${Math.ceil(Math.abs(n)/rows)},6px)" aria-hidden="true">${'<i></i>'.repeat(Math.abs(n))}</span>`:'';
 // a row of squares for stock and running cards: a are filled, of n
 const boxes=(a,n)=>`<span class="box" aria-hidden="true">${'<i class="on"></i>'.repeat(a)+'<i></i>'.repeat(Math.max(0,n-a))}</span>`;
 function say(s,t,d=6){ lastTruth=t||''; if(sim) return; if(said){ saids.push(said); said=null; } const c=$('cap'); c.children[0].textContent=s; c.children[1].textContent=expose?t||'':''; c.style.opacity=1; capT=T+d; }
@@ -200,7 +213,7 @@ function buy(i){ const w=WEAP[i]; if(state!=='play'||!w||w.hide) return false; i
 // every click that does nothing says why, in the same place
 const GET='<button><kbd>D</kbd>Get money</button>'; let brokeIf=null;
 function nope(h,p,more='',still=null){ sfx.no(); if(sim) return; const e=$('broke'), was=brokeT; e.innerHTML=`<b>${h}</b><span>${p}</span>${more}`; e.className='hud '+(h==='Not enough money'?'cash':''); const b=e.querySelector('button'); if(b) b.onclick=()=>{ brokeT=0; if(open_!==2) drawer(2); }; brokeIf=still; e.style.display='block'; brokeT=performance.now()+(more?4500:2600); if(was){ e.style.animation='none'; void e.offsetWidth; e.style.animation=''; } }
-const noCash=(n,c)=>nope('Not enough money',`${esc(n)} costs ${usd(c)}. You have ${cashOnHand(money)}.`,open_===2?'':GET,()=>money<c), noLoad=()=>{ const w=WEAP[wi]; nope('Reloading',`${w.name}: ready in ${Math.max(1,Math.ceil(loadIn(wi)))} s. The other weapons do not have to wait.`,'',()=>loadIn(wi)>0); };
+const noCash=(n,c)=>nope('Not enough money',`${esc(bare(n))} costs ${usd(c)}. You have ${cashOnHand(money)}.`,open_===2?'':GET,()=>money<c), noLoad=()=>{ const w=WEAP[wi]; nope('Reloading',`${w.name}: ready in ${Math.max(1,Math.ceil(loadIn(wi)))} s. The other weapons do not have to wait.`,'',()=>loadIn(wi)>0); };
 // Ignore sub-frame rounding at the exact end of a reload.
 const cardWait=(C,c)=>Math.max(0,Math.ceil(Math.max(c.r,C.r)-T-1e-8));
 // Support changes when the statement is issued. The original outrage
@@ -233,6 +246,8 @@ function cardStatus(C,c){
   if(money+1e-10<c.c) return 'short';
   return c.m&&!gift(c)?'empty':'ready';
 }
+// a statement without its full stop, for "Blame Hamas: ready in 5 s"
+const bare=n=>n.replace(/\.(”?)$/,'$1');
 function cardNo(C,c){
   switch(cardStatus(C,c)){
     case 'locked': return nope('Locked',`It opens in area ${c.z+1}.`);
@@ -243,8 +258,8 @@ function cardNo(C,c){
     case 'short': return noCash(c.n,c.c);
     case 'busy': return nope(`${C.n}: ${slotsOf(c.cat)} of ${slotsOf(c.cat)} are running`,slotText(c.cat));
     case 'running':
-    case 'reload': return nope('Too soon',`${esc(c.n)}: ready again in ${cardWait(C,c)} s.`);
-    default: return nope('Nothing to collect yet',`${esc(c.n)}: ${emptyWhy(c)}`);
+    case 'reload': return nope('Too soon',`${esc(bare(c.n))}: ready again in ${cardWait(C,c)} s.`);
+    default: return nope('Nothing to collect yet',`${esc(bare(c.n))}: ${emptyWhy(c)}`);
   }
 }
 function hint(s){ if(!sim) say(s,'',5); }
@@ -260,9 +275,9 @@ function nothingReady(ci){
   const C=CATS[ci], by=k=>C.L.filter(c=>cardStatus(C,c)===k), out=[];
   if(activeCount(ci)>=slotsOf(ci)) return nope(`${C.n}: ${slotsOf(ci)} of ${slotsOf(ci)} are running`,slotText(ci));
   const wait=by('reload').concat(by('running')).sort((a,b)=>cardWait(C,a)-cardWait(C,b))[0], short=by('short').sort((a,b)=>a.c-b.c)[0];
-  if(wait) out.push(`Next: ${esc(wait.n)} in ${Math.max(1,cardWait(C,wait))} s.`);
-  if(short) out.push(`${esc(short.n)} costs ${usd(short.c)}. You have ${cashOnHand(money)}.`);
-  if(!out.length){ const c=by('empty')[0]||by('need')[0]; if(c) out.push(c.need&&c.need()?`${esc(c.n)}: ${c.need()[0].toLowerCase()+c.need().slice(1)}.`:`${esc(c.n)}: ${emptyWhy(c)}`); }
+  if(wait) out.push(`Next: ${esc(bare(wait.n))} in ${Math.max(1,cardWait(C,wait))} s.`);
+  if(short) out.push(`${esc(bare(short.n))} costs ${usd(short.c)}. You have ${cashOnHand(money)}.`);
+  if(!out.length){ const c=by('empty')[0]||by('need')[0]; if(c) out.push(c.need&&c.need()?`${esc(bare(c.n))}: ${c.need()[0].toLowerCase()+c.need().slice(1)}.`:`${esc(bare(c.n))}: ${emptyWhy(c)}`); }
   return nope(wait?'Everything here was just used':short?'Not enough money':'Nothing to collect yet',out.join('<br>'),!wait&&short&&ci!==2?GET:'');
 }
 const emptyWhy=c=>c.w||'there is nothing to collect yet.';
@@ -284,7 +299,7 @@ function play(ci,i){ if(state!=='play') return false; const C=CATS[ci], c=C.L[i]
     $('cap').children[1].textContent=(drop?'Outrage −'+drop+'%':'Outrage already at 0%')+' · Support −'+(-hm)+'%';
   }
   if(!sim) said={s:$('cap').children[0].textContent,d:Math.round(outrage-o0),t:T}; sfx.ok(); if(open_===ci&&!sim) trayTick(); return true; }
-function best(ci){ const C=CATS[ci]; let b=-1,v=-1; C.L.forEach((c,i)=>{ if(c===netCard||c===regrets||!can(C,c)) return; const q=ci===2?(c.m?gift(c):0)+(c.g?.9:0)-(c.h||0)*.25:(c.v&&vetoes<LIVES?22:0)+(mode.clock&&voteT<30&&(c.v||c.sec)?20+(c.v||0)*40+(c.sec||0):0)+Math.min(worth(c),outrage+2)+(c.damp||0)*.35-(c.h||0)*1.5-c.c*3.6+homeOf(c)*(home<40?1.6:.15); if(q>v){ v=q; b=i; } }); return b; }
+function best(ci){ const C=CATS[ci]; let b=-1,v=-1; C.L.forEach((c,i)=>{ if(c===netCard||c===regrets||c===flyCard||!can(C,c)) return; const q=ci===2?(c.m?gift(c):0)+(c.g?.9:0)-(c.h||0)*.25:(c.v&&vetoes<LIVES?22:0)+(mode.clock&&voteT<30&&(c.v||c.sec)?20+(c.v||0)*40+(c.sec||0):0)+Math.min(worth(c),outrage+2)+(c.damp||0)*.35-(c.h||0)*1.5-c.c*3.6+homeOf(c)*(home<40?1.6:.15); if(q>v){ v=q; b=i; } }); return b; }
 const drawerShut=C=>!everything&&zi+1<CONF.opens_in_area[C.key];
 function drawer(ci){ if(state!=='play') return; if(drawerShut(CATS[ci])){ nope('Not open yet',`${CATS[ci].n} opens in area ${CONF.opens_in_area[CATS[ci].key]}.`); return; } if(open_===ci){ const b=best(ci); if(b>=0) play(ci,b); else nothingReady(ci); return; } open_=ci; uiTray(); }
 let hoverC=null, hoverW=-1; let overTray=false; $('tray').addEventListener('pointerenter',()=>{ overTray=true; }); $('tray').addEventListener('pointerleave',()=>{ overTray=false; });
@@ -300,7 +315,7 @@ const onRoad=t=>{ const s=sideIn(); return {...t,x:s*(HX+44),d:-s,z:roadZ(s*(HX+
 function drive(m,x,z,d,a){ const y0=bumpAt(x-d*2.4,z), y1=bumpAt(x+d*2.4,z); m.position.set(x,(y0+y1)/2,z); m.rotation.set(-Math.atan2(y1-y0,4.8),a,0,'YXZ'); }
 const heading=(x,d,off)=>{ const q=roadZ(x+d,off)-roadZ(x-d,off); return Math.atan2(d*2,q); }, turnTo=(a,b,dt)=>{ const q=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+clamp(q,-dt*2.2,dt*2.2); };
 function moveTruck(t,dt){ const out=sideOut(); if(t.d!==out&&t.x*t.d>=0) t.d=out; const want=heading(t.x,t.d,LANE.heavy); t.a_=turnTo(t.a_,want,dt); const off=Math.abs(((t.a_-want+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI); if(off<.3) t.x+=t.d*dt*(Math.abs(t.x)<4?3:Math.abs(t.x)>HX?40:12); t.z=roadZ(t.x,LANE.heavy); return t.d===out&&t.x*out>HX+44; }
-function updateTruck(dt){ if(!truck) return; const t=truck, gone=moveTruck(t,dt); drive(t.m,t.x,t.z,t.d,t.a_); if((t.puff-=dt)<0){ t.puff=.12; puffs(t.x+t.d*1.9,6.4,t.z+.5,rr(-.6,0)*t.d,rr(1.6,2.6),0,rr(.3,.5),1.4,rr(1,1.8),[.16,.15,.14],.5); puffs(t.x+t.d*6.5,.5,t.z+rr(-3,2.6),rr(.5,2)*t.d,rr(.4,1.2),rr(-.6,.6),rr(.5,.9),1.5,rr(1.2,2),[.62,.54,.43],.35); } if(gone){ t.m.visible=false; truck=null; } }
+function updateTruck(dt){ if(!truck) return; const t=truck, x0=t.x, gone=moveTruck(t,dt); drive(t.m,t.x,t.z,t.d,t.a_); t.way=(t.way||0)+Math.abs(t.x-x0); rollTracks(t.m,t.way); if((t.puff-=dt)<0){ t.puff=.12; puffs(t.x+t.d*1.9,6.4,t.z+.5,rr(-.6,0)*t.d,rr(1.6,2.6),0,rr(.3,.5),1.4,rr(1,1.8),[.16,.15,.14],.5); puffs(t.x+t.d*6.5,.5,t.z+rr(-3,2.6),rr(.5,2)*t.d,rr(.4,1.2),rr(-.6,.6),rr(.5,.9),1.5,rr(1.2,2),[.62,.54,.43],.35); } if(gone){ t.m.visible=false; truck=null; } }
 // ---------- the yellow line: what is behind it is yours to sell ----------
 let nLine=0, lineX=-99, lineT=-99, lineN=0, scrap=0, sold=0, nSold=0;
 const PRICE=CONF.money.scrap_per_tonne, held=()=>zi+clamp((lineX+HX)/(2*HX),0,1), scrapM=()=>Math.floor(saleTons()*PRICE*100)/100;
@@ -342,10 +357,12 @@ function updateLine(dt){ const dn=builds.reduce((n,b)=>n+(b.state!=='up'),0); if
 function scrapTruck(){ if(sim) return; if(truck&&truck.m) truck.m.visible=false; truck=onRoad({puff:0,m:take('d9',mkD9),a:'D9 bulldozer',b:'Somebody\'s home'}); }
 // a D9 pushes the scrap out: big blade with side plates, two lift cylinders, high tracks like a triangle, black cab, ripper behind. The front is +z
 const mkD9=()=>{ const m=body(B=>{ const Y=[.95,.62,.05], D=[.8,.5,.04], K=[.05,.05,.05], S=[.34,.33,.31];
-  for(const a of [-1.35,1.35]){ // tracks: low in front and behind, the drive wheel high up
-    const T=[[.5,2.1],[.5,-2.1],[1.95,-.95]]; T.forEach(([y,z],i)=>{ const [y1,z1]=T[(i+1)%3], l=Math.hypot(y1-y,z1-z), r=Math.atan2(-(y1-y),z1-z); const n=Math.round(l/.42); B.box(2,a,(y+y1)/2,(z+z1)/2,.62,.2,l,K,r); for(let k=0;k<n;k++){ const u=(k+.5)/n, o=.17, s=i===0?-1:1; B.box(2,a,lerp(y,y1,u)+s*Math.cos(r)*o*(i===0?1:1),lerp(z,z1,u)+(i===0?0:(i===1?-1:1)*Math.abs(Math.sin(r))*o),.72,.1,.2,[.12,.115,.11],r); } });
-    T.forEach(([y,z],i)=>{ const d=i===2?.78:.86; for(const q of [0,.524,1.047]) B.box(2,a,y,z,.58,d,d,i===2?Y:K,q); B.box(2,a*1.18,y,z,.12,.34,.34,Y,.6); });
-    B.box(2,a,.75,.1,.5,.5,3.2,D); B.box(2,a*1.22,.75,1.9,.2,.34,3.7,Y); // frame and push arm
+  for(const a of [-1.35,1.35]){ const o=Math.sign(a); // the wheels inside the tracks: two idlers low, seven rollers between them, the drive wheel with its teeth high up
+    for(const z of [2.1,-2.1]){ B.cyl(2,a-.2,.62,z,.42,.42,.4,Y,18,3); for(const e of [-1,1]) B.cyl(2,a+e*.21-(e<0?.05:0),.62,z,.2,.2,.05,K,12,3); }
+    for(let i=0;i<7;i++) B.cyl(2,a-.22,.33,-1.5+i*.5,.17,.17,.44,S,12,3);
+    B.cyl(2,a-.14,1.95,-.95,.4,.4,.28,S,20,3); for(let i=0;i<14;i++){ const u=i/14*6.283; B.box(2,a,1.95+.42*Math.sin(u),-.95+.42*Math.cos(u),.2,.1,.12,S,-u); } B.cyl(2,o>0?a:a-.42,1.95,-.95,.3,.24,.42,Y,16,3); for(let i=0;i<8;i++){ const u=i/8*6.283; B.box(2,a+o*.43,1.95+.17*Math.sin(u),-.95+.17*Math.cos(u),.04,.05,.05,K); }
+    B.box(2,a,.66,0,.34,.34,3.5,D); B.box(2,a,.98,.55,.3,.3,1.5,D,-.12); B.box(2,a,1.35,-.95,.3,.9,.34,D); // the frame that carries them
+    B.box(2,a*1.36,.75,1.9,.2,.34,3.7,Y); // push arm
   }
   B.box(2,0,1.75,1.15,1.5,1.35,2.7,Y); B.box(2,0,2.46,1.15,1.3,.1,2.5,D); for(const a of [-.76,.76]) for(let k=0;k<5;k++) B.box(2,a,1.8,.3+k*.4,.03,.8,.2,K); B.box(2,0,1.7,2.52,1.2,1.1,.06,K); // engine
   B.cyl(2,.42,2.5,1.5,.1,.1,1,K,8); B.cyl(2,-.42,2.5,1.2,.15,.15,.65,K,8);
@@ -355,7 +372,12 @@ const mkD9=()=>{ const m=body(B=>{ const Y=[.95,.62,.05], D=[.8,.5,.04], K=[.05,
   B.box(2,0,1.25,4.05,4.5,1.7,.2,Y,-.12); B.box(2,0,.32,4.2,4.6,.3,.22,S,.3); B.box(2,0,2.12,4.02,4.3,.26,.16,D,-.4); for(const a of [-2.3,2.3]) B.box(2,a,1.2,4.35,.14,1.9,.95,Y); // blade
   B.box(2,0,1.15,-2.6,1.5,.3,.9,Y); B.box(2,0,.85,-3.15,2.2,.34,.3,D); for(const a of [-.7,0,.7]) B.box(2,a,.55,-3.35,.18,1.1,.3,S,.25); // ripper
   for(let i=0;i<46;i++){ const x=rr(-2,2), h=(1-Math.abs(x)/2.8)*1.5; B.box(2,x,rr(.1,h),rr(4.7,6.3),rr(.1,.45),rr(.08,.35),rr(.6,1.9),pick([[.45,.43,.4],[.5,.28,.16],[.3,.36,.42],[.62,.6,.56]]),rr(-.7,.7),rr(0,3),rr(-.4,.4)); } // what it pushes: somebody's home
- }); m.scale.setScalar(1.25); return m; };
+ }); m.scale.setScalar(1.25); m.tracks=TRACK.map(q=>{ const t=body(B=>{ for(const a of [-1.35,1.35]) for(const [y,z,r] of q){ const c=Math.cos(r), i=Math.sin(r); B.box(2,a,y,z,.74,.09,.3,[.15,.145,.14],-r); B.box(2,a,y-c*.09,z+i*.09,.74,.13,.06,[.36,.35,.33],-r); B.box(2,a,y+c*.08,z-i*.08,.26,.1,.32,[.07,.07,.07],-r); } }); t.visible=false; m.add(t); return t; }); m.tracks[0].visible=true; return m; };
+// The track runs around its three wheels, one steel shoe after the other. Four pictures of it, a quarter of a shoe apart: shown in turn they make it roll
+const SHOE=.36, TRACK=(()=>{ const P=[]; for(const [y,z,r] of [[.62,2.1,.52],[.62,-2.1,.52],[1.95,-.95,.54]]) for(let i=0;i<48;i++){ const u=i/48*6.283; P.push([z+r*Math.cos(u),y+r*Math.sin(u)]); }
+  P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]); const side=L=>{ const o=[]; for(const p of L){ while(o.length>1){ const [a,b]=o.slice(-2); if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])<=0) o.pop(); else break; } o.push(p); } return o.slice(0,-1); }, H=[...side(P),...side([...P].reverse())], len=H.map((p,i)=>{ const q=H[(i+1)%H.length]; return Math.hypot(q[0]-p[0],q[1]-p[1]); }), all=len.reduce((a,b)=>a+b), n=Math.round(all/SHOE);
+  return [0,.25,.5,.75].map(f=>Array.from({length:n},(_,k)=>{ let d=(k+f)*all/n, i=0; while(d>len[i]) d-=len[i++]; const p=H[i], q=H[(i+1)%H.length], u=d/len[i]; return [lerp(p[1],q[1],u),lerp(p[0],q[0],u),Math.atan2(q[1]-p[1],q[0]-p[0])]; })); })();
+function rollTracks(m,way){ if(!m||!m.tracks) return; const k=((Math.floor(-way/(SHOE*1.25)*4)%4)+4)%4; m.tracks.forEach((t,i)=>{ t.visible=i===k; }); }
 const AMBULANCE=hit=>`<svg class="${hit?'hit':''}" viewBox="0 0 28 18" aria-hidden="true"><path d="M1.5 2.5h15v11h-15zM16.5 6h5.5l4.5 4v3.5h-10z"/><circle cx="7" cy="14" r="2.6"/><circle cx="21" cy="14" r="2.6"/><path class="x" d="M9 4.8v6M6 7.8h6"/></svg>`;
 const strip=()=>ZONES.map((z,i)=>`<i><u style="width:${clamp(held()-i,0,1)*100}%"></u></i>`).join('');
 // what opens with an area besides weapons and cards
@@ -370,7 +392,7 @@ let stopT=0, stopK=''; const STOP={
     [`${slotsOf(0)} excuses can run at once. Diplomacy works at once (<kbd>F</kbd>).`,
      'Outrage doubles while you are on air, and counts five times at the hospital. Hold your fire until it is over.'],
     'The ceasefire failed. The press office has been promoted.',`Go on with ${Math.round(outrage)}% outrage`],
-  soft:()=>['You lost support at home.','Support at home fell to 0%. You were seen as too soft and lost your mandate. The new coalition is the old coalition, with one more general in it.','You do not have to be right. You only have to look harder.',['Bring a building down. Support goes up.','Go easy on aid, regrets and ceasefires. They cost support.'],'Not too hard, either. Overseas they are watching.',`Go on with ${Math.round(home)}% support`],
+  soft:()=>['You lost support at home.','Support at home fell to 0%. You were seen as too soft and lost your mandate. The new coalition is the old coalition, with one more general in it.','You do not have to be right. You only have to look harder.',['Support goes up when people die. The poll does not ask who they were.','Go easy on aid, regrets and ceasefires. They cost support.'],'Not too hard, either. Overseas they are watching.',`Go on with ${Math.round(home)}% support`],
   vote:()=>['Ceasefire vetoed.','Fourteen Security Council members voted for a ceasefire. One permanent member vetoed it.','The next vote is already planned.',['Work faster, or order a veto: open Diplomacy (<kbd>F</kbd>).'],'',`Go on. The next vote is in ${Math.ceil(voteT)} seconds`]};
 STOP.eric=()=>['You hit Eric.','A donkey was hurt, and the whole world saw it. Fourteen countries voted to stop you within the hour.','He will live. A plane took him to a clinic in France the same day.',['Look where he is before you strike. His life is over his head.','The bigger the bomb, the further it reaches.','Leave him alone for a while and he gets better.'],'The children on the waiting list are still on the waiting list.','Go on. Outrage is down to 0%'];
 function stopCard(k){ stopT=performance.now(); stopK=k; shut(); pendingLock=null; mark=null; down=null; state='stop'; const [h,p,q,L,n,go]=STOP[k](), bar=(id,l,v)=>`<div class="m" id="${id}"><div><span>${l}</span><b>${v}%</b></div><i><u style="width:${v}%"></u></i></div>`; $('black').style.transition='opacity .25s'; $('black').style.opacity=.86; if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); sfx.no();
@@ -481,7 +503,7 @@ function uiTools(){ $('bE').innerHTML=`<kbd>T</kbd>${expose?'Hide the truth':'Sh
 function pickWeap(i){ const w=WEAP[i]; if(!w) return; if(w.zone>lvl()){ if(state==='play') nope('Locked',`${w.name}: reach area ${w.zone+1} to unlock it.`); return; } pendingLock=null; wi=i; brokeT=0; if(state==='play'&&empty(i)) noStock(i); uiTick(); }
 function uiWeap(){ if(sim) return; $('weap').innerHTML=''; WEAP.forEach((w,i)=>{ if(w.hide) return; const d=document.createElement('div'), b=document.createElement('button'), L=w.zone>lvl(); d.className='wpn'; b.innerHTML=`<s></s><kbd>${i+1}</kbd>${w.short||w.name}<small><u></u></small><em class="pw" title="Power"><i style="width:${Math.min(100,w.dmg/8*100)}%"></i></em><em class="pw ar" title="Area"><i style="width:${(w.len?1:Math.max(.05,w.r/26))*100}%"></i></em>`; b.onpointerenter=()=>{ hoverW=i; }; b.onpointerleave=()=>{ hoverW=-1; }; b.className=L?'gun lock':'gun'; b.onclick=()=>pickWeap(i); b.dataset.i=i; b.title=L?`Opens in area ${w.zone+1}`:`${w.name}. ${w.how}`; d.append(b);
   if(!L){ const q=document.createElement('button'); q.className='buy'; q.innerHTML=`<b>+</b>${usd(w.cost)}`; q.title=`Buy one: ${w.name}, ${usd(w.cost)} (Shift+${i+1})`; q.setAttribute('aria-label',q.title); q.onclick=()=>buy(i); d.append(q); } $('weap').append(d); }); $('moves').innerHTML='<div id="prop"><div><span>Propaganda</span><b></b></div><i><u></u><em></em></i></div>'; CATS.forEach((C,i)=>{ const b=document.createElement('button'); b.innerHTML=`<s></s><kbd>${C.k}</kbd>${C.n}<small></small>`; b.onclick=()=>open_===i?shut():drawer(i); b.dataset.i=i; b.classList.toggle('lock',drawerShut(C)); b.title=drawerShut(C)?`Opens in area ${CONF.opens_in_area[C.key]}`:C.note; $('moves').append(b); }); $('prop').hidden=!isOpen('the_story'); }
-function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><em></em><span>${dots('away',-3)}less outrage ${dots('away',3)}more ${dots('home',3)}more support ${dots('home',-3)}less</span><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
+function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><em></em><span class="key"><q>${dots('away',-3)}less outrage</q><q>${dots('away',3)}more outrage</q><q>${dots('home',3)}more support</q><q>${dots('home',-3)}less support</q>${C.L.some(c=>c.once)?'<q class="once"><i class="on"></i>once in each area</q>':''}</span><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
     b.innerHTML=`<div class="name">${esc(c.n)}</div><div class="terms"><span></span><small></small><em></em><b></b></div><i></i>`;
     b.onpointerenter=()=>{ hoverC=c; }; b.onpointerleave=()=>{ if(hoverC===c) hoverC=null; };
     b.onclick=()=>play(open_,i); G.append(b);
@@ -489,13 +511,14 @@ function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.dis
 }
 // Every drawer has the same size. All cards that are open fit on one page: more columns first, then lower cards.
 // What opens later fills the room that is left, blurred. Only in a very small window there is a second page.
-const placeOf=(C,c)=>c===regrets||c===netCard?'gone':c.z>lvl()?'later':['used','reload'].includes(cardStatus(C,c))?'spent':'open', placesOf=C=>C.L.map(c=>placeOf(C,c)[0]).join('');
-let trayMove=0; for(const n of ['pointermove','pointerdown']) $('tray').addEventListener(n,()=>{ trayMove=performance.now(); });
-let page_=0; const CARD_H=48, CARD_HI=58, CARD_W=196, CARD_MIN=138, CARD_GAP=4;
+// A card never changes its place: used ones turn grey where they are. The author found moving cards unintuitive.
+const placeOf=(C,c)=>c===regrets||c===netCard||c===flyCard?'gone':c.z>lvl()?'later':'open', placesOf=C=>C.L.map(c=>placeOf(C,c)[0]).join('');
+let page_=0, cardW=196; const CARD_H=48, CARD_HI=68, CARD_W=196, CARD_MIN=138, CARD_GAP=4;
 function fitTray(){
   const t=$('tray'), grid=t.lastElementChild, C=CATS[open_], all=[...grid.children];
   const is=k=>C.L.map((c,i)=>i).filter(i=>placeOf(C,C.L[i])===k); t._places=placesOf(C);
-  const open=is('open').sort((a,b)=>!!C.L[b].always-!!C.L[a].always), later=is('later').sort((a,b)=>C.L[a].z-C.L[b].z), spent=is('spent'), main=[...open,...spent];
+  // what always works comes first, then by area: so what opens later is added at the end
+  const by=L=>L.sort((a,b)=>!!C.L[b].always-!!C.L[a].always||C.L[a].z-C.L[b].z), main=by(is('open')), later=by(is('later'));
   const w=t.clientWidth-12, h=t.clientHeight-t.firstElementChild.offsetHeight-12, fit=(room,size)=>Math.max(1,Math.floor((room+CARD_GAP)/(size+CARD_GAP)));
   let cols=fit(w,CARD_W); const low=n=>(w+CARD_GAP)/n-CARD_GAP<CARD_W?CARD_H+14:CARD_H, room=n=>n*fit(h,low(n)), most=fit(w,CARD_MIN); // a narrow card needs a third line for its name
   for(let n=cols,best=room(n);n<=most&&room(cols)<main.length;n++) if(room(n)>best){ best=room(n); cols=n; }
@@ -503,11 +526,8 @@ function fitTray(){
   const list=main.slice(page_*cap,(page_+1)*cap); if(page_===pages-1) list.push(...later.slice(0,cap-list.length));
   const used=Math.max(1,Math.ceil(list.length/cols)), H=clamp(Math.floor((h+CARD_GAP)/used)-CARD_GAP,low(cols),Math.max(low(cols),CARD_HI));
   grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'; grid.style.gridTemplateRows='repeat('+used+','+H+'px)';
-  // what was just used stands on the right, from the top. The others fill the rest, row by row
-  const cells=[]; for(let r=0;r<used;r++) for(let c=0;c<cols;c++) cells.push([r,c]); const at=new Map(), right=list.filter(i=>spent.includes(i));
-  for(const [k,i] of right.entries()){ const c=cols-1-(k/used|0), r=k%used; at.set(i,[r,c]); } const taken=new Set([...at.values()].map(String)), free=cells.filter(q=>!taken.has(String(q)));
-  list.filter(i=>!at.has(i)).forEach((i,k)=>at.set(i,free[k]));
-  all.forEach((b,i)=>{ const q=at.get(i); b.hidden=!q; if(q){ b.style.gridRow=q[0]+1; b.style.gridColumn=q[1]+1; } });
+  all.forEach((b,i)=>{ const k=list.indexOf(i); b.hidden=k<0; if(k>=0){ b.style.gridRow=(k/cols|0)+1; b.style.gridColumn=k%cols+1; } });
+  { const q=Math.round((w+CARD_GAP)/cols-CARD_GAP); if(q!==cardW){ cardW=q; trayTick(); } }
   const nav=t.querySelector('nav'); nav.hidden=pages<2; nav.querySelector('i').textContent=`${page_+1} of ${pages}`;
   const N=nav.querySelectorAll('button'); N[0].disabled=page_===0; N[1].disabled=page_===pages-1;
 }
@@ -517,22 +537,22 @@ addEventListener('resize',()=>{ if(open_>=0&&!sim) fitTray(); });
 function trayTick(){
   const C=CATS[open_]; if(!C) return;
   const G=$('tray').lastElementChild, mix=confusion();
-  // cards change places only while the mouse rests, never under a click
-  if($('tray')._places!==undefined&&$('tray')._places!==placesOf(C)&&(!overTray||performance.now()-trayMove>600)) fitTray();
+  if($('tray')._places!==undefined&&$('tray')._places!==placesOf(C)) fitTray(); // a new area has opened something
   { const e=$('tray').querySelector('header em'), s=open_===0&&mix>1?`Confusion ${moreText(mix)}`:''; if(e.textContent!==s) e.textContent=s; }
   C.L.forEach((c,i)=>{
     const b=G.children[i], status=cardStatus(C,c), e=potency(c), wait=cardWait(C,c);
     // the words are for the mouse and for screen readers. On the card there is only what differs from normal
     const label={locked:`Opens in area ${c.z+1}`,used:'Said already in this area',running:'Running',busy:`${slotsOf(open_)} are running`,reload:'Not ready yet',short:`$${Math.max(1,Math.ceil((c.c-money)*1000-1e-8))}K short`,full:'You have all your lives',need:c.need?.(),empty:'Nothing to collect yet',stocked:'Your stock is full'}[status]||'';
-    const key=[status,label,e.away,e.home,e.gain,e.det].join('|');
+    const key=[status,label,e.away,e.home,e.gain,e.det,cardW].join('|');
     if(b._key!==key){
       b._key=key; b.className=status+(['ready','running','locked','used'].includes(status)?'':' off');
       b.setAttribute('aria-disabled',status!=='ready');
-      const pct=(n,v)=>v?`${n} ${v>0?'+':'−'}${Math.abs(v)}%`:'', L=status==='locked'?[label]:[c.n.replace(/\.(”?)$/,'$1'),label,pct('Outrage',e.away),pct('Support',e.home),...e.det.split(' · '),c.always?'Works every time':c.once?'Works once in each area':''].filter(Boolean);
+      const pct=(n,v)=>v?`${n} ${v>0?'+':'−'}${Math.abs(v)}%`:'', L=status==='locked'?[label]:[bare(c.n),label,pct('Outrage',e.away),pct('Support',e.home),...e.det.split(' · '),c.always?'Works every time':c.once?'Works once in each area':''].filter(Boolean);
       b.title=L.join('\n'); b.setAttribute('aria-label',L.join(', '));
-      b.querySelector('.terms span').innerHTML=dots('away',e.away)+(e.away&&e.home?' ':'')+dots('home',e.home);
+      const R=rowsOf(e.away,e.home,cardW-20-(c.c||e.gain?48:0)-(c.g||c.v?66:0)-(c.once?16:0)-(status==='running'||status==='reload'?38:0));
+      b.querySelector('.terms span').innerHTML=dots('away',e.away,R)+(e.away&&e.home?' ':'')+dots('home',e.home,R);
       b.querySelector('.terms small').textContent=c.g?crateText(c.g):c.v?'+1 life':'';
-      const m=b.querySelector('.terms b'); m.className=c.always?'inf':''; m.textContent=status==='used'?'✓':c.c?usd(c.c):e.gain?'+'+usd(e.gain):c.always?'∞':'';
+      const m=b.querySelector('.terms b'); m.className=c.once?'once':''; m.innerHTML=c.once?`<i class="${c.at===zi?'':'on'}"></i>`:c.c?usd(c.c):e.gain?'+'+usd(e.gain):''; // the blue square: one use in each area, filled until it is used
     }
     { const s=b.querySelector('.terms em'), t=status==='running'?Math.max(1,Math.ceil(c.run.left-1e-8))+' s':status==='reload'?Math.max(1,wait)+' s':''; if(s.textContent!==t) s.textContent=t; }
     const bar=b.lastElementChild;
@@ -557,23 +577,26 @@ function regretShortcut(){
 $('cut').onclick=()=>cutNet();
 function cutNet(){ return play(4,CATS[4].L.indexOf(netCard)); }
 function cutShortcut(){
-  const b=$('cut'), show_=onAir()&&state==='play'; if(b.hidden===show_) b.hidden=!show_; if(!show_) return;
+  const b=$('cut'), show_=filmed()&&state==='play'; if(b.hidden===show_) b.hidden=!show_; if(!show_) return;
   const st=cardStatus(CATS[4],netCard), wait=cardWait(CATS[4],netCard), t=st==='locked'?`Area ${netCard.z+1}`:wait?wait+' s':'', k=st+t; if(b._k===k) return; b._k=k;
   b.querySelector('em').textContent=t; b.classList.toggle('wait',st!=='ready');
   b.title=[netCard.n,st==='locked'?`Opens in area ${netCard.z+1}`:wait?`Ready again in ${wait} s`:`Nobody can film for ${netCard.dark} s`].join('\n'); b.setAttribute('aria-label',b.title.replace('\n',', '));
 }
 const ericCards=['make-eric-an-influencer','post-as-eric'].map(id=>CATS[1].L.findIndex(c=>c.id===id));
-$('ericPost').onclick=()=>play(1,ericCards[+!!ericF]);
+// one button for the donkey: first the plane. When he is in France, his followers
+const flyNow=()=>!eric.gone;
+$('ericPost').onclick=()=>flyNow()?play(4,CATS[4].L.indexOf(flyCard)):play(1,ericCards[+!!ericF]);
 function ericShortcut(){
   const b=$('ericPost');
-  b.hidden=!eric.flown||state!=='play';
+  b.hidden=!flyNow()&&!eric.flown||state!=='play';
   if(b.hidden) return;
-  const c=CATS[1].L[ericCards[+!!ericF]], cut=Math.round(worth(c));
-  const title=ericF?'Post as Eric':'Make Eric an influencer';
-  const detail=ericF?`${ericF.toFixed(1)}M · Outrage −${cut}%`:`${usd(c.c)} · Outrage −${cut}%`;
+  const weak=flyNow()&&eric.hp<=CONF.eric.direct_hit; b.classList.toggle('weak',weak);
+  const c=flyNow()?flyCard:CATS[1].L[ericCards[+!!ericF]], cut=Math.round(worth(c));
+  const title=flyNow()?`Airlift ${donkeyName()}`:ericF?'Post as Eric':'Make Eric an influencer';
+  const detail=weak?`Low health · ${usd(c.c)}`:flyNow()?`${usd(c.c)} · Outrage −${cut}%`:ericF?`${ericF.toFixed(1)}M · Outrage −${cut}%`:`${usd(c.c)} · Outrage −${cut}%`;
   if(b.querySelector('strong').textContent!==title) b.querySelector('strong').textContent=title;
   if(b.querySelector('small').textContent!==detail) b.querySelector('small').textContent=detail;
-  b.title=`${title} · Support at home ${homeOf(c)}%`;
+  b.title=[title,`Outrage −${cut}%`,...(flyNow()?[`Then half outrage for ${c.damp} s: the world looks at the donkey`,'In France no bomb can hurt him']:[]),`Support at home ${homeOf(c)}%`].join('\n');
 }
 function uiTick(){ regretShortcut(); ericShortcut(); cutShortcut(); const o=Math.round(outrage), f=Math.round(flat()*100), set=(id,l,v,w,hot)=>{ const e=$(id), k=l+v+w+hot; if(e._k===k) return; e._k=k; e.children[0].children[0].textContent=l; e.children[0].children[1].textContent=v; e.children[1].children[0].style.width=w+'%'; e.classList.toggle('hot',!!hot); };
   { let go=0,gm=0,gh=0; if(state==='play'){ const c=hoverC; if(c&&c.z<=lvl()){ go=-(c.eff?0:Math.min(o,worth(c)))+(c.h||0); gm=c.m&&!(c.need&&c.need())?gift(c):-c.c; gh=homeOf(c); } else if(plan&&!$('tray').offsetHeight){ go=plan.heat; gh=plan.sup; gm=0; } } const G=(id,v,d,mx)=>{ const e=$(id).children[1].children[1], a=clamp(Math.min(v,v+d)/mx*100,0,100), w=clamp(Math.abs(d)/mx*100,0,100-a), k=a.toFixed(1)+w.toFixed(1)+(d>0); if(e._k!==k){ e._k=k; e.style.left=a+'%'; e.style.width=w+'%'; e.className=d>0?'up':'dn'; } }; G('mO',o,go,mode.lim); G('mM',money,gm,9); G('mH',home,gh,100); }
@@ -749,6 +772,7 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
     { const f=frontier(); if(f&&T>4){ const q=proj(f.x,f.h+1.4,f.z); q[1]=Math.max(q[1],W<1331?208:158); if(q[2]&&!lineCan()&&!markerCovered(q[0],q[1])){ g.fillStyle='#f2b90f'; g.beginPath(); g.moveTo(q[0]-8,q[1]-24); g.lineTo(q[0]+8,q[1]-24); g.lineTo(q[0],q[1]-11); g.fill(); if((paused||nLine<2&&zi===0)&&!plan) label([['The yellow line waits for this',0,'#f2b90f']],q[0],q[1]-60,'center'); } } }
     for(const b of builds) if(b.burn&&b.state==='up'){ const q=proj(b.x,b.h+2,b.z); if(q[2]) label([[expose?`On fire. ${b.res.filter(p=>p.alive).length} people are inside`:'On fire. Nobody aimed at it',0,'#ffb27a']],q[0],q[1]-60,'center'); }
     if(live&&live.b.state==='up'){ const b=live.b,q=proj(b.x,b.h+4,b.z), on=onAir(); if(q[2]) label([[on?`● Live on TV: ×${b.hosp?CONF.outrage.hospital_on_television:CONF.outrage.on_television} in the whole area`:T<netT?'Journalist, no internet':'Journalist, filming',on?1:0,on?'#ff3b30':undefined]],q[0],q[1]-(b.sym?74:46),'center'); } }
+  fogLabel();
   // where it is going
   for(const s of shots){ g.strokeStyle=col; g.lineWidth=1.6; g.setLineDash([5,6]); g.globalAlpha=.85; g.beginPath(); let n=0; for(let k=0;k<=24;k++){ const u=lerp(s.u||0,1,k/24), p=s.at(u,_cp), q=proj(p.x,p.y,p.z); if(!q[2]) continue; n++?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]); } g.stroke(); g.setLineDash([]); const q=proj(s.tp.x,s.tp.y,s.tp.z), r=6+22*(1-clamp((T-s.t0)/s.dur,0,1)); g.beginPath(); g.arc(q[0],q[1],r,0,7); g.stroke(); g.globalAlpha=1; }
   if(amb&&state==='play'){ const q=proj(amb.x,4,amb.z), e=proj(eric.x,2.6,eric.z), up=!eric.gone&&Math.abs(e[0]-q[0])<170&&Math.abs(e[1]-q[1])<40; label([[expose?(amb.st==='dig'?'Paramedics, digging':'Ambulance'):quotaLeft()?`Ambulance. Quota: ${quota.n} of ${quota.of}`:'Ambulance. Quota filled',0,!expose&&quotaLeft()?'#f2b90f':undefined]],q[0],up?Math.min(q[1]-44,e[1]-86):q[1]-44,'center'); g.fillStyle=col; g.beginPath(); g.moveTo(q[0]-5,q[1]-9); g.lineTo(q[0]+5,q[1]-9); g.lineTo(q[0],q[1]-2); g.fill(); }
@@ -762,7 +786,7 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
   { const f=feeds.filter(f=>!f.hit&&Math.abs(f.x)<HX), n=f.length?queue().length:0; if(f.length&&state==='play'){ const q=proj(f.reduce((s,f)=>s+f.x,0)/f.length,4,feedZ()); if(q[2]) label([[`Food convoy${n?`, ${num(n,'person').replace('persons','people')}`:''}`,0,'#f2b90f']],q[0],q[1]-34,'center'); } }
   if(truck&&state==='play'){ const q=proj(truck.x,3,truck.z); label([[expose?truck.b:truck.a,0]],q[0],q[1]-44,'center'); }
   // who lived there
-  if(lastHit&&state!=='between'){ const a=T-lastHit.t; if(a>5.2) lastHit=null; else if(a>.5){ const D=lastHit.bs.filter(b=>b.state==='down'); if(D.length){ let n=0,k=0; for(const b of D){ n+=b.total; k+=b.kids; } const q=proj(lastHit.x,9,lastHit.z); g.globalAlpha=clamp((5.2-a)*2,0,1)*clamp((a-.5)*3,0,1); label([[D.length===1?`${n} people lived there.`:`${n} people lived in those ${D.length} ${D[0].tent?'rows of tents':'buildings'}.`,1],[`${k} children.${D.some(b=>b.out)?` ${D.reduce((s,b)=>s+(b.out||0),0)} people got out.`:''}${D.some(awayN)?` ${D.reduce((s,b)=>s+awayN(b),0)} were not at home.`:''}`,0]],q[0],Math.max(q[1]-96,112),'center'); g.globalAlpha=1; } } }
+  if(lastHit&&state!=='between'){ const a=T-lastHit.t; if(a>5.2) lastHit=null; else if(a>.5){ const D=lastHit.bs.filter(b=>b.state==='down'); if(D.length){ let n=0,k=0; for(const b of D){ n+=b.total; k+=b.kids; } const q=proj(lastHit.x,9,lastHit.z); g.globalAlpha=clamp((5.2-a)*2,0,1)*clamp((a-.5)*3,0,1); label([[D.length===1?`${n} ${n===1?'person':'people'} no longer live${n===1?'s':''} there.`:`${n} people no longer live in those ${D.length} ${D[0].tent?'rows of tents':'buildings'}.`,1],[`${k} children.${D.some(b=>b.out)?` ${D.reduce((s,b)=>s+(b.out||0),0)} people got out.`:''}${D.some(awayN)?` ${D.reduce((s,b)=>s+awayN(b),0)} were not at home.`:''}`,0]],q[0],Math.max(q[1]-96,112),'center'); g.globalAlpha=1; } } }
   floats=floats.filter(f=>T-f.t<4.5); for(const f of floats){ const q=proj(f.x,f.y,f.z), a=T-f.t; g.globalAlpha=clamp((4.5-a)*2,0,1); label([[f.s,1]],q[0],q[1]-40-a*5,'center'); g.globalAlpha=1; }
   if(pendingLock) drawLock();
   if(state==='play'&&mx>-900&&!down?.drag&&!pendingLock){ g.strokeStyle='#fff'; g.lineWidth=1.5; g.beginPath(); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ g.moveTo(mx+a*6,my+b*6); g.lineTo(mx+a*15,my+b*15); } g.stroke(); g.fillStyle='#fff'; g.fillRect(mx-1,my-1,2,2);
@@ -834,7 +858,7 @@ function toggleExpose(){ expose=!expose; uiTools(); if(expose&&lastTruth&&capT>T
 addEventListener('click',e=>{ if(e.detail>0) e.target.closest?.('button')?.blur(); });
 $('bE').title='What is true behind each statement, and the deaths that are not counted.';
 $('bE').onclick=toggleExpose; $('bS').onclick=toggleSound; $('bP').onclick=pauseToggle; $('bX').onclick=()=>devToggle(); let about_=false; function aboutShow(v){ about_=v; $('about').style.display=v?'block':'none'; trailer(v); if(v) $('about').scrollTop=0; } $('bA').onclick=()=>aboutShow(!about_); $('aboutX').onclick=()=>aboutShow(false);
-addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(about_&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey) buy(e.code[5]-1); else if(k>='1'&&k<='8') pickWeap(k-1); if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='escape'){ if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='c'&&state==='play'){ if(onAir()) cutNet(); else nope('Nobody is filming','The internet can stay on.'); } if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
+addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(about_&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey) buy(e.code[5]-1); else if(k>='1'&&k<='8') pickWeap(k-1); if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='escape'){ if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='c'&&state==='play'){ if(filmed()) cutNet(); else nope('Nobody is filming','The internet can stay on.'); } if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
 addEventListener('resize',resize);
 
 // ---------- frame ----------

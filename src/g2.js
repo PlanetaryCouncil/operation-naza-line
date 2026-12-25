@@ -52,7 +52,8 @@ const fatigue=()=>Math.pow(CONF.outrage.each_new_area,zi)*(CONF.areas[zi].outrag
 function heat(n){ outrage=clamp(outrage+n*fatigue()*liveMul()*(T<dampT?.5:1),0,100); }
 // One carpet run makes one broadcast, even when the next run is already in the air.
 const reported=n=>n<=1?n:.65*n+.35*Math.sqrt(n);
-function die(p,b,from,report){ if(b){ } p.alive=false; ledger.push({gone:clean_,name:p.name,age:p.age,ageStr:p.ageStr,child:p.child,medic:p.medic,press:p.press,runs:p.runs||0,act:p.act,kind:from,zone:zi}); const weight=report?reported(report.count+1)-reported(report.count):1;
+// The poll likes results: every person killed raises support at home. Whoever leaves no trace is not in the count, and not in the poll
+function die(p,b,from,report){ if(!clean_&&from!=='drowned'&&from!=='protest') homeAdd(CONF.support.per_person_killed); p.alive=false; ledger.push({gone:clean_,name:p.name,age:p.age,ageStr:p.ageStr,child:p.child,medic:p.medic,press:p.press,runs:p.runs||0,act:p.act,kind:from,zone:zi}); const weight=report?reported(report.count+1)-reported(report.count):1;
   if(report) report.count++;
   if(!spared) heat(weight*HEAT*(clean_?CLEAN:1)*fellShare(b)); if(from!=='cold'&&!clean_) claimed++; }
 // clean_: the thermobaric bomb is burning. knocked: a falling building or a fire next door brings this one down. Nobody aimed at it, so nobody is blamed: tunnels, bad engineering

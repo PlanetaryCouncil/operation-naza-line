@@ -1,11 +1,11 @@
 // ---------- support at home: the second slider. It pulls against the first one ----------
-// It drifts towards a level set by the outrage overseas: too calm out there looks too soft in here.
+// It falls towards a level set by the outrage overseas: too calm out there looks too soft in here. What lifts it is people killed and buildings down.
 // Drift alone never reaches zero, so thinking is free. Only a soft decision can finish it.
 const HOME0=CONF.support.start, SOFT=CONF.support.too_soft_below; let home=HOME0, homeLost=0, softTold=false, homeFell=false;
-const homeTo=()=>18+72*Math.min(1,outrage/mode.lim), homeAdd=(n,scaled=false)=>{ home=clamp(home+n*(scaled?1:pollMul()),0,100); if(home<=0) homeFell=true; };
+const homeTo=()=>lerp(CONF.support.level_when_calm,CONF.support.level_when_loud,Math.min(1,outrage/mode.lim)), homeAdd=(n,scaled=false)=>{ home=clamp(home+n*(scaled?1:pollMul()),0,100); if(home<=0) homeFell=true; };
 // any other story or diplomacy card costs a little support for the calm it buys
 const homeOf=c=>pollMul()*(c.hm??(c.cat===1||c.cat===3?-Math.round(Math.min(worth(c),outrage)*.4):0));
-function updateHome(dt){ home+=clamp((homeTo()-home)*.02,-.5,.4)*dt; if(home<SOFT&&!softTold){ softTold=true; say('At home they say you are too soft.','Many thousands of Israelis have marched for a ceasefire. This poll did not ask them.',7); } if(home>SOFT+12) softTold=false; if(home>0&&!homeFell) return true; homeFell=false; return mandate(); }
+function updateHome(dt){ home+=clamp((homeTo()-home)*.05,-CONF.support.falls_per_second,CONF.support.rises_per_second)*dt; if(home<SOFT&&!softTold){ softTold=true; say('At home they say you are too soft.','Many thousands of Israelis have marched for a ceasefire. This poll did not ask them.',7); } if(home>SOFT+12) softTold=false; if(home>0&&!homeFell) return true; homeFell=false; return mandate(); }
 function mandate(){ vetoes--; homeLost++; if(vetoes>0){ home=100; softTold=false; if(!sim){ stopCard('soft'); return true; } say('You are seen as too soft. You have lost your mandate.','The new coalition is the old coalition, with one more general in it.',8); return true; } vetoes=0; state='halt'; doneT=T; endCard('soft'); return false; }
 
 // ---------- points: the machine hands them out. They cannot be used for anything ----------

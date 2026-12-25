@@ -47,7 +47,7 @@ function whereIs(x,z){
   return z<-h-14&&sh>40?'olives':'sand';
 }
 // why a shot there is refused, or null if it can go ahead
-const refuse=(x,z)=>{ const at=whereIs(x,z); return at==='next'?[`${ZONES[zi+1].name} is next`,'Finish this area first.']:at==='beyond'?['Not over there','That side of the wall is ours.']:null; };
+const refuse=(x,z)=>{ const at=whereIs(x,z); return at==='next'?[`${ZONES[zi+1].name} is next`,'Fog of war. Finish this area first.']:at==='beyond'?['Not over there','That side of the wall is ours.']:null; };
 
 // ---------- the picture of it ----------
 const softly=(p,f,k)=>{ if(p.m) p.m.traverse(o=>{ if(!o.isMesh) return; const c=o.geometry.attributes.color, a=c.array; for(let i=0;i<a.length;i++) a[i]*=f; c.needsUpdate=true; }); if(k) smolder.push({x:p.x,y:1,z:p.z,r:k,t1:T+16}); };

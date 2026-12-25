@@ -8,6 +8,7 @@
   "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: which house of the area it is, counted from the first.",
   "crowded: 1 is normal, 0.8 means 20% fewer people per house. times: how often, or for dominoes how many buildings. sends: weapons it gives. shares: effect on share prices in percent.",
   "same_again: what is left of a story each time it is told again. excuse_said_once: an excuse that works only once in each area is this much stronger than its \"calms\" says. confusion_from_four, confusion_from_five: with so many excuses at once each one works this much better (1.3 is 30% more). how: the text you see when you point at a weapon.",
+  "support: at home. It falls by itself towards a level between level_when_calm and level_when_loud, depending on the outrage overseas. per_person_killed and building_down lift it at once.",
   "convoy: the food trucks. share_of_homes: how many of the people at home go and queue. from_outside: how many more come from elsewhere. without_bakery: this much more of both once the bakery is gone. scares_within: a strike closer than this makes the queue run. outrage: for hitting a truck.",
   "convoy_says: always two texts, what is said and the truth behind it.",
   "Want to know what a change does? python3 arena.py lets the computer players in agents/ play before and after it."
@@ -31,7 +32,8 @@
 
 "support": {
   "start": 60, "too_soft_below": 26, "protest_below": 38,
-  "building_down": 1.2, "row_of_tents_down": 0.4, "protester_shot": 4
+  "level_when_calm": 5, "level_when_loud": 65, "falls_per_second": 2, "rises_per_second": 0.3,
+  "per_person_killed": 0.2, "building_down": 0.2, "row_of_tents_down": 0.1, "protester_shot": 4
 },
 
 "propaganda": {

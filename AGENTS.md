@@ -52,6 +52,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - The bars run in opposite directions on purpose: outrage from the left, support from the right. That shows they are linked.
 - Losing a life to outrage resets outrage to 0%. Losing one to low support restores support to 100%.
 - Support drifts towards a level set by the outrage. Waiting alone never brings it to 0: thinking is free.
+- Support falls by itself towards a low level (`falls_per_second`), and rises with each person killed (`per_person_killed`) and each building. The author asked for this: "require to kill more people". Deaths by the thermobaric bomb are not in the poll, because nobody counted them. A test checks that waiting alone never costs a life.
 - What each card does to support is `support` in `excuses.json`. Cards without it cost a little support for the calm they buy, if they are stories or diplomacy.
 - The careful bot should finish every mode with support mostly between 30% and 60%.
 
@@ -77,7 +78,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - Whoever queues is still counted by `alive()` and comes home afterwards. Keep scenery off the strip (`free` in `g6.js`).
 
 ## Live television
-- While a journalist, the hospital or a crowd is on air, every strike in the whole area counts double (the hospital: five times), not only a strike on them. The label in the scene says so.
+- The television also shows a school, a wedding or an ambulance in the news without a journalist (`filmed`). While a journalist, the hospital or a crowd is on air, every strike in the whole area counts double (the hospital: five times), not only a strike on them. The label in the scene says so.
 - "Turn off the internet" is a button on the television (key C), not a card in a drawer (`netCard`, `cutNet`). It ends all of it at once and for a while nobody can film (`netT`, `no_camera_seconds`). The outrage bar shows "offline".
 
 ## Bonus missions (`orders.js`, texts in `rules.json`)
@@ -105,7 +106,8 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 
 ## Many things at once
 - Excuses have five slots, Story, Money and Diplomacy three each, all independent, ten seconds long (longer at a bullshit level). Four excuses at once take away 30% more, five 50% more, because of the confusion (`confusion` in `g3.js`). Excuses take effect over time. The map stays playable with a drawer open.
-- An excuse works once in each area (`c.once`, `c.at`). It never leaves the drawer: used ones are grey with a ✓ and stand on the right. Cards change places only while the mouse rests, never under a click. Those with `"always": true` in `excuses.json` always work, come first and are marked ∞. The author asked for this.
+- An excuse works once in each area (`c.once`, `c.at`). Cards never change place: a used one turns grey where it stands. A blue square shows it: filled, then empty. Cards with `"always": true` in `excuses.json` always work, come first and have no blue square. The author asked for this, and found an ∞ confusing.
+- Squares have one size and are never squeezed. Many of them stand in several rows (`rowsOf`, `dots`). Statements on top of each other have one font size. `bare` takes away a full stop before a colon.
 - Each statement stays above the next one with its result (`saidTick`). The scenes on TV take turns (`tvQ`).
 - An empty weapon says so in the middle of the screen and offers to buy one (`noStock`).
 - No click may do nothing in silence. Whatever cannot happen says why, in the middle of the screen: `noStock`, `noCash`, `noLoad`, `cardNo`, all through `nope` in `g3.js`. A new action needs its own reason there.
@@ -134,6 +136,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - Eight weapons, always two columns and four rows, at every window size. Buttons never change size, not on hover and not with a drawer open.
 - No text for what everybody can see: no "click to lock", no "zero health ends the game". An error says the exact reason and when it ends (`emptyWhy`, `slotText`).
 - Pointing at a building shows little people inside it, where they really are (`drawInside` in `g3.js`): adults, smaller white children, babies in cots, sleepers lying down. No names: the author found random names uninteresting. T ("Show the truth", `expose`) gives the names, what they are doing, the answer behind each statement and the deaths that are not counted.
+- When a building is down, the scene says "N people no longer live there." The author prefers this wording to "lived".
 - The aim shows `Naza: N expected dead`. That is an estimate before the strike, never a score.
 - All drawers have one size and never cover the weapons. The author does not like pages: `fitTray` adds columns until everything open fits on one, and pages are only the last way out in small windows. A card is 48 to 62 pixels high: a name and small squares in one long line, no "...", no "ready", nothing for 0%. One square is one percent, filled is more, outlined is less (`dots`). The author does not like circles. What runs or reloads shows its seconds in the colour of its bar. Hover text: one thing per line, no zeros. The words and numbers are in the hover text. A test names every text that is too long.
 
@@ -141,7 +144,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - Ten real companies with their full names (`STOCKS`). `mk` in each row is the product a source documents. The prices are invented, and About and the hover text both say so. Sources: AFSC and Al Jazeera, linked in About. A new company needs a source first.
 - They are companies, never a people or a country.
 - `shares` in `excuses.json` says what each card does to the prices, `MAKERS` in `market.js` what each weapon does. A fallen building lifts CAT and PLTR (`fell_`). Pointing at a card shows it.
-- Each price has a button, Buy or Sell, always for $1M. The author found a click on the price not obvious. Buying and selling without doing anything in between must never earn money. A test checks it.
+- Each price has a button, Buy (green) or Sell (red), always for $1M. The author found a click on the price not obvious. Buying and selling without doing anything in between must never earn money. A test checks it.
 
 ## The yellow line (`crane.js`)
 - One click on the line (blocks, machines or the yellow arrow on it, or L) moves it up to the first building that still stands (`moveLine`). The arrow shows only when it can move. What it passes becomes scrap, and only then can scrap be sold. Selling never moves the line. There is no card for it any more: one thing, one way to do it.
@@ -167,7 +170,8 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 ## Eric
 - He has a life bar (`eric.hp`). A close strike takes 25%, a direct one 50%. Time heals him, and the aim says when he is too close.
 - At zero health the donkey is evacuated and the run ends immediately. A fresh donkey starts each area. Eric can still post from France.
-- In France he is safe. So "Airlift the donkeys" is also a way to protect him.
+- In France he is safe. His own button at the top left (`ericPost`, `flyCard`) flies him out from area 1 on: money for less outrage, then half outrage for a while. It is in no drawer. It turns red when his health is low. Afterwards the same button makes him an influencer.
+- The bombs from Iran fall at random, and the offer warns when his health is low.
 
 ## The arms makers
 - They keep 40% of the price of every bomb (`MIC`), also of the free ones. That money comes back in one of two ways: a donation (Money) or lobbyists (Diplomacy). Using one empties it for both.
@@ -176,7 +180,8 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - The area you play is always at x 0, z 0. `moveOn()` shifts everything else to the left by one area, so rules only ever deal with one area. `HX` and `HZ` are half its width and depth.
 - Every area is bigger than the one before (`W`, `rows` in `ZONES`). A test checks it.
 - Areas 2 to 4 are meant to look like three different places: the Harbour (turquoise water, painted houses, lighthouse), the Old City (honey stone, domes, a covered market, an old mosque) and Shuja’iyya (dusk, lit windows, a football pitch). Options in `ZONES`: `open` and `at` (a wide place without houses), `paint`, `domes`, `souk`, `lamps`, `gas`, `fuel`, `tank`.
-- The old mosque and the old church (both in the Old City) are treated like the hospital and the school: one dry line about what was lost, no joke about faith.
+- The old mosque and the old church (both in the Old City) are treated like the hospital and the school: one dry line about what was lost, no joke about faith. The author thought there are no churches in Gaza. There are three, all in Gaza City, and About says so. The model is old stone, low and thick. Do not make it look European.
+- **Fog of war**: the next area is built but hidden (`nxt.root.visible`), under a low bank of fog drawn in the last shader (`fw`, `fogSet` in `g6.js`). The author asked for this: the towers there blocked the view. Never put anything tall on that side. The fog draws back while the camera travels.
 - Nobody who runs is lost: `moved` holds people without a home, `arrive()` gives them one in the next area (at most 60% more people per building), some walk past it. In the last area nobody can go further. So a warning saves people today and makes the next area more crowded.
 - The land is dry: sand, scrub, very few palms. The barrier is modelled on photos: steel posts and mesh, razor wire, a concrete wall reaching the sea, round towers.
 - Scenery is never built in `sim`, and no rule may depend on it.
