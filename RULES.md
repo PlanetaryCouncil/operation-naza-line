@@ -77,14 +77,14 @@ Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 se
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
-Every excuse and every story adds 9 to **Propaganda**. It fades by 0.7 a second. From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 5 times as long.
+Every excuse and every story adds 9 to **Propaganda**. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 
 ## Ambulances
 The quota for each area: none, 1, 2, 3, 4. They come to buildings that were hit and have wounded people.
 
-- **Aimed at**: outrage, and 30 seconds on air. The second one, sent for the first, is a double tap: 1,000 points. Points buy nothing.
+- **Aimed at**: outrage, and 30 seconds on air. The first one at a house is a double tap: 1,000 points. The next one at the same house is a triple tap: 2,000. After that: 5,000. Points buy nothing.
 - **A building falls on it**: no outrage for the ambulance. "It wasn't us. It was the building." The dead are counted and named all the same. 500 points.
 
 ## People
@@ -174,7 +174,9 @@ They pay nothing, and none of them counts the dead.
 |---|---|
 | Act of architecture | let a building fall on an ambulance |
 | Clean hands | fill a quota with falling buildings only |
-| Double tap | aim at the ambulance that comes for an ambulance |
+| Double tap | aim at the ambulance that comes to a house you hit |
+| Triple tap | aim at the next ambulance at the same house, too |
+| Quadruple tap | aim at three ambulances in a row at the same house |
 | Well briefed | use five different excuses |
 | On message | run three excuses at the same time |
 | Deeply saddened | send regrets five times |

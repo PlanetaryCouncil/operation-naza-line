@@ -2,6 +2,34 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: the double-edged sword, achievements, a better D9, the plane from Iran
+
+> Okay, that's kind of cool. I love it. But when you have multiple excuses running at the same time, they are both more efficient, but also bullshit omitter should increase faster. So it's like a double-edged sword. And right now I've lost the bullshit omitter. Like we should have a bullshit omitter available. And in terms of the multiple excuses running at the same time, don't change the amount of squares. Just have a little like maybe info like for like just say 30 per just have it maybe on this top bar saying there's like 30% bonus for multiple excuses, but don't change the amount of squares because it shifts the layout and it is confusing basically. I don't like when the things happens, and I think that this bullshit level should be running roughly next to the excuses. Oh yeah, it's actually, I see it is a plus 50% because it is actually very, very interesting thingy. And I think that the D9 bulldozers have a wheels sideways. We should have a better better bulldozer.
+>
+> Now I'm on the 2nd screen and see propaganda bar... Not visible on the 1st scene?
+>
+> And I think levels should be equal
+>
+> (right now not equal)
+
+(with two pictures: the Excuses drawer, and the propaganda bar)
+
+> skip "fog of war" label, kind of obvious
+
+> Do we have bonuses for triple tap and quadruple tap? That defo deserves an accomplishment / achievement and we should have a drawer with achievements...  And maybe stocks visible to begin with.... But blurred, to indicate there is plenty to unlock.
+
+> Iran plane... Should fly exactly above Gaza / meditterean... Shoudl start appeaing from outside of the farme and leaving the frame... Silly (because planes are not in cosmos)
+
+- Four excuses at once: each new one adds 1.5 times as much propaganda, with five twice as much. Numbers in `rules.json`.
+- The propaganda bar is there from the first area on, between the drawer and its button. Its three parts are equal.
+- The squares on a card never change while you look. The bonus stands in the top bar of the drawer: "5 at once: +50%".
+- Two D9 push the yellow blocks. Before, they were loaders, and their wheels stood across. The D9 has a curved blade, an armoured cab with bars, and closed wheels.
+- No "Fog of war" label.
+- Triple tap 2,000 points, quadruple tap 5,000. Each is an achievement. Before, they paid less than a double tap.
+- A drawer with all achievements: H, or the medal at the top.
+- Share prices are there from the start, blurred.
+- The plane from Iran flies level from behind the wall over Gaza and out over the sea. The television shows the coast from above, no globe and no stars.
+
 ## 25 December 2026: fog and wall from low down
 
 > Fog of war and rendering of the wall not great

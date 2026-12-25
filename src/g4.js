@@ -263,57 +263,24 @@ const SETS={
   hall(){ const G=new T3.Group(), A=[]; G.add(wall([.2,.3,.36],[.26,.38,.44]),part(B=>{ B.cyl(2,0,3.4,-2.5,.9,.9,.06,[.85,.72,.35],14,1); for(let r=0;r<2;r++) B.box(2,0,.6+r*.55,-.3-r*1.2,7.4,.5,.4,[.45,.31,.2]); B.box(2,0,.55,1.7,2,.6,.4,[.35,.23,.14]); })); for(let i=0;i<14;i++){ const f=fig([.2+.05*(i%4),.22,.3-.03*(i%5)],{tie:pick([[.7,.2,.2],[.2,.4,.7],[.2,.5,.3]]),skin:[[.78,.58,.45],[.45,.3,.22],[.9,.72,.6],[.6,.42,.3]][i%4]}); f.G.position.set(-3.1+(i%7)*1.03,.05+(i/7|0)*.55,-.8-(i/7|0)*1.2); f.G.scale.setScalar(.72); G.add(f.G); A.push(f); } const v=fig([.12,.14,.2],{tie:RED_}); v.G.position.set(0,-.25,1.2); v.G.rotation.y=Math.PI; G.add(v.G); return {G,t(t){ A.forEach((f,i)=>{ const u=ss(.3+i*.05,.7+i*.05,t); f.R.rotation.x=-3.05*u; f.head.rotation.y=Math.sin(t+i)*.2; }); const u=ss(2,2.4,t); v.R.rotation.x=-3.05*u; }}; },
   phone(){ const G=new T3.Group(), a=fig(NAVY,{tie:[.2,.4,.8]}), b=fig([.36,.3,.24],{tie:[.1,.35,.2],hair:[.75,.72,.68]}); a.G.position.set(-1.8,0,.3); b.G.position.set(1.8,0,.3); a.G.rotation.y=.35; b.G.rotation.y=-.35; const ph=()=>part(B=>B.box(2,.02,-.8,.08,.1,.34,.1,[.05,.05,.05])); a.R.add(ph()); b.L.add(ph()); G.add(wall([.2,.24,.32]),part(B=>{ B.box(2,3,2.4,-2.5,6,5.4,.08,[.34,.22,.2]); B.box(2,0,2.4,-2.3,.08,5.4,.3,[.9,.9,.9]); }),a.G,b.G); return {G,t(t){ const w=t%2.4<1.4; w?a.talk(t):b.talk(t); a.R.rotation.set(-2.5,0,.5); b.L.rotation.set(-2.5,0,-.5); a.L.rotation.x=w?-.9-.5*Math.sin(t*7):0; b.R.rotation.z=w?0:.8+.3*Math.sin(t*5); b.R.rotation.x=w?0:-.6; }}; },
   dance(){ const G=new T3.Group(), A=[-1.7,0,1.7].map(x=>{ const f=fig(OLV,{helmet:[.25,.29,.18]}); f.G.position.set(x,0,.2); G.add(f.G); return f; }); G.add(wall([.7,.62,.52]),part(B=>{ B.box(2,-3,2.4,-2.4,.9,2.6,.1,[.55,.16,.14]); B.box(2,-1.4,2.4,-2.4,.9,2.6,.1,[.55,.16,.14]); B.box(2,-2.2,2.4,-2.45,1,2.4,.08,[.5,.62,.72]); B.box(2,2.4,2.9,-2.45,1.3,.9,.08,[.4,.28,.16]); B.box(2,2.4,2.9,-2.4,1.1,.7,.08,[.85,.8,.7]); B.box(2,1.9,.6,-1.7,2.8,.9,.9,[.35,.24,.3]); })); return {G,t(t){ A.forEach((f,i)=>{ const b=t*7.4; f.G.position.y=Math.abs(Math.sin(b))*.2; f.G.rotation.y=Math.sin(b/2+i*.2)*.6; f.L.rotation.set(-1.2-1.4*Math.max(0,Math.sin(b)),0,-.5); f.R.rotation.set(-1.2-1.4*Math.max(0,-Math.sin(b)),0,.5); f.head.rotation.z=Math.sin(b)*.2; }); }}; },
-  globe(){
-    const G=new T3.Group(), map=mk(1024,512), ctx=map.getContext('2d');
-    ctx.fillStyle='#104779'; ctx.fillRect(0,0,1024,512);
-    ctx.beginPath();
-    for(const ring of LAND_RINGS){
-      ctx.moveTo(ring[0],ring[1]);
-      for(let i=2;i<ring.length;i+=2) ctx.lineTo(ring[i],ring[i+1]);
-      ctx.closePath();
-    }
-    ctx.strokeStyle='#3899a9'; ctx.lineWidth=2.5; ctx.stroke();
-    ctx.save(); ctx.clip('evenodd');
-    const land=ctx.createLinearGradient(0,0,0,512);
-    for(const [lat,c] of [[90,'#eefaff'],[63,'#91a58a'],[46,'#657f48'],[36,'#a59f63'],[24,'#dec48d'],[13,'#b9a368'],[3,'#477952'],[-18,'#769255'],[-30,'#bc995e'],[-55,'#607a64'],[-70,'#edf6fa']]) land.addColorStop((90-lat)/180,c);
-    ctx.fillStyle=land; ctx.fillRect(0,0,1024,512); ctx.restore();
-    // A little relief, high cloud and fine graticules over the coastlines.
-    const pixels=ctx.getImageData(0,0,1024,512);
-    for(let y=0;y<512;y++) for(let x=0;x<1024;x++){
-      const i=(y*1024+x)*4, n=nz(x*4,y*4), v=.72+.48*n;
-      const cloud=.75*ss(.61,.86,nz(x*.85,2*y+10*Math.sin(x*.043)+n*4));
-      for(let k=0;k<3;k++) pixels.data[i+k]=lerp(pixels.data[i+k]*v,245,cloud);
-    }
-    ctx.putImageData(pixels,0,0);
-    ctx.fillStyle='rgba(182,236,255,.22)';
-    for(let i=0;i<24;i++){ ctx.fillRect(i*1024/24,0,1,512); ctx.fillRect(0,i*1024/24,1024,1); }
-    const earth=new T3.Mesh(new T3.SphereGeometry(1.95,80,48),new T3.MeshStandardMaterial({map:tex(map,1),roughness:.82}));
-    earth.position.y=1.75;
-    const sky=part(B=>{
-      B.box(2,0,1,-4,18,12,.1,[.003,.009,.022]);
-      for(let i=0;i<155;i++){
-        const s=.018+(i%5)*.006;
-        B.box(2,Math.sin(i*88)*6,1.7+3.6*Math.cos(i*97),-3.8,s,s,.01,[.56,.79,1]);
-      }
-    });
-    const jet=part(B=>{
-      B.box(2,0,0,0,.57,.08,.1,[1.3,1.3,1.4]);
-      for(const k of [-1,1]){
-        B.box(2,.02,k*.115,0,.12,.36,.055,[.98,1.1,1.2],0,0,-k*.55);
-        B.box(2,.23,k*.056,0,.07,.18,.06,[.9,.19,.03],0,0,-k*.4);
-      }
-    });
-    const arc=u=>V(2.96-4.25*u,1.49+1.12*Math.sin(u*Math.PI),2.13);
-    const trail=Array.from({length:21},(_,i)=>{
-      const m=new T3.Mesh(new T3.SphereGeometry(.035,6,4),new T3.MeshBasicMaterial({color:0xff9d32}));
-      m.position.copy(arc(i/21)); G.add(m); return m;
-    });
-    G.add(sky,earth,jet);
-    return {G,t(t){
-      earth.rotation.set(.38,-2.55+.13*t,0);
-      const u=(t*.39)%1;
-      jet.position.copy(arc(u)); jet.rotation.z=-.68*Math.cos(u*Math.PI);
-      trail.forEach((m,i)=>m.visible=i/21<u);
+  // the coast from above: the plane comes from the east, crosses Gaza and flies out over the sea. It begins and ends outside the picture.
+  coast(){
+    const G=new T3.Group(), WI=1280, HE=720, map=mk(WI,HE), x=map.getContext('2d'), P=(lon,lat)=>[(lon-33.31)/2.18*WI,(31.945-lat)/1.05*HE], path=L=>{ x.beginPath(); L.forEach((p,i)=>x[i?'lineTo':'moveTo'](...P(...p))); };
+    const coast=[[33,31.1],[33.6,31.12],[33.8,31.14],[34,31.2],[34.22,31.32],[34.36,31.46],[34.49,31.6],[34.56,31.69],[34.65,31.83],[34.74,32],[34.8,32.2]], strip=[[34.22,31.32],[34.36,31.46],[34.49,31.6],[34.56,31.54],[34.37,31.37],[34.37,31.3],[34.27,31.22]];
+    const sea=x.createLinearGradient(0,0,WI*.5,HE*.7); sea.addColorStop(0,'#0d3f63'); sea.addColorStop(1,'#2a7f98'); x.fillStyle=sea; x.fillRect(0,0,WI,HE);
+    path([...coast,[36,32.2],[36,30.8],[33,30.8]]); x.closePath(); const land=x.createLinearGradient(WI*.35,HE,WI*.8,0); land.addColorStop(0,'#cdb382'); land.addColorStop(.5,'#b3a06c'); land.addColorStop(1,'#7f8a52'); x.fillStyle=land; x.fill();
+    x.save(); x.clip(); for(let i=0;i<260;i++){ x.fillStyle=pick(['rgba(96,112,52,.30)','rgba(214,190,140,.28)','rgba(140,120,74,.28)']); x.fillRect(rnd()*WI,rnd()*HE,rr(12,52),rr(8,30)); } x.restore();
+    path(coast); x.strokeStyle='#f0e2b6'; x.lineWidth=5; x.stroke();
+    path(strip); x.closePath(); x.save(); x.clip(); x.fillStyle='#8d867c'; x.fillRect(0,0,WI,HE); for(let i=0;i<5200;i++){ const [a,b]=P(rr(34.2,34.58),rr(31.2,31.62)); x.fillStyle=pick(['#c9c1b3','#6d675f','#a79e90','#544f49']); x.fillRect(a,b,rr(2,5),rr(2,5)); } x.restore();
+    path([strip[2],...strip.slice(3),strip[0]]); x.strokeStyle='#fff'; x.lineWidth=5; x.stroke();
+    x.textAlign='center'; x.fillStyle='#fff'; x.strokeStyle='rgba(0,0,0,.65)'; x.lineWidth=9; x.lineJoin='round'; const say_=(s,lon,lat,z)=>{ x.font=`700 ${z}px ${MONO}`; const p=P(lon,lat); x.strokeText(s,...p); x.fillText(s,...p); }; say_('GAZA',34.6,31.33,60);
+    const pic=new T3.Mesh(new T3.PlaneGeometry(17,17*HE/WI),new T3.MeshBasicMaterial({map:tex(map,1),color:new T3.Color(.85,.85,.85)})); pic.position.set(0,1.75,-1);
+    const shape=B=>{ const c=[1.5,1.55,1.65], k=[.8,.84,.92]; B.box(2,0,0,0,1.3,.13,.12,c); B.box(2,-.72,0,0,.26,.08,.08,k); for(const s of [-1,1]){ B.box(2,.12,s*.3,0,.34,.62,.04,c,0,0,-s*.42); B.box(2,.6,s*.17,0,.2,.32,.04,c,0,0,-s*.42); B.box(2,.4,s*.09,.02,.6,.09,.13,k); } B.box(2,-.36,0,.07,.24,.08,.04,[.1,.13,.17]); };
+    const jet=part(shape), dark=part(shape); dark.material=new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.32}); jet.scale.setScalar(1.55); dark.scale.setScalar(1.3);
+    const hits=[[-.35,-.5],[-.1,-.12],[.12,.2],[.3,.42],[.42,.72]].map(([a,b],i)=>{ const m=new T3.Mesh(new T3.SphereGeometry(.2,16,8),new T3.MeshBasicMaterial({transparent:true})); m.position.set(a,1.75+b,-.96+i*.004); G.add(m); return m; });
+    G.add(pic,dark,jet);
+    return {G,t(t){ const u=(t-.1)/3.4, X=lerp(7.4,-7.4,u), Y=1.75-X*.045; jet.visible=dark.visible=u<1; jet.position.set(X,Y,.5); jet.rotation.z=-.045; dark.position.set(X+.25,Y-.32,-.93); dark.rotation.z=-.045;
+      hits.forEach((m,i)=>{ const q=t-1.85-i*.12, f=clamp(1-q*.9,0,1); m.visible=q>0; { const z=.6+1.1*Math.min(1,Math.max(0,q)*1.6); m.scale.set(z,z,.02); } m.material.color.setRGB(lerp(.05,3,f),lerp(.05,1.1,f),lerp(.05,.12,f)); m.material.opacity=Math.max(.5,1-Math.max(0,q)*.3); });
     }};
   },
   witch(){ const G=new T3.Group(), a=fig(NAVY,{tie:[.2,.4,.8]}); G.add(wall([.2,.3,.36],[.26,.38,.44]),a.G,part(B=>{ B.box(2,-1.6,.65,.6,1.3,1.3,.5,[.42,.28,.17]); B.box(2,-1.6,1.55,.75,.04,.5,.04,[.08,.08,.08],-.3); B.box(2,1.7,.75,.2,1.7,.1,.9,[.4,.26,.15]); for(const s of [-1,1]) B.box(2,1.7+s*.75,.37,.2,.1,.75,.7,[.33,.2,.12]); B.box(2,1.7,1.1,-.75,.9,1.5,.12,[.25,.3,.42]); B.box(2,1.7,.95,.25,.72,.22,.55,[.92,.9,.84]); B.box(2,1.7,1.07,.25,.72,.03,.55,[.15,.3,.55]); })); a.G.position.set(-1.6,0,-.1); a.G.rotation.y=.7; const h=part(B=>{ B.cyl(2,0,0,0,.75,.75,.05,[.28,.12,.38],10); B.cyl(2,0,.05,0,.42,.03,1,[.28,.12,.38],10); B.cyl(2,0,.08,0,.44,.42,.12,[.9,.7,.2],10); }); G.add(h); return {G,t(t){ a.talk(t); a.R.rotation.set(-1.5-.12*Math.sin(t*9),0,.1); const u=clamp((t-1)/.8,0,1), s=clamp((t-2.3)/.9,0,1); h.position.set(1.7+s*1.6,lerp(5.5,1.12,u*u)-s*s*3,.25+s*.5); h.rotation.z=.15*Math.sin(t*6)*(u<1)-s*1.7; }}; },
@@ -334,7 +301,7 @@ function postcard(){ if(state!=='play') return; const p=POST[postN++%POST.length
 let last=0, lastS=null; const bigRT=new T3.WebGLRenderTarget(1280,720,{type:T3.HalfFloatType,samples:4});
 function lastLook(){ last=performance.now(); card(null); document.body.classList.add('done'); $('black').style.transition='opacity 1s'; $('black').style.opacity=0; if(show){ ST.remove(show.s.G); show=null; } const id=eric.flown?'field':'dust'; lastS=setPool[id]||(setPool[id]=SETS[id]()); }
 function drawLast(){ const t=(performance.now()-last)/1000; if(t>16){ advance(); return; } ST.add(lastS.G); lastS.t(t); sCam.position.set(0,2.2,lerp(9,6.3,ss(0,9,t))); sCam.lookAt(.3,1.6,0); R3.setRenderTarget(bigRT); R3.clear(); R3.render(ST,sCam); ST.remove(lastS.G); const u=TVM.uniforms, w=Math.max(W,H*16/9), h=w*9/16; u.t.value=bigRT.texture; u.n.value=0; u.lv.value=0; fsq.material=TVM; R3.setRenderTarget(null); R3.setViewport((W-w)/2,(H-h)/2,w,h); R3.render(fsS,fsC); R3.setViewport(0,0,W,H); u.t.value=tvRT.texture; }
-const SETFOR=[['debate',['Hire influencers to debate']],['flock',['Change the headline']],['eric',['Make Eric','Post as Eric']],['film',['Release the Eric']],['field',['Eric, in France']],['bots',['Buy search ads','Feed the chatbots','Deplatform','Win the song','Sell the target','The computer chose']],['selfie',['Pay influencers','Show the beach','Airdrop aid','Adopt Eric','Airlift the','Pre-sell the beach']],['bags',['Return the bodies']],['stamp',['Investigate','Publish a report','Hold a document','Appoint a panel','Rename the famine','Count the calories','Ban ','Defund','Sanction','Shred','Gas field','War bonds','We will look into']],['dance',['Dancing']],['expo',['Weapons trade','Weapons as a gift']],['dinner',['Syndicate the bulldozer']],['tour',['Invite journalists']],['hall',['A new coalition','Order a veto','Speak in Washington','Accept the ceasefire','Board of Peace','Summon']],['globe',['Attack another country','On the way back']],['witch',['Call Francesca']],['podium',['Loudspeakers','Drop flyers']]];
+const SETFOR=[['debate',['Hire influencers to debate']],['flock',['Change the headline']],['eric',['Make Eric','Post as Eric']],['film',['Release the Eric']],['field',['Eric, in France']],['bots',['Buy search ads','Feed the chatbots','Deplatform','Win the song','Sell the target','The computer chose']],['selfie',['Pay influencers','Show the beach','Airdrop aid','Adopt Eric','Airlift the','Pre-sell the beach']],['bags',['Return the bodies']],['stamp',['Investigate','Publish a report','Hold a document','Appoint a panel','Rename the famine','Count the calories','Ban ','Defund','Sanction','Shred','Gas field','War bonds','We will look into']],['dance',['Dancing']],['expo',['Weapons trade','Weapons as a gift']],['dinner',['Syndicate the bulldozer']],['tour',['Invite journalists']],['hall',['A new coalition','Order a veto','Speak in Washington','Accept the ceasefire','Board of Peace','Summon']],['coast',['Attack another country','On the way back']],['witch',['Call Francesca']],['podium',['Loudspeakers','Drop flyers']]];
 const TURN=2400; // several actions at once: their scenes take turns on the screen, each a little shorter
 let show=null; const tvQ=[], setPool={};  const TVW=480, TVH=270, mkTV=()=>new T3.WebGLRenderTarget(TVW,TVH,{type:T3.HalfFloatType,samples:4}), tvRT=mkTV(), liveRT=mkTV(), tvCam=new T3.PerspectiveCamera(46,16/9,.5,400);
 function playSet(ci,c){ if(sim) return; if(show&&performance.now()-show.t0<TURN){ tvQ.push([ci,c]); if(tvQ.length>4) tvQ.shift(); return; } const id=(SETFOR.find(([,L])=>L.some(n=>(c.id||slug(c.n)).startsWith(slug(n))))||[['podium','podium','money','phone','map'][ci]])[0]; const s=setPool[id]||(setPool[id]=SETS[id]()); if(show) ST.remove(show.s.G); ST.add(s.G); show={s,t0:performance.now(),n:c.n}; }

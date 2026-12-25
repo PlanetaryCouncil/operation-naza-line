@@ -45,7 +45,7 @@ function areaRecord(){ if(!quota.aimed) done('clean'); if(areaPeak<mode.lim/2) d
 const MEDAL='<svg viewBox="0 0 64 78" aria-hidden="true"><path class="r1" d="M14 0h14l10 34H24z"/><path class="r2" d="M50 0H36L26 34h14z"/><circle cx="32" cy="52" r="24"/><circle class="in" cx="32" cy="52" r="18.5"/><path class="st" d="M32 38.5l4 8.4 9.2 1.2-6.7 6.4 1.7 9.1L32 59.1l-8.2 4.5 1.7-9.1-6.7-6.4 9.2-1.2z"/></svg>';
 const AWARD_TIME=5.5; let award=null, awardT=0;
 function recordTick(){
-  const e=$('award'), dt=clamp(T-awardT,0,.2), free=state==='play'&&!paused&&open_<0&&!brokeT; awardT=T;
+  const e=$('award'), dt=clamp(T-awardT,0,.2), free=state==='play'&&!paused&&open_<0&&!medals_&&!brokeT; awardT=T; medalTick();
   if(!award&&told.length&&free){
     const q=told.shift(), r=typeof q==='string'?RECORD.find(r=>r.id===q):null; award={left:AWARD_TIME};
     e.innerHTML=`${MEDAL}<div><small>${r?`Achievement unlocked · ${got.length-told.filter(q=>typeof q==='string').length} of ${RECORD.length}`:q.k}</small><b>${esc(r?r.n:q.n)}</b><span>${esc(r?r.t:q.t)}</span></div>`;
@@ -55,3 +55,12 @@ function recordTick(){
   const on=award&&free?'flex':'none'; if(e.style.display!==on) e.style.display=on;
 }
 function recordLine(){ const L=got.map(id=>RECORD.find(r=>r.id===id).n), r=RECORD.find(r=>!got.includes(r.id)); return `<p class="new"><b>Achievements, ${L.length} of ${RECORD.length}:</b> ${L.length?L.join(', '):'nothing yet'}.${r?` <b>Not yet:</b> ${r.h}.`:''}</p>`; }
+// The drawer with all of them (H, or the small medal at the top). What is missing is blurred, like everything that is not open yet, but it says how to get it.
+let medals_=false, medalK='';
+function medals(v=!medals_){
+  if(v&&state!=='play') return; if(v&&open_>=0) shut(); medals_=v; $('medals').style.display=v?'block':'none'; $('bM').classList.toggle('on',v); document.body.classList.toggle('tray',v||open_>=0); if(!v) return;
+  $('medals').innerHTML=`<header><b>Achievements</b><span>${got.length} of ${RECORD.length}</span><button aria-label="Close">Close</button></header><div class="grid">${RECORD.map(r=>{ const has=got.includes(r.id), how=r.h[0].toUpperCase()+r.h.slice(1); return `<div class="one${has?'':' not'}">${MEDAL}<span><b${has?'':' aria-hidden="true"'}>${esc(r.n)}</b>${esc(has?r.t:how)}</span></div>`; }).join('')}</div>`;
+  $('medals').querySelector('button').onclick=()=>medals(false);
+}
+function medalTick(){ if(medals_&&(state!=='play'||open_>=0)) medals(false); const k=got.length+'|'+RECORD.length; if(k===medalK) return; medalK=k; const b=$('bM'); b.innerHTML=`${MEDAL}<b>${got.length}/${RECORD.length}</b>`; b.title=`Achievements (H)\n${got.length} of ${RECORD.length}`; if(medals_) medals(true); }
+$('bM').onclick=()=>medals();

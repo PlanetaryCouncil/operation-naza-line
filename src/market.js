@@ -41,20 +41,20 @@ function trade(i){
 // said once, at a quiet moment after the first building has come down
 function marketTick(){ if(marketTold||!isOpen('shares')||state!=='play'||T<capT||saids.length||brokeT||units.some(Boolean)) return; const i=price.indexOf(Math.max(...price)); if(price[i]<104) return; marketTold=true; say(`${STOCKS[i].n} is up. You knew before the market did.`,`Buy costs ${usd(LOT)}. Sell when the price is higher.`,7); }
 function uiMarket(){
-  const box=$('mkt'); box.hidden=!isOpen('shares'); if(box.hidden) return;
+  const box=$('mkt'), shut_=!isOpen('shares'); box.classList.toggle('lock',shut_);
   if(!box.children.length){ box.dataset.h=`Shares, ${usd(LOT)} each`; STOCKS.forEach((s,i)=>{ const b=document.createElement('div'); b.className='row'; b.innerHTML=`<b>${s.n}</b><svg viewBox="0 0 44 14" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span></span><em></em><button>Buy</button>`; b.lastElementChild.onclick=()=>trade(i); box.append(b); }); }
-  const M=hoverC&&hoverC.z<=lvl()?movesOf(hoverC):null;
+  const M=!shut_&&hoverC&&hoverC.z<=lvl()?movesOf(hoverC):null;
   STOCKS.forEach((s,i)=>{
     const b=box.children[i], t=trail[i], p=price[i], gain=cents(stake(i)-LOT), m=M?M[i]:0;
     const note=m?(m>0?'+':'−')+Math.abs(m)+'%':units[i]?(gain<0?'−':'+')+usd(Math.abs(gain)):'';
-    const poor=!units[i]&&money+1e-9<LOT, key=p.toFixed(1)+note+t.length+t[0]+!!units[i]+poor;
+    const poor=!units[i]&&money+1e-9<LOT, key=p.toFixed(1)+note+t.length+t[0]+!!units[i]+poor+shut_;
     if(b._key===key) return; b._key=key;
     b.className='row '+(p<t[0]-.2?'down':p>t[0]+.2?'up':'')+(units[i]?' own':'');
     const lo=Math.min(...t,p)-3, hi=Math.max(...t,p)+3, L=[...t,p];
     b.querySelector('polyline').setAttribute('points',L.map((v,k)=>`${(k/Math.max(1,L.length-1)*44).toFixed(1)},${(13-(v-lo)/(hi-lo)*12).toFixed(1)}`).join(' '));
     b.querySelector('span').textContent=p.toFixed(1);
     const e=b.querySelector('em'); e.textContent=note; e.className=(m||gain)<0?'down':'up';
-    b.title=`${s.n}\n${s.mk}\nThe price is invented`;
-    const a=b.lastElementChild, does=units[i]?`Sell ${s.n} for ${usd(stake(i))}`:`Buy ${s.n} for ${usd(LOT)}`; a.textContent=units[i]?'Sell':'Buy'; a.className=units[i]?'sell':poor?'no':''; a.title=does; a.setAttribute('aria-label',does);
+    const closed=`Opens in area ${CONF.opens_in_area.shares}`; b.title=shut_?closed:`${s.n}\n${s.mk}\nThe price is invented`;
+    const a=b.lastElementChild, does=shut_?closed:units[i]?`Sell ${s.n} for ${usd(stake(i))}`:`Buy ${s.n} for ${usd(LOT)}`; a.textContent=units[i]?'Sell':'Buy'; a.className=units[i]?'sell':poor?'no':''; a.title=does; a.setAttribute('aria-label',does);
   });
 }

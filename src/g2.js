@@ -205,15 +205,14 @@ function fireMissile(tp,done,chase,push){
 // a bomb: leaves the jet at the jet's speed, drag bends the path steeper as it falls
 function ballistic(tp,d,h,v,k,gr){ const t=Math.sqrt(2*(h-tp.y)/gr), X=v/k*(1-Math.exp(-k*t)); return {t,X,at:(u,o=V())=>{ const s=u*t; return o.set(tp.x-d.x*X+d.x*v/k*(1-Math.exp(-k*s)),h-.5*gr*s*s,tp.z-d.z*X+d.z*v/k*(1-Math.exp(-k*s))); }}; }
 function fly(kind,tp,d,h,v,X,lead){ const m=sim?null:take(kind,kind==='jet'?mkJet:mkBomber); const jet={m,d:d.clone(),t0:T,v,h,x:tp.x-d.x*(X+v*lead),z:tp.z-d.z*(X+v*lead),dur:(X+v*lead+150)/v,big:kind!=='jet'}; jets.push(jet); sfx.jet(); return jet; }
-// The leftovers from Iran: the plane comes down from space, crosses all of Gaza and leaves the picture on this side. The camera does not follow it: the author wants the view left alone.
-const SPACE=2.4;
-let spaceJet=null; const _sp=new T3.Vector3();
-function fromSpace(w){
-  const a=camA+.32, d=V(Math.sin(a),0,Math.cos(a)), v=36, h=Math.max(...builds.map(b=>b.state==='up'?b.h:0),16)+11, l=HX+HZ, c0=V(-d.x*l*.4,0,-d.z*l*.4), b0=ballistic(c0,d,h-2,v,.85,24), report={count:0};
-  const jet=fly('bomber',c0,d,h,v,b0.X,SPACE); jet.space=SPACE; spaceJet=jet; jet.dur=SPACE+(l*2+240)/v; jet.release=SPACE;
-  randomDrops().forEach(({x,z},i)=>{ const tp=V(x,topAt(x,z),z); dropBomb(tp,jet,SPACE+i*l*.8/5/v,()=>{ blast(x,Math.max(.6,tp.y),z,1.4,{lumps:12}); strikeAt(x,tp.y,z,w.r,w.dmg,w.id,null,0,report); },1); });
+// The leftovers from Iran: the plane comes from behind the wall, flies level over Gaza and leaves over the sea. It begins and ends outside the picture. The camera does not follow it: the author wants the view left alone.
+const COMES=2.8; let iranJet=null;
+function fromIran(w){
+  const d=V(-.12,0,-1).normalize(), v=40, h=Math.max(...builds.map(b=>b.state==='up'?b.h:0),16)+11, l=HX+HZ, c0=V(-d.x*l*.4,0,-d.z*l*.4), b0=ballistic(c0,d,h-2,v,.85,24), report={count:0};
+  const jet=fly('bomber',c0,d,h,v,b0.X,COMES); jet.level=true; iranJet=jet; jet.dur=COMES+(l*2+260)/v; jet.release=COMES;
+  randomDrops().forEach(({x,z},i)=>{ const tp=V(x,topAt(x,z),z); dropBomb(tp,jet,COMES+i*l*.8/5/v,()=>{ blast(x,Math.max(.6,tp.y),z,1.4,{lumps:12}); strikeAt(x,tp.y,z,w.r,w.dmg,w.id,null,0,report); },1); });
 }
-function spacePos(j,t,o){ const s=Math.max(0,j.space-t)/j.space, back=330*s*s; return o.set(j.x+j.d.x*(j.v*t-back),j.h+235*Math.pow(s,1.7),j.z+j.d.z*(j.v*t-back)); }
+const levelPos=(j,t,o)=>o.set(j.x+j.d.x*j.v*t,j.h,j.z+j.d.z*j.v*t);
 function dropBomb(tp,jet,delay,done,s=1){
   jet.release=Math.max(jet.release||0,delay);
   const b=ballistic(tp,jet.d,jet.h-(jet.big?2:1),jet.v,.85,24);
@@ -261,7 +260,7 @@ function fire(pt,chase=null,push=null){ if(state!=='play') return false; if(chas
   if(!push||!tg||!canPush(w,tg,pt.y)) push=tg&&canPush(w,tg,pt.y)?awayFrom(tg,pt.x,pt.z):null; if(push) pt=pushPoint(tg,push,pt);
   if(w.id==='missile') fireMissile(pt=pt.clone(),()=>{ blast(pt.x,pt.y,pt.z,1.35); strikeAt(pt.x,pt.y,pt.z,w.r,w.dmg,'missile',tg,plus,undefined,push); },chase,push);
   if(w.id==='bomb'){ const tp=V(pt.x,topAt(pt.x,pt.z),pt.z), b=ballistic(tp,d,72,52,.85,24), jet=fly('jet',tp,d,72,52,b.X,1.1); dropBomb(tp,jet,1.1,()=>{ const y=pk<0?tp.y:Math.min(pt.y,tp.y), go=()=>{ blast(tp.x,Math.max(1,y),tp.z,2.1); strikeAt(tp.x,y,tp.z,w.r,w.dmg,'bomb',tg,plus); }; if(pk<0||pk===2) go(); else impactLater(.25,go); },1.7); for(const o of [-1,1]){ const far=open?40:0, x=clamp(tp.x-d.z*o*5+d.x*o*2,-HX+1-far*9,HX-1+far),z=clamp(tp.z+d.x*o*5+d.z*o*2,-HZ+1-far*9,HZ-1+far),q=V(x,topAt(x,z),z); dropBomb(q,jet,1.1+b.t-ballistic(q,d,71,52,.85,24).t,()=>blast(x,Math.max(1,q.y),z,1.2,{lumps:10}),1.3); } }
-  if(w.id==='left'){ leftSay(); fromSpace(w); return true; } if(w.len){ const report={count:0}, drops=stripDrops(w,pt,d), c0=V(pt.x-d.x*w.len,0,pt.z-d.z*w.len), b0=ballistic(c0,d,66,46,.85,24), lead=1.2, jet=fly('bomber',c0,d,68,46,b0.X,lead); spread=null; for(const {s,x,z} of drops){ const tp=V(x,topAt(x,z),z); if(refuse(x,z)) continue; dropBomb(tp,jet,lead+s/46,()=>{ blast(x,Math.max(.6,tp.y),z,1.4,{lumps:12}); strikeAt(x,tp.y,z,w.r,w.dmg,w.id,null,0,report); },1); } }
+  if(w.id==='left'){ leftSay(); fromIran(w); return true; } if(w.len){ const report={count:0}, drops=stripDrops(w,pt,d), c0=V(pt.x-d.x*w.len,0,pt.z-d.z*w.len), b0=ballistic(c0,d,66,46,.85,24), lead=1.2, jet=fly('bomber',c0,d,68,46,b0.X,lead); spread=null; for(const {s,x,z} of drops){ const tp=V(x,topAt(x,z),z); if(refuse(x,z)) continue; dropBomb(tp,jet,lead+s/46,()=>{ blast(x,Math.max(.6,tp.y),z,1.4,{lumps:12}); strikeAt(x,tp.y,z,w.r,w.dmg,w.id,null,0,report); },1); } }
   if(w.id==='wp'){ const top=pt.clone(); top.y=Math.max(40,pt.y+22); fireMissile(top,()=>{ if(!sim){ blast(top.x,top.y,top.z,.7,{air:1,lumps:0}); for(let i=0;i<64;i++){ const a=rnd()*6.283,q=Math.sqrt(rnd()); embers.push({x:top.x,y:top.y,z:top.z,vx:Math.cos(a)*q*13,vy:rr(-3,9),vz:Math.sin(a)*q*13,life:7,t:0}); } } impactLater(2.1,()=>strikeAt(pt.x,pt.y,pt.z,w.r,w.dmg)); for(let q=1;q<5;q++) impactLater(2.1+q*1.1,()=>{ for(const b of builds) if(b.state==='up'&&Math.hypot(b.x-pt.x,b.z-pt.z)<w.r+4) killIn(b,()=>rnd()<.12,1); }); }); }
   if(w.id==='bunker'){ const tp=V(pt.x,topAt(pt.x,pt.z),pt.z), b=ballistic(tp,d,95,26,.85,24), jet=fly('bomber',tp,d,97,26,b.X,1.3); dropBomb(tp,jet,1.3,()=>{ if(!sim){ for(let i=0;i<14;i++) puffs(tp.x,tp.y,tp.z,rr(-3,3),rr(2,9),rr(-3,3),2,1,3.6,DUST,.6); shake=.5; sfx.boom(.35); } impactLater(.85,()=>{ blast(pt.x,1,pt.z,3,{crater:3.6}); if(!sim) for(let i=0;i<70;i++){ const a=rnd()*6.283,s=rr(0,7); puffs(pt.x+Math.cos(a)*3,1,pt.z+Math.sin(a)*3,Math.cos(a)*s,rr(18,52),Math.sin(a)*s,rr(2.5,6),2.4,rr(6,11),i%2?DUST:[.3,.26,.22],rr(.5,.8),{k:1.3,g:5}); } strikeAt(pt.x,pt.y,pt.z,w.r,w.dmg,'bunker'); }); },2.6); }
   if(w.id==='thermo'){ const tp=V(pt.x,topAt(pt.x,pt.z),pt.z), b=ballistic(tp,d,71,48,.85,24), jet=fly('jet',tp,d,72,48,b.X,1.1); dropBomb(tp,jet,1.1,()=>{ // a cloud first, then the cloud burns
@@ -276,9 +275,8 @@ function updateShots(dt){
     s.last.copy(p); if(u>=1){ if(s.m) s.m.visible=false; shots.splice(i,1); resolveImpact(s.id,s.done); if(state==='halt') return; } }
   for(let i=jets.length-1;i>=0;i--){
     const j=jets[i], t=T-j.t0;
-    if(j.m&&j.space){ // out of the dark, level over the roofs, and out over the player's head
-      spacePos(j,t,_v); j.m.position.copy(_v); const q=spacePos(j,t+.05,V()).sub(_v); j.m.rotation.set(-Math.atan2(q.y,Math.hypot(q.x,q.z)),Math.atan2(j.d.x,j.d.z),0,'YXZ');
-      const hot=clamp((j.h+190-_v.y)<0?1:(_v.y-j.h)/190,0,1); j.m.scale.setScalar(1+hot*1.2);
+    if(j.m&&j.level){ // straight on, at one height
+      j.m.position.copy(levelPos(j,t,_v)); j.m.rotation.set(0,Math.atan2(j.d.x,j.d.z),0,'YXZ');
     } else if(j.m){
       // Straight through the last release. Then climb and roll into the turn.
       const a=Math.max(0,t-(j.release||1)-.45), turn=j.big?.11:.22;
@@ -288,7 +286,7 @@ function updateShots(dt){
       j.m.position.copy(_v);
       j.m.rotation.set(-Math.atan((j.big?4.6:8)*a/j.v),Math.atan2(x,z)+Math.atan(a*turn),-(j.big?.36:.65)*ss(0,1.2,a),'YXZ');
     }
-    if(t>j.dur){ if(j.m){ j.m.visible=false; j.m.scale.setScalar(1); } jets.splice(i,1); }
+    if(t>j.dur){ if(j.m){ j.m.visible=false; } jets.splice(i,1); }
   }
   for(let i=embers.length-1;i>=0;i--){ const e=embers[i]; e.t+=dt; if(e.y>.3){ e.vx*=1-.3*dt; e.vz*=1-.3*dt; e.vy=Math.max(-17,e.vy-13*dt); e.x+=e.vx*dt; e.y+=e.vy*dt; e.z+=e.vz*dt; const h=topAt(e.x,e.z); if(h&&e.y<h&&e.y>h-3){ e.y=.2; e.gy=h; } } const y=e.gy||e.y; if(rnd()<dt*(e.y>.3?46:9)) puffs(e.x,y,e.z,rr(-.2,.2),e.y>.3?0:rr(1,2.6),rr(-.2,.2),rr(1.6,3.4),.28,rr(1.2,2.4),WHITE,.5,{k:.5}); if(rnd()<dt*30) puffs(e.x,y+.1,e.z,0,.4,0,.18,.5,.15,WHITE,1,{add:1,fire:2.2}); if(e.t>e.life) embers.splice(i,1); }
   if(!sim){ burnFx(dt); aroundFx(dt); for(const l of flashes) l.intensity*=Math.exp(-9*dt); for(let i=smolder.length-1;i>=0;i--){ const s=smolder[i]; if(T>s.t1){ smolder.splice(i,1); continue; } if(rnd()<dt*7) puffs(s.x+rr(-s.r,s.r)*1.4,s.y,s.z+rr(-s.r,s.r)*1.4,rr(.3,1.4),rr(2,4),rr(-.4,.4),rr(3.5,6.5),s.r*.6,s.r*rr(1.8,3),[.13,.12,.115],.26,{k:.25}); if(rnd()<dt*9) puffs(s.x+rr(-s.r,s.r),s.y-.4,s.z+rr(-s.r,s.r),0,rr(1,3),0,rr(.4,.9),.7,.2,WHITE,.6,{add:1,fire:.7}); }

@@ -1,4 +1,4 @@
-// ---------- the yellow blocks do not walk. A loader picks them up and carries them, one after the other ----------
+// ---------- the yellow blocks do not walk. Two D9 push them, one after the other ----------
 // The rules only know lineX: it goes from the old place to the new one in the time the machines need.
 // Which block is where follows from that time alone, so the picture can never disagree with the rules.
 let lineJob=null, lineB=[], loaders=[], driveOff=null;
@@ -8,32 +8,31 @@ function stepLine(dt){
   if(!lineJob&&lineX<lineT-1e-6) lineJob={a:lineX,b:lineT,t:0,d:carryTime(lineT-lineX)};
   const J=lineJob; if(!J) return; J.t+=dt; const u=Math.min(1,J.t/J.d); lineX=lerp(J.a,J.b,u); if(u>=1){ lineX=J.b; lineJob=null; }
 }
-const mkLoader=()=>body(B=>{ const c=[1.05,.62,.05], k=[.07,.07,.08], s=[.42,.41,.38];
-  B.box(2,0,1.55,-1.9,2,1.3,2.7,c); B.box(2,0,1.25,.8,1.7,.8,2.4,c); B.box(2,0,2.75,-.2,1.6,1.5,1.5,[.1,.14,.17]); B.box(2,0,3.58,-.2,1.8,.16,1.7,c);
-  for(const x of [-1,1]) for(const z of [-2.1,1.5]){ B.cyl(2,x*1.05-.32,1,z,1,1,.64,k,14,2); B.cyl(2,x*1.05-.34,1,z,.45,.45,.68,s,10,2); }
-  for(const x of [-.62,.62]) B.box(2,x,2.55,2.6,.26,.34,3.9,c,-.42); B.box(2,0,3.35,4.25,1.6,.3,.3,s); B.cyl(2,0,2.35,4.25,.05,.05,1,k,5); B.box(2,0,2.35,4.25,1.9,.14,.2,s); B.cyl(2,.7,3.66,-.7,.16,.16,.26,[2.6,1.1,.1],8); });
 // the machine climbs over what is left of the houses
 const bumpAt=(x,z)=>{ let h=0; for(const b of builds) if(b.state!=='up'&&!b.tent){ const e=Math.max(Math.abs(x-b.x)/(b.w/2+3),Math.abs(z-b.z)/(b.d/2+3)); if(e<1) h=Math.max(h,heapTop(b)*.85*(b.pr||0)*(1-ss(.55,1,e))); } return h; };
 function lineOff(){ for(const m of lineB){ root.remove(m); } if(lineB[0]) lineB[0].geometry.dispose(); lineB=[]; for(const m of loaders) m.visible=false; loaders=[]; lineJob=driveOff=null; }
 function lineOn(){ lineOff(); const B=new GB(), y=[1.25,.86,.02]; B.box(1,0,.8,0,2,1.6,3.4,y); const g=B.mesh([FAC[0],CON,PLAIN],0);
   for(let i=0;i<lineCount();i++){ const m=i?new T3.Mesh(g.geometry,g.material):g; m.castShadow=m.receiveShadow=true; m.position.set(lineX+1.2,0,blockZ(i)); m.rotation.y=rr(-.06,.06); root.add(m); lineB.push(m); }
-  for(let c=0;c<CREW;c++) loaders.push(take('loader',mkLoader)); lineFx(0); }
+  for(let c=0;c<CREW;c++) loaders.push(take('dozer',mkDozer)); lineFx(0); }
 // They drive in when the line moves, and drive away when it is done. In between there are only the blocks.
-// one round: drive to the block, lift it, carry it over, put it down
+// one round: back out of the row, swing over to the next block, push it across. BLADE: from the middle of the machine to the middle of its block
+const BLADE=5.4;
 function lineFx(dt){
   if(!lineB.length) return; const J=lineJob, n=lineB.length, m=Math.ceil(n/CREW);
   const X=x=>clamp(x,-HX+1.2,HX-1.2), AWAY=26;
   if(J) driveOff={t:0}; else if(driveOff&&(driveOff.t+=dt)>1.5) driveOff=null;
   for(let c=0;c<CREW;c++){
     const L=loaders[c], p=J?Math.min(m-.001,J.t/J.d*m):0, j=p|0, q=p-j, z=i=>blockZ(Math.min(n-1,Math.max(0,i)*CREW+c)), a=J?X(J.a):X(lineX), b=J?X(J.b):a;
-    let x=a, zz=z(0), up=0;
-    if(J){ for(let i=c,k=0;i<n;i+=CREW,k++){ { const x=k<j?b:a; lineB[i].position.set(x,bumpAt(x,blockZ(i)),blockZ(i)); } }
-      const go=ss(0,.3,q), over=ss(.42,.84,q); x=q<.36?lerp(j?b:a-AWAY,a,go):lerp(a,b,over); zz=q<.36?lerp(z(j-1),z(j),j?go:1):z(j); up=ss(.32,.42,q)*(1-ss(.84,.95,q));
-      const B=lineB[c+j*CREW]; if(B&&q>=.36) B.position.set(x,bumpAt(x,zz)+up*1.1,zz);
-      if(rnd()<dt*26) puffs(x-6.4,3.2,zz+.7,rr(-1.5,0),rr(2,4),rr(-.5,.5),rr(1,2),.4,rr(1,1.8),[.1,.1,.1],.4,{k:.5}); if(rnd()<dt*18) puffs(x-5.6,.3,zz+rr(-1.5,1.5),rr(-3,0),rr(.2,1),rr(-1,1),rr(1,2),.6,rr(1.5,2.6),DUST,.3,{k:1}); }
+    let x=a, zz=z(0), turn_=0; // x: where its block is or would be
+    if(J){ for(let i=c,k=0;i<n;i+=CREW,k++){ const x=k<j?b:a; lineB[i].position.set(x,bumpAt(x,blockZ(i)),blockZ(i)); }
+      const back=a-8, push=ss(.42,.96,q);
+      if(q<.42){ if(!j){ x=lerp(a-AWAY,a,ss(0,.42,q)); } else if(q<.2){ x=lerp(b,back,ss(0,.2,q)); zz=z(j-1); } else { const u=ss(.2,.42,q); x=lerp(back,a,u); zz=lerp(z(j-1),z(j),ss(0,1,u)); turn_=.95*Math.sin(Math.PI*u)*Math.sign(z(j)-z(j-1)); } }
+      else { x=lerp(a,b,push); zz=z(j); }
+      const B=lineB[c+j*CREW]; if(B&&q>=.42) B.position.set(x,bumpAt(x,zz),zz);
+      if(rnd()<dt*26) puffs(x-BLADE+1.4,4,zz+.4,rr(-1.5,0),rr(2,4),rr(-.5,.5),rr(1,2),.4,rr(1,1.8),[.1,.1,.1],.4,{k:.5}); if(rnd()<dt*26) puffs(x-(q>.42?.8:BLADE+2),.3,zz+rr(-2,2),rr(-3,0),rr(.2,1),rr(-1,1),rr(1,2),.6,rr(1.5,2.6),DUST,.3,{k:1}); }
     else if(!c) lineB.forEach((B,i)=>B.position.set(a,bumpAt(a,blockZ(i)),blockZ(i)));
     if(!J&&driveOff){ x=a-AWAY*ss(0,1.5,driveOff.t); zz=z(m-1); }
-    L.visible=!!(J||driveOff); if(L.visible){ const y0=bumpAt(x-6.4,zz), y1=bumpAt(x-2.6,zz); L.position.set(x-4.3,(y0+y1)/2+(J?Math.abs(Math.sin(T*17+c))*.05:0),zz); L.rotation.set(-Math.atan2(y1-y0,3.8),Math.PI/2,0,'YXZ'); } L.traverse(o=>{ o.frustumCulled=false; }); }
+    L.visible=!!(J||driveOff); if(L.visible){ const X_=x-BLADE, y0=bumpAt(X_-2,zz), y1=bumpAt(X_+2,zz); L.position.set(X_,(y0+y1)/2+(J?Math.abs(Math.sin(T*17+c))*.04:0),zz); L.rotation.set(-Math.atan2(y1-y0,4),Math.PI/2-turn_,0,'YXZ'); L.way=(L.way||0)+(L.x_===undefined?0:X_-L.x_); L.x_=X_; rollTracks(L,L.way); } L.traverse(o=>{ o.frustumCulled=false; }); }
 }
 
 // ---------- one click on the yellow line moves it as far as it can go. What it passes is yours to sell ----------

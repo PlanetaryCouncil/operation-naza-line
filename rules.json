@@ -8,7 +8,7 @@
   "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: which house of the area it is, counted from the first.",
   "crowded: 1 is normal, 0.8 means 20% fewer people per house. times: how often, or for dominoes how many buildings. sends: weapons it gives. shares: effect on share prices in percent.",
   "same_again: what is left of a story each time it is told again. excuse_said_once: an excuse that works only once in each area is this much stronger than its \"calms\" says. confusion_from_four, confusion_from_five: with so many excuses at once each one works this much better (1.3 is 30% more). how: the text you see when you point at a weapon.",
-  "propaganda: per_statement is what every excuse and every story adds to the bar. costs_a_life_at: a full bar costs a life, and the bar starts again at 0.",
+  "propaganda: per_statement is what every excuse and every story adds to the bar. costs_a_life_at: a full bar costs a life, and the bar starts again at 0. propaganda_from_four, propaganda_from_five: with so many excuses at once a new one adds this much more to the bar (2 is twice as much).",
   "support: at home. It falls by itself towards a level between level_when_calm and level_when_loud, depending on the outrage overseas. per_person_killed and building_down lift it at once.",
   "convoy: the food trucks. share_of_homes: how many of the people at home go and queue. from_outside: how many more come from elsewhere. without_bakery: this much more of both once the bakery is gone. scares_within: a strike closer than this makes the queue run. outrage: for hitting a truck.",
   "convoy_says: always two texts, what is said and the truth behind it.",
@@ -39,9 +39,10 @@
 
 "propaganda": {
   "per_statement": 9, "fades_per_second": 0.7, "costs_a_life_at": 100,
-  "level_1_from": 40, "level_1_slower": 1.7, "level_2_from": 75, "level_2_slower": 5,
+  "level_1_from": 33, "level_1_slower": 1.7, "level_2_from": 67, "level_2_slower": 5,
   "same_again": 0.76, "excuse_said_once": 1.5,
-  "confusion_from_four": 1.3, "confusion_from_five": 1.5
+  "confusion_from_four": 1.3, "confusion_from_five": 1.5,
+  "propaganda_from_four": 1.5, "propaganda_from_five": 2
 },
 
 "money": {
@@ -69,7 +70,7 @@
 },
 
 "points": {
-  "ambulance": 100, "double_tap": 1000, "building_on_ambulance": 500, "quota_filled": 1000,
+  "ambulance": 100, "double_tap": 1000, "triple_tap": 2000, "quadruple_tap": 5000, "building_on_ambulance": 500, "quota_filled": 1000,
   "wedding": 500, "domino": 500, "insider_trading": 500
 },
 
@@ -164,7 +165,9 @@
 "accomplishments": [
   { "id": "fell",   "name": "Act of architecture",  "text": "The building has declined to comment.",                      "how": "let a building fall on an ambulance" },
   { "id": "clean",  "name": "Clean hands",          "text": "The quota is full, and you never aimed at an ambulance.",    "how": "fill a quota with falling buildings only" },
-  { "id": "dtap",   "name": "Double tap",           "text": "They came to help. The second missile knew that.",           "how": "aim at the ambulance that comes for an ambulance" },
+  { "id": "dtap",   "name": "Double tap",           "text": "They came to help. The second missile knew that.",           "how": "aim at the ambulance that comes to a house you hit" },
+  { "id": "ttap",   "name": "Triple tap",           "text": "They sent a second crew for the first. Same address.",         "how": "aim at the next ambulance at the same house, too" },
+  { "id": "qtap",   "name": "Quadruple tap",        "text": "Four strikes, one address. Nobody else is on duty.",          "how": "aim at three ambulances in a row at the same house" },
   { "id": "five",   "name": "Well briefed",         "text": "Five different excuses. They cannot all be true.",           "how": "use five different excuses" },
   { "id": "three",  "name": "On message",           "text": "Three excuses at once. Nobody asked which one.",             "how": "run three excuses at the same time" },
   { "id": "sorry",  "name": "Deeply saddened",      "text": "All five regrets sent. The orders stayed the same.",         "how": "send regrets five times" },
