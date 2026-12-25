@@ -113,6 +113,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - The ambulance quota is a row of small ambulances, outline or filled. No words.
 - Eight weapons, always two columns and four rows, at every window size. Buttons never change size, not on hover and not with a drawer open.
 - No text for what everybody can see: no "click to lock", no "zero health ends the game". An error says the exact reason and when it ends (`emptyWhy`, `slotText`).
+- Pointing at a building names up to four people inside, with age and what they are doing (`insideRows` in `g3.js`), above the estimate. The author asked for this. T ("Show the truth", `expose`) adds the answer behind each statement and the deaths that are not counted.
 - The aim shows `Naza: N expected dead`. That is an estimate before the strike, never a score.
 - All drawers have one size and never cover the weapons. Cards that do not fit go to the next page (arrows, arrow keys, wheel; `fitTray`). A card is about 66 pixels high: name, detail and state have to fit, no "...". A test names every text that is too long.
 

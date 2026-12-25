@@ -2,6 +2,15 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: the people inside
+
+> What is "t" doing? whow detail?
+>
+> when I hover over buildings I prefer to see people inside by default
+
+- Pointing at a building names up to four people inside, with their age and what they are doing. Before, this needed T.
+- The button "Show details" is called "Show the truth" now, and "Hide the truth" when it is on.
+
 ## 25 December 2026: loose limbs
 
 > Loose limbs?

@@ -53,7 +53,7 @@ Still open: "Order a print" needs a print shop account, a payment account and a 
 
 The author is playing it to find new mechanics. Ask what they found before you build more.
 
-The build before that passed 277 checks at five window sizes. Drawers use one grid with scrolling on smaller screens. Locking keeps the cursor visible. Regrets remove five outrage points immediately. Hospital broadcasts take precedence at ×5 outrage and ×2 support. Show details (T) reveals names, context and uncounted deaths. The end report embeds the supplied poster and prints it locally. Mode links start fresh via gameMode in src/mode-link.js. The author wants to play it before the next change. Work on one module at a time and use the checkpoint instructions in `AGENTS.md`. A five-hour usage limit can interrupt a session.
+The build before that passed 277 checks at five window sizes. Drawers use one grid with scrolling on smaller screens. Locking keeps the cursor visible. Regrets remove five outrage points immediately. Hospital broadcasts take precedence at ×5 outrage and ×2 support. Show details (T, now "Show the truth") reveals names, context and uncounted deaths. The end report embeds the supplied poster and prints it locally. Mode links start fresh via gameMode in src/mode-link.js. The author wants to play it before the next change. Work on one module at a time and use the checkpoint instructions in `AGENTS.md`. A five-hour usage limit can interrupt a session.
 
 Click once to lock and click FIRE to confirm. The four public drawers have separate limits of three actions per ten seconds. Money handles scrap sales. A new donkey arrives in each area. Zero health now ends the game immediately. Earlier design notes below describe the previous version.
 
