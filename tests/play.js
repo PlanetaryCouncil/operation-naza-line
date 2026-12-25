@@ -13,12 +13,12 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
     Game.wait(31); eq(st().runningByDrawer.join(','),'0,0,0,0','released');
   });
   test('three excuses run for ten seconds, regrets and other drawers stay available',()=>{
-    start(); outrage=60; const n='They use human shields.';
+    start(); outrage=60; const n='They use human shields.', sum=()=>running.filter(q=>q.card.cat===0).reduce((s,q)=>s-q.delta,0);
     for(const c of ['Blame Hamas.','They are the terrorists.','It is self-defence.']) ok(Game.play(c).ok,c);
     eq(st().outrage,60,'instant effect'); eq(st().excusesRunning,3,'slots');
     const reject=Game.play(n); ok(!reject.ok&&/running/.test(reject.why),'fourth excuse');
     ok(!names().find(c=>c.id===slug(n)).ready,'fourth shown as ready');
-    Game.wait(5); near(st().outrage,60-8-1.1,'halfway',.1);
+    const all=sum(); Game.wait(5); near(st().outrage,60-all/2-1.1,'halfway',.1);
     ok(Game.play('Send regrets').ok,'regrets'); ok(Game.play('Investigate ourselves').ok,'story');
     Game.wait(5); eq(st().excusesRunning,0,'released'); ok(Game.play(n).ok,'fresh slot');
     start(); eq(st().excusesRunning,0,'reset'); eq(st().outrageBoostSeconds,0,'timer reset');
@@ -228,6 +228,12 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
   });
   test('only a missile chooses the part of a tower. A bomb brings it straight down and sets nobody on fire',()=>{
     start('rich',3); goTo(4); const t=builds.filter(tall).find(b=>catches(b)); for(const [w,k] of [['missile',0],['bomb',-1],['bunker',-1]]){ wi=weap_(w); eq(partOf(t,1),k,w); } wi=weap_('bomb'); ammo[wi]=3; const others=builds.filter(o=>o!==t).map(o=>[o,o.hp]); t.hp=1; const p=planAt({b:t,pt:V(t.x,t.h/2,t.z)}); ok(!p.fire&&!p.falls.length,'the aim promises more'); hit(t,2,t.x,t.h/2,t.z,8,'bomb'); Game.wait(8); eq(t.state,'down','the tower'); ok(others.every(([o])=>!o.lit&&!o.burn&&o.state==='up'),'a neighbour burns or fell');
+  });
+  test('an excuse works once in a game and is then gone. A few always work, at full strength',()=>{
+    start(); const L=CATS[0].L, all=L.filter(c=>c.always), one=L.find(c=>!c.always&&c.z===0); ok(all.length>=3&&all.length<9,'always: '+all.length); ok(all.includes(cardAt('blame-hamas'))&&all.includes(regrets),'Blame Hamas');
+    outrage=60; const w=worth(one); near(w,one.k*CONF.propaganda.excuse_said_once,'stronger'); ok(Game.play(one.id).ok,'first'); Game.wait(200); const r=Game.play(one.id); ok(!r.ok&&/only once/.test(r.why),'second: '+r.why); ok(names().find(c=>c.id===one.id).used,'not shown as used');
+    const c=cardAt('blame-hamas'), k=worth(c); for(let i=0;i<6;i++){ outrage=60; ok(until(()=>can(CATS[0],c),60),'blocked '+i); near(worth(c),k,'it wore off'); ok(Game.play(c.id).ok,'again '+i); }
+    goTo(2); ok(!Game.play(one.id).ok,'it came back in the next area'); start(); ok(Game.play(one.id).ok,'a new game');
   });
   test('missions by playing: the lighthouse, scrap, gas, a warning, the water tower, the wheel',()=>{
     on(1,'lighthouse'); const l=things.find(p=>p.k==='light'); ok(Game.strikeThing(things.indexOf(l)).ok,'lighthouse'); Game.wait(6); up();

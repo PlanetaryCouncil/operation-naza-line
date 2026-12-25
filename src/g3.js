@@ -153,7 +153,7 @@ const cashOnHand=m=>m<=0?'$0':m<1?`$${Math.floor(m*1000+1e-8)}K`:`$${Math.floor(
 const demoN=()=>Object.values(DEMO).reduce((a,b)=>a+b,0), demoVal=()=>{ const n=demoN(); return n?Math.min(1.3,Math.round((n*.04+Object.keys(DEMO).length*.2)*10)/10):0; };
 const youngest=()=>ledger.reduce((a,l)=>!a||l.age<a.age?l:a,null), nPress=()=>ledger.filter(l=>l.press).length, nMed=()=>ledger.filter(l=>l.medic).length;
 /*CARDS*/
-for(const C of [...CATS,{L:AUTO}]){ C.r=0; C.L.forEach(c=>{ c.z0=c.z; c.cat=Math.max(0,CATS.indexOf(C)); c.r=0; c.u=0; c.run=null; c.cd=c.cd??40; c.c=c.c||0; c.k=c.k||0; }); }
+for(const C of [...CATS,{L:AUTO}]){ C.r=0; C.L.forEach(c=>{ c.z0=c.z; c.cat=Math.max(0,CATS.indexOf(C)); c.r=0; c.u=0; c.run=null; c.cd=c.cd??40; c.once=C.key==='excuses'&&!c.always&&!c.auto; c.c=c.c||0; c.k=c.k||0; }); }
 // a card opens with its area or with its drawer, whichever comes later
 function openAll(v){ everything=v; for(const C of CATS) for(const c of C.L) c.z=v?c.z0:Math.max(c.z0,CONF.opens_in_area[C.key]-1); }
 openAll(false);
@@ -161,7 +161,7 @@ openAll(false);
 function byItself(id){ const c=cardAt(id), o0=outrage; cool(worth(c)); c.u++; used.excuse.add(c.n); if(sim) return; playSet(0,c); said={s:$('cap').children[0].textContent,d:Math.round(outrage-o0),t:T}; }
 let open_=-1, flashUI='', lastTruth='', capT=0, played=0, vetoes=LIVES, voteT=60, playT=0, VOTE=CONF.game.seconds_to_the_vote, preT=-99, lastTon=0, warnT=0; const WARN=CONF.game.warning_price;
 let ericF=0, ericU=0, ericDoc=0, postN=0; const pull=()=>1+Math.min(1,ericF*.12), fol=()=>ericF?`${ericF.toFixed(1)} million`:'40,000';
-let libN=0; const kOf=c=>(c.kf?c.kf():c.k)+(mode.clock?0:(c.sec||0)*.2), gift=c=>typeof c.m==='function'?c.m():Math.max(.3,Math.round(c.m*mode.inc*(1-outrage/170)*10)/10), worth=c=>kOf(c)*(c.cat===3?1.35:1)*(c.e?pull():1)*Math.pow(c.wear||CONF.propaganda.same_again,c.u);
+let libN=0; const kOf=c=>(c.kf?c.kf():c.k)+(mode.clock?0:(c.sec||0)*.2), gift=c=>typeof c.m==='function'?c.m():Math.max(.3,Math.round(c.m*mode.inc*(1-outrage/170)*10)/10), worth=c=>kOf(c)*(c.once?CONF.propaganda.excuse_said_once:1)*(c.cat===3?1.35:1)*(c.e?pull():1)*(c.once||c.always?1:Math.pow(c.wear||CONF.propaganda.same_again,c.u));
 // Card effect and secondary consequences. The price and availability have their own row.
 function potency(c){
   const o=[], S=mode.clock?c.sec||0:0;
@@ -180,10 +180,8 @@ function potency(c){
   if(c.u>1&&c.wear!==1) o.push(`heard ${c.u} times`);
   return {away,home,gain:c.m?gift(c):0,det:o.join(' · ')};
 }
-function reading(kind,title,n){
-  const signed=(n<0?'−':n>0?'+':'')+Math.abs(n)+'%';
-  return `<div class="${kind}${n<0?' negative':n?'':' neutral'}" title="${title} ${signed}"><span>${title} </span><b>${signed}</b><div class="pips" aria-hidden="true">${'<i></i>'.repeat(Math.abs(n))}</div></div>`;
-}
+// dots instead of numbers: filled is more, rings are less, a big one is five. Nothing at all for zero
+const dots=(kind,n)=>n?`<span class="pips ${kind}${n<0?' less':''}" aria-hidden="true">${'<i class="five"></i>'.repeat(Math.abs(n)/5|0)+'<i></i>'.repeat(Math.abs(n)%5)}</span>`:'';
 function say(s,t,d=6){ lastTruth=t||''; if(sim) return; if(said){ saids.push(said); said=null; } const c=$('cap'); c.children[0].textContent=s; c.children[1].textContent=expose?t||'':''; c.style.opacity=1; capT=T+d; }
 // several statements at once: the ones before stay above the newest, small, with what they did
 let said=null, saids=[], saidK='';
@@ -220,6 +218,7 @@ function cardStatus(C,c){
   if(c.z>lvl()) return 'locked';
   if(c.v&&vetoes>=LIVES) return 'full';
   if(c.run) return 'running';
+  if(c.once&&c.u) return 'used';
   if(cardWait(C,c)) return 'reload';
   if(usesSlot(c)&&activeCount(c.cat)>=EXCUSE_LIMIT) return 'busy';
   if(c.need&&c.need()) return 'need';
@@ -229,7 +228,8 @@ function cardStatus(C,c){
 }
 function cardNo(C,c){
   switch(cardStatus(C,c)){
-    case 'locked': return nope('Locked',`${esc(c.n)}: reach area ${c.z+1} to unlock it.`);
+    case 'locked': return nope('Locked',`It opens in area ${c.z+1}.`);
+    case 'used': return nope('Said already',`${esc(c.n)} It works only once.`);
     case 'full': return nope('Not needed',`You have all ${LIVES} lives.`);
     case 'need': return nope('Not possible yet',c.need()+'.');
     case 'stocked': return nope('No room','Your stock is full. Use some of it first.');
@@ -462,23 +462,29 @@ function nextZone(){ if(state!=='between') return; state='fade'; const go=()=>{ 
 const card=h=>{ if(sim) return; const c=$('card'); c.style.display=h?'flex':'none'; c.innerHTML=h||''; for(const e of document.querySelectorAll('.hud')) if(e.id!=='tools') e.style.opacity=h?0:e.id==='cap'?e.style.opacity:1; };
 function uiTools(){ $('bE').innerHTML=`<kbd>T</kbd>${expose?'Hide the truth':'Show the truth'}`; $('bE').classList.toggle('on',expose); $('bP').innerHTML=`<kbd>Space</kbd>${paused?'Go on':'Pause'}`; $('bP').classList.toggle('on',paused); $('bS').innerHTML=`<kbd>M</kbd>Sound ${snd?'on':'off'}`; }
 function pickWeap(i){ const w=WEAP[i]; if(!w) return; if(w.zone>lvl()){ if(state==='play') nope('Locked',`${w.name}: reach area ${w.zone+1} to unlock it.`); return; } pendingLock=null; wi=i; brokeT=0; if(state==='play'&&empty(i)) noStock(i); uiTick(); }
-function uiWeap(){ if(sim) return; $('weap').innerHTML=''; WEAP.forEach((w,i)=>{ if(w.hide) return; const d=document.createElement('div'), b=document.createElement('button'), L=w.zone>lvl(); d.className='wpn'; b.innerHTML=`<s></s><kbd>${i+1}</kbd>${w.short||w.name}<small>${L?`Area ${w.zone+1}`:'<u></u>'}</small><em class="pw" title="Power"><i style="width:${Math.min(100,w.dmg/8*100)}%"></i></em><em class="pw ar" title="Area"><i style="width:${(w.len?1:Math.max(.05,w.r/26))*100}%"></i></em>`; b.onpointerenter=()=>{ hoverW=i; }; b.onpointerleave=()=>{ hoverW=-1; }; b.className=L?'gun lock':'gun'; b.onclick=()=>pickWeap(i); b.dataset.i=i; b.title=L?`Opens in area ${w.zone+1}`:`${w.name}. ${w.how}`; d.append(b);
-  if(!L){ const q=document.createElement('button'); q.className='buy'; q.innerHTML=`<b>+</b>${usd(w.cost)}`; q.title=`Buy one: ${w.name}, ${usd(w.cost)} (Shift+${i+1})`; q.setAttribute('aria-label',q.title); q.onclick=()=>buy(i); d.append(q); } $('weap').append(d); }); $('moves').innerHTML='<div id="prop"><div><span>Propaganda</span><b></b></div><i><u></u><em></em></i></div>'; CATS.forEach((C,i)=>{ const b=document.createElement('button'); b.innerHTML=`<s></s><kbd>${C.k}</kbd>${C.n}<small></small>`; b.onclick=()=>open_===i?shut():drawer(i); b.dataset.i=i; b.classList.toggle('lock',drawerShut(C)); $('moves').append(b); }); $('prop').hidden=!isOpen('the_story'); }
-function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><span>${C.note} Press ${C.k} again for the best one.</span><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
-    b.innerHTML=`<div class="cardBody"><div>${esc(c.n)}<small></small></div><aside></aside></div><div class="terms"><span></span><b class="${c.c||c.m?'price':''}"></b></div><i></i>`;
+function uiWeap(){ if(sim) return; $('weap').innerHTML=''; WEAP.forEach((w,i)=>{ if(w.hide) return; const d=document.createElement('div'), b=document.createElement('button'), L=w.zone>lvl(); d.className='wpn'; b.innerHTML=`<s></s><kbd>${i+1}</kbd>${w.short||w.name}<small><u></u></small><em class="pw" title="Power"><i style="width:${Math.min(100,w.dmg/8*100)}%"></i></em><em class="pw ar" title="Area"><i style="width:${(w.len?1:Math.max(.05,w.r/26))*100}%"></i></em>`; b.onpointerenter=()=>{ hoverW=i; }; b.onpointerleave=()=>{ hoverW=-1; }; b.className=L?'gun lock':'gun'; b.onclick=()=>pickWeap(i); b.dataset.i=i; b.title=L?`Opens in area ${w.zone+1}`:`${w.name}. ${w.how}`; d.append(b);
+  if(!L){ const q=document.createElement('button'); q.className='buy'; q.innerHTML=`<b>+</b>${usd(w.cost)}`; q.title=`Buy one: ${w.name}, ${usd(w.cost)} (Shift+${i+1})`; q.setAttribute('aria-label',q.title); q.onclick=()=>buy(i); d.append(q); } $('weap').append(d); }); $('moves').innerHTML='<div id="prop"><div><span>Propaganda</span><b></b></div><i><u></u><em></em></i></div>'; CATS.forEach((C,i)=>{ const b=document.createElement('button'); b.innerHTML=`<s></s><kbd>${C.k}</kbd>${C.n}<small></small>`; b.onclick=()=>open_===i?shut():drawer(i); b.dataset.i=i; b.classList.toggle('lock',drawerShut(C)); b.title=drawerShut(C)?`Opens in area ${CONF.opens_in_area[C.key]}`:C.note; $('moves').append(b); }); $('prop').hidden=!isOpen('the_story'); }
+function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><span>${dots('away',-3)}less outrage ${dots('away',3)}more ${dots('home',3)}more support ${dots('home',-3)}less. A big one is five.</span><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
+    b.innerHTML=`<div class="name">${esc(c.n)}</div><div class="terms"><span></span><small></small><b></b></div><i></i>`;
     b.onpointerenter=()=>{ hoverC=c; }; b.onpointerleave=()=>{ if(hoverC===c) hoverC=null; };
     b.onclick=()=>play(open_,i); G.append(b);
   }); trayTick(); fitTray();
 }
-// Every drawer has the same size and the same cards. What does not fit goes to the next page.
-let page_=0; const CARD_H=66, CARD_W=236, CARD_GAP=4;
+// Every drawer has the same size. All cards that are open fit on one page: more columns first, then lower cards.
+// What opens later fills the room that is left, blurred. Only in a very small window there is a second page.
+let page_=0; const CARD_H=48, CARD_HI=58, CARD_W=196, CARD_MIN=150, CARD_GAP=4;
 function fitTray(){
-  const t=$('tray'), grid=t.lastElementChild, n=grid.childElementCount;
-  const fit=(room,size)=>Math.max(1,Math.floor((room+CARD_GAP)/(size+CARD_GAP)));
-  const cols=fit(t.clientWidth-12,CARD_W), rows=fit(t.clientHeight-t.firstElementChild.offsetHeight-12,CARD_H), pages=Math.ceil(n/(cols*rows));
-  page_=clamp(page_,0,pages-1);
-  grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'; grid.style.gridTemplateRows='repeat('+rows+',minmax(0,1fr))';
-  [...grid.children].forEach((b,i)=>{ b.hidden=(i/(cols*rows)|0)!==page_; });
+  const t=$('tray'), grid=t.lastElementChild, C=CATS[open_], all=[...grid.children];
+  const place=c=>c===regrets||c.once&&c.u&&!c.run?'gone':c.z>lvl()?'later':'open', is=k=>C.L.map((c,i)=>i).filter(i=>place(C.L[i])===k);
+  const open=is('open').sort((a,b)=>!!C.L[b].always-!!C.L[a].always), later=is('later').sort((a,b)=>C.L[a].z-C.L[b].z);
+  const w=t.clientWidth-12, h=t.clientHeight-t.firstElementChild.offsetHeight-12, fit=(room,size)=>Math.max(1,Math.floor((room+CARD_GAP)/(size+CARD_GAP)));
+  let cols=fit(w,CARD_W); const low=n=>(w+CARD_GAP)/n-CARD_GAP<CARD_W?CARD_H+14:CARD_H, room=n=>n*fit(h,low(n)), most=fit(w,CARD_MIN); // a narrow card needs a third line for its name
+  for(let n=cols,best=room(n);n<=most&&room(cols)<open.length;n++) if(room(n)>best){ best=room(n); cols=n; }
+  const cap=room(cols), pages=Math.ceil(open.length/cap)||1; page_=clamp(page_,0,pages-1);
+  const list=open.slice(page_*cap,(page_+1)*cap); if(page_===pages-1) list.push(...later.slice(0,cap-list.length));
+  const used=Math.max(1,Math.ceil(list.length/cols)), H=clamp(Math.floor((h+CARD_GAP)/used)-CARD_GAP,low(cols),Math.max(low(cols),CARD_HI));
+  grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'; grid.style.gridTemplateRows='repeat('+used+','+H+'px)';
+  all.forEach((b,i)=>{ const k=list.indexOf(i); b.hidden=k<0; b.style.order=k; });
   const nav=t.querySelector('nav'); nav.hidden=pages<2; nav.querySelector('i').textContent=`${page_+1} of ${pages}`;
   const N=nav.querySelectorAll('button'); N[0].disabled=page_===0; N[1].disabled=page_===pages-1;
 }
@@ -489,36 +495,21 @@ function trayTick(){
   const C=CATS[open_]; if(!C) return;
   const G=$('tray').lastElementChild;
   C.L.forEach((c,i)=>{
-    const b=G.children[i], status=cardStatus(C,c);
-    let label;
-    switch(status){
-      case 'locked': label=`Locked · Area ${c.z+1}`; break;
-      case 'running': label=`Running · ${Math.ceil(c.run.left-1e-8)}s`; break;
-      case 'busy': label=`${EXCUSE_LIMIT}/${EXCUSE_LIMIT} running`; break;
-      case 'reload': label=`Reloading · ${cardWait(C,c)}s`; break;
-      case 'short': label=`$${Math.max(1,Math.ceil((c.c-money)*1000-1e-8))}K short`; break;
-      case 'full': label='All lives filled'; break;
-      case 'need': label=c.need(); break;
-      case 'empty': label='Nothing to collect'; break;
-      case 'stocked': label='Your stock is full'; break;
-      default: label='Ready';
-    }
-    const e=potency(c);
+    const b=G.children[i], status=cardStatus(C,c), e=potency(c), wait=cardWait(C,c);
+    // the words are for the mouse and for screen readers. On the card there is only what differs from normal
+    const label={locked:`Opens in area ${c.z+1}`,used:'Said already',running:'Running',busy:`${EXCUSE_LIMIT} are running`,reload:`Again in ${wait} s`,short:`$${Math.max(1,Math.ceil((c.c-money)*1000-1e-8))}K short`,full:'You have all your lives',need:c.need?.(),empty:'Nothing to collect yet',stocked:'Your stock is full'}[status]||'';
     const key=[status,label,e.away,e.home,e.gain,e.det].join('|');
     if(b._key!==key){
-      b._key=key; b.className=status;
+      b._key=key; b.className=status+(['ready','running','locked','used'].includes(status)?'':' off');
       b.setAttribute('aria-disabled',status!=='ready');
-      b.title=[c.n,e.det,label,'Outrage '+e.away+'%','Support '+e.home+'%'].filter(Boolean).join(' · ');
-      b.querySelector('.terms span').textContent=label;
-      b.querySelector('small').textContent=status==='locked'||status==='need'?'':e.det;
-      b.querySelector('aside').innerHTML=reading('away','Outrage',e.away)+reading('home','Support',e.home);
-      b.querySelector('.terms b').textContent=c.c?usd(c.c):c.m?(e.gain?'+'+usd(e.gain):'$0'):'Free';
+      b.title=status==='locked'?label:[c.n,label,`Outrage ${e.away}%`,`Support ${e.home}%`,e.det,c.always?'Works every time':c.once?'Works only once':''].filter(Boolean).join(' · ');
+      b.setAttribute('aria-label',b.title);
+      b.querySelector('.terms span').innerHTML=dots('away',e.away)+(e.away&&e.home?' ':'')+dots('home',e.home);
+      b.querySelector('.terms small').textContent=c.g?crateText(c.g):c.v?'+1 life':'';
+      const m=b.querySelector('.terms b'); m.className=c.always?'inf':''; m.textContent=c.c?usd(c.c):e.gain?'+'+usd(e.gain):c.always?'∞':'';
     }
-    if(status==='running') b.lastElementChild.style.width=100*(1-c.run.left/c.run.dur)+'%';
-    if(status==='reload'){
-      const remaining=Math.max(c.r,C.r)-T;
-      b.lastElementChild.style.width=100*clamp(1-remaining/(c.cd||C.gap||1),0,1)+'%';
-    }
+    const bar=b.lastElementChild;
+    bar.style.width=status==='running'?100*(1-c.run.left/c.run.dur)+'%':status==='reload'?100*clamp(1-(Math.max(c.r,C.r)-T)/(c.cd||C.gap||1),0,1)+'%':'0';
   });
 }
 const regretButton=$('bR');
@@ -531,7 +522,7 @@ function regretShortcut(){
   const support=homeOf(regrets), wait=cardWait(CATS[0],regrets);
   if(b._grade===grade&&b._support===support&&b._wait===wait) return;
   b._grade=grade; b._support=support; b._wait=wait; b.classList.toggle('wait',wait>0);
-  b.querySelector('small').textContent=wait?`Again in ${wait} s`:`Outrage −${regrets.k}% · Support −${-support}%`;
+  b.querySelector('small').innerHTML=wait?`Again in ${wait} s`:dots('away',-regrets.k)+' '+dots('home',support);
   b.querySelector('span').textContent=grade+'/'+REGRETS.length;
   b.title=`${regretSays(grade-1)} Free · Outrage −${regrets.k}% · Support −${-homeOf(regrets)}%`;
 }
@@ -555,7 +546,7 @@ function uiTick(){ regretShortcut(); ericShortcut(); const o=Math.round(outrage)
   if($('coverage').textContent!==coverageNote) $('coverage').textContent=coverageNote;
   set('mO',voteAfter!==null?'Vote pending':coverageNote?'Outrage':T<dampT?`Half heat, ${Math.ceil(dampT-T)}s`:'Outrage overseas',mode.lim<100?`${o}/${mode.lim}%`:o+'%',Math.min(100,o/mode.lim*100),o>mode.lim*.65); set('mH',onAir()?'Support ×2':expose?'Votes':'Support at home',Math.round(home)+'%',home,home<SOFT); set('mM','Money',mode.rich?'No limit':cashOnHand(money),clamp(money/9*100,0,100)); set('mF',expose?'Homes gone':'Flattened',f+'%',f); $('zone').textContent=zone.name+(mode.id==='strategy'?'':`. ${mode.n}`);
   for(const d of $('weap').children){ const b=d.firstChild; if(b.classList.contains('lock')) continue; const i=+b.dataset.i,w=WEAP[i], a=ammo[i]|0, k=loadIn(i)/w.rl, t='●'.repeat(a)+'○'.repeat(Math.max(0,w.max-a)), u=b.querySelector('u'); if(u.textContent!==t){ u.textContent=t; b.title=`${w.name}. ${a} in stock, room for ${w.max}.`; } b.classList.toggle('on',i===wi); b.classList.toggle('wait',k>0&&a>0); b.classList.toggle('poor',empty(i)); d.lastChild.classList.toggle('no',money+1e-9<w.cost||!shelf(i)); b.children[0].style.width=k>0?(1-k)*100+'%':'0'; }
-  const M=$('moves').querySelectorAll('button'); uiBull(); if(M.length){ CATS.forEach((C,i)=>{ const n=C.L.filter(c=>can(C,c)).length, k=clamp((C.r-T)/(C.gap||1),0,1), s=M[i].lastElementChild, t=drawerShut(C)?`Area ${CONF.opens_in_area[C.key]}`:activeCount(i)?`${activeCount(i)}/${EXCUSE_LIMIT} running`:`${n} ready`; if(s.textContent!==t) s.textContent=t; M[i].classList.toggle('wait',k>0); M[i].classList.toggle('on',open_===i); M[i].children[0].style.width=k>0?(1-k)*100+'%':'0'; }); $('moves').classList.toggle('need',o>55); } trayTick();
+  const M=$('moves').querySelectorAll('button'); uiBull(); if(M.length){ CATS.forEach((C,i)=>{ const k=clamp((C.r-T)/(C.gap||1),0,1), s=M[i].lastElementChild, a=activeCount(i), t=a?'●'.repeat(a)+'○'.repeat(EXCUSE_LIMIT-a):''; if(s.textContent!==t) s.textContent=t; M[i].classList.toggle('wait',k>0); M[i].classList.toggle('on',open_===i); M[i].children[0].style.width=k>0?(1-k)*100+'%':'0'; }); $('moves').classList.toggle('need',o>55); } trayTick();
   { const S=$('stat'), put=(e,t)=>{ if(e.textContent!==t) e.textContent=t; }; put($('ck'),mode.clock?mmss(voteT):''); $('clk').classList.toggle('hot',!!mode.clock&&voteT<20&&state==='play'); put($('ckl'),mode.clock?'to the ceasefire vote':''); [...$('lv').children].forEach((e,i)=>{ e.className=i<vetoes?'on':''; }); $('lv').classList.toggle('last',vetoes===1); { const t=`${vetoes===1?'Last life':vetoes+' lives'}. Outrage at ${mode.lim}% or support at 0% takes one.`; if($('lv').title!==t) $('lv').title=t; } put($('tK'),String(expose?ledger.length:counted())); for(const [id,n] of [['tM',nMed()],['tJ',nPress()],['tW',displaced]]){ put($(id),String(n)); $(id).parentNode.hidden=!n; } { const e=$('qt'), k=Math.min(quota.n,quota.of)+'/'+quota.of; if(e._k!==k){ e._k=k; e.innerHTML=Array.from({length:quota.of},(_,i)=>AMBULANCE(i<quota.n)).join(''); e.title=`Ambulance quota: ${k.replace('/',' of ')}`; e.setAttribute('aria-label',e.title); } }
   put($('quotaHint'),allDown()&&quotaLeft()?'Fill the quota to advance.':''); $('qt').className=quotaLeft()?(allDown()?'now':'due'):''; put($('pt'),pts?`${pts.toLocaleString('en-US')} points`:''); const L=$('land').children, h=held(); ZONES.forEach((z,i)=>{ L[i].firstChild.style.width=clamp(h-i,0,1)*100+'%'; L[i].className=i===zi?'now':''; }); $('pau').style.display=paused&&state==='play'?'block':'none'; }
   saidTick(); recordTick(); marketTick(); uiMarket(); uiMission(); if(brokeT&&(performance.now()>brokeT||state!=='play'||brokeIf&&!brokeIf())) brokeT=0; if(!brokeT&&$('broke').style.display==='block') $('broke').style.display='none'; uiOffer(); if(T>capT) $('cap').style.opacity=0; }

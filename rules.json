@@ -6,6 +6,7 @@
   "area: 1 to 7, where something opens. id and goal: never change them, the code finds things by them. Everything else can change.",
   "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: which house of the area it is, counted from the first.",
   "crowded: 1 is normal, 0.8 means 20% fewer people per house. times: how often, or for dominoes how many buildings. sends: weapons it gives. shares: effect on share prices in percent.",
+  "same_again: what is left of a story each time it is told again. excuse_said_once: an excuse that works only once is this much stronger than its \"calms\" says. how: the text you see when you point at a weapon.",
   "Want to know what a change does? python3 arena.py lets the computer players in agents/ play before and after it."
 ],
 
@@ -33,7 +34,7 @@
 "propaganda": {
   "per_statement": 9, "fades_per_second": 0.5,
   "level_1_from": 40, "level_1_slower": 1.7, "level_2_from": 75, "level_2_slower": 3,
-  "same_again": 0.76
+  "same_again": 0.76, "excuse_said_once": 1.5
 },
 
 "money": {

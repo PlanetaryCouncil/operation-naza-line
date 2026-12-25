@@ -7,6 +7,8 @@
   "Words in { } are filled in by the game: {dead} {people} {children} {youngest} {journalists} {ambulances} {followers} {tonnes} {earned} {leaving} {post} {post_truth} {name} {truth}",
   "area: 1 to 7, where the card opens. calms, angers: how much outrage it takes away or adds. support: change of support at home (left out: worked out by the game).",
   "price, pays: in millions of dollars. wait: seconds until it can be used again. repeat: how much of the effect is left each time you say it again (0.78 = 78%; 0.76 if left out).",
+  "always: only for excuses. Each excuse works once in a game and is then gone. The ones with \"always\": true work every time, at full strength. So wait and repeat mean nothing for the others.",
+  "automatic: the game says it by itself when its moment comes. It is in no drawer.",
   "needs: shown while a condition is not met. The condition itself is in src/cards.js. detail: the small line on the card. why_not: the reason when a card does nothing.",
   "sends: weapons it gives. shares: effect on share prices in percent (US, UK, ALL or a company). A new card needs at least id, name, truth and area.",
   "The claims are satire of real talking points, not statements of fact."
@@ -17,7 +19,7 @@
     "id": "blame-hamas",
     "name": "Blame Hamas.",
     "truth": "Hamas murdered people on 7 October. The people in this building did not. It works for a school, a bakery and a tent.",
-    "area": 1, "calms": 6, "support": 1, "wait": 14, "repeat": 0.95
+    "area": 1, "calms": 6, "support": 1, "wait": 14, "always": true
   },
   {
     "id": "they-are-the-terrorists",
@@ -38,7 +40,7 @@
     "id": "it-is-self-defence",
     "name": "It is self-defence.",
     "truth": "{dead} people killed so far. None of them was holding a weapon.",
-    "area": 1, "calms": 5, "wait": 44, "repeat": 0.78
+    "area": 1, "calms": 5, "wait": 20, "always": true
   },
   {
     "id": "we-are-the-most-moral-army-in-the-world",
@@ -84,7 +86,7 @@
       "We send our regrets beyond our strongest regrets."
     ],
     "truth": "The adjective changed. The orders stayed the same.",
-    "area": 1, "calms": 5, "support": -3, "wait": 8, "repeat": 1
+    "area": 1, "calms": 5, "support": -3, "wait": 8, "always": true
   },
   {
     "id": "no-innocents-in-gaza",
@@ -128,13 +130,13 @@
       "This is a libellously libellous blood libel."
     ],
     "truth": "That is libel twice. The blood libel was a real lie. It got Jewish people murdered for centuries. This is a hospital's list of names.",
-    "area": 1, "calms": 5.5, "wait": 20, "repeat": 0.9
+    "area": 1, "calms": 5.5, "wait": 20, "always": true
   },
   {
     "id": "we-will-look-into-it",
     "name": "We will look into it.",
     "truth": "They looked into it. It was dark.",
-    "area": 1, "calms": 4, "support": -2, "wait": 10, "repeat": 0.97
+    "area": 1, "calms": 4, "support": -2, "wait": 10, "always": true
   },
   {
     "id": "it-was-the-building",

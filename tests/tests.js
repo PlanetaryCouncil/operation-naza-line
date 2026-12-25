@@ -51,13 +51,13 @@ const UNIT=()=>{
     night=true; near(liveMul(),3.5,'night'); night=false;
     netT=T+1; eq(liveMul(),2,'off air'); coverage.left=0; eq(liveMul(),1,'normal');
   });
-  test('recycled claims carry their rebuttals and can be replayed',()=>{
+  test('recycled claims carry their rebuttals, and work once',()=>{
     fresh(); outrage=60;
     const cards=CATS[0].L.filter(c=>c.recycled);
     eq(cards.length,3,'claims');
     for(const c of cards){ ok(c.t&&play(0,CATS[0].L.indexOf(c)),c.n); }
     run(10); ok(outrage<50,'effect'); run(36);
-    ok(play(0,CATS[0].L.indexOf(cards[0])),'repeat');
+    ok(!play(0,CATS[0].L.indexOf(cards[0])),'repeat');
   });
   test('visibility affects both meters on air and reduces outrage at night',()=>{
     fresh(); live.on=false; night=false; outrage=0; heat(10); const day=outrage;
@@ -143,7 +143,7 @@ const UNIT=()=>{
   });
   test('the two card readings use independent signed percentages',()=>{
     fresh(); outrage=40;
-    for(const [n,o,h] of [['They use human shields.',-5,0],['Emergency funds',3,-2],['Speak in Washington',-15,4],['Hire influencers to debate',-10,-2]]){
+    for(const [n,o,h] of [['It is self-defence.',-5,0],['Emergency funds',3,-2],['Speak in Washington',-15,4],['Hire influencers to debate',-10,-2]]){
       const c=card_(n)[2], e=potency(c);
       eq(e.away,o,n+' outrage'); eq(e.home,h,n+' support');
     }
@@ -314,7 +314,7 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
   test('a locked target shows the blast circle and every building it will hit',()=>{ Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; goArea(1); updateCam(9); frames(.3); wi=1; ammo[1]=3; let hits=0, more=0;
     for(const b of builds.filter(b=>b.state==='up').slice(0,8)){ if(b.state!=='up') continue; const pt=V(b.x,b.h*.5,b.z+b.d/2); pendingLock={pt,b,weapon:1}; [mx,my]=proj(pt.x,pt.y,pt.z); let ring=0; const f=groundRing; groundRing=(...a)=>{ ring=a; return f(...a); }; try{ frames(.1); }finally{ groundRing=f; } if(!plan){ pendingLock=null; continue; } near(ring[2],WEAP[1].r*.62,'radius',.01); const set=plan.set.slice(), was=set.map(o=>o.hp), other=builds.filter(o=>o.state==='up'&&!set.includes(o)&&!plan.falls.includes(o)); for(const o of set) ok(U.sel.value[o.n]===1,o.label+' is not marked'); more+=set.length>1; const oh=other.map(o=>o.hp); ammo[1]=3; loadT[1]=-99; ok(fire(pt),'shot'); pendingLock=null; for(let i=0;i<60&&set.some((o,k)=>o.state==='up'&&o.hp===was[k]);i++) frames(.1); set.forEach((o,k)=>ok(o.state!=='up'||o.hp<was[k],o.label+' was marked and not hit')); hits++; } ok(hits>3,'shots '+hits); ok(more>0,'never more than one building'); wi=0; mx=my=-999; frames(1); });
   test('the side you click decides which way a tower falls, and no arrows',()=>{ Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; goArea(3); const b=builds.find(tall), S=[[-1,0],[1,0],[0,-1],[0,1]]; wi=0; for(const [x,z] of S){ pendingLock={pt:V(b.x+x*b.w/2,b.h*.15,b.z+z*b.d/2),b,weapon:0}; const p=planAt(pendingLock); ok(p.push.nx===-x&&p.push.nz===-z,`${x},${z}: ${JSON.stringify(p.push)}`); plan=p; ok(/fall|Domino/.test(lockSays().map(q=>q[0]).join()),'the lock does not say where it falls'); } pendingLock=null; mx=my=-999; Game.start('strategy',{headless:false,seed:7}); offerT=T+9e9; frames(1); });
-  test('a closed drawer is visible, grey, and says in which area it opens',()=>{ const was=OPEN; OPEN=false; try{ startGame(); offerT=T+9e9; frames(.2); const look=()=>[...$('moves').querySelectorAll('button')].map(b=>b.hidden?'hidden':(b.classList.contains('lock')?'closed ':'open ')+b.lastElementChild.textContent); for(let a=1;a<=4;a++){ goArea(a-1); live=null; frames(.2); const L=look(); CATS.forEach((C,i)=>{ const z=CONF.opens_in_area[C.key]; if(z>a) eq(L[i],'closed Area '+z,C.n+' in area '+a); else ok(/^open .*ready$/.test(L[i]),C.n+' in area '+a+': '+L[i]); }); } goArea(1); live=null; frames(.2); brokeT=0; $('moves').querySelectorAll('button')[3].click(); frames(.1); eq(open_,-1,'it stays closed'); ok(/opens in area 3/.test(document.body.textContent)||brokeT>0,'it says why'); }finally{ OPEN=was; startGame(); goArea(0); offerT=T+9e9; frames(.1); } });
+  test('a closed drawer is visible but cannot be read, and says where it opens when you ask',()=>{ const was=OPEN; OPEN=false; try{ startGame(); offerT=T+9e9; frames(.2); const look=()=>[...$('moves').querySelectorAll('button')].map(b=>b.hidden?'hidden':(b.classList.contains('lock')?'closed ':'open ')+(getComputedStyle(b).color==='rgba(0, 0, 0, 0)'?'blurred ':'')+b.title); for(let a=1;a<=4;a++){ goArea(a-1); live=null; frames(.2); const L=look(); CATS.forEach((C,i)=>{ const z=CONF.opens_in_area[C.key]; if(z>a) eq(L[i],'closed blurred Opens in area '+z,C.n+' in area '+a); else eq(L[i],'open '+C.note,C.n+' in area '+a); }); } goArea(1); live=null; frames(.2); brokeT=0; $('moves').querySelectorAll('button')[3].click(); frames(.1); eq(open_,-1,'it stays closed'); ok(/opens in area 3/.test(document.body.textContent)||brokeT>0,'it says why'); }finally{ OPEN=was; startGame(); goArea(0); offerT=T+9e9; frames(.1); } });
   test('pointing at a building names the people inside, without T',()=>{ goArea(0); offerT=T+9e9; updateCam(9); frames(.2); live=null; coverage.left=0; expose=false; wi=0; shut(); let n=0; const f=label; for(const b of builds){ const q=proj(b.x,b.h*.8,b.z+b.d/2); if(q[0]<350||q[0]>W-300||document.elementFromPoint(q[0],q[1])!==cv) continue; [mx,my]=q; mark=null; brokeT=0; let t=[]; label=(L,...r)=>{ if(/floors/.test(L[0][0])) t=L.map(l=>l[0]); return f(L,...r); }; try{ frames(.1); }finally{ label=f; } if(!t.length||!plan) continue; n++; const o=plan.one, up=o.res.filter(p=>p.alive), all=plan.set.reduce((s,b)=>s+b.res.filter(p=>p.alive).length,0), named=t.filter(l=>plan.set.some(b=>b.res.some(p=>l.startsWith(who(p))))); eq(named.length,all<6?all:4,t.join('|')); if(up.length) ok(named[0].startsWith(who(up[0])),'first from the building you point at'); if(all>5) ok(t.includes(`and ${all-4} more`),t.join('|')); ok(t.some(l=>/expected dead/.test(l)),'the estimate stays'); } ok(n>2,'buildings '+n); mx=my=-999; frames(.1); });
   test('the aim promises no outrage for the thermobaric bomb, and for carpet bombing it says how to turn it',()=>{ goArea(4); offerT=T+9e9; updateCam(9); frames(.2); live=null; coverage.left=0; unlocked=true; const says=id=>{ wi=weapon(id); ammo[wi]=2; let t=''; for(const b of builds){ const q=proj(b.x,b.h*.8,b.z+b.d/2); if(q[0]<350||q[0]>W-300||document.elementFromPoint(q[0],q[1])!==cv) continue; [mx,my]=q; mark=null; brokeT=0; const f=label; t=''; label=(L,...r)=>{ t+=L.map(l=>l[0]).join('|')+'|'; return f(L,...r); }; try{ frames(.1); }finally{ label=f; } if(/expected dead/.test(t)) break; } return t; }; const a=says('thermo'), b=says('carpet'); wi=0; unlocked=false; mx=my=-999; ok(/Outrage \+0%/.test(a),a); ok(/Turn the map/.test(b),b); frames(.1); });
   test('buying with the mouse and the keyboard',()=>{ goArea(1); offerT=T+9e9; money=9; ammo[0]=2; ammo[1]=1; wi=0; frames(.1); const B=$('weap').querySelectorAll('.wpn'); B[1].querySelector('.buy').click(); eq(ammo[1],2,'button'); eq(wi,0,'buying changed the weapon'); key('e'); eq(ammo[0],3,'E'); near(money,9-.15-.35,'price',.001); eq(document.activeElement===document.body||!$('weap').contains(document.activeElement),true,'focus stays on the button'); ammo[0]=8; ammo[1]=2; frames(.1); });
@@ -428,32 +428,33 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
     target.click(); ok($('pros').textContent.includes('🩸'),'missing marker'); ok(home>before&&ledger.length===deaths+1&&outrage>0,'poll change and cost'); const b=$('weap').querySelector('button'), r=b.getBoundingClientRect(); ok(b.contains(document.elementFromPoint(r.left+20,r.top+8)),'they block the button'); for(let i=0;i<40&&pros.length;i++){ home=70; outrage=0; frames(1); } eq(pros.length,0,'they stay'); home=60; });
   test('the shortcut sends all five grades of regret without a drawer',()=>{
     Game.start('strategy',{headless:false}); frames(.1);
-    outrage=45; frames(.1); ok(/Outrage −5%/.test($('bR').textContent),'cost preview');
+    outrage=45; frames(.1); ok(/Outrage −5%/.test($('bR').title)&&$('bR').querySelector('.away.less'),'cost preview');
     for(const grade of REGRETS){
       ok($('bR').offsetWidth,'shortcut missing'); regrets.r=0; CATS[0].r=0; $('bR').click();
       eq(open_,-1,'drawer'); eq($('cap').children[0].textContent,grade,'statement');
     }
   });
-  test('the card list labels prices, missing requirements, locks and reloads',()=>{
+  test('a card shows only what differs from normal: dots, a price, a bar. The words are in the hover text',()=>{
     Game.start('strategy',{headless:false}); money=.05; drawer(1);
     const btn=n=>$('tray').querySelector('.grid').children[card_(n)[1]];
     const debate='Hire influencers to debate';
-    ok(/\$250K/.test(btn(debate).textContent)&&/short/i.test(btn(debate).textContent),'price');
-    ok(btn('Make Eric an influencer').textContent.includes(said_('Make Eric an influencer','needs')),'requirement');
-    money=.245; trayTick(); ok(btn(debate).textContent.includes('$5K short'),'small shortfall');
-    money=1; trayTick(); ok(/Ready/.test(btn(debate).textContent),'funded');
-    eq(btn(debate).querySelectorAll('.away .pips i').length,10,'outrage squares');
-    eq(btn(debate).querySelectorAll('.home .negative .pips i, .home.negative .pips i').length,2,'negative support squares');
-    btn(debate).click(); ok(/Reloading.*45s/.test(btn(debate).textContent),'timer');
+    ok(/\$250K/.test(btn(debate).textContent)&&btn(debate).classList.contains('short'),'price');
+    ok(btn('Make Eric an influencer').title.includes(said_('Make Eric an influencer','needs')),'requirement');
+    money=.245; trayTick(); ok(btn(debate).title.includes('$5K short'),'small shortfall');
+    money=1; trayTick(); ok(btn(debate).classList.contains('ready'),'funded');
+    eq(btn(debate).querySelectorAll('.away.less i.five').length,2,'outrage dots: two big ones are ten'); eq(btn(debate).querySelectorAll('.home.less i').length,2,'support dots');
+    btn(debate).click(); ok(/Again in 45 s/.test(btn(debate).title),'timer');
+    for(const b of $('tray').querySelectorAll('.grid button')) ok(!/ready|free|locked|area|%/i.test(b.textContent.replace(b.querySelector('.name').textContent,'')),'words on the card: '+b.textContent);
+    drawer(2); trayTick(); ok(!btn('Taxpayers').querySelector('.pips'),'dots for zero');
     drawer(0); trayTick();
     const n='We are the most moral army in the world.';
-    ok(/Ready/.test(btn(n).textContent)&&/Free/.test(btn(n).textContent),'free');
-    ok(/Locked.*2/.test(btn('The computer chose the target.').textContent),'lock');
-    btn(n).click(); ok(!/Ready/i.test(btn(n).textContent),'still ready');
-    ok(/Running/.test(btn(n).textContent),'no running label');
+    { const q=btn('The computer chose the target.'); eq(q.title,'Opens in area 2','lock'); ok(/blur/.test(getComputedStyle(q.firstElementChild).filter),'not blurred'); }
+    btn(n).click(); ok(btn(n).classList.contains('running'),'not running'); trayTick();
+    ok(/∞/.test(btn('Blame Hamas.').textContent)&&!/∞/.test(btn(n).textContent),'what always works has its sign');
     btn('Blame Hamas.').click(); btn('They are the terrorists.').click();
-    const blocked=btn('They use human shields.'); ok(/3.*running/i.test(blocked.textContent),'no slot status');
+    const blocked=btn('They use human shields.'); ok(blocked.classList.contains('busy'),'no slot status');
     blocked.click(); ok(/3 of 3 are running.*ends in \d+ s/.test($('broke').textContent),'no feedback'); shut();
+    { const c=cardAt(slug(n)); const was=c.run; c.run=null; drawer(0); ok(btn(n).hidden,'said once, and still in the drawer'); shut(); c.run=was; }
     // a second press on the drawer's key names the exact reason too
     brokeT=0; drawer(0); drawer(0); ok(/Excuses: 3 of 3 are running.*ends in \d+ s/.test($('broke').textContent),$('broke').textContent); shut();
     running.length=0; for(const c of CATS[3].L){ c.run=null; c.r=0; } money=0; vetoes=3; CATS[3].L.filter(c=>can(CATS[3],c)).forEach(c=>c.r=T+20);
@@ -508,11 +509,11 @@ const LAYOUT=()=>{ let ts=1000; window.requestAnimationFrame=()=>0; quality=.55;
   test('the money message fits',()=>{ const m=money; money=0; ammo[0]=0; noStock(0); frames(.1); apart(['tools','meters','broke','moves'],['broke']); brokeT=0; money=m; ammo[0]=8; frames(.1); });
   test('paused',()=>{ key(' '); frames(.1); apart(['tools','meters','stat','weap','moves','pau'],['pau']); key(' '); });
   for(let i=0;i<5;i++) test('drawer '+CATS[i].n,()=>{ drawer(i); if(innerWidth>760){ playSet(0,CATS[0].L[0]); say('We regret the loss of innocent life.','',9); said={s:$('cap').children[0].textContent,d:-3,t:T}; say('It is a proportionate response.','',9); } frames(.2); apart(['tools','meters','tray','moves',...(innerWidth>760?['tv','cap']:[])],['tray']); shut(); });
-  test('all drawers have the same size, whatever does not fit is on the next page',()=>{
+  test('all drawers have the same size, and every open card is on one page',()=>{
     let size=''; for(let i=0;i<CATS.length;i++){
       drawer(i); const t=$('tray'), box=t.getBoundingClientRect(), seen=new Set(); if(size) eq([box.left,box.top,box.width,box.height].join(),size,CATS[i].n); size=[box.left,box.top,box.width,box.height].join();
-      for(let k=0;k<20;k++){ for(const b of t.querySelectorAll('.grid button')) if(!b.hidden){ const r=b.getBoundingClientRect(); ok(r.bottom<=box.bottom+1&&r.right<=box.right+1&&r.height>50,CATS[i].n+' outside: '+b.textContent); seen.add(b); } if(!flip(1)) break; }
-      eq(seen.size,CATS[i].L.length,'cards of '+CATS[i].n); const nav=t.querySelector('nav'); eq(nav.hidden,page_===0,'arrows'); ok(t.scrollHeight<=t.clientHeight+1,'scrolls'); shut();
+      for(let k=0;k<20;k++){ for(const b of t.querySelectorAll('.grid button')) if(!b.hidden){ const r=b.getBoundingClientRect(); ok(r.bottom<=box.bottom+1&&r.right<=box.right+1&&r.height>=46,CATS[i].n+' outside: '+b.textContent); seen.add(b); } if(!flip(1)) break; }
+      eq(seen.size,CATS[i].L.filter(c=>c!==regrets&&c.z<=lvl()).length+[...seen].filter(b=>b.classList.contains('locked')).length,'cards of '+CATS[i].n); const nav=t.querySelector('nav'); eq(nav.hidden,page_===0,'arrows'); if(innerWidth>=1280) ok(nav.hidden,CATS[i].n+' has two pages in area '+(zi+1)); ok(t.scrollHeight<=t.clientHeight+1,'scrolls'); shut();
     }
   });
   test('a drawer never covers the weapons, and they keep their size',()=>{ const M=()=>[...$('weap').querySelectorAll('.wpn')].map(b=>{ const r=b.getBoundingClientRect(); return [r.left,r.top,r.width,r.height].map(Math.round).join(); }).join('|'); shut(); frames(.1); const a=M(); for(let i=0;i<CATS.length;i++){ drawer(i); frames(.1); eq(M(),a,CATS[i].n); apart(['weap','tray'],['weap','tray']); shut(); } });
@@ -520,12 +521,13 @@ const LAYOUT=()=>{ let ts=1000; window.requestAnimationFrame=()=>0; quality=.55;
     for(let i=0;i<CATS.length;i++){
       drawer(i); const cards=[...$('tray').querySelectorAll('.grid button')];
       for(const b of cards){
-        while(b.hidden&&flip(1)); ok(!b.hidden,'never shown '+b.textContent); ok(getComputedStyle(b.querySelector('.cardBody>div')).textOverflow!=='ellipsis','cut with dots');
-        if(b.querySelector('.cardBody').getBoundingClientRect().bottom>b.querySelector('.terms').getBoundingClientRect().top+1) bad.add(b.textContent);
-        const name=b.querySelector('.cardBody>div'), range=document.createRange();
+        if(b===cards[CATS[i].L.indexOf(regrets)]) continue; // it has its own button at the top
+        page_=0; fitTray(); while(b.hidden&&flip(1)); if(b.hidden&&b.classList.contains('locked')) continue; ok(!b.hidden,'never shown '+b.textContent); const name=b.querySelector('.name'); ok(getComputedStyle(name).textOverflow!=='ellipsis','cut with dots');
+        if(name.getBoundingClientRect().bottom>b.querySelector('.terms').getBoundingClientRect().top+1) bad.add(b.textContent);
+        const range=document.createRange();
         range.selectNodeContents(name.firstChild);
         ok(range.getBoundingClientRect().bottom<=name.getBoundingClientRect().bottom+1,'name clipped '+name.firstChild.textContent);
-        ok(b.offsetHeight>50,'height '+b.textContent);
+        ok(b.offsetHeight>=46,'height '+b.textContent);
         if(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1) bad.add(b.textContent);
       }
       shut();

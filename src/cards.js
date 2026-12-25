@@ -46,7 +46,7 @@ const fill=s=>s.replace(/\{(\w+)\}/g,(all,k)=>FILL[k]?FILL[k]():all);
 function words(t,which){ if(Array.isArray(t)) return ()=>fill(t[clamp(which?which(t.length):0,0,t.length-1)]); return /\{\w+\}/.test(t)?()=>fill(t):t; }
 function makeCard(q){
   const r=RULE[q.id]||{}, own=t=>typeof t==='string'?t.replace('{name}',q.name).replace('{truth}',q.truth):t, c={id:q.id,n:q.name,z:(q.area||1)-1,s:words(own(q.says??q.name),r.says),t:words(q.truth,r.truth),c:q.price||0,k:q.calms||0,cd:q.wait??40};
-  if(q.automatic) c.auto=true; if(q.angers) c.h=q.angers; if(q.support!==undefined) c.hm=q.support; if(q.repeat!==undefined) c.wear=q.repeat; if(q.extra_lives) c.v=q.extra_lives; if(q.half_outrage_seconds) c.damp=q.half_outrage_seconds; if(q.vote_seconds) c.sec=q.vote_seconds; if(q.sends) c.g=q.sends; if(q.shares) c.mv=q.shares; if(q.why_not) c.w=q.why_not;
+  if(q.automatic) c.auto=true; if(q.always) c.always=true; if(q.angers) c.h=q.angers; if(q.support!==undefined) c.hm=q.support; if(q.repeat!==undefined) c.wear=q.repeat; if(q.extra_lives) c.v=q.extra_lives; if(q.half_outrage_seconds) c.damp=q.half_outrage_seconds; if(q.vote_seconds) c.sec=q.vote_seconds; if(q.sends) c.g=q.sends; if(q.shares) c.mv=q.shares; if(q.why_not) c.w=q.why_not;
   if(r.m) c.m=()=>r.m(q); else if(q.pays) c.m=q.pays; if(r.d) c.d=r.d; else if(q.detail) c.d=()=>q.detail; for(const k of ['kf','after','fx','e','own','eff','recycled']) if(r[k]) c[k]=r[k];
   if(r.need) c.need=()=>{ const x=r.need(); return typeof x==='string'?x:x?'':q.needs||'Not possible yet'; };
   return c;
