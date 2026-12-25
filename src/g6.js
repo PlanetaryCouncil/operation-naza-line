@@ -20,8 +20,8 @@ function neighbours(){ if(!land) land=mkLand(); land.visible=true; land.position
 // Fog of war: what comes next is not shown, so nothing tall stands in the way when you look from that side.
 // The next area is already built, but hidden under a low bank of fog (drawn in the last shader, `fw`). The fog draws back while the camera travels.
 // It lies all around the area, from the first one on (`fr`). Only the ruins behind you stay clear. It begins behind the wall, so the wall can be seen.
-const FOG_BACK=13, FOG_FRONT=25, FOGH=7, fogEdge=()=>{ const u=trip?1-camX/trip.x:1; return lerp(-HX-GAP/2,HX+GAP/2,u); };
-function fogSet(){ const on=zi+1<ZONES.length||!!trip; U.fw.value.set(fogEdge(),X1-ZX[zi]+30,Math.max(...ZONES.slice(zi).map(zoneHZ))+16,on?FOGH:0); const past_=zi>0||!!trip; U.fr.value.set(FOG_BACK,FOG_FRONT,past_?9e3:FOG_FRONT,1); }
+const FOG_BACK=16, FOG_FRONT=29, FOGH=7, fogEdge=()=>{ const u=trip?1-camX/trip.x:1; return lerp(-HX-GAP/2,HX+GAP/2,u); };
+function fogSet(){ const on=zi+1<ZONES.length||!!trip; U.fw.value.set(on?fogEdge():HX+FOG_FRONT,X1-ZX[zi]+30,Math.max(...ZONES.slice(zi).map(zoneHZ))+16,on?FOGH:0); const past_=zi>0||!!trip; U.fr.value.set(FOG_BACK,FOG_FRONT,past_?9e3:FOG_FRONT,1); }
 function fogLabel(){ if(state!=='play'||zi+1>=ZONES.length||trip) return; for(const d of [14,24,8]){ const q=proj(HX+GAP/2+d,FOGH,0); if(q[2]&&q[0]>90&&q[0]<W-90&&q[1]>60&&q[1]<H-60&&document.elementFromPoint(q[0],q[1])===cv){ label([['Fog of war',0]],q[0],q[1]-16,'center'); return; } } }
 // leave this area behind and make the next one the centre. Returns how far the world moved
 function moveOn(){ const D=ZX[zi+1]-ZX[zi]; if(sim){ buildZone(zi+1); return D; }
@@ -61,7 +61,7 @@ let seaT=null; function mkLand(){ const L=new T3.Group(), S=4.5, xa=X0-280, xb=X
   mkWall(L,B);
   // Rows of olive trees break up the dry fields behind the inland neighbourhoods.
   for(let x=X0+6;x<X1;x+=9){
-    for(let d=15;d<64&&d<shoreDistance(x)-28;d+=10){
+    for(let d=15;d<30&&d<shoreDistance(x)-28;d+=10){ // further back they would only be shapes in the fog
       if(nz(800+x*.8,520+d*1.9)<.46) continue;
       if([-24,-12,12,24].some(dx=>widthAt(x+dx)+shoreDistance(x+dx)<widthAt(x)+d+20)) continue;
       const z=-widthAt(x)-d, h=2.1+.9*nz(620+x,d), r=h*.8;

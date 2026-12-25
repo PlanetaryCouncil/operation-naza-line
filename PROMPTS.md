@@ -2,6 +2,16 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: fog and wall from low down
+
+> Fog of war and rendering of the wall not great
+
+(with a picture: seen from low down, the wall floats against the sky and the fog is painted on it)
+
+- The fog hangs in front of what stands in it, and is soft. It never lies between you and the area.
+- The land melts into the sky. Before, it had an edge.
+- The wall is cast concrete: slabs, joints, lifting holes, rain marks. All edges are smooth.
+
 ## 25 December 2026: fog from the start, Shift, night vision, clicking protesters
 
 > Więc to nawet na początkowych etapach chcę, żeby było fog of war oraz zrób tak, żeby mógł przy pomocy shiftu sobie zmieniać perspektywę, żeby w razie czego móc analizować różne żeby móc analizować ludzi i może włącz night vision, że jak nacisnę N, to w nocy widzę ile ludzi jest gdzie, że widzę takie jakby night vision or infrared, może takie troszeczkę zielonkawe jak w Matrixie, że naza jest taka czerwonawa, może zrób troszeczkę bardziej jaskrawą czerwoną w naza, jak sobie najadę, widzę tak bardzo na czerwono, a w nocy naciskam night vision i widzę takie troszeczkę bardziej zielone, że widzę, gdzie są ludzie, żeby wiedzieć, co może spowodować większy support at home. I kiedy klikam dużo na protesterów, to nie pojawiaj mi tego, że nie możesz tam bombardować, tylko po prostu jak sobie klikam w okolicach protesterów, to się nie pojawia ten error message, że tam nie mogę kliknąć. Po prostu, żebym mógł ich po prostu dużo tam klikać i jak tam klikam, to po prostu jest bum, bum, bum, bum, bum i się po prostu dzieją te malutkie eksplozje tam koło pasku poparcia.
