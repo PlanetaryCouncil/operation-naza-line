@@ -48,23 +48,40 @@ function makeRubble(b,to){ const B=new GB(), w=b.w,d=b.d, top=Math.min(4.6,.9+b.
 
 // ---------- how a building comes down ----------
 const ledger=[]; let outrage=0,money=4,saved=0,displaced=0,spentW=0,spentS=0,given=0,claimed=0,frozenN=0,dtaps=0, lastHit=null;
-const fatigue=()=>Math.pow(.97,zi);
+const fatigue=()=>Math.pow(CONF.outrage.each_new_area,zi);
 function heat(n){ outrage=clamp(outrage+n*fatigue()*liveMul()*(T<dampT?.5:1),0,100); }
 // One carpet run makes one broadcast, even when the next run is already in the air.
 const reported=n=>n<=1?n:.65*n+.35*Math.sqrt(n);
 function die(p,b,from,report){ if(b){ } p.alive=false; ledger.push({gone:clean_,name:p.name,age:p.age,ageStr:p.ageStr,child:p.child,medic:p.medic,press:p.press,runs:p.runs||0,act:p.act,kind:from,zone:zi}); const weight=report?reported(report.count+1)-reported(report.count):1;
   if(report) report.count++;
-  if(!spared) heat(weight*HEAT*(clean_?CLEAN:1)); if(from!=='cold'&&!clean_) claimed++; }
-let clean_=false; const CLEAN=.45, counted=()=>ledger.reduce((n,l)=>n+(l.gone?0:1),0), missing=()=>ledger.length-counted(); // the counter only counts what it can find
-let HEAT=1.25, dampT=0; // the same for every person
+  if(!spared) heat(weight*HEAT*(clean_?CLEAN:1)*(knocked?CONF.outrage.building_knocked_down_by_another:1)); if(from!=='cold'&&!clean_) claimed++; }
+// clean_: the thermobaric bomb is burning. knocked: a falling building is knocking this one down
+let clean_=false, knocked=false; const CLEAN=CONF.weapons.find(w=>w.id==='thermo').outrage??1, counted=()=>ledger.reduce((n,l)=>n+(l.gone?0:1),0), missing=()=>ledger.length-counted(); // the counter only counts what it can find
+let HEAT=CONF.outrage.per_death, dampT=0; // the same for every person
 function killIn(b,test,frac=.86,report){ for(const p of b.res) if(p.alive&&!p.trap&&test(p)){ if(rnd()<frac){ die(p,b,'strike',report); b.dead++; } else p.trap=true; } }
 function reportHit(b){ if(!lastHit||T-lastHit.t>1.4) lastHit={t:T,bs:[],x:b.x,z:b.z}; if(!lastHit.bs.includes(b)) lastHit.bs.push(b); lastHit.t=T; }
 let DEMO={};
 function landsOn(b,k){ if(!tall(b)) return null; let r=null,bd=b.h*.75; for(const o of builds){ if(o===b||o.state!=='up') continue; const dx=o.x-b.x,dz=o.z-b.z, al=dx*k.nx+dz*k.nz, ac=Math.abs(dx*k.nz-dz*k.nx), g=al-(k.nx?b.w+o.w:b.d+o.d)/2; if(al>0&&ac<(k.nx?b.d+o.d:b.w+o.w)*.36&&g<bd){ bd=g; r=o; } } return r; }
-function topple(b,k){ const o=landsOn(b,k); if(!o) return; o.knocked=1; impactLater(1.9,()=>{ if(!sim) slam(b,o,k); if(o.state!=='up') return; hit(o,3,o.x-k.nx*o.w/2,Math.min(o.h,b.h*.4),o.z-k.nz*o.d/2,9,tall(o)?'domino':'bomb',undefined,k); if(o.state!=='up'){ done('two'); obey('one'); o.chain=(b.chain||1)+1; if(o.chain>=3) obey('chain'); } if(!sim) floatT(o.state==='up'?`It fell on ${o.label}`:`It fell on ${o.label} and took it down`,o.x,o.h,o.z); }); }
+// A tower that falls on a building takes it down. If that one is tall it falls on in the same direction, and so on, without a limit.
+let chainDead=0;
+function topple(b,k){
+  const o=landsOn(b,k); if(!o){ dominoEnd(b); return; }
+  o.knocked=1; if(!b.chain) chainDead=0;
+  impactLater(1.9,()=>{
+    if(!sim) slam(b,o,k); if(o.state!=='up'){ dominoEnd(b); return; }
+    const n0=ledger.length; o.chain=(b.chain||1)+1;
+    knocked=true; try{ hit(o,CONF.falling.damage_to_the_next_building,o.x-k.nx*o.w/2,Math.min(o.h,b.h*.4),o.z-k.nz*o.d/2,9,tall(o)?'domino':'bomb',undefined,k); } finally{ knocked=false; }
+    chainDead+=ledger.length-n0;
+    if(o.state==='up'){ if(!sim) floatT(`It fell on ${o.label}`,o.x,o.h,o.z); o.chain=0; dominoEnd(b); return; }
+    const n=POINTS.domino*(o.chain-1); pts+=n; if(!sim) floatT(`${o.chain>2?`Domino ${o.chain}`:`It fell on ${o.label}`}. +${n.toLocaleString('en-US')} points`,o.x,o.h,o.z);
+    done('two'); if(o.chain>=5) done('domino'); obey('topple'); obey('dominoes',o.chain); if(!tall(o)) dominoEnd(o);
+  });
+}
+// the last one is down: say what the whole row was
+function dominoEnd(b){ const n=b.chain||1; b.chain=0; if(n<3) return; say(`${n} buildings, one missile. Every one of them blames the building before it.`,`${num(chainDead,'person').replace('persons','people')} died in buildings nobody aimed at.`,7); }
 function hit(b,dmg,x,y,z,r,kind,report,push){ if(b.state!=='up') return; const low=hitSide(b,x,y,z,kind,push); if(b===live?.b&&onAir()) startCoverage('Live TV'); b.hp-=dmg; scorchB(b,x,y,z,r);
   const L=b.chunks.filter(c=>!c.st&&Math.hypot(c.x-x,(c.y-y)*.9,c.z-z)<r*.62+1.5);
-  if(b.hp<=0){ if(kind!=='debris'&&kind!=='domino') DEMO[kind||'wp']=(DEMO[kind||'wp']||0)+1; fell_(); homeAdd(b.tent?.4:1.2); if(b.warned) obey('warned'); if(night) obey('night'); collapse(b,low?b.x+low.nx*b.w:x,low?b.z+low.nz*b.d:z,low?0:y,low?'weak':kind,report); fallOnAmb(b,low); if(low) topple(b,low); else if(!(tall(b)&&(kind==='missile'||kind==='bomb')&&y>b.h*2/3)) spark(b); if(b.school) startCoverage('School'); return; }
+  if(b.hp<=0){ if(kind!=='debris'&&kind!=='domino') DEMO[kind||'wp']=(DEMO[kind||'wp']||0)+1; fell_(); homeAdd(CONF.support[b.tent?'row_of_tents_down':'building_down']); if(b.warned) obey('warned'); if(night) obey('night'); collapse(b,low?b.x+low.nx*b.w:x,low?b.z+low.nz*b.d:z,low?0:y,low?'weak':kind,report); fallOnAmb(b,low); if(low) topple(b,low); else if(kind!=='thermo'&&!(tall(b)&&(kind==='missile'||kind==='bomb')&&y>b.h*2/3)) spark(b); if(b.school) startCoverage('School'); return; }
   for(const c of L) c.st=2; punch(b,x,y,z,r*.62+1.5,9); killIn(b,p=>L.includes(p.ch),undefined,report); killIn(b,p=>Math.hypot(p.x-x,p.y-y,p.z-z)<r,.35,report); b.smoke=T+20; b.hurt=b.dead>0; smolder.push({x,y:Math.min(y,b.h),z,r:1.4,t1:T+14}); reportHit(b); if(b.school) startCoverage('School'); }
 function collapse(b,x,z,y=0,kind='',report){ if(b.state!=='up') return; b.state='down'; b.t=T; if(!sim) fell={b,t:T,mx,my}; liveDown(b); killIn(b,()=>true,undefined,report); if(b.sym) symLoss(b); reportHit(b); smolder.push({x:b.x,y:b.tent?1:3,z:b.z,r:b.tent?1.5:2.6,t1:T+(b.tent?9:16)}); if(smolder.length>9) smolder.shift();
   if(sim) return;
@@ -89,21 +106,13 @@ function strikeAt(x,y,z,r,dmg,kind,tg,plus=0,report,push){ let any=0; for(const 
   if(y<14) crowdHit(x,z,r,report); if(amb&&!amb.under&&Math.hypot(amb.x-x,amb.z-z)<r) hitAmb(); hurtEric(x,z,r); around(x,z,r,kind); return any; }
 
 // ---------- weapons: what flies, and how ----------
-const WEAP=[
-  {id:'missile',name:'Missile',cost:.15,max:8,rl:.8,r:8,dmg:1,zone:0},
-  {id:'bomb',name:'Bombs',cost:.35,max:5,rl:2.2,r:12,dmg:2,zone:0},
-  {id:'carpet',name:'Carpet bombing',short:'Carpet',cost:.9,max:2,rl:9,r:8,dmg:1,len:43,wid:8,zone:1},
-  {id:'wp',name:'White phosphorus',short:'Phosphorus',cost:.5,max:3,rl:5,r:17,dmg:1,zone:2},
-  {id:'bunker',name:'Bunker buster',short:'Bunker',cost:.9,max:2,rl:9,r:24,dmg:8,zone:3},
-  {id:'robot',name:'Explosive robot',short:'Robot',cost:.6,max:2,rl:7,r:21,dmg:7,zone:4},
-  {id:'demo',name:'Controlled demolition',short:'Demolition',cost:.55,max:2,rl:6,r:1,dmg:99,zone:5},
-  {id:'thermo',name:'Thermobaric bomb',short:'Thermobaric',cost:1.1,max:3,rl:6,r:19,dmg:6,zone:4,clean:1},
-  {id:'left',name:'Leftover bombs',cost:0,max:0,rl:1,r:7,dmg:1,len:30,wid:10,zone:0,hide:1},
-];
-let mic=0, micAll=0; const MIC=.4; // what the arms makers keep of every bomb
+// prices, damage and the rest are in rules.json. Its blast is what you see on the ground; r is a little wider, for soot and people outside
+const WEAP=[...CONF.weapons.map(w=>({id:w.id,name:w.name,short:w.short,cost:w.price,max:w.room,rl:w.reload,r:w.blast/.62,dmg:w.damage,zone:w.area-1,clean:w.outrage!==undefined,...(w.length?{len:w.length/2,wid:w.width/2}:{})})),
+  {id:'left',name:'Leftover bombs',cost:0,max:0,rl:1,r:7,dmg:1,len:30,wid:10,zone:0,hide:1}];
+let mic=0, micAll=0; const MIC=CONF.money.makers_keep; // what the arms makers keep of every bomb
 // the stock. What you buy or get is there at once. Nothing is bought by itself (only with unlimited money).
 // loadT: after a shot the same weapon needs w.rl seconds before the next one. The other weapons do not wait.
-const START={missile:5,bomb:2};
+const START=CONF.start_weapons;
 let loadT=WEAP.map(()=>-99); const loadIn=i=>Math.max(0,loadT[i]-T); const stock0=()=>{ loadT=WEAP.map(()=>-99); return WEAP.map(w=>mode.rich?w.max:Math.ceil((START[w.id]||0)*(mode.stock||1))); };
 const shelf=i=>Math.max(0,WEAP[i].max-(ammo[i]|0)), empty=i=>ammo[i]<1;
 function order(i){ const w=WEAP[i]; if(!shelf(i)||money+1e-9<w.cost) return false; money-=w.cost; spentW+=w.cost; ammo[i]=(ammo[i]|0)+1; return true; }
@@ -113,7 +122,7 @@ const crateText=g=>crateList(g).map(([i,n])=>`+${n} ${WEAP[i].id==='missile'&&n>
 const crateRoom=g=>crateList(g).some(([i])=>shelf(i));
 function deliver(g){ for(const [i,n] of crateList(g)) ammo[i]=(ammo[i]|0)+Math.min(n,shelf(i)); }
 function restock(){ if(mode.rich) WEAP.forEach((w,i)=>{ if(!w.hide&&w.zone<=lvl()) while(order(i)); }); }
-let wi=0, ammo=WEAP.map(w=>w.max), stripA=0, pend=[], shots=[], jets=[], embers=[];
+let wi=0, ammo=WEAP.map(w=>w.max), pend=[], shots=[], jets=[], embers=[];
 const later=(s,f)=>pend.push({t:T+s,f});
 // Only attacks already ordered when the limit was reached can delay that vote.
 // A delayed release or fuse inherits its original shot number, even across other launches.
@@ -217,7 +226,8 @@ function dropBomb(tp,jet,delay,done,s=1){
   });
 }
 const topAt=(x,z)=>{ for(const b of builds) if(b.state==='up'&&Math.abs(x-b.x)<b.w/2&&Math.abs(z-b.z)<b.d/2) return b.h; return 0; };
-function stripDir(){ const a=stripA+camA; return V(Math.cos(a),0,-Math.sin(a)); }
+// The bombing run follows the map: turn the map, and the run turns with it.
+function stripDir(){ const a=camA; return V(Math.cos(a),0,-Math.sin(a)); }
 // Keep the same spread while the player moves or turns the preview. Consume it at launch.
 let spread=null;
 function randomDrops(){
@@ -240,7 +250,7 @@ function impactPoint(w,pt,b){
   return pt;
 }
 function fire(pt,chase=null,push=null){ if(state!=='play') return false; if(chase&&chase===amb){ const q=ambAt(CHASE[WEAP[wi].id]||0); if(q) pt=V(q,1,amb.z); } const w=WEAP[wi], no=refuse(pt.x,pt.z), open=whereIs(pt.x,pt.z)!=='area'; if(no){ nope(...no); return false; } if(empty(wi)){ sfx.no(); noStock(wi); return false; } if(loadIn(wi)>0){ sfx.no(); noLoad(); return false; } if(w.zone>lvl()) return false; const tb=w.id==='robot'||w.id==='demo'?builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6):null; if((w.id==='robot'||w.id==='demo')&&!tb){ sfx.no(); nope('No building there',`${w.name}: point at a building.`); return false; }
-  mic+=w.cost*MIC; micAll+=w.cost*MIC; ammo[wi]--; loadT[wi]=T+w.rl; armsDone(w.id); pushAll(MAKERS[w.id]); const tg=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6), pk=partOf(tg,pt.y), plus=partDmg(pk); outrage=Math.min(99.5,outrage+LAUNCH*fatigue()*coverageFactor()); const d=stripDir(); if(w.id==='bomb'||w.id==='bunker'){ const b=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.2&&Math.abs(pt.z-b.z)<b.d/2+.2); pt=impactPoint(w,pt,b); } fired++; if(w.id==='robot') fireRobot(tb,w); if(w.id==='demo') fireDemo(tb);
+  mic+=w.cost*MIC; micAll+=w.cost*MIC; ammo[wi]--; loadT[wi]=T+w.rl; armsDone(w.id); pushAll(MAKERS[w.id]); const tg=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6), pk=partOf(tg,pt.y), plus=partDmg(pk); outrage=Math.min(99.5,outrage+LAUNCH*(w.clean?CLEAN:1)*fatigue()*coverageFactor()); const d=stripDir(); if(w.id==='bomb'||w.id==='bunker'){ const b=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.2&&Math.abs(pt.z-b.z)<b.d/2+.2); pt=impactPoint(w,pt,b); } fired++; if(w.id==='robot') fireRobot(tb,w); if(w.id==='demo') fireDemo(tb);
   if(!push||!tg||!canPush(w,tg,pt.y)) push=tg&&canPush(w,tg,pt.y)?awayFrom(tg,pt.x,pt.z):null; if(push) pt=pushPoint(tg,push,pt);
   if(w.id==='missile') fireMissile(pt=pt.clone(),()=>{ blast(pt.x,pt.y,pt.z,1.35); strikeAt(pt.x,pt.y,pt.z,w.r,w.dmg,'missile',tg,plus,undefined,push); },chase,push);
   if(w.id==='bomb'){ const tp=V(pt.x,topAt(pt.x,pt.z),pt.z), b=ballistic(tp,d,72,52,.85,24), jet=fly('jet',tp,d,72,52,b.X,1.1); dropBomb(tp,jet,1.1,()=>{ const y=pk<0?tp.y:Math.min(pt.y,tp.y), go=()=>{ blast(tp.x,Math.max(1,y),tp.z,2.1); strikeAt(tp.x,y,tp.z,w.r,w.dmg,'bomb',tg,plus); }; if(pk<0||pk===2) go(); else impactLater(.25,go); },1.7); for(const o of [-1,1]){ const far=open?40:0, x=clamp(tp.x-d.z*o*5+d.x*o*2,-HX+1-far*9,HX-1+far),z=clamp(tp.z+d.x*o*5+d.z*o*2,-HZ+1-far*9,HZ-1+far),q=V(x,topAt(x,z),z); dropBomb(q,jet,1.1+b.t-ballistic(q,d,71,52,.85,24).t,()=>blast(x,Math.max(1,q.y),z,1.2,{lumps:10}),1.3); } }

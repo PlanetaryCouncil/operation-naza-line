@@ -140,9 +140,8 @@
     "id": "it-was-the-building",
     "name": "It was the building.",
     "truth": "The building was standing until you hit it.",
-    "needs": "No ambulance under a building",
-    "why_not": "it only works after a building fell on an ambulance.",
-    "area": 1, "calms": 9, "wait": 4, "repeat": 1
+    "automatic": true,
+    "area": 1, "calms": 9, "repeat": 1
   },
   {
     "id": "the-computer-chose-the-target",
@@ -378,6 +377,20 @@
     "says": "Our heroes have a new dance. Two million likes.",
     "truth": "They filmed it in somebody's living room. The curtains were still up.",
     "area": 1, "calms": 3, "support": 4, "wait": 40
+  },
+  {
+    "id": "healing-trip-to-india",
+    "name": "Send troops for a healing trip to India",
+    "says": "Our boys need to heal. They are doing yoga in Dharamshala.",
+    "truth": "The people they need to heal from are still under the rubble.",
+    "area": 2, "price": 0.2, "calms": 3, "support": 9, "wait": 50
+  },
+  {
+    "id": "healing-trip-to-thailand",
+    "name": "Send troops for a healing trip to Thailand",
+    "says": "Two weeks on the beach. Our heroes have seen terrible things.",
+    "truth": "They did them. The beach in Gaza was closer.",
+    "area": 3, "price": 0.3, "calms": 4, "support": 12, "wait": 60
   },
   {
     "id": "stage-a-false-flag",

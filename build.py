@@ -1,17 +1,90 @@
-"""Puts src/ and excuses.json together into one page. check.py uses this; you do not need to run it yourself."""
+"""Puts src/, rules.json and excuses.json together into one page. check.py uses this; you do not need to run it yourself."""
 import base64, json, pathlib, re, sys
 R=pathlib.Path(__file__).resolve().parent
 DRAWERS=['excuses','the_story','money','diplomacy','on_the_ground']
 TEXT={'id','name','needs','detail','why_not'}; MANY={'says','truth'}; NUMBER={'area','calms','angers','support','price','pays','wait','repeat','extra_lives','half_outrage_seconds','vote_seconds'}
-def texts(raw=None):
-    """Reads excuses.json and says in plain words what is wrong with it."""
-    if raw is None: raw=(R/'excuses.json').read_text()
-    try: d=json.loads(raw)
+def read(name,raw):
+    """Reads a file that is edited by hand, and says in plain words where it cannot be read."""
+    if raw is None: raw=(R/name).read_text()
+    try: return json.loads(raw)
     except json.JSONDecodeError as e:
         L=raw.split('\n'); a=max(0,e.lineno-2)
-        sys.exit(f'excuses.json cannot be read, at line {e.lineno}: {e.msg}.\n'+'\n'.join(f'{i+1:5}  {L[i]}' for i in range(a,min(len(L),e.lineno+1)))+'\nUsually a comma is missing at the end of the line before, or there is one too many before a ] or }. Inside a text, write " as \\".')
+        sys.exit(f'{name} cannot be read, at line {e.lineno}: {e.msg}.\n'+'\n'.join(f'{i+1:5}  {L[i]}' for i in range(a,min(len(L),e.lineno+1)))+'\nUsually a comma is missing at the end of the line before, or there is one too many before a ] or }. Inside a text, write " as \\".')
+# what every entry of a list in rules.json has. A question mark: it may be left out
+SHAPE={
+ 'weapons':{'id':str,'name':str,'area':'area','price':float,'room':int,'reload':float,'blast':float,'damage':float,'?length':float,'?width':float,'?outrage':float,'?shares':'shares','?short':str},
+ 'areas':{'name':str,'floors':'floors','ambulance_quota':int,'special':'special'},
+ 'missions':{'area':'area','goal':'goal','text':str,'?times':int,'sends':'sends'},
+ 'special_buildings':{'id':str,'name':str,'outrage':float,'says':str,'truth':str},
+ 'things':{'id':str,'name':str,'does':str,'?reach':float,'?hits':int,'?damage':float,'?fire':bool,'says':str,'truth':str},
+ 'shares':{'id':str,'name':str,'makes':str},
+ 'modes':{'id':str,'name':str,'text':str,'money':float,'income':float,'outrage_limit':float,'?start_weapons':float,'?unlimited':bool,'?clock':bool,'?everything_open':bool},
+ 'accomplishments':{'id':str,'name':str,'text':str,'how':str}}
+# the code finds these by name: they cannot be added or taken away here
+IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university','things':'car tanker gas souk tower light wheel boat tree ruin',
+ 'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap five three sorry two domino warn arms scrap shares plane vote calm tame'}
+GOALS='lighthouse scrap fire warned topple insider wheel dominoes debris two_fires water_tower night'.split()
+NUMBERS={'opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors',
+ 'outrage':'per_death per_strike building_knocked_down_by_another fades_per_second fades_without_water each_new_area at_night on_television hospital_on_television television_seconds donkey_hurt',
+ 'support':'start too_soft_below protest_below building_down row_of_tents_down protester_shot','propaganda':'per_statement fades_per_second level_1_from level_1_slower level_2_from level_2_slower same_again',
+ 'money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','eric':'direct_hit close_hit heals_per_second',
+ 'points':'ambulance double_tap building_on_ambulance quota_filled wedding domino insider_trading'}
+SHARES=set(IDS['shares'].split())|{'ALL','US','UK'}
+def rules(raw=None):
+    """Reads rules.json and says in plain words what is wrong with it."""
+    d=read('rules.json',raw); bad=[]; num=lambda v: isinstance(v,(int,float)) and not isinstance(v,bool); weapons=IDS['weapons'].split()
+    def counts(w,v,good,like):
+        if not isinstance(v,dict): bad.append(f'{w} must look like {like}.'); return
+        for x,y in v.items():
+            if x not in good: bad.append(f'{w} does not know "{x}". Possible: {", ".join(sorted(good))}.')
+            elif not num(y): bad.append(f'{w}: {x} needs a number without quotes.')
+    def one(w,v,t):
+        if t is str and not isinstance(v,str): return bad.append(f'{w} must be a text in quotes.')
+        if t is bool and not isinstance(v,bool): return bad.append(f'{w} must be true or false, without quotes.')
+        if t in (int,float) and not num(v): return bad.append(f'{w} must be a number without quotes.')
+        if t in (int,float) and v<0: return bad.append(f'{w} cannot be below 0.')
+        if t is int and v!=int(v): return bad.append(f'{w} must be a whole number.')
+        if t=='area' and (not num(v) or v not in range(1,8)): return bad.append(f'{w} is a whole number from 1 to 7.')
+        if t=='goal' and v not in GOALS: return bad.append(f'{w} does not know "{v}". Possible: {", ".join(GOALS)}.')
+        if t=='floors' and not (isinstance(v,list) and len(v)==2 and all(num(x) and x==int(x) for x in v) and 1<=v[0]<=v[1]<=20): return bad.append(f'{w} must look like [2, 5]: the lowest and the tallest house, up to 20.')
+        if t=='sends': counts(w,v,weapons,'{"missile": 2}')
+        if t=='shares': counts(w,v,SHARES,'{"LMT": 2}')
+        if t=='special': counts(w,v,IDS['special_buildings'].split(),'{"school": 3}')
+    for k in d:
+        if k not in ('read_me','start_weapons',*NUMBERS,*SHAPE): bad.append(f'"{k}" is not known here. Is it misspelt?')
+    for k,names in NUMBERS.items():
+        if not isinstance(d.get(k),dict): bad.append(f'"{k}" is missing.'); continue
+        for q in names.split():
+            if q not in d[k]: bad.append(f'{k}: "{q}" is missing.')
+        for q,v in d[k].items():
+            if q not in names.split(): bad.append(f'{k}: "{q}" is not known here. Is it misspelt?')
+            else: one(f'{k}: "{q}"',v,'area' if k=='opens_in_area' else float)
+    counts('"start_weapons"',d.get('start_weapons'),weapons,'{"missile": 6}')
+    for k,shape in SHAPE.items():
+        if not isinstance(d.get(k),list): bad.append(f'The list "{k}" is missing.'); continue
+        for n,c in enumerate(d[k],1):
+            if not isinstance(c,dict): bad.append(f'{k}, number {n}: this is not an entry in {{ }}.'); continue
+            w=f'{k}, {c.get("id") or c.get("name") or "number "+str(n)}'
+            for q in shape:
+                if q[0]!='?' and q not in c: bad.append(f'{w}: "{q}" is missing.')
+            for q,v in c.items():
+                t=shape.get(q,shape.get('?'+q))
+                if t is None: bad.append(f'{w}: "{q}" is not known here. Is it misspelt?')
+                else: one(f'{w}: "{q}"',v,t)
+        if k in IDS:
+            have=[c.get('id') for c in d[k] if isinstance(c,dict)]; want=IDS[k].split()
+            for i in want:
+                if have.count(i)!=1: bad.append(f'{k}: there must be exactly one entry with the id "{i}".')
+            for i in have:
+                if i not in want: bad.append(f'{k}: the code does not know the id "{i}".')
+    if isinstance(d.get('areas'),list) and len(d['areas'])!=7: bad.append('areas: the map has seven areas, not more and not fewer.')
+    if bad: sys.exit('rules.json needs a correction:\n'+'\n'.join('  - '+b for b in bad))
+    return d
+def texts(raw=None):
+    """Reads excuses.json and says in plain words what is wrong with it."""
+    d=read('excuses.json',raw)
     code=(R/'src/cards.js').read_text(); rules=set(re.findall(r"^  '([a-z0-9-]+)':\{",code,re.M)); words=set(re.findall(r'(\w+):\(\)=>',code[code.index('const FILL='):code.index('const fill=')]))|{'name','truth'}
-    weapons=set(re.findall(r"^  \{id:'(\w+)',name:",(R/'src/g2.js').read_text(),re.M)); shares=set(re.findall(r"^  \{id:'([A-Z]+)'",(R/'src/market.js').read_text(),re.M))|{'ALL','US','UK'}
+    weapons=set(IDS['weapons'].split()); shares=SHARES
     bad=[]; ids={}
     for k in DRAWERS:
         if not isinstance(d.get(k),list): bad.append(f'The list "{k}" is missing.'); continue
@@ -34,6 +107,8 @@ def texts(raw=None):
                 elif q in NUMBER:
                     if not number: no(f'"{q}" must be a number without quotes.')
                     elif q!='support' and v<0: no(f'"{q}" cannot be below 0.')
+                elif q=='automatic':
+                    if v is not True: no('"automatic" is true, or it is left out.')
                 elif q in ('sends','shares'):
                     good=weapons if q=='sends' else shares
                     if not isinstance(v,dict): no(f'"{q}" must look like {{"missile": 2}}.' if q=='sends' else f'"{q}" must look like {{"US": 10}}.'); continue
@@ -50,8 +125,8 @@ def texts(raw=None):
     if bad: sys.exit('excuses.json needs a correction:\n'+'\n'.join('  - '+b for b in bad))
     return d
 def page():
-    r=lambda f:(R/'src'/f).read_text(); d=texts()
-    cards=r('cards.js').replace('/*TEXTS*/',json.dumps({k:d[k] for k in DRAWERS},ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029'))
-    game=r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('earth.js')+r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('around.js')+r('day.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')).replace('/*CARDS*/',cards)
+    r=lambda f:(R/'src'/f).read_text(); d=texts(); js=lambda x: json.dumps(x,ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029'); conf=rules(); conf.pop('read_me',None)
+    cards=r('cards.js').replace('/*TEXTS*/',js({k:d[k] for k in DRAWERS}))
+    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('earth.js')+r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('around.js')+r('day.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')).replace('/*CARDS*/',cards)
     poster=base64.b64encode((R/'src/infant-taxidermy.png').read_bytes()).decode('ascii')
     return r('shell.html').replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game)

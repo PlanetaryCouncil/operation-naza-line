@@ -12,7 +12,6 @@ const RULE={
   'everyone-is-a-military-target':{recycled:true},
   'children-grow-up-to-be-arabs':{recycled:true},
   'it-is-a-libellous-blood-libel':{says:()=>libN++},
-  'it-was-the-building':{need:()=>blame,after:()=>{ blame=0; }},
   'nobody-can-judge-us-after-1945':{eff:'backfires'},
   'airdrop-aid':{d:()=>zone?.coast?'Two pallets drift out to sea':'Eight pallets over land',fx:'air'},
   'pre-bunk-a-false-flag':{after:()=>{ preT=T; }},
@@ -20,7 +19,7 @@ const RULE={
   'make-eric-an-influencer':{e:1,need:()=>eric.flown,d:()=>ericF?`${fol()} followers`:'More followers, stronger Eric',says:()=>ericU,after:()=>{ ericU=ericF?ericU+1:0; ericF=ericF?ericF*1.6:2.1; }},
   'post-as-eric':{e:1,need:()=>ericF,d:()=>`${fol()} followers`},
   'release-the-eric-documentary':{e:1,need:()=>ericF,after:()=>{ ericF*=2; ericDoc++; }},
-  'sell-scrap-metal':{own:1,m:()=>scrapM(),need:()=>scrapNeed(scrapM()>0),d:()=>`${Math.round(saleTons())} tonnes`,truth:n=>(nSold-1)%n,after:()=>{ sellSalvage(scrapM()); nSold++; scrapTruck(); }},
+  'sell-scrap-metal':{own:1,m:()=>scrapM(),need:()=>scrapNeed(scrapM()>0),d:()=>`${Math.round(saleTons())} tonnes`,truth:n=>(nSold-1)%n,after:()=>{ sellSalvage(scrapM()); nSold++; scrapTruck(); obey('scrap'); }},
   'ship-the-scrap-to-italy':{own:1,m:()=>Math.round(saleTons()*PRICE*19)/10,need:()=>scrapNeed(saleTons()*PRICE>=.1),d:()=>`${Math.round(saleTons())} tonnes`,after:()=>{ sellSalvage(Math.round(saleTons()*PRICE*19)/10); }},
   'taxpayers':{m:c=>c.pays*mode.inc},
   'adopt-eric':{e:1,m:c=>c.pays,need:()=>eric.flown},
@@ -45,20 +44,21 @@ const fill=s=>s.replace(/\{(\w+)\}/g,(all,k)=>FILL[k]?FILL[k]():all);
 function words(t,which){ if(Array.isArray(t)) return ()=>fill(t[clamp(which?which(t.length):0,0,t.length-1)]); return /\{\w+\}/.test(t)?()=>fill(t):t; }
 function makeCard(q){
   const r=RULE[q.id]||{}, own=t=>typeof t==='string'?t.replace('{name}',q.name).replace('{truth}',q.truth):t, c={id:q.id,n:q.name,z:(q.area||1)-1,s:words(own(q.says??q.name),r.says),t:words(q.truth,r.truth),c:q.price||0,k:q.calms||0,cd:q.wait??40};
-  if(q.angers) c.h=q.angers; if(q.support!==undefined) c.hm=q.support; if(q.repeat!==undefined) c.wear=q.repeat; if(q.extra_lives) c.v=q.extra_lives; if(q.half_outrage_seconds) c.damp=q.half_outrage_seconds; if(q.vote_seconds) c.sec=q.vote_seconds; if(q.sends) c.g=q.sends; if(q.shares) c.mv=q.shares; if(q.why_not) c.w=q.why_not;
+  if(q.automatic) c.auto=true; if(q.angers) c.h=q.angers; if(q.support!==undefined) c.hm=q.support; if(q.repeat!==undefined) c.wear=q.repeat; if(q.extra_lives) c.v=q.extra_lives; if(q.half_outrage_seconds) c.damp=q.half_outrage_seconds; if(q.vote_seconds) c.sec=q.vote_seconds; if(q.sends) c.g=q.sends; if(q.shares) c.mv=q.shares; if(q.why_not) c.w=q.why_not;
   if(r.m) c.m=()=>r.m(q); else if(q.pays) c.m=q.pays; if(r.d) c.d=r.d; else if(q.detail) c.d=()=>q.detail; for(const k of ['kf','after','fx','e','own','eff','recycled']) if(r[k]) c[k]=r[k];
   if(r.need) c.need=()=>{ const x=r.need(); return typeof x==='string'?x:x?'':q.needs||'Not possible yet'; };
   return c;
 }
 const POST=TEXTS.excuses.concat(TEXTS.the_story).find(q=>q.posts).posts.map(p=>[p.post,p.truth]);
-const drawerOf=k=>TEXTS[k].map(makeCard).sort((a,b)=>a.z-b.z);
+// automatic: it plays by itself when its moment comes, so it is not in a drawer
+const AUTO=[], drawerOf=k=>TEXTS[k].map(makeCard).filter(c=>!c.auto||!AUTO.push(c)).sort((a,b)=>a.z-b.z);
 const CATS=[
-  {k:'A',n:'Excuses',note:'Up to 3 at once. Every one of them is propaganda.',L:drawerOf('excuses')},
-  {k:'S',n:'The story',note:'Most of it is free. All of it is propaganda.',L:drawerOf('the_story')},
-  {k:'D',n:'Money',note:'Nothing comes in by itself. Somebody always pays.',L:drawerOf('money')},
-  {k:'F',n:'Diplomacy',note:'Calms the world. Friends send weapons.',L:drawerOf('diplomacy')},
-  {k:'G',n:'On the ground',note:'Changes what happens in Gaza.',L:drawerOf('on_the_ground')},
+  {key:'excuses',k:'A',n:'Excuses',note:'Up to 3 at once. Every one of them is propaganda.',L:drawerOf('excuses')},
+  {key:'the_story',k:'S',n:'The story',note:'Most of it is free. All of it is propaganda.',L:drawerOf('the_story')},
+  {key:'money',k:'D',n:'Money',note:'Nothing comes in by itself. Somebody always pays.',L:drawerOf('money')},
+  {key:'diplomacy',k:'F',n:'Diplomacy',note:'Calms the world. Friends send weapons.',L:drawerOf('diplomacy')},
+  {key:'on_the_ground',k:'G',n:'On the ground',note:'Changes what happens in Gaza.',L:drawerOf('on_the_ground')},
 ];
-const cardAt=id=>{ for(const C of CATS) for(const c of C.L) if(c.id===id) return c; }, regrets=cardAt('send-regrets');
+const cardAt=id=>{ for(const C of [...CATS,{L:AUTO}]) for(const c of C.L) if(c.id===id) return c; }, regrets=cardAt('send-regrets');
 // "strong regrets", for the button on the right
 const REGRETS=[].concat(TEXTS.excuses.find(q=>q.id==='send-regrets').says), regretSays=n=>REGRETS[clamp(n,0,REGRETS.length-1)];

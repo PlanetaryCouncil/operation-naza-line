@@ -29,23 +29,7 @@ function ambulanceFate(target,set,drops,w,side){
 
 // ---------- accomplishments: dry, and worth nothing. None of them counts the dead ----------
 // h: how to get it, shown for one that is still missing.
-const RECORD=[
-  {id:'fell',n:'Act of architecture',t:'The building has declined to comment.',h:'let a building fall on an ambulance'},
-  {id:'clean',n:'Clean hands',t:'The quota is full, and you never aimed at an ambulance.',h:'fill a quota with falling buildings only'},
-  {id:'dtap',n:'Double tap',t:'They came to help. The second missile knew that.',h:'aim at the ambulance that comes for an ambulance'},
-  {id:'five',n:'Well briefed',t:'Five different excuses. They cannot all be true.',h:'use five different excuses'},
-  {id:'three',n:'On message',t:'Three excuses at once. Nobody asked which one.',h:'run three excuses at the same time'},
-  {id:'sorry',n:'Deeply saddened',t:'All five regrets sent. The orders stayed the same.',h:'send regrets five times'},
-  {id:'two',n:'Economies of scale',t:'One missile, two buildings. The accountant was pleased.',h:'knock one building down with another'},
-  {id:'warn',n:'Fair warning',t:'You called ahead. There was nowhere to go.',h:'warn a building'},
-  {id:'arms',n:'Valued customer',t:'Five different weapons. The makers sent a card.',h:'use five different weapons'},
-  {id:'scrap',n:'Circular economy',t:'You sold what was left of their homes.',h:'sell scrap metal'},
-  {id:'shares',n:'Inside information',t:'You bought before, and sold after. In between you did it.',h:'sell shares at a profit'},
-  {id:'plane',n:'Evacuation complete',t:'A plane was found. It was for the donkeys.',h:'airlift the donkeys'},
-  {id:'vote',n:'Fourteen to one',t:'The world voted. You are still here.',h:'survive a vote against you'},
-  {id:'calm',n:'Acceptable level',t:'A whole area is gone. Outrage never passed half.',h:'flatten an area below half of the outrage limit'},
-  {id:'tame',n:'Animal lover',t:'The area is flat. The donkey is fine.',h:'finish an area without hurting the donkey'},
-];
+const RECORD=CONF.accomplishments.map(r=>({id:r.id,n:r.name,t:r.text,h:r.how}));
 let got=[], told=[], used={excuse:new Set(),arms:new Set()}, areaPeak=0;
 function recordReset(){ struck={}; toldT=-99; got=[]; told=[]; used={excuse:new Set(),arms:new Set()}; areaPeak=0; }
 function done(id){ if(got.includes(id)) return; got.push(id); if(!sim) told.push(id); }

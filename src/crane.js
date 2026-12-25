@@ -53,7 +53,7 @@ function overLine(x,y){
 }
 // the arrow sits on a block that can be seen, the nearest one first
 function placeTag(){
-  lineTag=null; if(!lineCan()) return; const PANELS=['stat','mkt','order','weap','moves','prop','meters','tools','tray','tv'].map(id=>$(id)?.getBoundingClientRect()).filter(r=>r&&r.width>2);
+  lineTag=null; if(!lineCan()) return; const PANELS=['stat','mkt','mission','weap','moves','prop','meters','tools','tray','tv'].map(id=>$(id)?.getBoundingClientRect()).filter(r=>r&&r.width>2);
   const L=lineTop(); for(let i=L.length-1;i>=0;i--){ const [x,y]=L[i]; if(x<40||x>W-40||y<110||y>H-60||PANELS.some(r=>x>r.left-26&&x<r.right+26&&y>r.top-26&&y<r.bottom+26)) continue; const a=castAt(x,y); if(a&&a.b) continue; lineTag=[x,y]; return; }
 }
 function drawLineTag(){

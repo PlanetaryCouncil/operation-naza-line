@@ -1,24 +1,10 @@
 
 // ---------- modes ----------
-const MODES=[
-  {id:'strategy',n:'Strategy',d:'No countdown. Press Space to stop the world and think.',money:2,inc:1,lim:100},
-  {id:'quiet',n:'Low outrage',d:'The world has had enough at 50%, not at 100%.',money:2.5,inc:1,lim:50},
-  {id:'poor',n:'Small budget',d:'Start with $1M and half the bombs. Everybody gives you half.',money:1,inc:.5,stock:.5,lim:100},
-  {id:'rich',n:'Unlimited money',d:'Every bomb you want. Money cannot buy you a mandate.',money:99,inc:1,lim:100,rich:1},
-  {id:'time',n:'Time trial',d:'The only mode with a clock. Beat the ceasefire vote.',money:4,inc:1,lim:100,clock:1},
-];
-let mode=MODES[0], paused=false, peak=0, devUsed=false, unlocked=false, thirst=false; const lvl=()=>unlocked?9:zi, DAY=110;
+const MODES=CONF.modes.map(m=>({id:m.id,n:m.name,d:m.text,money:m.money,inc:m.income,lim:m.outrage_limit,stock:m.start_weapons,rich:m.unlimited,clock:m.clock,open:m.everything_open}));
+let mode=MODES[0], paused=false, peak=0, devUsed=false, unlocked=false, thirst=false; const lvl=()=>unlocked?9:zi, DAY=CONF.game.seconds_per_day;
 
 // ---------- the buildings that are not homes ----------
-const SYM={
-  hosp:{label:'The hospital',heat:8,s:'The hospital is gone.',t:'It was the last one with an incubator.'},
-  school:{label:'The school',heat:5,s:'The school is gone.',t:'Nobody had lessons there. People slept in the classrooms.'},
-  water:{label:'The water plant',heat:5,s:'The water plant is gone. Outrage now fades more slowly here.',t:'It took the salt out of the sea. Now people drink the salt.'},
-  parl:{label:'The parliament',heat:4,s:'The parliament is gone. The dome is worth a lot as scrap.',t:'The next statement will say there is nobody to negotiate with.'},
-  bakery:{label:'The bakery',heat:4,s:'The bakery is gone.',t:'The queue outside was longer than the street.'},
-  mosque:{label:'The old mosque',heat:5,s:'The old mosque is gone.',t:'It had stood for eight hundred years. It took one afternoon.'},
-  uni:{label:'The university',heat:4,s:'The university is gone.',t:'Somebody had finished a thesis that morning.'},
-};
+const SYM=Object.fromEntries(CONF.special_buildings.map(s=>[SPECIAL[s.id],{label:s.name,heat:s.outrage,s:s.says,t:s.truth}]));
 function addSpecial(B,b,add){ const w=b.w,d=b.d,x=b.x,z=b.z,top=b.h,t=b.sym,F=b.fl, W1=[1.15,1.13,1.08];
   if(t==='parl'){ add({x,y:2.4,z:z+d/2+1,f:0},()=>{ B.box(1,x,.2,z+d/2+1.4,w*.86,.4,3,W1); }); const n=6; for(let i=0;i<n;i++){ const px=x-w*.36+i*w*.72/(n-1); add({x:px,y:4.4,z:z+d/2+2.2,f:1},()=>B.cyl(1,px,.4,z+d/2+2.2,.38,.32,top-1.6,W1,10)); }
     add({x,y:top,z:z+d/2+1.2,f:F-1},()=>{ B.box(1,x,top-.8,z+d/2+1.2,w*.86,.9,3,W1); B.box(1,x,top+.1,z+d/2+1.2,w*.6,.9,2.6,W1); B.box(1,x,top+.8,z+d/2+1.2,w*.3,.6,2.2,W1); });
@@ -32,7 +18,7 @@ function addSpecial(B,b,add){ const w=b.w,d=b.d,x=b.x,z=b.z,top=b.h,t=b.sym,F=b.
     add({x,y:2,z:z+d/2+.9,f:0},()=>{ for(let k=0;k<5;k++) B.cyl(1,x-w*.4+k*w*.2,0,z+d/2+1.5,.2,.2,3.1,W1,8); B.box(1,x,3.3,z+d/2+.9,w*.9,.35,1.7,W1); }); }
   if(t==='school'){ add({x,y:top+.9,z:z+d/2,f:F-1},()=>{ B.box(2,x,top+1,z+d/2+.1,w*.7,1.5,.2,[.12,.36,.62]); for(let k=0;k<7;k++) B.box(2,x-w*.27+k*w*.09,top+1,z+d/2+.24,w*.05,.8,.06,[.95,.94,.88]); }); add({x,y:1.4,z:z+d/2+.3,f:0},()=>{ const C=[[.85,.3,.2],[.95,.75,.2],[.25,.6,.4],[.2,.45,.75]]; for(let k=0;k<8;k++) B.box(2,x-w*.44+(k+.5)*w*.11,1,z+d/2+.3,w*.1,1.6,.08,C[k%4]); }); }
   if(t==='uni'){ add({x,y:top+2.4,z,f:F-1},()=>{ B.box(1,x,top+2.6,z,3.4,5.2,3.4,W1); B.cyl(2,x,top+5.2,z,2.7,.1,2.4,[.55,.25,.18],4); B.cyl(2,x,top+3.8,z+1.72,.95,.95,.06,[.95,.95,.92],14,1); B.box(2,x,top+4.1,z+1.84,.1,.65,.04,[.05,.05,.05]); }); } }
-function symLoss(b){ const S=SYM[b.sym]; outrage=Math.min(99.5,outrage+S.heat*fatigue()*liveMul()); if(b.sym==='water') thirst=true; if(b.sym==='parl') pushAll({CAT:6}); say(S.s,S.t,6); }
+function symLoss(b){ const S=SYM[b.sym]; outrage=Math.min(99.5,outrage+S.heat*(clean_?CLEAN:1)*fatigue()*liveMul()); if(b.sym==='water') thirst=true; if(b.sym==='parl') pushAll({CAT:6}); say(S.s,S.t,6); }
 
 // ---------- people outside: running away, running for flour ----------
 const CN=900, crowd=[]; const CM=[0,1].map(k=>{ const A=new GB(), S=new GB(), l=k?.26:-.26, sk=[.62,.45,.34];
@@ -80,15 +66,15 @@ function fireDemo(b){ b.wired=1; if(!sim) say('Engineers are wiring the building
 
 // ---------- live on television ----------
 const coverage={left:0,cause:''};
-function startCoverage(cause){ coverage.left=30; coverage.cause=cause; }
+function startCoverage(cause){ if(clean_&&!CLEAN) return; /* nobody films what is not there */ coverage.left=CONF.outrage.television_seconds; coverage.cause=cause; }
 const coverageFactor=()=>liveMul();
 let live=null, netT=-99;
 const onAir=()=>!!(live&&live.on&&T>netT&&live.b.state==='up');
 const pollMul=()=>onAir()?2:1;
 const hospitalLive=()=>onAir()&&live.b.hosp;
-const liveMul=()=>(night?.7:1)*(hospitalLive()?5:onAir()||coverage.left>0?2:1);
+const liveMul=()=>(night?CONF.outrage.at_night:1)*(hospitalLive()?CONF.outrage.hospital_on_television:onAir()||coverage.left>0?CONF.outrage.on_television:1);
 function pickLive(on){ const L=builds.filter(b=>b.state==='up'&&!(live&&b===live.b)); if(!L.length){ live=null; return; } let b=L.find(b=>b.hosp)||L.find(b=>b.res.some(p=>p.press&&p.alive&&!p.trap))||pick(L), p=b.res.find(p=>p.press&&p.alive&&!p.trap); if(!p){ p=reporter(); p.ch=b.chunks[0]; p.x=b.x; p.y=1.2; p.z=b.z; b.res.push(p); b.total++; } p.act='journalist, live on air'; live={b,p,on,t:T+(on?16:9)}; }
-function liveReset(){ live=null; netT=-99; tvLost=null; pickLive(false); }
+function liveReset(){ live=null; netT=-99; tvLost=null; if(isOpen('journalists')) pickLive(false); }
 let tvLost=null; function updateLive(){ if(!live){ return; } if(live.b.state!=='up'){ if(!live.gone){ live.gone=T; } else if(T-live.gone>4){ pickLive(true); if(live&&!sim) say('Somebody else has picked up the camera.','They knew what happened to the last one.'); } return; } if(T>live.t){ live.on=!live.on; live.t=T+(live.on?15:17); if(live.on&&!sim&&hinted<4) say(live.b.hosp?'The hospital is broadcasting live.':'Someone is filming live.',`${live.p.name}, ${live.p.ageStr}. On the roof of ${live.b.label.replace(/^The /,'the ')}.`); } }
 function liveDown(b){ if(!live||b!==live.b) return; if(live.on&&T>netT) startCoverage('Live TV'); tvLost={n:live.p.name,a:live.p.ageStr,t:performance.now()}; }
 
@@ -328,7 +314,7 @@ const LEFT=WEAP.findIndex(w=>w.hide), OFFERS=[
   {id:'left',n:'Drop excess bombs on the way back from Iran',d:'Free. Five light bombs fall at random.'},
   {id:'donkey',n:'Airlift the donkeys',get d(){ return `Free. Outrage −${Math.round(10*pull())}%.`; }}];
 let offer=null, offerN=0, offerT=30;
-function updateOffer(){ if(!offer&&T>offerT){ offer=OFFERS[offerN++%OFFERS.length]; if(offer.id==='donkey'&&eric.gone) offer=OFFERS[0]; sfx.ok(); } }
+function updateOffer(){ if(!offer&&T>offerT&&isOpen('offers')){ offer=OFFERS[offerN++%OFFERS.length]; if(offer.id==='donkey'&&eric.gone) offer=OFFERS[0]; sfx.ok(); } }
 function takeOffer(){ if(state!=='play') return false; if(!offer){ nope('No offer now','The next one comes by itself.'); return false; } if(offer.id==='left'){
     const old=wi; ammo[LEFT]=1; wi=LEFT;
     try{ return fire(V(0,0,0)); }
@@ -345,8 +331,8 @@ let ofK=''; function uiOffer(){ if(sim) return; const on=offer&&state==='play'&&
 const TRAILER='https://www.youtube.com/embed/YIBRLEEaueo?rel=0'; function trailer(on){ const f=$('trailer'); if(on) f.src=TRAILER; else f.removeAttribute('src'); }
 
 // ---------- developer mode ----------
-function devToggle(){ const d=$('dev'); if(d.style.display==='block'){ d.style.display='none'; return; } d.style.display='block'; d.innerHTML=`<b>Developer mode</b><p>Go to any area. Results are not saved after this.</p><div>${ZONES.map((z,i)=>`<button data-a="${i}">${i+1}. ${z.name}</button>`).join('')}</div><div><button data-x="m">+$10M</button><button data-x="h">Support 60%</button><button data-x="o">Outrage 0%</button><button data-x="l">3 lives</button><button data-x="u">Unlock everything</button><button data-x="c">Flatten this area</button><button data-x="e">See the ending</button></div>`;
-  for(const b of d.querySelectorAll('button')) b.onclick=()=>{ devUsed=true; const a=b.dataset.a,x=b.dataset.x; if(a!==undefined){ devToggle(); goArea(+a); } if(x==='m') money+=10; if(x==='o') outrage=0; if(x==='h') home=60; if(x==='l') vetoes=3; if(x==='u'){ unlocked=true; uiWeap(); uiTray(); } if(x==='c'&&state==='play') for(const q of builds) { if(q.state==='up') collapse(q,q.x+rr(-4,4),q.z+rr(-4,4)); quota.n=Math.max(quota.n,quota.of); } if(x==='e'){ devToggle(); clearAir(); state='end'; over=performance.now(); document.body.classList.add('done'); card(null); } }; }
+function devToggle(){ const d=$('dev'); if(d.style.display==='block'){ d.style.display='none'; return; } d.style.display='block'; d.innerHTML=`<b>Developer mode</b><p>Go to any area. Results are not saved after this.</p><div>${ZONES.map((z,i)=>`<button data-a="${i}">${i+1}. ${z.name}</button>`).join('')}</div><div><button data-x="m">+$10M</button><button data-x="h">Support 60%</button><button data-x="o">Outrage 0%</button><button data-x="l">All lives</button><button data-x="u">Unlock everything</button><button data-x="c">Flatten this area</button><button data-x="e">See the ending</button></div>`;
+  for(const b of d.querySelectorAll('button')) b.onclick=()=>{ devUsed=true; const a=b.dataset.a,x=b.dataset.x; if(a!==undefined){ devToggle(); goArea(+a); } if(x==='m') money+=10; if(x==='o') outrage=0; if(x==='h') home=60; if(x==='l') vetoes=LIVES; if(x==='u'){ unlocked=true; openAll(true); liveReset(); uiWeap(); uiTray(); } if(x==='c'&&state==='play') for(const q of builds) { if(q.state==='up') collapse(q,q.x+rr(-4,4),q.z+rr(-4,4)); quota.n=Math.max(quota.n,quota.of); } if(x==='e'){ devToggle(); clearAir(); state='end'; over=performance.now(); document.body.classList.add('done'); card(null); } }; }
 function goArea(i){ if(state==='intro'||state==='halt'||state==='end'){ document.body.classList.remove('done'); $('black').style.opacity=0; startGame(); } moved=[]; clearAir(); buildZone(i); lineReset(); if(!sim&&i){ for(let k=0;k<i*22;k++) moved.push({p:Object.assign(person(rnd),{runs:1})}); arrive(0,new Map()); } state='play'; coldT=T+9; ammo=WEAP.map(w=>w.max); voteT=Math.max(voteT,50); outrage=Math.min(outrage,30); card(null); uiWeap(); $('black').style.opacity=0; devUsed=true; say(`${zone.name}.`,`${alive()} people live here.`,6); }
 
 // ---------- best results ----------

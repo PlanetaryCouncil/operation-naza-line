@@ -1,27 +1,19 @@
 // ---------- the market: ten real companies, invented prices ----------
 // All ten are on the list of suppliers kept by the American Friends Service Committee; `mk` says only what that list says (link in About).
 // A click on a price buys for LOT, the next click sells everything.
-const LOT=1, STOCKS=[
-  {id:'ESLT',n:'Elbit Systems',mk:'It makes Hermes drones and 155 mm shells.'},
-  {id:'PLTR',n:'Palantir',mk:'It sells data analysis to the Israeli military.'},
-  {id:'LMT',n:'Lockheed Martin',mk:'It makes the F-35 and the Hellfire missile.'},
-  {id:'RTX',n:'Raytheon',mk:'It makes bunker busters and missiles for the F-16.'},
-  {id:'BAESY',n:'BAE Systems',mk:'It makes the M109 howitzer.'},
-  {id:'NOC',n:'Northrop Grumman',mk:'It makes the missile system of the Apache helicopter.'},
-  {id:'GD',n:'General Dynamics',mk:'It makes the body of the MK-84 bomb.'},
-  {id:'BA',n:'Boeing',mk:'It makes the kit that turns a bomb into a guided bomb.'},
-  {id:'RYCEY',n:'Rolls-Royce',mk:'Its German subsidiary developed the engine of the Merkava tank.'},
-  {id:'CAT',n:'Caterpillar',mk:'It makes the D9 bulldozer.'},
-], SID=Object.fromEntries(STOCKS.map((s,i)=>[s.id,i]));
+const LOT=CONF.money.stake, STOCKS=CONF.shares.map(s=>({id:s.id,n:s.name,mk:s.makes})), SID=Object.fromEntries(STOCKS.map((s,i)=>[s.id,i]));
 // groups of shares, and how a card names them
 const GROUP={ALL:STOCKS.map(s=>s.id),US:['PLTR','LMT','RTX','NOC','GD','BA','CAT'],UK:['BAESY','RYCEY']}, GNAME={ALL:'All shares',US:'US shares',UK:'UK shares'};
 const spreadOut=m=>{ const o=STOCKS.map(()=>0); for(const k in m) for(const id of GROUP[k]||[k]) o[SID[id]]=m[k]; return o; };
 // what a shot does to whoever made it, in percent
-const MAKERS={missile:{LMT:1.5,NOC:.6},bomb:{GD:2.5,BA:2.5},carpet:{GD:5,BA:3.5,NOC:1},wp:{BAESY:5},bunker:{RTX:7},robot:{RYCEY:6,ESLT:3},demo:{CAT:7},thermo:{GD:4,BA:4},left:{GD:3}};
+const MAKERS=Object.fromEntries([...CONF.weapons.map(w=>[w.id,w.shares||{}]),['left',{GD:3}]]);
 const FLAT=STOCKS.map(()=>0), movesOf=c=>c.mv?spreadOut(c.mv):FLAT;
 const moveText=c=>{ const m=c.mv; if(!m) return ''; const k=Object.keys(m).sort((a,b)=>Math.abs(m[b])-Math.abs(m[a]))[0]; return `${GNAME[k]||STOCKS[SID[k]].n} ${m[k]>0?'+':'−'}${Math.abs(m[k])}%`; };
+// bought: when. tip: a diplomacy card has lifted it since. Bought, lifted and sold within one day is insider trading
+let bought=STOCKS.map(()=>-1e9), tip=STOCKS.map(()=>false), tips=0;
+const tipOff=c=>{ if(c.cat===3) movesOf(c).forEach((m,i)=>{ if(m>0&&units[i]) tip[i]=true; }); }, inside=i=>tip[i]&&playT-bought[i]<=DAY;
 let price=STOCKS.map(()=>100), units=STOCKS.map(()=>0), trail=STOCKS.map(()=>[]), trailT=0, marketTold=false;
-function marketReset(){ price=STOCKS.map(()=>100); units=STOCKS.map(()=>0); trail=STOCKS.map(()=>[100]); trailT=0; marketTold=false; }
+function marketReset(){ price=STOCKS.map(()=>100); units=STOCKS.map(()=>0); trail=STOCKS.map(()=>[100]); trailT=0; marketTold=false; tip.fill(false); bought.fill(-1e9); tips=0; }
 const cents=x=>Math.round(x*100)/100, stake=i=>cents(units[i]*price[i]);
 const pushPrice=(i,percent)=>{ price[i]=clamp(price[i]*(1+percent/100),20,400); }, pushAll=m=>spreadOut(m).forEach((v,i)=>{ if(v) pushPrice(i,v); });
 const fell_=()=>pushAll({CAT:1.5,PLTR:1.5}); // a building is down: somebody clears it, and the next target is due
@@ -33,22 +25,23 @@ function updateMarket(dt){
 }
 function trade(i){
   if(state!=='play') return false;
+  if(!isOpen('shares')){ nope('Not open yet',`Shares open in area ${CONF.opens_in_area.shares}.`); return false; }
   const s=STOCKS[i];
   if(units[i]){
-    const got_=stake(i), gain=cents(got_-LOT); units[i]=0; money+=got_; given+=gain;
-    if(gain>0){ done('shares'); obey('shares'); }
-    say(gain>0?`Sold ${s.n}. ${usd(gain)} profit.`:gain<0?`Sold ${s.n}. ${usd(-gain)} lost.`:`Sold ${s.n} for what it cost.`,gain>0?'You knew before the market did. That was your decision.':'The market did not know what you were going to do either.',5);
+    const got_=stake(i), gain=cents(got_-LOT), told_=gain>0&&inside(i); units[i]=0; money+=got_; given+=gain;
+    if(gain>0) done('shares'); if(told_){ tips++; pts+=POINTS.insider_trading; obey('insider'); }
+    say(told_?`Insider trading. ${usd(gain)} profit on ${s.n}. +${POINTS.insider_trading} points.`:gain>0?`Sold ${s.n}. ${usd(gain)} profit.`:gain<0?`Sold ${s.n}. ${usd(-gain)} lost.`:`Sold ${s.n} for what it cost.`,gain>0?'You knew before the market did. That was your decision.':'The market did not know what you were going to do either.',5);
   } else {
     if(money<LOT){ noCash(`A stake in ${s.n}`,LOT); return false; }
-    money-=LOT; units[i]=LOT/price[i];
+    money-=LOT; units[i]=LOT/price[i]; bought[i]=playT; tip[i]=false;
     say(`Bought ${s.n} for ${usd(LOT)}.`,s.mk,5);
   }
   sfx.ok(); return true;
 }
 // said once, at a quiet moment after the first building has come down
-function marketTick(){ if(marketTold||state!=='play'||T<capT||saids.length||brokeT||units.some(Boolean)) return; const i=price.indexOf(Math.max(...price)); if(price[i]<104) return; marketTold=true; say(`${STOCKS[i].n} is up. You knew before the market did.`,'Click a price to buy for $1M. Click it again to sell.',7); }
+function marketTick(){ if(marketTold||!isOpen('shares')||state!=='play'||T<capT||saids.length||brokeT||units.some(Boolean)) return; const i=price.indexOf(Math.max(...price)); if(price[i]<104) return; marketTold=true; say(`${STOCKS[i].n} is up. You knew before the market did.`,'Click a price to buy for $1M. Click it again to sell.',7); }
 function uiMarket(){
-  const box=$('mkt');
+  const box=$('mkt'); box.hidden=!isOpen('shares'); if(box.hidden) return;
   if(!box.children.length) STOCKS.forEach((s,i)=>{ const b=document.createElement('button'); b.innerHTML=`<b>${s.n}</b><svg viewBox="0 0 44 14" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span></span><em></em>`; b.onclick=()=>trade(i); box.append(b); });
   const M=hoverC&&hoverC.z<=lvl()?movesOf(hoverC):null;
   STOCKS.forEach((s,i)=>{

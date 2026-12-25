@@ -1,19 +1,19 @@
-// ---------- one order in every area. It can be ignored. It is about how, never about how many people ----------
-// g: the crates it pays. n: how often it has to happen.
-const ORDERS=[
-  {id:'one',t:'Drop one building on another',g:{missile:3}},
-  {id:'warned',t:'Warn a building, then bring it down',g:{bomb:2}},
-  {id:'wheel',t:'Roll the Ferris wheel into a house',g:{wp:1,missile:2}},
-  {id:'chain',t:'One missile, three buildings',g:{bunker:1,bomb:2}},
-  {id:'fire',t:'Set two houses on fire with one strike',g:{thermo:1}},
-  {id:'shares',t:'Sell shares at a profit',g:{demo:2}},
-  {id:'night',t:'Bring down three rows at night',g:{thermo:1,missile:3},n:3},
-];
-let orderN=0, orderUp=false;
-function orderReset(){ orderN=0; orderUp=false; }
-function obey(id){
-  const o=ORDERS[zi]; if(orderUp||state!=='play'||o.id!==id||++orderN<(o.n||1)) return;
-  orderUp=true; const got_=crateText(o.g); deliver(o.g);
-  if(!sim) later(2.2,()=>{ if(state==='play'){ say(`Order carried out. ${got_}.`,'Nobody signed the order. The delivery note was signed.',5); sfx.ok(); } });
+// ---------- bonus missions: a few in every area, one after the other. They can be ignored ----------
+// Texts and rewards are in rules.json. The code only says when a goal is reached: obey('topple').
+// They are about how, never about how many people. times: how often, or how many buildings in one chain.
+const MISSIONS=ZONES.map((z,i)=>CONF.missions.filter(m=>m.area===i+1));
+let missionI=0, missionN=0, missionsUp=0;
+function missionReset(){ missionI=missionN=0; }
+const mission=()=>MISSIONS[zi][missionI];
+// size: how long the chain was. Without it every call counts as one time
+function obey(goal,size){
+  const m=mission(); if(!m||state!=='play'||m.goal!==goal) return;
+  if(size===undefined) missionN++; else missionN=size>=(m.times||1)?m.times||1:0;
+  if(missionN<(m.times||1)) return;
+  const got_=crateText(m.sends); deliver(m.sends); missionI++; missionN=0; missionsUp++;
+  if(!sim) later(2.2,()=>{ if(state==='play'){ say(`Mission accomplished. ${got_}.`,'Nobody signed the order. The delivery note was signed.',5); sfx.ok(); } });
 }
-function uiOrder(){ const e=$('order'), o=ORDERS[zi], k=zi+'|'+orderUp+'|'+orderN+'|'+(state==='play'); if(e._k===k) return; e._k=k; e.className=orderUp?'up':''; e.innerHTML=`<b>Order</b> ${o.t}${o.n&&!orderUp&&orderN?` (${orderN} of ${o.n})`:''}<i>${orderUp?'Done':crateText(o.g)}</i>`; }
+function uiMission(){
+  const e=$('mission'), m=mission(), n=MISSIONS[zi].length, k=[zi,missionI,missionN,state==='play'].join(); if(e._k===k) return; e._k=k;
+  e.innerHTML=m?`<b>Bonus mission${n>1?` ${missionI+1} of ${n}`:''}<i>${crateText(m.sends)}</i></b>${m.text}${missionN?` (${missionN} of ${m.times})`:''}`:'';
+}

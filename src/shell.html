@@ -208,8 +208,8 @@ body.rage #weap,body.rage #moves,body.rage #meters,body.rage #stat,body.rage #ov
 #prop i::after{content:'';position:absolute;inset:0;background:linear-gradient(#0a0808,#0a0808) 40% 0/2px 100% no-repeat,linear-gradient(#0a0808,#0a0808) 75% 0/2px 100% no-repeat}
 #prop em{position:absolute;top:0;bottom:0;width:0}#prop em.up{background:repeating-linear-gradient(90deg,#fff 0 3px,rgba(255,139,74,.9) 3px 6px)}
 @media(max-width:1330px){#prop{grid-column:1/-1;grid-row:auto}#moves button{grid-row:auto}}@media(min-width:761px) and (max-width:1330px) and (max-height:860px){#moves{gap:4px}#moves button{padding:6px 10px 7px}#prop{padding:4px 9px 6px}}
-#order{width:262px;text-shadow:0 0 4px #000,0 1px 3px #000;margin-top:9px;line-height:1.4;color:var(--ink)}#order b{color:#f2b90f;font-weight:600}#order i{display:block;font-style:normal;color:var(--dim);font-size:11px}#order.up{color:var(--dim)}#order.up i{color:#77e3a6}
-@media(min-width:761px) and (max-height:820px){#order{margin-top:5px;font-size:11px}#mkt{margin-top:5px}}@media(max-width:760px){#order{display:none}}
+#mission{width:262px;text-shadow:0 0 4px #000,0 1px 3px #000;margin-top:9px;line-height:1.4;color:var(--ink)}#mission b{display:block;color:#f2b90f;font-weight:600}#mission i{float:right;font-style:normal;font-weight:400;color:#77e3a6;font-size:11px}#moves [hidden],#mkt[hidden]{display:none}
+@media(min-width:761px) and (max-height:820px){#mission{margin-top:5px;font-size:11px}#mkt{margin-top:5px}}@media(max-width:760px){#mission{display:none}}
 #tools #bR.wait{opacity:.6;cursor:default}
 #card .names:has(#roll:empty){display:none}
 #card:has(.endPoster){overflow:auto;align-items:safe center;gap:clamp(14px,4vw,76px)}
@@ -243,14 +243,14 @@ body.rage #weap,body.rage #moves,body.rage #meters,body.rage #stat,body.rage #ov
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div class="hud" id="place"><b>Naza-a-mole</b><span id="zone"></span><div id="land" class="land"></div></div>
 <div class="hud" id="meters"><div class="pair"><div class="m" id="mO"><div><span>Outrage overseas</span><b></b><strong id="coverage"></strong></div><i><u></u><em></em></i></div><div class="m" id="mH"><div><span>Support at home</span><b></b></div><i><u></u><em></em></i></div></div><div class="pair"><div class="m" id="mM"><div><span>Money</span><b></b></div><i><u></u><em></em></i></div><div class="m" id="mF"><div><span>Flattened</span><b></b></div><i><u></u></i><section id="quo"><span id="qt"></span><small id="quotaHint"></small></section></div></div></div>
-<div class="hud" id="stat"><div id="clk"><b id="ck"></b><span id="ckl"></span><div id="lv"><i></i><i></i><i></i></div></div><button id="ericPost" hidden><svg viewBox="0 0 36 40" aria-hidden="true">
+<div class="hud" id="stat"><div id="clk"><b id="ck"></b><span id="ckl"></span><div id="lv"></div></div><button id="ericPost" hidden><svg viewBox="0 0 36 40" aria-hidden="true">
 <path fill="#aaa39a" d="M10 19 3 6 4 0 9 3 15 14H21L28 2 33 0 33 7 26 19 28 31 22 38H13L8 31Z"/>
 <path fill="#db998c" d="M6 4 12 14 9 12ZM30 4 23 15 27 12Z"/>
 <path fill="#423733" d="M14 16 13 9 17 12 19 7 22 16Z"/>
 <path fill="#ede3ca" d="M8 29 13 25H23L28 29V35L24 39H12L8 35Z"/>
 <path fill="#101319" d="M5 17H31L28 24H21L18 20 15 24H8ZM12 30H15V33H12ZM21 30H24V33H21Z"/>
 <path fill="none" stroke="#cfe7ed" stroke-width="1.6" d="M9 21 12 18M22 21 25 18"/>
-</svg><span><strong></strong><small></small></span></button><div id="toll"><div><b id="tK">0</b>Casualties</div><div><b id="tM">0</b>First responders</div><div><b id="tJ">0</b>Journalists</div><div><b id="tW">0</b>Ran in time</div></div><div id="pt"></div><div id="order"></div><div id="mkt"></div></div>
+</svg><span><strong></strong><small></small></span></button><div id="toll"><div><b id="tK">0</b>Casualties</div><div><b id="tM">0</b>First responders</div><div><b id="tJ">0</b>Journalists</div><div><b id="tW">0</b>Ran in time</div></div><div id="pt"></div><div id="mission"></div><div id="mkt"></div></div>
 <div class="hud" id="tray"></div>
 <div class="hud" id="tools"><button id="bA">About</button><button id="bP"></button><button id="bE"></button><button id="bS"></button><button id="bX"><kbd>X</kbd>Developer</button><button id="bR" hidden>Send regrets <span></span><small>Free · support −2%</small></button></div>
 <div class="hud" id="cap"><b></b><span></span><div></div></div>

@@ -3,18 +3,10 @@
 // k: kind, st: 'up' or 'down', r: how big it is, h: how high. The rules work without graphics; m is only the picture.
 // Nobody is inside. Whoever dies because of it dies in the house it hits, and is counted there.
 let things=[], moving=[], struck={}, toldT=-99;
-const THING={
-  car:{n:'Car',r:2.2,h:1.7,reach:5,dmg:1,max:1,does:'Explodes. Damages',s:'The car was a target.',t:'There was a child seat in it.'},
-  tanker:{n:'Petrol tanker',r:3.8,h:3.2,reach:12,fire:1,max:2,does:'Explodes. Sets fire to',s:'The petrol tanker was a threat.',t:'It was the fuel for the hospital generator.'},
-  gas:{n:'Cooking gas',r:1.5,h:1.8,reach:7,fire:1,max:1,does:'Explodes. Sets fire to',s:'The second explosion proves that weapons were stored there.',t:'They were cooking gas cylinders.'},
-  souk:{n:'Market roofs',r:4.4,h:5.4,reach:9,fire:1,max:1,does:'Burns. Sets fire to',s:'The market was a command centre.',t:'It sold thread, spices and school shoes.'},
-  tower:{n:'Water tower',r:2,h:15,reach:17,dmg:3,max:1,delay:1.25,does:'Falls on',s:'The water tower had a view.',t:'It also had the water.'},
-  light:{n:'Lighthouse',r:2,h:16,reach:19,dmg:3,max:1,delay:1.25,does:'Falls on',s:'The lighthouse was sending signals.',t:'That is what a lighthouse does.'},
-  wheel:{n:'Ferris wheel',r:4,h:21,reach:60,dmg:4,max:1,delay:1.7,row:1,does:'Rolls into',s:'The Ferris wheel was an observation post.',t:'It turned when there was power. Children waited for that.'},
-  boat:{n:'Fishing boat',r:2.4,h:1.6,does:'Burns',s:'The fishing boat was a navy.',t:'It had a net and a lunch box in it.'},
-  tree:{n:'Tree',r:1.4,h:4,does:'Burns',s:'The tree was blocking the view.',t:'It was the only shade in the street.'},
-  ruin:{n:'Ruins',reach:6,dmg:1,max:3,does:'The stones hit',s:'We struck the ruins again, to be sure.',t:'It was a home until you struck it the first time.'},
-};
+// what each kind does is in rules.json. Here is only how big it is (r, h), how long it takes to fall, and whether it stays in its row
+const SIZE={car:{r:2.2,h:1.7},tanker:{r:3.8,h:3.2},gas:{r:1.5,h:1.8},souk:{r:4.4,h:5.4},tower:{r:2,h:15,delay:1.25},light:{r:2,h:16,delay:1.25},wheel:{r:4,h:21,delay:1.7,row:1},boat:{r:2.4,h:1.6},tree:{r:1.4,h:4},ruin:{}};
+const THING=Object.fromEntries(CONF.things.map(t=>[t.id,{...SIZE[t.id],n:t.name,does:t.does,reach:t.reach,max:t.hits,dmg:t.damage,fire:t.fire,s:t.says,t:t.truth}]));
+const GOAL={light:'lighthouse',tower:'water_tower',wheel:'wheel'}; // the bonus mission it belongs to
 // who is hit by it: the nearest houses that still stand
 function thingHits(p){
   const K=THING[p.k]; if(!K.max) return [];
@@ -28,7 +20,7 @@ const thingSays=p=>{ const K=THING[p.k], L=thingHits(p).map(b=>lower1(b.label));
 function thingGoes(p){
   if(p.st!=='up') return; p.st='down';
   const K=THING[p.k], L=thingHits(p), kind=p.k==='ruin'?'ruin':p.k;
-  const told=tellOnce(kind,K.s,K.t); goneFx(p,L[0]); if(kind==='wheel'&&L.length) obey('wheel'); if(K.fire&&L.length>1) obey('fire');
+  const told=tellOnce(kind,K.s,K.t); goneFx(p,L[0]); if(L.length){ if(GOAL[kind]) obey(GOAL[kind]); if(K.fire){ obey('fire'); obey('two_fires',L.length); } }
   impactLater(K.delay||.12,()=>{ for(const b of L){ if(b.state!=='up') continue; if(K.fire){ if(!b.lit){ b.lit=1; ignite(b,told); } } else { const dx=p.x-b.x, dz=p.z-b.z; hit(b,K.dmg,b.x+clamp(dx,-b.w/2,b.w/2),Math.min(b.h,p.k==='ruin'||p.k==='car'?2:K.dmg*3),b.z+clamp(dz,-b.d/2,b.d/2),K.dmg>1?8:4,'debris'); } } });
   if(K.fire||p.k==='car') for(const q of things) if(q!==p&&q.st==='up'&&Math.hypot(q.x-p.x,q.z-p.z)<K.reach*.75+q.r) impactLater(.35+rnd()*.4,()=>thingGoes(q)); // one sets off the next
 }

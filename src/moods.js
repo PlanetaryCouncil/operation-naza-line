@@ -1,11 +1,11 @@
 // ---------- fire: what falls can set the house next to it on fire. That house comes down later, by itself ----------
-const REACH=b=>clamp(b.h*.34,4,11.5), gapTo=(a,b)=>Math.max(Math.abs(a.x-b.x)-(a.w+b.w)/2,Math.abs(a.z-b.z)-(a.d+b.d)/2,0);
+const REACH=b=>clamp(b.h*CONF.falling.debris_reach,4,11.5), gapTo=(a,b)=>Math.max(Math.abs(a.x-b.x)-(a.w+b.w)/2,Math.abs(a.z-b.z)-(a.d+b.d)/2,0);
 // only a tall building throws debris that far, only when it breaks in the middle, and a house that burned down does not pass it on
 function catches(b){ if(!tall(b)||b.lit) return null; let r=null,q=REACH(b); for(const o of builds){ if(o===b||o.state!=='up'||o.tent||o.lit) continue; const g=gapTo(b,o); if(g<q){ q=g; r=o; } } return r; }
-function spark(b){ const o=catches(b); if(!o||rnd()<.4) return; o.lit=1; later(2.6,()=>ignite(o)); }
+function spark(b){ const o=catches(b); if(!o) return; o.lit=1; obey('debris'); later(2.6,()=>ignite(o)); }
 const low1=s=>s.replace(/^The /,'the ');
-function ignite(o,quiet){ if(o.state!=='up') return; o.burn=T; let n=0; for(const p of o.res) if(p.alive&&!p.trap&&rnd()<.55){ runAway(p,o,rr(.3,5.5)); n++; } o.out=(o.out||0)+n; const t0=T; if(!quiet) say(`Debris has set ${low1(o.label)} on fire.`,`Nobody aimed at it. ${o.res.filter(p=>p.alive).length} people are inside, and there is no water to put it out.`,6);
-  later(rr(8,12),()=>{ if(o.state!=='up') return; o.hp=0; fell_(); homeAdd(1.2); collapse(o,o.x,o.z,0,'fire'); fallOnAmb(o,null); const s=Math.round(T-t0); say(`${o.label} has come down too. Nothing had hit it.`,`It burned for ${s} seconds. The report will say it fell by itself.`,7); }); }
+function ignite(o,quiet){ if(o.state!=='up') return; o.burn=T; let n=0; for(const p of o.res) if(p.alive&&!p.trap&&rnd()<CONF.falling.get_out_of_a_fire){ runAway(p,o,rr(.3,5.5)); n++; } o.out=(o.out||0)+n; const t0=T; if(!quiet) say(`Debris has set ${low1(o.label)} on fire.`,`Nobody aimed at it. ${o.res.filter(p=>p.alive).length} people are inside, and there is no water to put it out.`,6);
+  later(rr(CONF.falling.burns_at_least,CONF.falling.burns_at_most),()=>{ if(o.state!=='up') return; o.hp=0; fell_(); homeAdd(CONF.support.building_down); collapse(o,o.x,o.z,0,'fire'); fallOnAmb(o,null); const s=Math.round(T-t0); say(`${o.label} has come down too. Nothing had hit it.`,`It burned for ${s} seconds. The report will say it fell by itself.`,7); }); }
 function burnFx(dt){ for(const b of builds){ if(!b.burn||b.state!=='up') continue; const u=clamp((T-b.burn)/7,0,1); if(rnd()<dt*(10+30*u)){ const sd=rnd()*4|0,q=rr(-.9,.9),y=b.h*rr(.15,.35+.6*u), x=b.x+(sd<2?(sd?1:-1)*(b.w/2+.3):q*b.w/2), z=b.z+(sd<2?q*b.d/2:(sd===2?1:-1)*(b.d/2+.3)); for(let k=0;k<2;k++) puffs(x+rr(-.5,.5),y,z+rr(-.5,.5),0,rr(1.5,4),0,rr(.5,1.1),1.5,.5,WHITE,.8,{add:1,fire:1,k:.6}); puffs(x,y+1,z,rr(.4,1.6),rr(3,6),rr(-.5,.5),rr(4,7.5),1.4,rr(4.5,8),[.1,.095,.09],.42,{k:.25}); if(rnd()<.25) scorchB(b,x,y,z,3.2); } } }
 
 // ---------- the arms industry: it earns on every bomb. Then it wants to help ----------
@@ -17,7 +17,7 @@ function rageView(dt){ const t=state==='play'?ss(.55,1,outrage/mode.lim):0; rage
 
 // ---------- too little support: a demonstration beneath the poll ----------
 const SIGNS=['Stop','Ceasefire now','You cannot do this','They are children','Not in our name','Bring them all home','Stop the bombing','War is not a mandate','Every name counts','Let the food in','No','I am missing work for this','Eric agrees with us','Not a target'];
-const HAIR=['#2b1d16','#8a4b22','#c9c3ba','#6d2f8f','#1d1b1b','#d08a3c','#2f7d6b'], COAT=['#b8433a','#3b6ea5','#4d8a57','#caa23a','#7a5aa6','#c76b8f','#4b4f58']; const PRO0=38; let pros=[], proT=0, proAt=0, proTold=false, proN=0;
+const HAIR=['#2b1d16','#8a4b22','#c9c3ba','#6d2f8f','#1d1b1b','#d08a3c','#2f7d6b'], COAT=['#b8433a','#3b6ea5','#4d8a57','#caa23a','#7a5aa6','#c76b8f','#4b4f58']; const PRO0=CONF.support.protest_below; let pros=[], proT=0, proAt=0, proTold=false, proN=0;
 const proWant=()=>state==='play'&&home<PRO0?1+Math.round((PRO0-home)/PRO0*6):0;
 // First the bang, with rays, then the drop with four small ones. With less movement asked for: the drop alone, standing still.
 const SHOT=`<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="ray">${Array.from({length:10},(_,i)=>`<path d="M0-22V-${i%2?54:42}" transform="rotate(${i*36})"/>`).join('')}</g><circle class="ring" r="20"/>${[-38,-15,16,40].map((x,i)=>`<path class="bit" style="--x:${x}px;--d:${.42+i*.05}s" d="M0-7C5 0 5 5 0 6C-5 5-5 0 0-7Z"/>`).join('')}</svg><i class="bang">💥</i><i class="drop">🩸</i>`;
@@ -31,7 +31,7 @@ function shootProtester(p){
   setTimeout(()=>marker.remove(),1700);
   p.e.remove(); pros.splice(pros.indexOf(p),1);
   die({name:p.name,age:p.age,ageStr:String(p.age),act:'protesting at home'},null,'protest');
-  const gain=4*pollMul();
+  const gain=CONF.support.protester_shot*pollMul();
   homeAdd(gain,true);
   say(`Support +${gain}%. One fewer dissenting voice.`, 'The pollster removed the dead respondent from the sample.');
 }
@@ -39,7 +39,7 @@ function proAdd(){
   const i=proN++, e=document.createElement('button'), h=HAIR[i%HAIR.length], c=COAT[(i*3)%COAT.length], skin=['#e2b48f','#b98058','#f0cbaa','#8a5a3c'][i%4];
   e.className='pro'; e.innerHTML=`<b style="rotate:${rr(-5,5).toFixed(1)}deg">${SIGNS[i*5%SIGNS.length]}</b><svg width="34" height="58" viewBox="0 0 34 58"><path d="M23 24V-6" stroke="#b08a5a" stroke-width="2.4"/><g class="l"><path d="M16 36l-2 20h6" stroke="#2c3442" stroke-width="5" fill="none"/></g><g class="l r"><path d="M17 36l1 20h6" stroke="#39445a" stroke-width="5" fill="none"/></g><path d="M9 20q7-5 14 0l1 19H8z" fill="${c}"/><path d="M20 23l4-7" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M11 23l4 8 7-3" stroke="${c}" stroke-width="4.6" stroke-linecap="round" fill="none" style="filter:brightness(.8)"/><circle cx="16" cy="11" r="6.4" fill="${skin}"/><path d="M9 11q0-9 7.500-9t7 6q-5-1-8 0-1 6-3 7z" fill="${h}"/>${i%3===0?`<path d="M9 18h14l-2 5H11z" fill="#eee"/><path d="M11 19l10 3M21 19l-10 3" stroke="#222" stroke-width=".9"/>`:''}</svg>`;
   const p={e,phase:i/7,name:['Noa','Tal','Ari','Adi','Or','Gal','Yuval'][i%7],age:21+i*17%48};
-  e.title='Shoot protester · reported support +4% (+8% live) · outrage rises';
+  e.title='Shoot protester · reported support +'+CONF.support.protester_shot+'% (twice that live) · outrage rises';
   e.onclick=()=>shootProtester(p);
   $('pros').append(e); pros.push(p);
 }
@@ -63,7 +63,7 @@ function proStep(dt){
 function proClear(){ for(const p of pros) p.e.remove(); pros=[]; proN=proAt=proT=0; proTold=false; }
 
 // ---------- propaganda: every excuse and every story adds to it, and it fades slowly. Too much of it, and nothing works fast any more ----------
-let bull=0; const BULL=[40,75], BULL_ADD=9, BULL_FADE=.5, BULL_SLOW=[1,1.7,3];
+let bull=0; const BULL=[CONF.propaganda.level_1_from,CONF.propaganda.level_2_from], BULL_ADD=CONF.propaganda.per_statement, BULL_FADE=CONF.propaganda.fades_per_second, BULL_SLOW=[1,CONF.propaganda.level_1_slower,CONF.propaganda.level_2_slower];
 const isTalk=c=>c.cat<2, bullLevel=()=>bull>=BULL[1]?2:bull>=BULL[0]?1:0, bullSlow=()=>BULL_SLOW[bullLevel()], runTime=c=>EXCUSE_TIME*(isTalk(c)?bullSlow():1);
 function addBull(c){ if(!isTalk(c)) return; const old=bullLevel(); bull=Math.min(100,bull+BULL_ADD); const n=bullLevel(); if(n>old&&!sim) later(1.2,()=>{ if(bullLevel()>=n) say(`Bullshit level ${n}.`,n>1?'Nobody believes a word of it. It is printed anyway.':'People have started to compare the excuses.',5); }); }
 function fadeBull(dt){ bull=Math.max(0,bull-BULL_FADE*dt); }

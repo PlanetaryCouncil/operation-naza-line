@@ -1,7 +1,7 @@
 // ---------- support at home: the second slider. It pulls against the first one ----------
 // It drifts towards a level set by the outrage overseas: too calm out there looks too soft in here.
 // Drift alone never reaches zero, so thinking is free. Only a soft decision can finish it.
-const HOME0=60, SOFT=26; let home=HOME0, homeLost=0, softTold=false, homeFell=false;
+const HOME0=CONF.support.start, SOFT=CONF.support.too_soft_below; let home=HOME0, homeLost=0, softTold=false, homeFell=false;
 const homeTo=()=>18+72*Math.min(1,outrage/mode.lim), homeAdd=(n,scaled=false)=>{ home=clamp(home+n*(scaled?1:pollMul()),0,100); if(home<=0) homeFell=true; };
 // any other story or diplomacy card costs a little support for the calm it buys
 const homeOf=c=>pollMul()*(c.hm??(c.cat===1||c.cat===3?-Math.round(Math.min(worth(c),outrage)*.4):0));
@@ -22,11 +22,11 @@ function wedStart(){ const [x,z]=wedSpot(), sd=x<0?-1:1, pr=(L,act)=>({name:pick
   if(!sim) say('A large gathering has been detected.',`${bride.name} and ${groom.name} are getting married.`,7); }
 const guests=()=>crowd.reduce((n,c)=>n+(c.kind==='wed'&&c.wait>T),0);
 function updateWed(){ if(!wed){ if(T>wedT) wedStart(); return; } if(!wed.over&&T-wed.t>1&&!guests()){ wed.over=1; if(!wed.hit) say('The large gathering has left.','The wedding is over. The food is still on the table.',5); } }
-function wedHit(n){ if(!wed||wed.hit) return; wed.hit=1; startCoverage('Wedding'); if(wed.m) wed.m.visible=false; addPts(500,wed.x,wed.z); say('Wedding bonus: +500 points.',`${n} people were dancing for ${wed.bride.name} and ${wed.groom.name}. ${NOUSE}`,8); }
+function wedHit(n){ if(!wed||wed.hit) return; wed.hit=1; startCoverage('Wedding'); if(wed.m) wed.m.visible=false; addPts(POINTS.wedding,wed.x,wed.z); say(`Wedding bonus: +${POINTS.wedding} points.`,`${n} people were dancing for ${wed.bride.name} and ${wed.groom.name}. ${NOUSE}`,8); }
 
 // ---------- which part of the building: base, middle or top. Only tall buildings have parts ----------
-const TALL=6, tall=b=>!!b&&!b.tent&&b.fl>=TALL;
-const PART=['Base','Middle','Top'], LAUNCH=2, PSAY=['hits harder, and it falls sideways','debris flies wide, and can start a fire next door','it falls straight down, next door is safe'];
+const TALL=CONF.game.tall_from_floors, tall=b=>!!b&&!b.tent&&b.fl>=TALL;
+const PART=['Base','Middle','Top'], LAUNCH=CONF.outrage.per_strike, PSAY=['hits harder, and it falls sideways','debris flies wide and sets the house next door on fire','it falls straight down, next door is safe'];
 const partOf=(b,y)=>!tall(b)||!['missile','bomb'].includes(WEAP[wi].id)?-1:y<b.h/3?0:y<b.h*2/3?1:2;
 const partDmg=k=>k===0?1:0; // the outrage is the same wherever it hits
 const faceOf=(b,x,z)=>{ const dx=(x-b.x)/b.w,dz=(z-b.z)/b.d; return Math.abs(dx)>Math.abs(dz)?{nx:Math.sign(dx)||1,nz:0}:{nx:0,nz:Math.sign(dz)||1}; };
@@ -36,6 +36,6 @@ const awayFrom=(b,x,z)=>{ const k=faceOf(b,x,z); return {nx:-k.nx,nz:-k.nz}; };
 const WAYS=[{nx:0,nz:-1,n:'back'},{nx:1,nz:0,n:'right'},{nx:0,nz:1,n:'front'},{nx:-1,nz:0,n:'left'}];
 const canPush=(w,b,y)=>w.id==='missile'&&tall(b)&&b.state==='up'&&y<b.h/3;
 // everything it takes with it: a tall neighbour that is brought down falls on in the same direction
-function fallsOn(b,k){ const L=[]; let o=b; while(L.length<4&&(o=landsOn(o,k))){ L.push(o); if(o.hp>3||!tall(o)) break; } return L; }
+function fallsOn(b,k){ const L=[]; let o=b; while((o=landsOn(o,k))){ L.push(o); if(o.hp>CONF.falling.damage_to_the_next_building||!tall(o)) break; } return L; }
 // the missile hits the side it comes from
 const pushPoint=(b,k,pt)=>k.nx?V(b.x-k.nx*b.w/2,pt.y,clamp(pt.z,b.z-b.d/2,b.z+b.d/2)):V(clamp(pt.x,b.x-b.w/2,b.x+b.w/2),pt.y,b.z-k.nz*b.d/2);
