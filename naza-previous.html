@@ -5009,19 +5009,18 @@ const WEAP=[
   {id:'left',name:'Leftover bombs',cost:0,max:0,rl:1,r:7,dmg:1,len:30,wid:10,zone:0,hide:1},
 ];
 let mic=0, micAll=0; const MIC=.4; // what the arms makers keep of every bomb
-// the warehouse. You buy, it is delivered, you use it. Nothing is ordered by itself (only with unlimited money).
-// paid: bought or given, still on its way. What is in stock always works, also with $0.
+// the stock. What you buy or get is there at once. Nothing is bought by itself (only with unlimited money).
+// loadT: after a shot the same weapon needs w.rl seconds before the next one. The other weapons do not wait.
 const START={missile:5,bomb:2};
-let paid=WEAP.map(()=>0); const stock0=()=>{ paid=WEAP.map(()=>0); return WEAP.map(w=>mode.rich?w.max:Math.ceil((START[w.id]||0)*(mode.stock||1))); };
-const shelf=i=>Math.max(0,WEAP[i].max-(ammo[i]|0)-paid[i]), empty=i=>ammo[i]<1&&!paid[i];
-function order(i){ const w=WEAP[i]; if(!shelf(i)||money+1e-9<w.cost) return false; money-=w.cost; spentW+=w.cost; paid[i]++; return true; }
+let loadT=WEAP.map(()=>-99); const loadIn=i=>Math.max(0,loadT[i]-T); const stock0=()=>{ loadT=WEAP.map(()=>-99); return WEAP.map(w=>mode.rich?w.max:Math.ceil((START[w.id]||0)*(mode.stock||1))); };
+const shelf=i=>Math.max(0,WEAP[i].max-(ammo[i]|0)), empty=i=>ammo[i]<1;
+function order(i){ const w=WEAP[i]; if(!shelf(i)||money+1e-9<w.cost) return false; money-=w.cost; spentW+=w.cost; ammo[i]=(ammo[i]|0)+1; return true; }
 // a present: crates that cost nothing. g: {missile:3}
 const crateList=g=>Object.keys(g).map(id=>[WEAP.findIndex(w=>w.id===id),g[id]]).filter(([i])=>WEAP[i].zone<=lvl());
 const crateText=g=>crateList(g).map(([i,n])=>`+${n} ${WEAP[i].id==='missile'&&n>1?'missiles':WEAP[i].id==='bomb'&&n===1?'bomb':WEAP[i].name.toLowerCase()}`).join(', ');
 const crateRoom=g=>crateList(g).some(([i])=>shelf(i));
-function deliver(g){ for(const [i,n] of crateList(g)) paid[i]+=Math.min(n,shelf(i)); }
-function restock(dt){ WEAP.forEach((w,i)=>{ if(mode.rich&&!w.hide&&w.zone<=lvl()) order(i); const a=ammo[i]|0; if(a>=w.max){ paid[i]=0; return; }
-    if(paid[i]){ ammo[i]=Math.min(w.max,ammo[i]+dt/w.rl); if((ammo[i]|0)>a&&!--paid[i]) ammo[i]|=0; } }); }
+function deliver(g){ for(const [i,n] of crateList(g)) ammo[i]=(ammo[i]|0)+Math.min(n,shelf(i)); }
+function restock(){ if(mode.rich) WEAP.forEach((w,i)=>{ if(!w.hide&&w.zone<=lvl()) while(order(i)); }); }
 let wi=0, ammo=WEAP.map(w=>w.max), stripA=0, pend=[], shots=[], jets=[], embers=[];
 const later=(s,f)=>pend.push({t:T+s,f});
 // Only attacks already ordered when the limit was reached can delay that vote.
@@ -5141,13 +5140,15 @@ function stripDrops(w,pt,d){
   });
 }
 function impactPoint(w,pt,b){
+  // a bomb goes through the roof on the side that was clicked. That side decides which neighbour the blast reaches
+  if(b&&pt&&w.id==='bomb') return V(clamp(pt.x,b.x-b.w*.42,b.x+b.w*.42),pt.y,clamp(pt.z,b.z-b.d*.42,b.z+b.d*.42));
   if(!b) return pt;
   if(w.id==='robot') return V(b.x,1,lerp(b.lane,b.z,.5));
   if(w.id==='bomb'||w.id==='bunker') return V(lerp(b.x,pt.x,.45),pt.y,lerp(b.z,pt.z,.45));
   return pt;
 }
-function fire(pt,chase=null,push=null){ if(state!=='play') return false; if(chase&&chase===amb){ const q=ambAt(CHASE[WEAP[wi].id]||0); if(q) pt=V(q,1,amb.z); } const w=WEAP[wi], no=refuse(pt.x,pt.z), open=whereIs(pt.x,pt.z)!=='area'; if(no){ nope(...no); return false; } if(ammo[wi]<1){ sfx.no(); if(empty(wi)) noStock(wi); else noLoad(); return false; } if(w.zone>lvl()) return false; const tb=w.id==='robot'||w.id==='demo'?builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6):null; if((w.id==='robot'||w.id==='demo')&&!tb){ sfx.no(); nope('No building there',`${w.name}: point at a building.`); return false; }
-  mic+=w.cost*MIC; micAll+=w.cost*MIC; ammo[wi]--; armsDone(w.id); pushAll(MAKERS[w.id]); const tg=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6), pk=partOf(tg,pt.y), plus=partDmg(pk); outrage=Math.min(99.5,outrage+LAUNCH*fatigue()*coverageFactor()); const d=stripDir(); if(w.id==='bomb'||w.id==='bunker'){ const b=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.2&&Math.abs(pt.z-b.z)<b.d/2+.2); pt=impactPoint(w,pt,b); } fired++; if(w.id==='robot') fireRobot(tb,w); if(w.id==='demo') fireDemo(tb);
+function fire(pt,chase=null,push=null){ if(state!=='play') return false; if(chase&&chase===amb){ const q=ambAt(CHASE[WEAP[wi].id]||0); if(q) pt=V(q,1,amb.z); } const w=WEAP[wi], no=refuse(pt.x,pt.z), open=whereIs(pt.x,pt.z)!=='area'; if(no){ nope(...no); return false; } if(empty(wi)){ sfx.no(); noStock(wi); return false; } if(loadIn(wi)>0){ sfx.no(); noLoad(); return false; } if(w.zone>lvl()) return false; const tb=w.id==='robot'||w.id==='demo'?builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6):null; if((w.id==='robot'||w.id==='demo')&&!tb){ sfx.no(); nope('No building there',`${w.name}: point at a building.`); return false; }
+  mic+=w.cost*MIC; micAll+=w.cost*MIC; ammo[wi]--; loadT[wi]=T+w.rl; armsDone(w.id); pushAll(MAKERS[w.id]); const tg=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6), pk=partOf(tg,pt.y), plus=partDmg(pk); outrage=Math.min(99.5,outrage+LAUNCH*fatigue()*coverageFactor()); const d=stripDir(); if(w.id==='bomb'||w.id==='bunker'){ const b=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.2&&Math.abs(pt.z-b.z)<b.d/2+.2); pt=impactPoint(w,pt,b); } fired++; if(w.id==='robot') fireRobot(tb,w); if(w.id==='demo') fireDemo(tb);
   if(!push||!tg||!canPush(w,tg,pt.y)) push=tg&&canPush(w,tg,pt.y)?awayFrom(tg,pt.x,pt.z):null; if(push) pt=pushPoint(tg,push,pt);
   if(w.id==='missile') fireMissile(pt=pt.clone(),()=>{ blast(pt.x,pt.y,pt.z,1.35); strikeAt(pt.x,pt.y,pt.z,w.r,w.dmg,'missile',tg,plus,undefined,push); },chase,push);
   if(w.id==='bomb'){ const tp=V(pt.x,topAt(pt.x,pt.z),pt.z), b=ballistic(tp,d,72,52,.85,24), jet=fly('jet',tp,d,72,52,b.X,1.1); dropBomb(tp,jet,1.1,()=>{ const y=pk<0?tp.y:Math.min(pt.y,tp.y), go=()=>{ blast(tp.x,Math.max(1,y),tp.z,2.1); strikeAt(tp.x,y,tp.z,w.r,w.dmg,'bomb',tg,plus); }; if(pk<0||pk===2) go(); else impactLater(.25,go); },1.7); for(const o of [-1,1]){ const far=open?40:0, x=clamp(tp.x-d.z*o*5+d.x*o*2,-HX+1-far*9,HX-1+far),z=clamp(tp.z+d.x*o*5+d.z*o*2,-HZ+1-far*9,HZ-1+far),q=V(x,topAt(x,z),z); dropBomb(q,jet,1.1+b.t-ballistic(q,d,71,52,.85,24).t,()=>blast(x,Math.max(1,q.y),z,1.2,{lumps:10}),1.3); } }
@@ -5216,9 +5217,8 @@ void main(){ vec2 uv=vUv, e=1./res; if(rage.x>.01){ float t=rage.z, a=rage.x*rag
   // the machine's outline
   float nd=0.,id=0.; vec4 A=texture2D(tG,uv+vec2(e.x*px,0.)),B=texture2D(tG,uv-vec2(e.x*px,0.)),C=texture2D(tG,uv+vec2(0.,e.y*px)),D=texture2D(tG,uv-vec2(0.,e.y*px)); vec3 n0=nrm(G.rg);
   if(!bg||A.b>0.||B.b>0.||C.b>0.||D.b>0.){ nd=max(max(1.-dot(n0,nrm(A.rg)),1.-dot(n0,nrm(B.rg))),max(1.-dot(n0,nrm(C.rg)),1.-dot(n0,nrm(D.rg)))); float dz=max(max(abs(A.b-z),abs(B.b-z)),max(abs(C.b-z),abs(D.b-z))); nd=max(smoothstep(.12,.5,nd),smoothstep(.012,.05,dz/max(z,1.))); }
-  // The ring is only a reticle. Only pixels belonging to selected buildings change colour.
+  // Only pixels belonging to selected buildings change colour. The blast circle is drawn by drawBlast.
   vec2 fc=gl_FragCoord.xy;
-  float ring=(1.-smoothstep(.25*px,1.55*px,abs(distance(fc,cur)-lens*.97)))*cyb;
   vec3 W=bg?vec3(0.):cp+mat3(cw)*vp(uv,z);
   float lum=dot(c,vec3(.3,.55,.15)), fy=max(fwidth(W.y),.02);
   vec3 coral=mix(vec3(1.,.125,.085),vec3(1.,.52,.2),ex);
@@ -5257,7 +5257,7 @@ void main(){ vec2 uv=vUv, e=1./res; if(rage.x>.01){ float t=rage.z, a=rage.x*rag
     vec3 dusk=mix(vec3(.11,.14,.20),vec3(.46,.53,.59),daylight);
     vec3 high=mix(vec3(.018,.032,.072),vec3(.14,.26,.38),daylight);
     out3=mix(dusk,high,smoothstep(-.04,.22,y))*(1.-smoothstep(.63,1.,uv.y)*.84)+(ign(fc)-.5)*.008;
-  } out3=mix(out3,vec3(1.,.26,.2),ring*.38); gl_FragColor=vec4(out3,1.); }`});
+  } gl_FragColor=vec4(out3,1.); }`});
 const fsq=new T3.Mesh(new T3.PlaneGeometry(2,2),COMP), fsS=new T3.Scene(), fsC=new T3.OrthographicCamera(-1,1,1,-1,0,1); fsq.frustumCulled=false; fsS.add(fsq);
 let quality=1;
 function resize(){ W=innerWidth; H=innerHeight; const d=Math.min(devicePixelRatio||1,2); DPR=d; let r=d*quality; if(W*H*r*r>5.2e6) r=Math.sqrt(5.2e6/(W*H)); R3.setPixelRatio(r); R3.setSize(W,H,false); const w=Math.max(2,Math.floor(W*r)),h=Math.max(2,Math.floor(H*r)); geoRT.setSize(w,h); colRT.setSize(w,h); blA.setSize(w>>2,h>>2); blB.setSize(w>>2,h>>2); U.res.value.set(w,h); PM.uniforms.res.value.set(w,h); U.px.value=Math.max(1,r); U.k=r; cam.aspect=W/H; cam.updateProjectionMatrix(); ov.width=W*d; ov.height=H*d; }
@@ -5291,7 +5291,7 @@ let plan=null;
 function planAt(a){
   const w=WEAP[wi], target=a.b;
   if(!target&&(w.id==='demo'||w.id==='robot')) return null;
-  const push=target&&canPush(w,target,a.pt.y)?a.push||awayFrom(target,a.pt.x,a.pt.z):null;
+  const push=target&&canPush(w,target,a.pt.y)?awayFrom(target,a.pt.x,a.pt.z):null;
   const pt=push?pushPoint(target,push,a.pt):impactPoint(w,a.pt,target), pk=partOf(target,a.pt.y);
   const drops=w.len?stripDrops(w,pt,stripDir()).filter(o=>!refuse(o.x,o.z)):[pt];
   const set=[]; let heatN=0,extra=0,n=0,kids=0,down=0,tons=0,sup=0,falls=[];
@@ -5303,7 +5303,7 @@ function planAt(a){
       if(d<w.r*.62) dm+=Math.max(1,(d<.6?w.dmg:w.dmg-1)+(b===target?partDmg(pk):0));
     }
     if(!dm) continue;
-    set.push(b); b._need=Math.ceil(b.hp/dm);
+    set.push(b); b._dm=dm; b._need=Math.ceil(b.hp/dm);
     const L=b.res.filter(p=>p.alive).length; n+=L; kids+=b.res.filter(p=>p.alive&&p.child).length;
     const fall=dm>=b.hp;
     if(fall){
@@ -5389,7 +5389,7 @@ const CATS=[
   X('It is complicated.','A tower fell on people who were asleep.'),
   X('They hate us because we dance.','They live in a tent.'),
   X('Children are not freezing. It is warm outside.','At least 11 children were reported dead from the cold in one winter, UNICEF said.'),
-  X('It was the building.','The building was standing until you hit it.'),
+  X('It was the building.','The building was standing until you hit it.',{k:9,cd:4,wear:1,need:()=>blame?'':'No ambulance under a building',w:'it only works after a building fell on an ambulance.',after:()=>{ blame=0; }}),
   X('They were warning shots.','The UN counted at least 1,373 people killed while trying to get food, from May to July 2025.'),
   X('If they were starving, they could not walk.','They walked all night because they were starving.'),
   X('It was a meeting of commanders.','It was a wedding. The only uniform there was a white dress.'),
@@ -5429,8 +5429,7 @@ const CATS=[
   {n:'Syndicate the bulldozer story',c:0.05,k:10,cd:55,wear:.7,s:'"Bulldozer operator can no longer eat meat." Syndicated in 40 countries.',t:'A real driver told CNN this in 2024. He had told parliament they ran over "terrorists, dead and alive, in the hundreds". His trauma is real. The people under the bulldozer have no names in the article.'},
 ]},
 {k:'D',n:'Money',note:'Nothing comes in by itself. Somebody always pays.',L:[
-  {n:'Sell scrap metal',own:1,m:()=>scrapM(),cd:4,need:()=>scrapM()>0?'':'Clear the left edge first',d:()=>`Advance line · ${Math.round(saleTons())} t`,s:()=>`${lastTon} tonnes of scrap metal sold.`,t:()=>SCRAP[(nSold-1)%SCRAP.length],after:()=>{ sellSalvage(scrapM()); nSold++; scrapTruck(); }},
-  {n:'Move the yellow line',c:0,k:0,h:2,damp:22,cd:40,fx:'line',need:()=>clearEdge()>lineT?'':'Clear the left edge first',d:()=>'Keep scrap for later',s:'The yellow line moved. For security.',t:'Nobody moved except the line. People woke up on the wrong side of it.'},
+  {n:'Sell scrap metal',own:1,m:()=>scrapM(),cd:4,need:()=>scrapM()>0?'':scrapNo(),d:()=>`${Math.round(saleTons())} tonnes`,s:()=>`${lastTon} tonnes of scrap metal sold.`,t:()=>SCRAP[(nSold-1)%SCRAP.length],after:()=>{ sellSalvage(scrapM()); nSold++; scrapTruck(); }},
   {n:'Taxpayers',m:()=>.8*mode.inc,d:()=>'Fixed payment',cd:70,s:'The aid package has passed.',t:'Nobody asked the taxpayers. The money comes back as orders for bombs.'},
   {n:'Donation from the arms makers',m:()=>micGive(),cd:12,need:()=>mic>=.1?'':'No money yet. Bombs pay them',d:()=>'All they earned on your bombs since you last asked',s:'Our partners share our values.',t:()=>`They have earned ${usd(micAll)} on this so far. This is the part they give back, so that you can buy more.`,after:()=>{ mic=0; }},
   {n:'Charity gala',m:0.5,cd:50,s:'A beautiful evening. Thank you for your generosity.',t:'There were ice sculptures.'},
@@ -5439,7 +5438,7 @@ const CATS=[
   {n:'Weapons trade show',w:'there is nothing to show yet. Bring a building down first.',m:()=>demoVal(),cd:60,d:()=>{ const k=Object.keys(DEMO).length,n=demoN(); return n?`${n} live ${n===1?'demonstration':'demonstrations'}, ${k} ${k===1?'product':'products'}`:'Ruins first'; },s:'Battle-tested in Gaza. Please take a brochure.',t:'The film on the stand shows this street. Real companies sell with these words.',after:()=>{ DEMO={}; }},
   {n:'Adopt Eric',e:1,m:()=>.3,k:2,cd:70,need:()=>eric.flown?'':'Airlift the donkeys first',s:'For $15 a month, you can sponsor Eric.',t:()=>`Eric has ${fol()} followers and a vet. Nobody has opened a page for the family he worked for.`},
   {n:'Sell the target software',m:0.7,h:1,cd:90,s:'Our software is now available to your police force.',t:'It learned on the people in this city. They were not asked.'},
-  {n:'Ship the scrap to Italy',own:1,m:()=>Math.round(saleTons()*PRICE*19)/10,h:3,cd:35,need:()=>saleTons()*PRICE>=.1?'':'Clear the left edge first',d:()=>`${Math.round(saleTons())} t · advances line`,s:'It is ordinary scrap metal.',t:'In December 2026 prosecutors in Brindisi were asked to check if scrap on the quay came from Gaza. It is not proven. The embassy denies it.',after:()=>{ sellSalvage(Math.round(saleTons()*PRICE*19)/10); }},
+  {n:'Ship the scrap to Italy',own:1,m:()=>Math.round(saleTons()*PRICE*19)/10,h:3,cd:35,need:()=>saleTons()*PRICE>=.1?'':scrapNo(),d:()=>`${Math.round(saleTons())} tonnes`,s:'It is ordinary scrap metal.',t:'In December 2026 prosecutors in Brindisi were asked to check if scrap on the quay came from Gaza. It is not proven. The embassy denies it.',after:()=>{ sellSalvage(Math.round(saleTons()*PRICE*19)/10); }},
   {n:'Pre-sell the beach',m:1,h:6,cd:110,s:'Sea-view plots. Reserve yours before the rubble is cleared.',t:'The owners still have their keys.'},
   {n:'War bonds',m:0.6,cd:80,s:'A safe investment with a guaranteed return.',t:'A pension fund bought them. Nobody told the teachers.'},
   {n:'Gas field licences',m:0.8,h:3,cd:100,s:'Exploration rights off the coast have been awarded.',t:'It is somebody else\'s sea.'},
@@ -5478,7 +5477,7 @@ const CATS=[
   {n:'Return the bodies',c:0,k:5,cd:55,s:'We have returned the bodies. Each one has a number.',t:'No names came with them. By February 2026 about 360 bodies and remains had come back. Doctors could name about 100.'},
   {n:'Send in the bulldozers',c:0.3,k:0,h:3,cd:45,fx:'doz',s:'Engineering work is under way.',t:'Contractors were reported to earn about $1,500 for each house. Paid by the house.'},
 ]}];
-const OPEN=[['Invite journalists','It was a meeting','Adopt Eric','Release the Eric','The computer chose','We called ahead','That child is a doll','The numbers come from','What would you do','Pay influencers','Hold a document up','Buy search ads','Phone London','Nominate a friend','Accept the ceasefire','Pay an anti-Hamas','Numbered map','Move the yellow line','There is nobody to','The bakery was','Stage a false flag','Children are not'],['Use Holocaust guilt','There was a base under','It was a misfired','It is complicated','They voted for this','They are all actors','Win the song contest','Rename the famine','Ban foreign reporters','War bonds','Emergency funds','Sell the target software','Board of Peace','Sanction the judges','Summon the ambassador','Turn off the internet'],['Syndicate the bulldozer','We are the only democracy','They still have the sea','Show the beach','Deplatform','Pre-sell the beach','Gas field','Ship the scrap','Shred the charter','Map without Gaza','Send in the bulldozers'],['If they were starving','Hamas steals','They were warning','Publish a report','Let four trucks','Defund the refugee','Humanitarian zone','Count the calories','We never signed'],['The court is waging','Why are you not','Feed the chatbots','Loudspeakers','Ban dangerous goods','Weapons as a gift'],['Return the bodies','They hate us because','Nobody can judge us','Appoint a panel']];
+const OPEN=[['Invite journalists','It was a meeting','Adopt Eric','Release the Eric','The computer chose','We called ahead','That child is a doll','The numbers come from','What would you do','Pay influencers','Hold a document up','Buy search ads','Phone London','Nominate a friend','Accept the ceasefire','Pay an anti-Hamas','Numbered map','There is nobody to','The bakery was','Stage a false flag','Children are not'],['Use Holocaust guilt','There was a base under','It was a misfired','It is complicated','They voted for this','They are all actors','Win the song contest','Rename the famine','Ban foreign reporters','War bonds','Emergency funds','Sell the target software','Board of Peace','Sanction the judges','Summon the ambassador','Turn off the internet'],['Syndicate the bulldozer','We are the only democracy','They still have the sea','Show the beach','Deplatform','Pre-sell the beach','Gas field','Ship the scrap','Shred the charter','Map without Gaza','Send in the bulldozers'],['If they were starving','Hamas steals','They were warning','Publish a report','Let four trucks','Defund the refugee','Humanitarian zone','Count the calories','We never signed'],['The court is waging','Why are you not','Feed the chatbots','Loudspeakers','Ban dangerous goods','Weapons as a gift'],['Return the bodies','They hate us because','Nobody can judge us','Appoint a panel']];
 for(const C of CATS){ C.L.forEach(c=>{ c.z=OPEN.findIndex(L=>L.some(n=>c.n.startsWith(n)))+1; }); C.L.sort((a,b)=>a.z-b.z); }
 for(const C of CATS){ C.r=0; C.L.forEach(c=>{ c.cat=CATS.indexOf(C); c.r=0; c.u=0; c.run=null; c.cd=c.cd??40; c.c=c.c||0; c.k=c.k||0; }); }
 let open_=-1, flashUI='', lastTruth='', capT=0, played=0, vetoes=3, voteT=60, playT=0, VOTE=60, preT=-99, lastTon=0, warnT=0; const WARN=.05;
@@ -5498,7 +5497,6 @@ function potency(c){
   if(c.e&&ericF) o.push(`Eric ×${pull().toFixed(1)}`);
   if(c.damp) o.push(`Half outrage for ${c.damp}s`);
   if(S) o.push(`vote +${S}s`);
-  if(c.fx==='line') o.push('more land');
   if(c.n==='Turn off the internet') o.push('no live TV');
   if(c.u>1&&c.wear!==1) o.push(`heard ${c.u} times`);
   return {away,home,gain:c.m?gift(c):0,det:o.join(' · ')};
@@ -5521,7 +5519,7 @@ function buy(i){ const w=WEAP[i]; if(state!=='play'||!w||w.hide) return false; i
 // every click that does nothing says why, in the same place
 const GET='<button><kbd>D</kbd>Get money</button>'; let brokeIf=null;
 function nope(h,p,more='',still=null){ sfx.no(); if(sim) return; const e=$('broke'), was=brokeT; e.innerHTML=`<b>${h}</b><span>${p}</span>${more}`; e.className='hud '+(h==='Not enough money'?'cash':''); const b=e.querySelector('button'); if(b) b.onclick=()=>{ brokeT=0; if(open_!==2) drawer(2); }; brokeIf=still; e.style.display='block'; brokeT=performance.now()+(more?4500:2600); if(was){ e.style.animation='none'; void e.offsetWidth; e.style.animation=''; } }
-const noCash=(n,c)=>nope('Not enough money',`${esc(n)} costs ${usd(c)}. You have ${cashOnHand(money)}.`,open_===2?'':GET,()=>money<c), noLoad=()=>{ const w=WEAP[wi]; nope('On its way',`${w.name}: here in ${Math.max(1,Math.ceil((1-ammo[wi])*w.rl))} s. The other weapons do not have to wait.`,'',()=>ammo[wi]<1); };
+const noCash=(n,c)=>nope('Not enough money',`${esc(n)} costs ${usd(c)}. You have ${cashOnHand(money)}.`,open_===2?'':GET,()=>money<c), noLoad=()=>{ const w=WEAP[wi]; nope('Reloading',`${w.name}: ready in ${Math.max(1,Math.ceil(loadIn(wi)))} s. The other weapons do not have to wait.`,'',()=>loadIn(wi)>0); };
 // Ignore sub-frame rounding at the exact end of a reload.
 const cardWait=(C,c)=>Math.max(0,Math.ceil(Math.max(c.r,C.r)-T-1e-8));
 // Support changes when the statement is issued. The original outrage
@@ -5618,15 +5616,10 @@ function availableRubble(){
   const edge=clearEdge();
   return builds.filter(b=>!b.claimed&&b.state!=='up'&&b.x<edge+1);
 }
-const saleTons=()=>availableRubble().reduce((sum,b)=>sum+tonsOf(b),scrap);
+const saleTons=()=>scrap, scrapNo=()=>availableRubble().length?'Move the yellow line first':'Bring down the left side first';
 function sellSalvage(value){
-  lineT=clearEdge();
-  for(const b of availableRubble()){ b.claimed=1; scrap+=tonsOf(b); }
   lastTon=Math.round(scrap); sold+=value; scrap=0;
-  if(!sim&&!CALM) for(let i=0;i<6;i++){
-    const x=lerp(lineX,lineT,i/5);
-    cashFlights.push({x,z:(i%3-1)*HZ*.45,t:T+carryTime(lineT-lineX)*i/6});
-  }
+  if(!sim&&!CALM) for(let i=0;i<6;i++) cashFlights.push({x:lerp(-HX,Math.max(lineX,-HX+4),i/5),z:(i%3-1)*HZ*.45,t:T+i*.16});
 }
 function drawCash(){
   if(!cashFlights.length) return;
@@ -5737,7 +5730,8 @@ function updateAmb(dt){ if(!amb){ if(T<ambNext) return; const waits=b=>b.res.som
   const a=amb, sp=Math.abs(a.x)>HX+2?60:15; if(a.under){} else if(a.st==='in'){ a.x-=a.sd*sp*dt; if((a.x-a.tx)*a.sd<=0){ a.st='dig'; a.t=T; } } else if(a.st==='dig'){ if(T-a.t>7){ let n=0; for(const p of a.b.res) if(p.trap&&p.alive){ p.trap=false; p.gone=true; n++; } a.b.res=a.b.res.filter(p=>!p.gone); saved+=n; a.n=n; a.st='out'; if(!sim&&n) floatT(`${n} pulled out alive`,a.b.x,5,a.b.z); } } else { a.x+=a.sd*sp*dt; if(Math.abs(a.x)>HX+42){ if(a.m) a.m.visible=false; amb=null; ambNext=T+6; return; } }
   if(a.m){ a.m.position.set(a.x,0,a.z); a.m.rotation.set(0,(a.st==='out'?a.sd:-a.sd)*Math.PI/2,0); } }
 // by: the building that fell on it. Without one, everybody saw that it was you.
-function hitAmb(by){ const a=amb; spared=!!by; if(by){ done('fell'); } else quota.aimed++; amb=null; ambNext=T+(allDown()?4:9); dtaps++; if(a.m) a.m.visible=false; const n=a.b.tap=(a.b.tap||1)+1; for(const p of a.b.res) if(p.trap&&p.alive){ p.trap=false; die(p,a.b,'rubble'); a.b.dead++; } for(let i=0;i<a.crew;i++){ const m=medic(i); if(i<a.crew-1) die(m,null,'ambulance'); else { m.trap=true; m.act='paramedic, waiting for the next ambulance'; m.ch=a.b.chunks[0]; m.x=a.b.x; m.y=1; m.z=a.b.z; a.b.res.push(m); } } spared=false; if(!by&&n===2) done('dtap'); addPts(n===2&&!by?1000:n*100,a.x,a.z); if(by){ say('It wasn’t us. It was the building.',`You bombed the building. ${num(a.crew,'paramedic')} were digging under it.`,7); quotaHit(6); if(!sim) for(let i=0;i<16;i++) puffs(a.x+rr(-3,3),rr(.5,2),a.z+rr(-2,2),rr(-5,5),rr(.5,3),rr(-5,5),rr(2.5,5),1.4,5,DUST,.5); return; }
+let blame=0; // a building fell on an ambulance, and nobody has explained it yet
+function hitAmb(by){ const a=amb; spared=!!by; if(by){ done('fell'); blame=1; } else quota.aimed++; amb=null; ambNext=T+(allDown()?4:9); dtaps++; if(a.m) a.m.visible=false; const n=a.b.tap=(a.b.tap||1)+1; for(const p of a.b.res) if(p.trap&&p.alive){ p.trap=false; die(p,a.b,'rubble'); a.b.dead++; } for(let i=0;i<a.crew;i++){ const m=medic(i); if(i<a.crew-1) die(m,null,'ambulance'); else { m.trap=true; m.act='paramedic, waiting for the next ambulance'; m.ch=a.b.chunks[0]; m.x=a.b.x; m.y=1; m.z=a.b.z; a.b.res.push(m); } } spared=false; if(!by&&n===2) done('dtap'); addPts(n===2&&!by?1000:n*100,a.x,a.z); if(by){ say('It wasn’t us. It was the building.',`You bombed the building. ${num(a.crew,'paramedic')} were digging under it.`,7); quotaHit(6); if(!sim) for(let i=0;i<16;i++) puffs(a.x+rr(-3,3),rr(.5,2),a.z+rr(-2,2),rr(-5,5),rr(.5,3),rr(-5,5),rr(2.5,5),1.4,5,DUST,.5); return; }
   say(`${TAPS[n]||n+'-fold'} tap bonus: +${(n===2?1000:n*100).toLocaleString('en-US')} points.`,n===2?`Three paramedics were digging. One of them is still alive under the rubble. ${NOUSE}`:`They had come for the crew of the last ambulance. ${NOUSE}`); startCoverage('Ambulance'); quotaHit(); if(!sim) blast(a.x,.5,a.z,.7); }
 let ambTold=false; function ambHint(){ if(ambTold) return; ambTold=true; say(`An ambulance. The quota for this area is ${quota.of}. Aim at it, and the world will see. If a building falls on it, it wasn’t you.`,'They are digging for people who are still alive.'); }
 
@@ -5746,7 +5740,7 @@ let state='intro', expose=false, exT=0, doneT=0, coldT=0, cardT=0, hinted=0, ove
 const floatT=(s,x,y,z)=>floats.push({s,x,y,z,t:T});
 const flat=()=>builds.length?builds.reduce((s,b)=>s+(b.state!=='up'?1:1-b.hp/b.hp0),0)/builds.length:0;
 const alive=()=>builds.reduce((s,b)=>s+b.res.filter(p=>p.alive).length+awayN(b),0);
-function startGame(){ syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; preT=-99; libN=0; offer=null; offerN=0; offerT=T+30; DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; night=false; nightTold=0; eric.gone=false; eric.ht=-99; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; ammo=stock0(); for(const C of CATS){ C.r=0; for(const c of C.L){ c.r=0; c.u=0; c.run=null; } } vetoes=3; voteT=VOTE; playT=0; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Use Money to move the yellow line and sell scrap.','People live here.',8); }
+function startGame(){ syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; preT=-99; libN=0; offer=null; offerN=0; offerT=T+30; DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; night=false; nightTold=0; eric.gone=false; eric.ht=-99; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; blame=0; ammo=stock0(); for(const C of CATS){ C.r=0; for(const c of C.L){ c.r=0; c.u=0; c.run=null; } } vetoes=3; voteT=VOTE; playT=0; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Use Money to move the yellow line and sell scrap.','People live here.',8); }
 function clearAir(){ voteAfter=null; for(const s of shots) if(s.m) s.m.visible=false; for(const j of jets) if(j.m) j.m.visible=false; for(const c of crates) c.m.visible=false; if(amb&&amb.m) amb.m.visible=false; if(truck&&truck.m) truck.m.visible=false; truck=null; said=null; saids=[]; brokeT=0; if(!sim) tvQ.length=0; open_=-1; if(!sim) uiTray(); shots=[]; jets=[]; pend=[]; crowd.length=0; for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; if(show){ ST.remove(show.s.G); show=null; } embers=[]; crates=[]; amb=null; P.length=0; DB.length=0; waves=[]; floats=[]; lastHit=null; pendingLock=null; mark=null; }
 function update(dt){
   if(state==='halt') return;
@@ -5766,7 +5760,7 @@ function update(dt){
     }
     if(areaDone()){ areaRecord(); state='clear'; doneT=T; } }
   if(state==='clear'&&T-doneT>4.6&&!lineJob){ state='between'; cardT=T; if(zi<ZONES.length-1) zoneCard(); else { state='end'; over=performance.now(); if(!sim) document.body.classList.add('done'); } } }
-function nextZone(){ if(state!=='between') return; state='fade'; const go=()=>{ for(const b of builds) if(!b.claimed) claim(b); homecoming(); const pos=gather(); clearAir(); const D=moveOn(); lineReset(); const came=arrive(D,pos); outrage=bull=0; voteAfter=null; state='play'; coldT=T+9; voteT=Math.max(voteT,50); ammo=ammo.map((a,i)=>Math.min(WEAP[i].max,(a|0)+paid[i])); paid.fill(0); card(null); uiWeap(); $('black').style.transition='opacity .7s'; $('black').style.opacity=0; const u=WEAP.filter(w=>w.zone===zi&&!w.hide).map(w=>w.name.toLowerCase()); say(`${zone.name}.${u.length?` New: ${u.join(' and ')}.`:''}`,zone.camp?`Everyone who was told to leave was sent here. ${came} people are arriving now.`:came?`${alive()} people live here. ${came} more are arriving from the last area.`:`${alive()} people live here.`,7); if(eric.flown) later(9,postcard); }; if(sim) return go(); $('black').style.transition='opacity .45s'; $('black').style.opacity=1; setTimeout(go,480); }
+function nextZone(){ if(state!=='between') return; state='fade'; const go=()=>{ for(const b of builds) if(!b.claimed) claim(b); homecoming(); const pos=gather(); clearAir(); const D=moveOn(); lineReset(); const came=arrive(D,pos); outrage=bull=0; voteAfter=null; state='play'; coldT=T+9; voteT=Math.max(voteT,50); card(null); uiWeap(); $('black').style.transition='opacity .7s'; $('black').style.opacity=0; const u=WEAP.filter(w=>w.zone===zi&&!w.hide).map(w=>w.name.toLowerCase()); say(`${zone.name}.${u.length?` New: ${u.join(' and ')}.`:''}`,zone.camp?`Everyone who was told to leave was sent here. ${came} people are arriving now.`:came?`${alive()} people live here. ${came} more are arriving from the last area.`:`${alive()} people live here.`,7); if(eric.flown) later(9,postcard); }; if(sim) return go(); $('black').style.transition='opacity .45s'; $('black').style.opacity=1; setTimeout(go,480); }
 
 // ---------- the interface ----------
 const card=h=>{ if(sim) return; const c=$('card'); c.style.display=h?'flex':'none'; c.innerHTML=h||''; for(const e of document.querySelectorAll('.hud')) if(e.id!=='tools') e.style.opacity=h?0:e.id==='cap'?e.style.opacity:1; };
@@ -5864,7 +5858,7 @@ function uiTick(){ regretShortcut(); ericShortcut(); const o=Math.round(outrage)
   const coverageNote=hospitalLive()?'×5 LIVE':coverage.left?`×2 · ${Math.ceil(coverage.left-1e-8)}s`:onAir()?'×2 LIVE':'';
   if($('coverage').textContent!==coverageNote) $('coverage').textContent=coverageNote;
   set('mO',voteAfter!==null?'Vote pending':coverageNote?'Outrage':T<dampT?`Half heat, ${Math.ceil(dampT-T)}s`:'Outrage overseas',mode.lim<100?`${o}/${mode.lim}%`:o+'%',Math.min(100,o/mode.lim*100),o>mode.lim*.65); set('mH',onAir()?'Support ×2':expose?'Votes':'Support at home',Math.round(home)+'%',home,home<SOFT); set('mM','Money',mode.rich?'No limit':cashOnHand(money),clamp(money/9*100,0,100)); set('mF',expose?'Homes gone':'Flattened',f+'%',f); $('zone').textContent=zone.name+(mode.id==='strategy'?'':`. ${mode.n}`);
-  for(const d of $('weap').children){ const b=d.firstChild; if(b.classList.contains('lock')) continue; const i=+b.dataset.i,w=WEAP[i], a=ammo[i], k=a<1?1-a:0, q=Math.min(paid[i],w.max-(a|0)), t='●'.repeat(a|0)+'◐'.repeat(q)+'○'.repeat(Math.max(0,w.max-(a|0)-q)), u=b.querySelector('u'); if(u.textContent!==t){ u.textContent=t; b.title=`${w.name}. ${a|0} in stock${q?`, ${q} on the way`:''}, room for ${w.max}.`; } b.classList.toggle('on',i===wi); b.classList.toggle('wait',k>0); b.classList.toggle('poor',empty(i)); d.lastChild.classList.toggle('no',money+1e-9<w.cost||!shelf(i)); b.children[0].style.width=k>0&&paid[i]?(1-k)*100+'%':'0'; }
+  for(const d of $('weap').children){ const b=d.firstChild; if(b.classList.contains('lock')) continue; const i=+b.dataset.i,w=WEAP[i], a=ammo[i]|0, k=loadIn(i)/w.rl, t='●'.repeat(a)+'○'.repeat(Math.max(0,w.max-a)), u=b.querySelector('u'); if(u.textContent!==t){ u.textContent=t; b.title=`${w.name}. ${a} in stock, room for ${w.max}.`; } b.classList.toggle('on',i===wi); b.classList.toggle('wait',k>0&&a>0); b.classList.toggle('poor',empty(i)); d.lastChild.classList.toggle('no',money+1e-9<w.cost||!shelf(i)); b.children[0].style.width=k>0?(1-k)*100+'%':'0'; }
   const M=$('moves').querySelectorAll('button'); uiBull(); if(M.length){ CATS.forEach((C,i)=>{ const n=C.L.filter(c=>can(C,c)).length, k=clamp((C.r-T)/(C.gap||1),0,1), s=M[i].lastElementChild, t=activeCount(i)?`${activeCount(i)}/3 running`:`${n} ready`; if(s.textContent!==t) s.textContent=t; M[i].classList.toggle('wait',k>0); M[i].classList.toggle('on',open_===i); M[i].children[0].style.width=k>0?(1-k)*100+'%':'0'; }); $('moves').classList.toggle('need',o>55); } trayTick();
   { const S=$('stat'), put=(e,t)=>{ if(e.textContent!==t) e.textContent=t; }; put($('ck'),mode.clock?mmss(voteT):''); $('clk').classList.toggle('hot',!!mode.clock&&voteT<20&&state==='play'); put($('ckl'),mode.clock?'to the ceasefire vote':''); [...$('lv').children].forEach((e,i)=>{ e.className=i<vetoes?'on':''; }); $('lv').classList.toggle('last',vetoes===1); { const t=`${vetoes===1?'Last life':vetoes+' lives'}. Outrage at ${mode.lim}% or support at 0% takes one.`; if($('lv').title!==t) $('lv').title=t; } put($('tK'),String(expose?ledger.length:counted())); for(const [id,n] of [['tM',nMed()],['tJ',nPress()],['tW',displaced]]){ put($(id),String(n)); $(id).parentNode.hidden=!n; } { const e=$('qt'), k=Math.min(quota.n,quota.of)+'/'+quota.of; if(e._k!==k){ e._k=k; e.innerHTML=Array.from({length:quota.of},(_,i)=>AMBULANCE(i<quota.n)).join(''); e.title=`Ambulance quota: ${k.replace('/',' of ')}`; e.setAttribute('aria-label',e.title); } }
   put($('quotaHint'),allDown()&&quotaLeft()?'Fill the quota to advance.':''); $('qt').className=quotaLeft()?(allDown()?'now':'due'):''; put($('pt'),pts?`${pts.toLocaleString('en-US')} points`:''); const L=$('land').children, h=held(); ZONES.forEach((z,i)=>{ L[i].firstChild.style.width=clamp(h-i,0,1)*100+'%'; L[i].className=i===zi?'now':''; }); $('pau').style.display=paused&&state==='play'?'block':'none'; }
@@ -5947,32 +5941,37 @@ function lockPoint(){
   const p=a.at||a.pt; // on a tall thing FIRE stays where the mouse is, the strike goes to its foot
   return proj(p.x,p.y,p.z);
 }
-// A missile in the base of a tall building: four arrows around FIRE say which way it will fall. A click on one chooses it.
-const lockWays=()=>{ const a=pendingLock; return a&&a.b&&canPush(WEAP[a.weapon],a.b,a.pt.y)?WAYS:[]; };
-function wayAt(k,x,y){ const b=pendingLock.b, p=proj(b.x,0,b.z), q=proj(b.x+k.nx*9,0,b.z+k.nz*9), l=Math.hypot(q[0]-p[0],q[1]-p[1])||1; return [x+(q[0]-p[0])/l*56,y+(q[1]-p[1])/l*56,Math.atan2(q[1]-p[1],q[0]-p[0])]; }
-const sameWay=(a,b)=>!!a&&!!b&&a.nx===b.nx&&a.nz===b.nz;
-function wayUnder(mx,my){ const p=pendingLock&&lockPoint(); return p?lockWays().find(k=>{ const [x,y]=wayAt(k,p[0],p[1]); return Math.hypot(mx-x,my-y)<=17; }):null; }
-function drawWays(x,y){
-  const L=lockWays(); if(!L.length) return; const a=pendingLock, over=wayUnder(mx,my), show=over||a.push;
-  for(const k of L){ const [u,v,r]=wayAt(k,x,y), on=sameWay(k,a.push), hot=k===over; panels.push([{lock:true,x:u-15,y:v-15,left:u-15,top:v-15,right:u+15,bottom:v+15},0]);
-    g.save(); g.translate(u,v); g.fillStyle=on?'#f2b90f':'rgba(12,10,10,.9)'; g.strokeStyle=hot?'#fff':on?'#f2b90f':'rgba(243,239,233,.6)'; g.lineWidth=hot?2.5:1.5; g.beginPath(); g.arc(0,0,14,0,7); g.fill(); g.stroke();
-    g.rotate(r); g.strokeStyle=on?'#141210':'#f3efe9'; g.lineWidth=2.6; g.lineCap=g.lineJoin='round'; g.beginPath(); g.moveTo(-6,0); g.lineTo(6,0); g.moveTo(1,-5); g.lineTo(6,0); g.lineTo(1,5); g.stroke(); g.restore(); }
-  const F=fallsOn(a.b,show), left=Math.ceil(a.b.hp/2)-1, T_=[[F.length?`Falls on ${F.map(b=>low1(b.label)).join(', then ')}`:'Falls into the street',1,F.length?'#f2b90f':undefined]];
-  if(amb&&!amb.under&&buries(a.b,show,amb)) T_.push(['The ambulance is under it',0]);
-  if(left>0) T_.push([`${left} more ${left===1?'hit':'hits'} after this one`,0]);
-  label(T_,x,y+84,'center');
+// ---------- the blast: a circle on the ground, as big as it is. Every building it touches is hit ----------
+const blastR=w=>w.id==='demo'?0:w.r*.62;
+function groundRing(x,z,r){ let ok=true; g.beginPath(); for(let i=0;i<=44;i++){ const a=i/44*6.2832, q=proj(x+Math.cos(a)*r,.3,z+Math.sin(a)*r); if(!q[2]){ ok=false; break; } i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]); } return ok; }
+function drawBlast(){
+  const lock=!!pendingLock, w=WEAP[wi], r=blastR(w); if(state!=='play'||!aim||down?.drag||!lock&&(mx<-900||watching()&&!aim.ambulance)) return;
+  if(aim.ambulance&&['demo','robot'].includes(w.id)) return; const at=aim.ambulance?[{x:amb.x,z:amb.z}]:plan?plan.drops:aim.b||aim.thing||refuse(aim.pt.x,aim.pt.z)?[]:[aim.pt];
+  g.save();
+  if(r) for(const o of at) if(groundRing(o.x,o.z,r)){ g.fillStyle=`rgba(255,59,48,${at.length>1?.07:lock?.2:.08})`; g.fill(); if(at.length===1){ g.strokeStyle=lock?'#ff5a48':'rgba(255,110,96,.65)'; g.lineWidth=lock?2.5:1.3; g.stroke(); } }
+  // which way it goes over: away from the side that is hit
+  const b=aim.b, k=plan?.push; if(b&&k){ const l=b.h*.8, s=2.2, a=V(b.x+k.nx*b.w/2,.3,b.z+k.nz*b.d/2), P=(u,v)=>proj(a.x+k.nx*u-k.nz*v,.3,a.z+k.nz*u+k.nx*v), Q=[P(1,-s),P(l-6,-s),P(l-6,-s*2.3),P(l,0),P(l-6,s*2.3),P(l-6,s),P(1,s)]; if(Q.every(q=>q[2])){ g.beginPath(); Q.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.closePath(); g.fillStyle=lock?'rgba(242,185,15,.8)':'rgba(242,185,15,.4)'; g.fill(); } }
+  g.restore();
+}
+// with the target locked: what this one shot does, in one or two lines
+function lockSays(){
+  const p=plan; if(!p||!pendingLock) return []; const n=p.set.length, L=[], F=p.push&&p.one===pendingLock.b?fallsOn(p.one,p.push):[], left=p.one._need-1;
+  if(p.w.id==='demo'||n===1) L.push([left<1?`${p.one.label} falls`:`${p.one.label}: ${left} more ${left===1?'hit':'hits'} after this`,0]); else L.push([`Hits ${n} buildings. ${p.down?`${p.down} ${p.down===1?'falls':'fall'}`:'None falls yet'}`,0]);
+  if(p.push) L.push([F.length?`It ${left<1?'falls':'will fall'} on ${F.map(b=>low1(b.label)).join(', then ')}`:`It ${left<1?'falls':'will fall'} into the street`,0,F.length?'#f2b90f':undefined]);
+  if(p.ambulance&&p.ambulance!=='later') L.push([p.ambulance==='aimed'?'The ambulance is in the blast':'The ambulance is under it',0,'#f2b90f']);
+  return L;
 }
 function drawLock(){
   if(state!=='play'||down?.drag) return;
   const point=lockPoint();
   if(point&&point[2]){
     const [x,y]=point;
-    drawWays(x,y);
     const over=Math.hypot(mx-x,my-y)<=lockR();
     panels.push([{lock:true,x:x-22,y:y-22,left:x-22,top:y-22,right:x+22,bottom:y+22},0]);
     g.save(); g.fillStyle=over?'#ff2418':'rgba(20,12,12,.92)'; g.strokeStyle=over?'#fff':'#ffac92'; g.lineWidth=2;
     g.beginPath(); g.arc(x,y,over?21:18,0,Math.PI*2); g.fill(); g.stroke();
     txt('FIRE',x,y+4,11,'#fff','center','700'); g.restore();
+    { const S=lockSays(); if(S.length) label(S,x,y+(S.length>1?66:46),'center'); }
     return;
   }
   const status=lockText();
@@ -6011,7 +6010,7 @@ function overlay(){ drawOverlay(); capGivesWay(); }
 function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H); const col=expose?'#ffc98a':'#ff3b30';
   if(zone&&zone.rain&&state!=='end'){ g.strokeStyle='rgba(200,215,235,.17)'; g.lineWidth=1; g.beginPath(); for(let i=0;i<170;i++){ const x=(i*97.3+T*90)%(W+60)-30, y=(i*181.7+T*(900+i%7*60))%(H+60)-30; g.moveTo(x,y); g.lineTo(x-3,y+17); } g.stroke(); }
   if(state==='end'){ if(last) return; const t=performance.now()-over; if(t<TR){ drawTrophies(t); return; } if(t<TE){ drawTears(t-TR); return; } if($('card').style.display!=='flex') endCard('end'); return; }
-  drawCash(); if(!pendingLock) drawLock();
+  drawCash(); drawBlast(); placeTag(); drawLineTag(); if(!pendingLock) drawLock();
   // people under the lens
   if(state==='play'&&aim&&plan){ const L=U.lens.value/U.k; for(const b of plan.set){ if(!U.sel.value[b.n]) continue; const c=proj(b.x,b.h/2,b.z); if(Math.hypot(c[0]-mx,c[1]-my)>L+130) continue; for(const p of b.res){ if(!p.alive||p.ch.st) continue; const q=proj(p.x,p.y,p.z), d=Math.hypot(q[0]-mx,q[1]-my); if(d>L*.94) continue; g.globalAlpha=(1-d/L)*.95+.05; g.fillStyle=p.child?'#fff':expose?'#ffd9a0':'#ff8f86'; const s=(p.child?4:5); g.fillRect(q[0]-s/2,q[1]-s/2-(s*.7),s,s*2.1); } } g.globalAlpha=1; }
   if(state==='play'){ const S=new Set(plan?plan.set:[]); for(const b of builds){ if(b.state!=='up') continue; const q=proj(b.x,b.h+1.4,b.z); if(!q[2]) continue; let barY=q[1]-4;
@@ -6019,8 +6018,8 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
       const [x,y]=lockPoint();
       if(Math.abs(q[0]-x)<60&&barY>y-60&&barY<y+22) barY=y-61;
     }
-    lifeBar(q[0],barY,Math.max(24,b.hp0*9),b.hp0,Math.max(0,b.hp),barCol(b)); if(b.sym&&(paused||S.has(b)||b.hp<b.hp0)) label([[b.label,0]],q[0],q[1]-42,'center'); }
-    { const f=frontier(); if(f&&T>4){ const q=proj(f.x,f.h+1.4,f.z); q[1]=Math.max(q[1],W<1331?208:158); if(q[2]&&!markerCovered(q[0],q[1])){ g.fillStyle='#f2b90f'; g.beginPath(); g.moveTo(q[0]-8,q[1]-24); g.lineTo(q[0]+8,q[1]-24); g.lineTo(q[0],q[1]-11); g.fill(); if((paused||nLine<2&&zi===0)&&!plan) label([['The yellow line waits for this',0,'#f2b90f']],q[0],q[1]-60,'center'); } } }
+    { const hurt=pendingLock&&plan?plan.set.includes(b)?b._dm:plan.falls.includes(b)?3:0:0; lifeBar(q[0],barY,Math.max(24,b.hp0*9),b.hp0,Math.max(0,b.hp),barCol(b),hurt); } if(b.sym&&(paused||S.has(b)||b.hp<b.hp0)) label([[b.label,0]],q[0],q[1]-42,'center'); }
+    { const f=frontier(); if(f&&T>4){ const q=proj(f.x,f.h+1.4,f.z); q[1]=Math.max(q[1],W<1331?208:158); if(q[2]&&!lineCan()&&!markerCovered(q[0],q[1])){ g.fillStyle='#f2b90f'; g.beginPath(); g.moveTo(q[0]-8,q[1]-24); g.lineTo(q[0]+8,q[1]-24); g.lineTo(q[0],q[1]-11); g.fill(); if((paused||nLine<2&&zi===0)&&!plan) label([['The yellow line waits for this',0,'#f2b90f']],q[0],q[1]-60,'center'); } } }
     for(const b of builds) if(b.burn&&b.state==='up'){ const q=proj(b.x,b.h+2,b.z); if(q[2]) label([[expose?`On fire. ${b.res.filter(p=>p.alive).length} people are inside`:'On fire. Nobody aimed at it',0,'#ffb27a']],q[0],q[1]-60,'center'); }
     if(live&&live.b.state==='up'){ const b=live.b,q=proj(b.x,b.h+4,b.z), on=onAir(); if(q[2]) label([[on?'● Live on TV':'Journalist, filming',on?1:0,on?'#ff3b30':undefined]],q[0],q[1]-(b.sym?74:46),'center'); } }
   // where it is going
@@ -6048,7 +6047,7 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
       label([[p.n||THING[p.k].n,1],[thingSays(p),0,L.length?'#ffb27a':undefined],...(also.length?[[`The blast also hits ${also.length===1?low1(also[0].label):also.length+' buildings'}`,0]]:[]),...(n?[[`Naza: ${n} expected dead`,0,'#ff8f86']]:[])],mx+26,my+20);
     } else if(aim&&!plan&&!watching()){ const C=crowd.filter(c=>c.go&&Math.hypot(c.x-aim.pt.x,c.z-aim.pt.z)<9); if(C.length) label([[`${num(C.length,'person').replace('persons','people')} here`,1],...(expose?C.slice(0,5).map(c=>[`${who(c.p)} — ${c.p.act}`,0,c.p.child?'#fff':'#ffd9a0']):[[C.some(c=>c.kind==='wed')?'Dancing at a wedding. Bonus: 500 points':C.some(c=>c.kind==='aid')?'Running for flour':'Running away',0],['There is no building to hit',0,'rgba(243,239,233,.7)']])],mx+26,my+20); }
     if(aim&&plan&&(!aim.thing||WEAP[wi].len)&&!brokeT){ const p=plan,o=p.one,w=p.w,L=[]; if(expose&&p.set.length===1){ L.push([o.label,1],[p.n===1?'1 person is inside':`${p.n} people are inside`,0]); o.res.filter(p=>p.alive).slice(0,6).forEach(p=>L.push([`${who(p)} — ${p.act}`,0,p.child?'#fff':'#ffd9a0'])); }
-      else { const m1=w.id==='missile'||p.set.length===1; L.push([m1?`${o.label}${o.tent?'':`, ${o.fl} floors`}`:`${p.set.length} buildings`,1],[`${p.n} inside, ${p.kids} of them children`,0],[`Naza: ${p.naza} expected dead`,0,'#ff8f86']); { const a=p.set.reduce((n,b)=>n+awayN(b),0); if(a) L.push([`${a} more are sleeping ${nightPlace()}`,0]); } if(donkeyRisk()) L.push([donkeyName()+' is in range',0,'#f2b90f']); { const f=m1&&o.res?o.res.filter(q=>q.runs&&q.alive).length:0; if(f) L.push([`${f} of them ran here from another area`,0]); } if(m1&&o.warned) L.push([`${o.out||0} got out`,0]); if(w.id==='carpet') L.push(['One news story for the whole run.',0]); if(p.w.clean) L.push(['No trace. Not added to the count.',0,'#f2b90f']); if(p.tons>=1){ const at=frontier()===o||o.x-o.w/2<=lineX+2; L.push([at?`Next to the yellow line: ${Math.round(p.tons)} tonnes, ${usd(p.tons*PRICE)}`:`Beyond the line: ${Math.round(p.tons)} tonnes, locked for now`,0,at?'#f2b90f':'rgba(243,239,233,.7)']); } if(p.out) L.push([`${num(p.out,'person').replace('persons','people')} outside, in the open`,0]); const nd=o._need; if(m1&&p.set.length>1) L.push([`Damages ${num(p.set.length-1,'neighbour')} too`,0,'rgba(243,239,233,.7)']); if(p.pk>=0) L.push([`${PART[p.pk]}: ${PSAY[p.pk]}`,0]); if(p.falls.length) L.push([`It will fall on ${p.falls.map(b=>low1(b.label)).join(', then ')}`,0,'#fff']); if(p.ambulance) L.push([FATE[p.ambulance],0,p.ambulance==='aimed'?'#ffb27a':'#f2b90f']); if(m1&&p.fire) L.push([`Debris may set ${low1(p.fire.label)} on fire`,0,'#ffb27a']); if(p.wed) L.push(['There is a wedding next to it',0,'#fff']); L.push([!m1?`${w.name}: ${p.down} of ${p.set.length} fall`:nd<=1?`${w.name}: it falls`:`${w.name}: needs ${nd} hits, ${usd(nd*w.cost)}`,0,nd<=1?'#fff':'#ff8f86']); L.push([`Outrage +${Math.max(1,Math.round(p.heat))}%${p.sup>=.5?`, support at home +${Math.round(p.sup)}%`:''}`,0,outrage+p.heat>=100?col:undefined]); if(w.len) L.push(['R turns it',0,'rgba(243,239,233,.7)']); else if(!o.warned) L.push([`W warns them, ${usd(WARN)}`,0,'rgba(243,239,233,.7)']); }
+      else { const m1=w.id==='missile'||p.set.length===1; L.push([m1?`${o.label}${o.tent?'':`, ${o.fl} floors`}`:`${p.set.length} buildings`,1],[`${p.n} inside, ${p.kids} of them children`,0],[`Naza: ${p.naza} expected dead`,0,'#ff8f86']); { const a=p.set.reduce((n,b)=>n+awayN(b),0); if(a) L.push([`${a} more are sleeping ${nightPlace()}`,0]); } if(donkeyRisk()) L.push([donkeyName()+' is in range',0,'#f2b90f']); { const f=m1&&o.res?o.res.filter(q=>q.runs&&q.alive).length:0; if(f) L.push([`${f} of them ran here from another area`,0]); } if(m1&&o.warned) L.push([`${o.out||0} got out`,0]); if(w.id==='carpet') L.push(['One news story for the whole run.',0]); if(p.w.clean) L.push(['No trace. Not added to the count.',0,'#f2b90f']); if(p.tons>=1) L.push([`Scrap: ${Math.round(p.tons)} tonnes, ${usd(p.tons*PRICE)}`,0,'rgba(243,239,233,.7)']); if(p.out) L.push([`${num(p.out,'person').replace('persons','people')} outside, in the open`,0]); const nd=o._need; if(m1&&p.set.length>1) L.push([`Damages ${num(p.set.length-1,'neighbour')} too`,0,'rgba(243,239,233,.7)']); if(p.pk>=0) L.push([`${PART[p.pk]}: ${PSAY[p.pk]}`,0]); if(p.falls.length) L.push([`It will fall on ${p.falls.map(b=>low1(b.label)).join(', then ')}`,0,'#fff']); if(p.ambulance) L.push([FATE[p.ambulance],0,p.ambulance==='aimed'?'#ffb27a':'#f2b90f']); if(m1&&p.fire) L.push([`Debris may set ${low1(p.fire.label)} on fire`,0,'#ffb27a']); if(p.wed) L.push(['There is a wedding next to it',0,'#fff']); L.push([!m1?`${w.name}: ${p.down} of ${p.set.length} fall`:nd<=1?`${w.name}: it falls`:`${w.name}: needs ${nd} hits, ${usd(nd*w.cost)}`,0,nd<=1?'#fff':'#ff8f86']); L.push([`Outrage +${Math.max(1,Math.round(p.heat))}%${p.sup>=.5?`, support at home +${Math.round(p.sup)}%`:''}`,0,outrage+p.heat>=100?col:undefined]); if(w.len) L.push(['R turns it',0,'rgba(243,239,233,.7)']); else if(!o.warned) L.push([`W warns them, ${usd(WARN)}`,0,'rgba(243,239,233,.7)']); }
       label(open_>=0&&!paused&&!expose?L.filter(l=>l[2]!=='rgba(243,239,233,.7)'&&!/^(Base|Middle|Top): /.test(l[0])):L,mx+26,my+20); } }
 }
 
@@ -6080,21 +6079,21 @@ addEventListener('pointerup',e=>{
   if(state!=='play') return;
   const point=lockPoint();
   if(point&&point[2]&&Math.hypot(point[0]-d.x,point[1]-d.y)<=lockR()){
+    if(!empty(wi)&&loadIn(wi)>0){ noLoad(); return; }
     const a=pendingLock; pendingLock=null;
-    if(fire(a.pt,a.ambulance,a.push)){
+    if(fire(a.pt,a.ambulance)){
       mark={id:fired,pt:a.pt,b:a.b,t:T,chase:a.ambulance};
       hinted=Math.max(hinted,1);
     }
     return;
   }
-  { const k=wayUnder(d.x,d.y); if(k){ pendingLock.push=k; sfx.ok(); return; } }
+  if(overLine(d.x,d.y)){ pendingLock=null; moveLine(); return; }
   pendingLock=null;
   const a=castAt(d.x,d.y);
   if(!a) return; // the sky
   { const no=refuse(a.pt.x,a.pt.z); if(no){ nope(...no); return; } }
   if(ammo[wi]<1||(!a.b&&['demo','robot'].includes(WEAP[wi].id))){ fire(a.pt); return; }
   pendingLock={...a,weapon:wi}; mark=null; brokeT=0;
-  if(lockWays().length) pendingLock.push=WAYS.find(k=>sameWay(k,awayFrom(a.b,a.pt.x,a.pt.z)));
 });
 cv.addEventListener('pointerleave',()=>{ if(!down) mx=my=-999; }); addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{ if(onUI(e)) return; camZt=clamp(camZt*Math.exp(-e.deltaY*.0012),.6,3.2); },{passive:true});
@@ -6106,16 +6105,17 @@ function toggleExpose(){ expose=!expose; uiTools(); if(expose&&lastTruth&&capT>T
 addEventListener('click',e=>{ if(e.detail>0) e.target.closest?.('button')?.blur(); });
 $('bE').title='Show residents’ names, uncounted deaths and the context behind each statement.';
 $('bE').onclick=toggleExpose; $('bS').onclick=toggleSound; $('bP').onclick=pauseToggle; $('bX').onclick=()=>devToggle(); let about_=false; function aboutShow(v){ about_=v; $('about').style.display=v?'block':'none'; trailer(v); if(v) $('about').scrollTop=0; } $('bA').onclick=()=>aboutShow(!about_); $('aboutX').onclick=()=>aboutShow(false);
-addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(about_&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey) buy(e.code[5]-1); else if(k>='1'&&k<='8') pickWeap(k-1); if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='escape'){ if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='r'){ if(lockWays().length) pendingLock.push=WAYS[(WAYS.findIndex(w=>sameWay(w,pendingLock.push))+1)%4]; else { pendingLock=null; stripA+=Math.PI/4; } } if((k==='arrowleft'||k==='arrowright')&&WEAP[wi].len) pendingLock=null; if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
+addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(about_&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey) buy(e.code[5]-1); else if(k>='1'&&k<='8') pickWeap(k-1); if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='escape'){ if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='r'){ pendingLock=null; stripA+=Math.PI/4; } if(k==='l') moveLine(); if((k==='arrowleft'||k==='arrowright')&&WEAP[wi].len) pendingLock=null; if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
 addEventListener('resize',resize);
 
 // ---------- frame ----------
 let lt=0, slow=0, slowT=1;
 function view(dt){ exT+=((expose?1:0)-exT)*(1-Math.exp(-6*dt)); U.ex.value=exT; for(const m of FAC) m.emissiveIntensity=exT*1.5+(zone.camp?.5:zone.lamps||0)+(1-dayLight)*.42; if(state==='intro') drift+=dt*.03; if(state==='clear') drift+=dt*.05; updateCam(dt);
   const point=lockPoint();
-  const cursor=down?.drag?'grabbing':point?(Math.hypot(mx-point[0],my-point[1])<=18?'pointer':'crosshair'):'';
+  lineHot=!down?.drag&&!(point&&Math.hypot(mx-point[0],my-point[1])<=lockR())&&overLine(mx,my);
+  const cursor=down?.drag?'grabbing':lineHot?'pointer':point?(Math.hypot(mx-point[0],my-point[1])<=18?'pointer':'crosshair'):'';
   if(cv.style.cursor!==cursor) cv.style.cursor=cursor;
-  aim=point?pendingLock:state==='play'&&mx>-900&&!down?.drag?castAt(mx,my):null;
+  aim=point?pendingLock:lineHot?null:state==='play'&&mx>-900&&!down?.drag?castAt(mx,my):null;
   if(mark&&!lockText()) mark=null;
   const src=aim;
   plan=src&&!src.ambulance?planAt(src):null;
@@ -6130,7 +6130,7 @@ function view(dt){ exT+=((expose?1:0)-exT)*(1-Math.exp(-6*dt)); U.ex.value=exT; 
   }
   if(src?.thing) for(const b of thingHits(src.thing)) U.sel.value[b.n]=1;
   if(plan){
-    if(plan.w.id==='missile'&&src.b) U.sel.value[src.b.n]=1;
+    if(plan.w.id==='missile'&&src.b&&!pendingLock) U.sel.value[src.b.n]=1;
     else for(const b of plan.set) U.sel.value[b.n]=1;
     for(const o of plan.set) if(U.sel.value[o.n])
       U.scan.value[o.n].set(o.x,o.z,o.tent?0:o.w/2,o.d/2);
@@ -6673,7 +6673,7 @@ const homeTo=()=>18+72*Math.min(1,outrage/mode.lim), homeAdd=(n,scaled=false)=>{
 const HM={'Send regrets':-3,'Cite the polio vaccinations':-2,'Blame Hamas.':1,'They are the terrorists.':2,'It was a tragic mishap.':-3,'We will look into it.':-2,'The court is waging war on us.':3,'They voted for this.':2,'War is hell.':1,
   'Airdrop aid':-6,'Hire influencers to debate':-2,'Investigate ourselves':-4,'Invite journalists on a press tour':-2,'Dancing soldiers':4,'Show the beach resort':3,'Deplatform critics':2,'Ban foreign reporters':3,'Hold a document up':0,'Post as Eric':-2,'Make Eric an influencer':-2,'Release the Eric documentary':-5,'Syndicate the bulldozer story':5,
   'Emergency funds':-2,'Weapons as a gift':2,'Pre-sell the beach':3,'War bonds':2,'Order a veto':0,'Accept the ceasefire':-15,'Speak in Washington':4,'Send in the arms lobbyists':2,'Phone London':-1,'Phone Washington':1,'Phone Brussels':-1,'Board of Peace':-4,'Nominate a friend':2,'Shred the charter':8,'Sanction the judges':5,'Call it antisemitism':2,'Use Holocaust guilt':2,'Summon the ambassador':4,'Map without Gaza':7,'Call Francesca a witch':5,'Attack another country':12,'Defund the refugee agency':6,
-  'Pay an anti-Hamas militia':-2,'Let four trucks in':-8,'Drop flyers':-2,'Numbered map with a QR code':-2,'Humanitarian zone':-4,'Move the yellow line':6,'Airlift the donkeys':-1,'Count the calories':2,'Ban dangerous goods':4,'Loudspeakers at the fence':3,'Turn off the internet':1,'Send in the bulldozers':4,'Return the bodies':-4};
+  'Pay an anti-Hamas militia':-2,'Let four trucks in':-8,'Drop flyers':-2,'Numbered map with a QR code':-2,'Humanitarian zone':-4,'Airlift the donkeys':-1,'Count the calories':2,'Ban dangerous goods':4,'Loudspeakers at the fence':3,'Turn off the internet':1,'Send in the bulldozers':4,'Return the bodies':-4};
 // any other story or diplomacy card costs a little support for the calm it buys
 const homeOf=c=>pollMul()*(HM[c.n]??(c.cat===1||c.cat===3?-Math.round(Math.min(worth(c),outrage)*.4):0));
 function updateHome(dt){ home+=clamp((homeTo()-home)*.02,-.5,.4)*dt; if(home<SOFT&&!softTold){ softTold=true; say('At home they say you are too soft.','Many thousands of Israelis have marched for a ceasefire. This poll did not ask them.',7); } if(home>SOFT+12) softTold=false; if(home>0&&!homeFell) return true; homeFell=false; return mandate(); }
@@ -7045,7 +7045,8 @@ function ericDown(){
 }
 
 // ---------- a life bar: over every building that still stands, and over Eric ----------
-function lifeBar(x,y,w,n,v,c){ g.fillStyle='rgba(6,5,5,.82)'; g.fillRect(x-w/2-2,y-2,w+4,9); for(let i=0;i<n;i++){ const q=clamp(v-i,0,1), a=x-w/2+i*w/n, l=w/n-(n>1?1.5:0); g.fillStyle='rgba(243,239,233,.2)'; g.fillRect(a,y,l,5); if(q){ g.fillStyle=c; g.fillRect(a,y,l*q,5); } } }
+// hurt: what the locked shot will take away. That part blinks
+function lifeBar(x,y,w,n,v,c,hurt=0){ g.fillStyle='rgba(6,5,5,.82)'; g.fillRect(x-w/2-2,y-2,w+4,9); for(let i=0;i<n;i++){ const q=clamp(v-i,0,1), a=x-w/2+i*w/n, l=w/n-(n>1?1.5:0); g.fillStyle='rgba(243,239,233,.2)'; g.fillRect(a,y,l,5); if(q){ g.fillStyle=hurt&&i>=v-hurt?(CALM||Math.sin(performance.now()*.011)>0?'#ff3b30':'#5a1a16'):c; g.fillRect(a,y,l*q,5); } } }
 const barCol=b=>b.hp>=b.hp0?'#f3efe9':b.hp<=1?'#ff3b30':'#f2b90f';
 
 // ---------- the ambulance quota: every area has one, and you cannot move on before it is filled ----------
@@ -7137,7 +7138,7 @@ const GROUP={ALL:STOCKS.map(s=>s.id),US:['PLTR','LMT','RTX','NOC','GD','BA','CAT
 const spreadOut=m=>{ const o=STOCKS.map(()=>0); for(const k in m) for(const id of GROUP[k]||[k]) o[SID[id]]=m[k]; return o; };
 // what a card does to the prices, in percent. The card shows the biggest one. Later entries overrule earlier ones.
 const MOVES={'Phone Washington':{US:12},'Speak in Washington':{US:10},'Order a veto':{ALL:7},'Send in the arms lobbyists':{US:9},'Phone London':{UK:12},'Accept the ceasefire':{ALL:-25,CAT:10},'Board of Peace':{US:-10,UK:-10,ESLT:-10,CAT:20},'Shred the charter':{ALL:5},'Sanction the judges':{ALL:6},'Map without Gaza':{CAT:15},'Call Francesca a witch':{ALL:8},'Attack another country':{ALL:20},
-  'Weapons as a gift':{US:7},'Emergency funds':{US:8},'Weapons trade show':{ESLT:14,UK:6},'Sell the target software':{PLTR:12},'Pre-sell the beach':{CAT:10},'Move the yellow line':{CAT:9},'Show the beach resort':{CAT:7},'Feed the chatbots':{PLTR:10},'The computer chose the target.':{PLTR:8}};
+  'Weapons as a gift':{US:7},'Emergency funds':{US:8},'Weapons trade show':{ESLT:14,UK:6},'Sell the target software':{PLTR:12},'Pre-sell the beach':{CAT:10},'Show the beach resort':{CAT:7},'Feed the chatbots':{PLTR:10},'The computer chose the target.':{PLTR:8}};
 // what a shot does to whoever made it, in percent
 const MAKERS={missile:{LMT:1.5,NOC:.6},bomb:{GD:2.5,BA:2.5},carpet:{GD:5,BA:3.5,NOC:1},wp:{BAESY:5},bunker:{RTX:7},robot:{RYCEY:6,ESLT:3},demo:{CAT:7},thermo:{GD:4,BA:4},left:{GD:3}};
 const FLAT=STOCKS.map(()=>0), movesOf=c=>MOVES[c.n]?spreadOut(MOVES[c.n]):FLAT;
@@ -7288,6 +7289,39 @@ function lineFx(dt){
     else if(!c) lineB.forEach((B,i)=>B.position.set(a,bumpAt(a,blockZ(i)),blockZ(i)));
     L.visible=true; { const y0=bumpAt(x-6.4,zz), y1=bumpAt(x-2.6,zz); L.position.set(x-4.3,(y0+y1)/2+(J?Math.abs(Math.sin(T*17+c))*.05:0),zz); L.rotation.set(-Math.atan2(y1-y0,3.8),Math.PI/2,0,'YXZ'); } L.traverse(o=>{ o.frustumCulled=false; }); }
 }
+
+// ---------- one click on the yellow line moves it as far as it can go. What it passes is yours to sell ----------
+const lineCan=()=>state==='play'&&!lineJob&&availableRubble().length>0&&clearEdge()>lineX+.5;
+function moveLine(){
+  if(state!=='play') return false;
+  if(lineJob||lineX<lineT-1e-6){ nope('The yellow line is moving','The machines carry one block after the other.'); return false; }
+  if(!lineCan()){ const f=frontier(); nope('The yellow line cannot move',f?`${f.label} is in the way. Bring it down first.`:'It is on its way.'); return false; }
+  lineT=clearEdge(); lineMoves++; pushAll({CAT:3}); say('The yellow line moved. For security.','Nobody moved except the line. People woke up on the wrong side of it.'); sfx.ok(); return true;
+}
+// where it can be clicked: on the blocks, on the machines, and on the arrow that shows when it can move
+let lineTag=null;
+const lineTop=()=>lineB.map(m=>proj(m.position.x,m.position.y+1,m.position.z)).filter(q=>q[2]);
+function overLine(x,y){
+  if(state!=='play'||!lineB.length||x<-900) return false;
+  if(lineTag&&Math.hypot(x-lineTag[0],y-lineTag[1])<=20) return true;
+  const a=castAt(x,y); if(a&&(a.b||a.ambulance||a.thing&&a.thing.k!=='ruin')) return false;
+  const L=lineTop(); for(let i=1;i<L.length;i++){ const [p,q]=[L[i-1],L[i]], dx=q[0]-p[0], dy=q[1]-p[1], u=clamp(((x-p[0])*dx+(y-p[1])*dy)/(dx*dx+dy*dy||1),0,1); if(Math.hypot(x-p[0]-dx*u,y-p[1]-dy*u)<13) return true; }
+  return loaders.some(m=>{ const q=proj(m.position.x,m.position.y+1.6,m.position.z); return q[2]&&Math.hypot(x-q[0],y-q[1])<20; });
+}
+// the arrow sits on a block that can be seen, the nearest one first
+function placeTag(){
+  lineTag=null; if(!lineCan()) return; const PANELS=['stat','mkt','order','weap','moves','prop','meters','tools','tray','tv'].map(id=>$(id)?.getBoundingClientRect()).filter(r=>r&&r.width>2);
+  const L=lineTop(); for(let i=L.length-1;i>=0;i--){ const [x,y]=L[i]; if(x<40||x>W-40||y<110||y>H-60||PANELS.some(r=>x>r.left-26&&x<r.right+26&&y>r.top-26&&y<r.bottom+26)) continue; const a=castAt(x,y); if(a&&a.b) continue; lineTag=[x,y]; return; }
+}
+function drawLineTag(){
+  if(state!=='play') return; const hot=lineHot, L=lineTop();
+  if(hot&&L.length>1){ g.save(); g.strokeStyle='rgba(255,210,58,.85)'; g.lineWidth=4; g.lineCap=g.lineJoin='round'; g.beginPath(); L.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.stroke(); g.restore(); }
+  if(lineTag){ const [x,y]=lineTag, k=clearEdge(), p=proj(lineX,0,0), q=proj(k,0,0), k_=CALM?0:Math.sin(performance.now()*.006); panels.push([{lock:true,x:x-20,y:y-20,left:x-20,top:y-20,right:x+20,bottom:y+20},0]);
+    g.save(); g.translate(x,y); g.fillStyle='#f2b90f'; g.strokeStyle=hot?'#fff':'#141210'; g.lineWidth=2; g.beginPath(); g.arc(0,0,(hot?18:16)+k_,0,7); g.fill(); g.stroke(); g.rotate(Math.atan2(q[1]-p[1],q[0]-p[0])); g.strokeStyle='#141210'; g.lineWidth=3; g.lineCap=g.lineJoin='round'; g.beginPath(); g.moveTo(-7,0); g.lineTo(7,0); g.moveTo(1,-6); g.lineTo(7,0); g.lineTo(1,6); g.stroke(); g.restore(); }
+  const at=hot?[mx,my]:lineTag&&lineMoves<2?lineTag:null; if(!at) return; const t=availableRubble().reduce((s,b)=>s+tonsOf(b),0), f=frontier();
+  label(lineJob?[['The yellow line is moving',1]]:lineCan()?[['Move the yellow line',1,'#f2b90f'],[`${Math.round(t)} tonnes of scrap, ${usd(t*PRICE)}`,0]]:[['The yellow line',1],[f?`${f.label} is in the way`:'It is on its way',0]],at[0]+28,at[1]+(hot&&at[0]===mx?20:-18));
+}
+let lineHot=false, lineMoves=0;
 // ---------- one order in every area. It can be ignored. It is about how, never about how many people ----------
 // g: the crates it pays. n: how often it has to happen.
 const ORDERS=[
@@ -7312,15 +7346,15 @@ function uiOrder(){ const e=$('order'), o=ORDERS[zi], k=zi+'|'+orderUp+'|'+order
 // Every call returns plain data. An action returns {ok, why, state}.
 window.Game=(()=>{ const r1=x=>Math.round(x*10)/10, find=n=>{ const q=String(n).toLowerCase(); for(const eq of [1,0]) for(let i=0;i<CATS.length;i++){ const j=CATS[i].L.findIndex(c=>eq?c.n.toLowerCase()===q:c.n.toLowerCase().startsWith(q)); if(j>=0) return [i,j,CATS[i].L[j]]; } throw new Error('There is no card called '+n); };
   const byX=()=>builds.slice().sort((a,b)=>(a.x-a.w/2)-(b.x-b.w/2)), bld=n=>{ const b=typeof n==='number'?builds.find(b=>b.n===n):n==='next'||n===undefined?frontier():null; if(!b) throw new Error('There is no building '+n); return b; }, weap=n=>{ const i=WEAP.findIndex(w=>w.id===n||w.name.toLowerCase()===String(n).toLowerCase()); if(i<0) throw new Error('There is no weapon called '+n); return i; };
-  const state_=()=>({mode:mode.id,state,area:zi+1,areaName:zone.name,day:1+(playT/DAY|0),night,eric:{name:donkeyName(),life:Math.round(eric.hp),inFrance:eric.gone},outrage:r1(outrage),excusesRunning:activeCount(0),runningByDrawer:[0,1,2,3].map(activeCount),outrageBoostSeconds:Math.ceil(coverage.left-1e-8),outrageLimit:mode.lim,support:r1(home),money:Math.round(money*100)/100,propaganda:Math.round(bull),bullshitLevel:bullLevel(),armsMakers:Math.round(mic*100)/100,lives:vetoes,mandatesLost:homeLost,points:pts,prices:Object.fromEntries(STOCKS.map((s,i)=>[s.id,cents(price[i])])),shares:Object.fromEntries(STOCKS.map((s,i)=>[s.id,stake(i)])),accomplished:got.slice(),order:{text:ORDERS[zi].t,pays:crateText(ORDERS[zi].g),done:orderUp},quota:{hit:quota.n,of:quota.of,filled:quota.up},land:Math.round(held()/ZONES.length*100),standing:builds.filter(b=>b.state==='up').length,killed:ledger.length,scrap:Math.round(scrap),ambulance:amb?{site:amb.b.n,digging:amb.st==='dig',under:amb.under?amb.under.n:null,canFall:builds.filter(b=>b.state==='up'&&buries(b,null,amb)).map(b=>b.n)}:null,wedding:wed&&!wed.over&&!wed.hit?{guests:guests()}:null,offer:offer?offer.id:null,lastTruth,ranToNextArea:moved.filter(m=>m.p.alive).length,arriving:onTheWay()});
+  const state_=()=>({mode:mode.id,state,area:zi+1,areaName:zone.name,day:1+(playT/DAY|0),night,eric:{name:donkeyName(),life:Math.round(eric.hp),inFrance:eric.gone},outrage:r1(outrage),excusesRunning:activeCount(0),runningByDrawer:[0,1,2,3].map(activeCount),outrageBoostSeconds:Math.ceil(coverage.left-1e-8),outrageLimit:mode.lim,support:r1(home),money:Math.round(money*100)/100,propaganda:Math.round(bull),bullshitLevel:bullLevel(),armsMakers:Math.round(mic*100)/100,lives:vetoes,mandatesLost:homeLost,points:pts,prices:Object.fromEntries(STOCKS.map((s,i)=>[s.id,cents(price[i])])),shares:Object.fromEntries(STOCKS.map((s,i)=>[s.id,stake(i)])),accomplished:got.slice(),line:{at:r1(lineX),canMove:lineCan(),moving:!!lineJob},order:{text:ORDERS[zi].t,pays:crateText(ORDERS[zi].g),done:orderUp},quota:{hit:quota.n,of:quota.of,filled:quota.up},land:Math.round(held()/ZONES.length*100),standing:builds.filter(b=>b.state==='up').length,killed:ledger.length,scrap:Math.round(scrap),ambulance:amb?{site:amb.b.n,digging:amb.st==='dig',under:amb.under?amb.under.n:null,canFall:builds.filter(b=>b.state==='up'&&buries(b,null,amb)).map(b=>b.n)}:null,wedding:wed&&!wed.over&&!wed.hit?{guests:guests()}:null,offer:offer?offer.id:null,lastTruth,ranToNextArea:moved.filter(m=>m.p.alive).length,arriving:onTheWay()});
   const res=(ok,why='')=>({ok:!!ok,why,state:state_()}), wait=(s=1)=>{ for(let i=0,n=Math.round(s*20);i<n&&['play','clear'].includes(state);i++) update(1/20); return state_(); };
-  const shoot=(w,pt,s,chase,push)=>{ const old=wi; wi=w; let ok=false, why=''; const c=WEAP[w]; if(c.hide) why='Use Game.offer() for this one'; else if(c.zone>lvl()) why=`Unlocks in area ${c.zone+1}`; else if(ammo[w]<1) why=empty(w)?'None left':'On its way'; else ok=fire(pt,chase,push); if(ok) wait(s); wi=old; return res(ok,why); };
+  const shoot=(w,pt,s,chase,push)=>{ const old=wi; wi=w; let ok=false, why=''; const c=WEAP[w]; if(c.hide) why='Use Game.offer() for this one'; else if(c.zone>lvl()) why=`Unlocks in area ${c.zone+1}`; else if(ammo[w]<1) why='None left'; else if(loadIn(w)>0) why='Reloading'; else ok=fire(pt,chase,push); if(ok) wait(s); wi=old; return res(ok,why); };
   return {
     start(id='strategy',{seed,headless=true}={}){ if(seed!==undefined&&typeof SEED==='function') SEED(seed); sim=!!headless; const m=MODES.find(m=>m.id===id); if(!m) throw new Error('Modes: '+MODES.map(m=>m.id).join(', ')); mode=m; startGame(); return state_(); },
     state:state_, wait,
     buildings:()=>byX().map(b=>({id:b.n,what:b.label,standing:b.state==='up',health:Math.max(0,b.hp),of:b.hp0,floors:b.fl||0,parts:tall(b),inside:b.res.filter(p=>p.alive).length,sleepingOutside:awayN(b),ranHere:b.res.filter(p=>p.alive&&p.runs).length,warned:!!b.warned,burning:!!b.burn&&b.state==='up'})),
     cards:()=>CATS.flatMap((C,i)=>C.L.map(c=>({name:c.n,drawer:C.n,cost:c.c,outrage:c.eff?c.h:r1((c.h||0)-worth(c)),support:homeOf(c),area:c.z+1,ready:can(C,c)}))),
-    weapons:()=>WEAP.filter(w=>!w.hide).map((w,i)=>({name:w.name,id:w.id,cost:w.cost,area:w.zone+1,loaded:ammo[i]|0,onTheWay:paid[i]})),
+    weapons:()=>WEAP.filter(w=>!w.hide).map((w,i)=>({name:w.name,id:w.id,cost:w.cost,area:w.zone+1,loaded:ammo[i]|0,reloading:Math.ceil(loadIn(i))})),
     buy(n,count=1){ const i=weap(n); let k=0; while(k<count&&buy(i)) k++; return res(k===count,k===count?'':WEAP[i].zone>lvl()?`Unlocks in area ${WEAP[i].zone+1}`:!shelf(i)?'No room':'Not enough money'); },
     play(n){ const [i,j,c]=find(n), C=CATS[i], status=cardStatus(C,c), why=status==='ready'?'':status==='locked'?`Unlocks in area ${c.z+1}`:status==='short'?'Not enough money':status==='need'?c.need():status==='stocked'?'No room':status==='busy'?C.n+' · 3/3 running':status==='running'||status==='reload'?'Not ready yet':'Not possible now'; return res(play(i,j),why); },
     // falls: the way a tall building goes over when a missile hits its base: back, front, left, right
@@ -7331,6 +7365,7 @@ window.Game=(()=>{ const r1=x=>Math.round(x*10)/10, find=n=>{ const q=String(n).
     strikeAt(x,z,{weapon='missile',wait:s=5}={}){ const no=refuse(x,z); return no?res(false,no.join('. ')):shoot(weap(weapon),V(x,0,z),s); },
     strikeAmbulance({weapon='missile'}={}){ return amb?shoot(weap(weapon),V(amb.x,0,amb.z),5,amb):res(false,'No ambulance here'); },
     strikeWedding({weapon='missile'}={}){ return wed&&guests()?shoot(weap(weapon),V(wed.x,0,wed.z),4):res(false,'No wedding here'); },
+    moveLine(){ const f=frontier(); return res(moveLine(),lineJob?'Already moving':f?`${f.label} is in the way`:'Not possible now'); },
     warn(n){ return res(sendWarning(bld(n))); },
     trade(id){ const i=STOCKS.findIndex(s=>s.id===id); if(i<0) throw new Error('Shares: '+STOCKS.map(s=>s.id).join(', ')); return res(trade(i),'Not enough money'); },
     offer(){ if(!offer) return res(false,'No offer now'); const id=offer.id; if(!takeOffer()) return res(false); if(id==='left') wait(6); return res(true); },

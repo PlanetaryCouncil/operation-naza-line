@@ -286,7 +286,9 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Rule | File |
 |---|---|
 | Weapons, blasts, stock, outrage per death | `src/g2.js` |
-| Cards, lives, clicks, scrap | `src/g3.js` |
+| Every card: texts, prices, effects | `excuses.json` |
+| Special rules of single cards | `src/cards.js` |
+| Lives, clicks, scrap | `src/g3.js` |
 | Modes, special buildings, live TV | `src/g4.js` |
 | Support at home, parts of a building, how it falls, quota | `src/g5.js` |
 | Moving on to the next area, refugees | `src/g6.js` |
