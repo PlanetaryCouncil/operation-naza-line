@@ -845,7 +845,7 @@ addEventListener('pointerup',e=>{
   if(!a) return; // the sky
   { const no=refuse(a.pt.x,a.pt.z); if(no){ nope(...no); return; } }
   if(needsTarget(WEAP[wi],a.pt,a.ambulance)){ nope(...NO_TARGET); return; }
-  if(ammo[wi]<1||(!a.b&&['demo','robot'].includes(WEAP[wi].id))){ fire(a.pt); return; }
+  if(ammo[wi]<1||(!a.b&&['demo','robot'].includes(WEAP[wi].id))){ fire(a.pt,a.ambulance); return; }
   pendingLock={...a,weapon:wi}; mark=null; brokeT=0;
 });
 cv.addEventListener('pointerleave',()=>{ if(!down) mx=my=-999; }); addEventListener('contextmenu',e=>e.preventDefault());
