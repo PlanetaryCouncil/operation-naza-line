@@ -41,9 +41,11 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 `agent.py` keeps one game open between commands (a hidden Chrome and a small server that only this computer can reach). `tests/agents.py` tests it.
 
 ## It starts small
-- Five areas, from small to tall: The Camp (tents), the Harbour (1 to 3 floors), the Old City (2 to 4), the Funfair District (3 to 8), Seafront Towers (8 to 13). The author asked for this order and for five instead of seven. A test checks that each one is higher than the one before.
-- Area 1: tents, missiles, two drawers, no ambulances. `outrage` of an area in `rules.json` multiplies all outrage there (`fatigue` in `g2.js`): the author found the first two too easy, so they count about double. The last three count about one and a half times, or a blind player wins. `opens_in_area` in `rules.json` says when the rest opens, `openAll` in `g3.js` does it. Closed weapons, drawers and cards are visible but blurred, without a label. The hover text and a click say where they open. The author wants people to be curious. The author thought Diplomacy had disappeared when it was hidden. Everything else that is closed is not on the screen. Time trial has everything open.
+- Five areas, from small to tall: Al-Mawasi (tents), Al-Shati (1 to 3 floors, by the sea), Zeitoun (2 to 4), Shuja’iyya (3 to 8), Rimal (8 to 13). The author asked for real districts of Gaza. The streets and houses are invented, and About says so. No Ferris wheel, no funfair: "does not feel very Gaza like". Below, the Harbour is Al-Shati, the Old City is Zeitoun and Seafront Towers is Rimal. The author asked for this order and for five instead of seven. A test checks that each one is higher than the one before.
+- Area 1: tents, missiles, two drawers, no ambulances. `outrage` of an area in `rules.json` multiplies all outrage there (`fatigue` in `g2.js`): the author found the first two too easy, so they count about double. The last three count 1.2 to 1.4 times. Lower, and a blind player wins; higher, and Small budget cannot be won by a careful one. `opens_in_area` in `rules.json` says when the rest opens, `openAll` in `g3.js` does it. Closed weapons, drawers and cards are visible but blurred, without a label. The hover text and a click say where they open. The author wants people to be curious. The author thought Diplomacy had disappeared when it was hidden. Everything else that is closed is not on the screen. Time trial has everything open.
 - Most tests want everything open. `OPEN` in `tests/tests.js` does that. Bots, `play.py`, `agent.py` and the arena play the real thing.
+
+- The game starts with almost no money (`money` of the modes in `rules.json`). The stock is not enough for area 1, so the player learns the Money drawer there. The author asked for this. A test checks both: it is not enough, and there is always a way to get more.
 
 ## The two sliders that pull against each other
 - Outrage overseas at the limit costs a life. Support at home at 0% costs a life too ("too soft"). Both open the same warning (`stopCard` in `g3.js`, state `stop`): time stands still, the page says what happened and how to do better, and the player goes on. In `sim` there is no warning, only the life.
@@ -59,10 +61,12 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - Nothing slows the player down any more, so firing again before the last shot has landed is the easiest way to lose a life. The careful bot waits for its shot once outrage passes 30% of the limit. A bot that also reads the forecast of the aim (`planAt(...).heat`) won 12 of 12 games with about 40% fewer shots.
 - Some cards send weapons instead of money: `g:{missile:2}` in the card, `deliver` in `g2.js`. The card says so ("+2 missiles"). There are no "free" weapons any more, that confused the author.
 
+- An empty weapon offers to buy that weapon, or to get money. It never suggests another weapon. The author asked for this.
+
 ## Propaganda (`moods.js`)
 - Every excuse and every story adds to one bar above those two buttons (`bull`). From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 5 times as long. This is what stops a player who plays every card. It fades by itself. Money, diplomacy and the ground do not add to it.
 - "It was the building." is said by itself after a building fell on an ambulance (`"automatic": true` in `excuses.json`, `byItself` in `g3.js`). It is in no drawer.
-- "Send regrets" needs a pause of 8 seconds, longer at a bullshit level, and costs 3 support.
+- "Send regrets" is always there, whatever else is running: no pause, no slot, no propaganda. The author asked for this. Its price is 3 support each time. Pressing A again and again plays the best excuse, never the regrets (`best`).
 - The next area starts with 0 outrage and 0 propaganda.
 
 ## The food convoy (`g4.js`: `feed`, `convoyHit`, `fallOnQueue`; numbers and texts in `rules.json`)
@@ -74,7 +78,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 
 ## Live television
 - While a journalist, the hospital or a crowd is on air, every strike in the whole area counts double (the hospital: five times), not only a strike on them. The label in the scene says so.
-- "Turn off the internet" ends all of it at once and for a while nobody can film (`netT`, `no_camera_seconds`). The outrage bar shows "offline".
+- "Turn off the internet" is a button on the television (key C), not a card in a drawer (`netCard`, `cutNet`). It ends all of it at once and for a while nobody can film (`netT`, `no_camera_seconds`). The outrage bar shows "offline".
 
 ## Bonus missions (`orders.js`, texts in `rules.json`)
 - One at a time, under the counters. They can be ignored. Each one pays in weapons, once. It is about how, never about how many people, and never about an ambulance. A test checks that.
@@ -82,7 +86,8 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 
 ## Base, middle and top
 - **A missile hits one building and nothing else** (`needsTarget`, `targetAt`): the player chooses the side and the height. **Bombs fall from above**, hit everything in their circle and can fall between buildings. In code, a missile at an ambulance needs the ambulance as `chase`: `fire(pt,amb)`. Without it the shot is refused.
-- The side you click decides. A missile at the base of a tall building throws it over, away from that side (`awayFrom`). A bomb lands on that side, so it also decides which neighbours are in the blast. No arrows and no extra key: the author found them too much. `falls` in the API is only for tests. Whatever it hits comes down, and if that is tall it falls on in the same direction, without a limit (`fallsOn`, `topple`). Seafront Towers has rows of six for this. Each building in the row pays more points. Its dead cost little outrage, because nobody aimed at it.
+- **Only the building that was aimed at costs outrage.** One that another building brings down, or that burns from its debris, costs none (`fellShare` in `g2.js`, `building_knocked_down_by_another` in `rules.json`): "It was the tunnels" or "It was catastrophic structural engineering" is said by itself (`blameTunnels`). The author asked for this. The dead are counted and named all the same, and T shows the truth.
+- The side you click decides. A missile at the base of a tall building throws it over, away from that side (`awayFrom`). A bomb lands on that side, so it also decides which neighbours are in the blast. No arrows and no extra key: the author found them too much. `falls` in the API is only for tests. Whatever it hits comes down, and if that is tall it falls on in the same direction, without a limit (`fallsOn`, `topple`). Seafront Towers has rows of six for this. Each building in the row pays more points.
 - A locked target shows what the shot will do: the blast circle on the ground at its true size (`drawBlast`), every building it hits in red, the life it takes from each as a blinking part of the life bar, a yellow arrow on the ground where a tower falls, and one or two lines (`lockSays`). A test fires and checks that it was true.
 - Only buildings of six floors or more (`TALL` in `g5.js`) have parts. On a lower building there is one strike, and it never falls on a neighbour.
 - The outrage of the strike itself is the same everywhere (`LAUNCH`). The part decides how it falls. Base: one more damage, and it falls sideways, the way the player chose, onto a neighbour. Middle: debris can set the house next door on fire (`spark`). Top: straight down, nobody next door is touched.
@@ -99,11 +104,12 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - Below 38% support, protesters walk under the poll. Clicking one raises reported support and counts a death with outrage.
 
 ## Many things at once
-- Excuses, Story, Money and Diplomacy each have three independent slots of ten seconds (longer at a bullshit level). Excuses take effect over time. The map stays playable with a drawer open.
-- An excuse works once in a game and then leaves the drawer (`c.once`). Those with `"always": true` in `excuses.json` always work, come first and are marked ∞. The author asked for this.
+- Excuses have five slots, Story, Money and Diplomacy three each, all independent, ten seconds long (longer at a bullshit level). Four excuses at once take away 30% more, five 50% more, because of the confusion (`confusion` in `g3.js`). Excuses take effect over time. The map stays playable with a drawer open.
+- An excuse works once in each area (`c.once`, `c.at`). It never leaves the drawer: used ones are grey with a ✓ and stand on the right. Cards change places only while the mouse rests, never under a click. Those with `"always": true` in `excuses.json` always work, come first and are marked ∞. The author asked for this.
 - Each statement stays above the next one with its result (`saidTick`). The scenes on TV take turns (`tvQ`).
-- An empty weapon says so in the middle of the screen and offers to buy one or to use another (`noStock`).
+- An empty weapon says so in the middle of the screen and offers to buy one (`noStock`).
 - No click may do nothing in silence. Whatever cannot happen says why, in the middle of the screen: `noStock`, `noCash`, `noLoad`, `cardNo`, all through `nope` in `g3.js`. A new action needs its own reason there.
+- A click on an ambulance next to a locked building locks the ambulance. It never fires at the building (`onFireMark`).
 - Labels in the scene (`label` in `g3.js`) step out from under the panels by themselves. The red circle fades out while the building under it falls (`watching`), so the player sees what the strike did. With a drawer open the caption steps aside for the aim label (`capGivesWay`).
 - Every building that stands has a life bar, always visible: white untouched, yellow damaged, red one hit left.
 
@@ -114,8 +120,8 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - This is meant to reward planning: hit a building until one hit is left, wait, an ambulance comes to it (`hurt`), then finish it. A tower hit in the base reaches further, on the side that was hit. The aim says beforehand what will happen (`FATE`).
 
 ## Accomplishments (`record.js`)
-- Fifteen, in a dry voice, one line each. A double tap that was aimed is one of them, and gives 1,000 points and no money. They pay nothing and none of them asks for deaths or counts them. A test checks both.
-- They have no window of their own. They wait for a quiet moment and use the caption. The card after an area lists them and names one that is still missing.
+- Sixteen, in a dry voice, one line each. A double tap that was aimed is one of them, and gives 1,000 points and no money. They pay nothing and none of them asks for deaths or counts them. A test checks both.
+- "Achievement unlocked": each one has a banner with a medal at the top (`award` in `record.js`, `#award`), one after the other, and waits while a drawer or a message is open. The author asked for a better display. Bonus missions use the same banner. The card after an area lists them and names one that is still missing.
 
 ## Day and night (`day.js`)
 - There is no day counter and no sun on the screen: the light of the scene shows the time (`skyLight`). One day is `DAY` seconds.
@@ -129,21 +135,23 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - No text for what everybody can see: no "click to lock", no "zero health ends the game". An error says the exact reason and when it ends (`emptyWhy`, `slotText`).
 - Pointing at a building shows little people inside it, where they really are (`drawInside` in `g3.js`): adults, smaller white children, babies in cots, sleepers lying down. No names: the author found random names uninteresting. T ("Show the truth", `expose`) gives the names, what they are doing, the answer behind each statement and the deaths that are not counted.
 - The aim shows `Naza: N expected dead`. That is an estimate before the strike, never a score.
-- All drawers have one size and never cover the weapons. The author does not like pages: `fitTray` adds columns until everything open fits on one, and pages are only the last way out in small windows. A card is 48 to 62 pixels high: a name and dots, no "...", no "ready", nothing for 0%. Filled dots are more, rings are less (`dots`). The words and numbers are in the hover text. A test names every text that is too long.
+- All drawers have one size and never cover the weapons. The author does not like pages: `fitTray` adds columns until everything open fits on one, and pages are only the last way out in small windows. A card is 48 to 62 pixels high: a name and small squares in one long line, no "...", no "ready", nothing for 0%. One square is one percent, filled is more, outlined is less (`dots`). The author does not like circles. What runs or reloads shows its seconds in the colour of its bar. Hover text: one thing per line, no zeros. The words and numbers are in the hover text. A test names every text that is too long.
 
 ## The market (`market.js`)
 - Ten real companies with their full names (`STOCKS`). `mk` in each row is the product a source documents. The prices are invented, and About and the hover text both say so. Sources: AFSC and Al Jazeera, linked in About. A new company needs a source first.
 - They are companies, never a people or a country.
 - `shares` in `excuses.json` says what each card does to the prices, `MAKERS` in `market.js` what each weapon does. A fallen building lifts CAT and PLTR (`fell_`). Pointing at a card shows it.
-- A click on a price buys for $1M, the next click sells. Buying and selling without doing anything in between must never earn money. A test checks it.
+- Each price has a button, Buy or Sell, always for $1M. The author found a click on the price not obvious. Buying and selling without doing anything in between must never earn money. A test checks it.
 
 ## The yellow line (`crane.js`)
 - One click on the line (blocks, machines or the yellow arrow on it, or L) moves it up to the first building that still stands (`moveLine`). The arrow shows only when it can move. What it passes becomes scrap, and only then can scrap be sold. Selling never moves the line. There is no card for it any more: one thing, one way to do it.
-- Plain concrete blocks. They never move by themselves, except when the whole area is flat: two loaders carry them one by one. The loaders are there only while the line moves: they drive in and drive away (`driveOff`). No arrow and no highlight while it moves. The number of blocks is always even (`lineCount`), so both finish together. The rules only know `lineX`. The picture follows from the time alone.
+- Plain concrete blocks. They never move by themselves while there is something left to do. The author asked for this. When the area is finished, two loaders carry them one by one. The loaders are there only while the line moves: they drive in and drive away (`driveOff`). No arrow and no highlight while it moves. The number of blocks is always even (`lineCount`), so both finish together. The rules only know `lineX`. The picture follows from the time alone.
+
+- **The road**: trucks, the D9 and the militia drive on the free strip in front of the houses, each in its lane (`LANE`, `onRoad`, `moveTruck` in `g3.js`). Nothing drives through a house, a wreck or the wall. A test drives through all areas. Keep scenery off it.
 
 ## Everything that is not a building (`around.js`)
 - Two clicks, like a building. The aim says what it does and how many people it is expected to kill. `THING` holds the kinds, their reach, their damage and their one line of dialogue, said once in a game.
-- Car: damages the nearest house. Petrol tanker, gas, market roofs: set houses on fire. Water tower and lighthouse: fall on the nearest house. Ferris wheel: rolls into a house in its row. Boats and trees burn and do nothing else. Ruins can be hit once more, and the stones damage the houses next to them.
+- Car: damages the nearest house. Petrol tanker, gas, market roofs: set houses on fire. Water tower, lighthouse and the floodlights of the football pitch: fall on the nearest house. Boats and trees burn and do nothing else. Ruins can be hit once more, and the stones damage the houses next to them.
 - The market comes apart (`tearRoofs`, `tornFall`): roofs, poles and stalls fly, fall and stay as wreckage. A house that falls next to it tears it down too (`tearDown`), without a fire.
 - One can set off the next. A burnt house still does not pass its fire on, so one strike never clears an area.
 - What will be hit is certain, never by chance: the player can plan with it. Nobody is inside these things. Whoever dies, dies in the house that is hit, and is counted there.
@@ -167,7 +175,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 ## One country, five areas
 - The area you play is always at x 0, z 0. `moveOn()` shifts everything else to the left by one area, so rules only ever deal with one area. `HX` and `HZ` are half its width and depth.
 - Every area is bigger than the one before (`W`, `rows` in `ZONES`). A test checks it.
-- Areas 2 to 4 are meant to look like three different places: the Harbour (turquoise water, painted houses, lighthouse), the Old City (honey stone, domes, a covered market, an old mosque) and the Funfair District (dusk, lit windows, a Ferris wheel). Options in `ZONES`: `open` and `at` (a wide place without houses), `paint`, `domes`, `souk`, `lamps`, `gas`, `fuel`, `tank`.
+- Areas 2 to 4 are meant to look like three different places: the Harbour (turquoise water, painted houses, lighthouse), the Old City (honey stone, domes, a covered market, an old mosque) and Shuja’iyya (dusk, lit windows, a football pitch). Options in `ZONES`: `open` and `at` (a wide place without houses), `paint`, `domes`, `souk`, `lamps`, `gas`, `fuel`, `tank`.
 - The old mosque and the old church (both in the Old City) are treated like the hospital and the school: one dry line about what was lost, no joke about faith.
 - Nobody who runs is lost: `moved` holds people without a home, `arrive()` gives them one in the next area (at most 60% more people per building), some walk past it. In the last area nobody can go further. So a warning saves people today and makes the next area more crowded.
 - The land is dry: sand, scrub, very few palms. The barrier is modelled on photos: steel posts and mesh, razor wire, a concrete wall reaching the sea, round towers.
@@ -177,7 +185,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 ## Rules of the satire
 - It exposes, it does not celebrate. Every death weighs the same. The machine hands out points (wedding, double, triple tap, quota), and points must stay worthless: they buy nothing, win nothing, and the strike costs outrage.
 - The goal is precise: erase Gaza from existence. Whether to kill as many or as few people as possible is precisely undefined. The game counts every death, never calls a number good or bad, and saves no best result for it. Do not "fix" this.
-- No gore. Loose limbs are in the words, never in the picture: "Return the bodies" shows closed blue parcels, some of them much too small (`bags` in `g4.js`). It says something worse each time it is played. No militants. The people and the five areas are invented. The place is called Gaza; "Naza" is only the title and the film.
+- No gore. Loose limbs are in the words, never in the picture: "Return the bodies" shows closed blue parcels, some of them much too small (`bags` in `g4.js`). It says something worse each time it is played. No militants. The people are invented. The five districts are real, their streets, houses and order are not. The place is called Gaza; "Naza" is only the title and the film.
 - No claim that a people or a country controls the media. No organ selling: it is not proven, and it repeats an old lie about Jewish people. About explains what is proven.
 - Support at home is about a government and its polls, never about a whole people.
 - Eric the donkey can be hurt, never killed, and nobody sees him hurt. The more followers he has, the more outrage he takes away (at most double).

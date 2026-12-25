@@ -7,7 +7,7 @@
   "Words in { } are filled in by the game: {dead} {people} {children} {youngest} {journalists} {ambulances} {followers} {tonnes} {earned} {leaving} {post} {post_truth} {name} {truth}",
   "area: 1 to 5, where the card opens. calms, angers: how much outrage it takes away or adds. support: change of support at home (left out: worked out by the game).",
   "price, pays: in millions of dollars. wait: seconds until it can be used again. repeat: how much of the effect is left each time you say it again (0.78 = 78%; 0.76 if left out).",
-  "always: only for excuses. Each excuse works once in a game and is then gone. The ones with \"always\": true work every time, at full strength. So wait and repeat mean nothing for the others.",
+  "always: only for excuses. Each excuse works once in each area and stays in the drawer. The ones with \"always\": true work every time, at full strength. So wait and repeat mean nothing for the others.",
   "automatic: the game says it by itself when its moment comes. It is in no drawer.",
   "half_outrage_seconds: for so long a strike costs half the outrage. no_camera_seconds: for so long nobody in the whole area can film or broadcast.",
   "needs: shown while a condition is not met. The condition itself is in src/cards.js. detail: the small line on the card. why_not: the reason when a card does nothing.",
@@ -87,7 +87,7 @@
       "We send our regrets beyond our strongest regrets."
     ],
     "truth": "The adjective changed. The orders stayed the same.",
-    "area": 1, "calms": 5, "support": -3, "wait": 8, "always": true
+    "area": 1, "calms": 5, "support": -3, "wait": 0, "always": true
   },
   {
     "id": "no-innocents-in-gaza",
@@ -145,6 +145,20 @@
     "truth": "The building was standing until you hit it.",
     "automatic": true,
     "area": 1, "calms": 9, "repeat": 1
+  },
+  {
+    "id": "it-was-the-tunnels",
+    "name": "It was the tunnels.",
+    "truth": "Nobody found a tunnel. Next door they found the building that had fallen on it.",
+    "automatic": true,
+    "area": 1
+  },
+  {
+    "id": "it-was-the-engineering",
+    "name": "It was catastrophic structural engineering.",
+    "truth": "It was built to stand. Nobody had planned for the building next door to fall on it.",
+    "automatic": true,
+    "area": 1
   },
   {
     "id": "the-computer-chose-the-target",
@@ -367,7 +381,7 @@
       {"post": "The grass is excellent.", "truth": "Nobody here has asked him who he left behind."},
       {"post": "It is so quiet at night.", "truth": "He still wakes up when a plane goes over."},
       {"post": "I have my own vet.", "truth": "The hospital on his old street had one doctor for all of it."},
-      {"post": "A woman in Lyon has knitted me a blanket.", "truth": "The blankets for The Camp are still at the crossing."},
+      {"post": "A woman in Lyon has knitted me a blanket.", "truth": "The blankets for Al-Mawasi are still at the crossing."},
       {"post": "They say I am very brave.", "truth": "He was carried onto a plane."},
       {"post": "Please do not worry about me.", "truth": "Everybody worries about him."}
     ],
@@ -804,7 +818,7 @@
     "name": "Turn off the internet",
     "says": "A technical fault.",
     "truth": "The fault began four minutes before the strikes.",
-    "area": 3, "calms": 3, "support": 1, "wait": 55,
+    "area": 2, "calms": 3, "support": 1, "wait": 55,
     "half_outrage_seconds": 20, "no_camera_seconds": 24
   },
   {

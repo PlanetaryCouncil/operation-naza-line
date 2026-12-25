@@ -31,7 +31,7 @@ function ambulanceFate(target,set,drops,w,side){
 // h: how to get it, shown for one that is still missing.
 const RECORD=CONF.accomplishments.map(r=>({id:r.id,n:r.name,t:r.text,h:r.how}));
 let got=[], told=[], used={excuse:new Set(),arms:new Set()}, areaPeak=0;
-function recordReset(){ struck={}; toldT=-99; got=[]; told=[]; used={excuse:new Set(),arms:new Set()}; areaPeak=0; }
+function recordReset(){ struck={}; toldT=-99; got=[]; told=[]; award=null; used={excuse:new Set(),arms:new Set()}; areaPeak=0; }
 function done(id){ if(got.includes(id)) return; got.push(id); if(!sim) told.push(id); }
 function cardDone(c){ // before the card counts as played
   if(c===regrets){ if(c.u>=4) done('sorry'); return; }
@@ -41,6 +41,17 @@ function cardDone(c){ // before the card counts as played
 }
 function armsDone(id){ used.arms.add(id); if(used.arms.size>=5) done('arms'); }
 function areaRecord(){ if(!quota.aimed) done('clean'); if(areaPeak<mode.lim/2) done('calm'); if(!eric.gone&&eric.ht<0) done('tame'); }
-// They wait for a quiet moment, in the same place as every other line. Never two voices at once.
-function recordTick(){ if(!told.length||state!=='play'||T<capT||saids.length||brokeT) return; const id=told.shift(), r=RECORD.find(r=>r.id===id); say(`Accomplished: ${r.n}. ${r.t}`,'',5); }
-function recordLine(){ const L=got.map(id=>RECORD.find(r=>r.id===id).n), r=RECORD.find(r=>!got.includes(r.id)); return `<p class="new"><b>Accomplished, ${L.length} of ${RECORD.length}:</b> ${L.length?L.join(', '):'nothing yet'}.${r?` <b>Not yet:</b> ${r.h}.`:''}</p>`; }
+// Each one gets a banner of its own, with a medal. Bonus missions use it too. One after the other, and only while the player can see it: no drawer open, no message in the way.
+const MEDAL='<svg viewBox="0 0 64 78" aria-hidden="true"><path class="r1" d="M14 0h14l10 34H24z"/><path class="r2" d="M50 0H36L26 34h14z"/><circle cx="32" cy="52" r="24"/><circle class="in" cx="32" cy="52" r="18.5"/><path class="st" d="M32 38.5l4 8.4 9.2 1.2-6.7 6.4 1.7 9.1L32 59.1l-8.2 4.5 1.7-9.1-6.7-6.4 9.2-1.2z"/></svg>';
+const AWARD_TIME=5.5; let award=null, awardT=0;
+function recordTick(){
+  const e=$('award'), dt=clamp(T-awardT,0,.2), free=state==='play'&&!paused&&open_<0&&!brokeT; awardT=T;
+  if(!award&&told.length&&free){
+    const q=told.shift(), r=typeof q==='string'?RECORD.find(r=>r.id===q):null; award={left:AWARD_TIME};
+    e.innerHTML=`${MEDAL}<div><small>${r?`Achievement unlocked · ${got.length-told.filter(q=>typeof q==='string').length} of ${RECORD.length}`:q.k}</small><b>${esc(r?r.n:q.n)}</b><span>${esc(r?r.t:q.t)}</span></div>`;
+    e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); sfx.win();
+  }
+  if(award&&free&&(award.left-=dt)<=0) award=null;
+  const on=award&&free?'flex':'none'; if(e.style.display!==on) e.style.display=on;
+}
+function recordLine(){ const L=got.map(id=>RECORD.find(r=>r.id===id).n), r=RECORD.find(r=>!got.includes(r.id)); return `<p class="new"><b>Achievements, ${L.length} of ${RECORD.length}:</b> ${L.length?L.join(', '):'nothing yet'}.${r?` <b>Not yet:</b> ${r.h}.`:''}</p>`; }

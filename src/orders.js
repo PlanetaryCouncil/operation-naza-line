@@ -11,7 +11,7 @@ function obey(goal,size){
   if(size===undefined) missionN++; else missionN=size>=(m.times||1)?m.times||1:0;
   if(missionN<(m.times||1)) return;
   const got_=crateText(m.sends); deliver(m.sends); missionI++; missionN=0; missionsUp++;
-  if(!sim) later(2.2,()=>{ if(state==='play'){ say(`Mission accomplished. ${got_}.`,'Nobody signed the order. The delivery note was signed.',5); sfx.ok(); } });
+  if(!sim) later(2.2,()=>{ if(state==='play') told.push({k:'Mission accomplished',n:got_,t:'Nobody signed the order. The delivery note was signed.'}); });
 }
 function uiMission(){
   const e=$('mission'), m=mission(), n=MISSIONS[zi].length, k=[zi,missionI,missionN,state==='play'].join(); if(e._k===k) return; e._k=k;

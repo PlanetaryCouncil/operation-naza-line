@@ -25,7 +25,7 @@ function addSpecial(B,b,add){ const w=b.w,d=b.d,x=b.x,z=b.z,top=b.h,t=b.sym,F=b.
     add({x,y:2,z:z+d/2+.2,f:0},()=>{ B.box(2,x,1.7,z+d/2+.12,2.4,3.4,.2,[.3,.17,.09]); B.cyl(2,x,3.4,z+d/2+.12,1.2,1.2,.2,[.3,.17,.09],14,1); }); }
   if(t==='school'){ add({x,y:top+.9,z:z+d/2,f:F-1},()=>{ B.box(2,x,top+1,z+d/2+.1,w*.7,1.5,.2,[.12,.36,.62]); for(let k=0;k<7;k++) B.box(2,x-w*.27+k*w*.09,top+1,z+d/2+.24,w*.05,.8,.06,[.95,.94,.88]); }); add({x,y:1.4,z:z+d/2+.3,f:0},()=>{ const C=[[.85,.3,.2],[.95,.75,.2],[.25,.6,.4],[.2,.45,.75]]; for(let k=0;k<8;k++) B.box(2,x-w*.44+(k+.5)*w*.11,1,z+d/2+.3,w*.1,1.6,.08,C[k%4]); }); }
   if(t==='uni'){ add({x,y:top+2.4,z,f:F-1},()=>{ B.box(1,x,top+2.6,z,3.4,5.2,3.4,W1); B.cyl(2,x,top+5.2,z,2.7,.1,2.4,[.55,.25,.18],4); B.cyl(2,x,top+3.8,z+1.72,.95,.95,.06,[.95,.95,.92],14,1); B.box(2,x,top+4.1,z+1.84,.1,.65,.04,[.05,.05,.05]); }); } }
-function symLoss(b){ const S=SYM[b.sym]; outrage=Math.min(99.5,outrage+S.heat*(clean_?CLEAN:1)*fatigue()*liveMul()); if(b.sym==='water') thirst=true; if(b.sym==='parl') pushAll({CAT:6}); say(S.s,S.t,6); }
+function symLoss(b){ const S=SYM[b.sym]; outrage=Math.min(99.5,outrage+S.heat*(clean_?CLEAN:1)*fellShare(b)*fatigue()*liveMul()); if(b.sym==='water') thirst=true; if(b.sym==='parl') pushAll({CAT:6}); say(S.s,S.t,6); }
 
 // ---------- people outside: running away, running for flour ----------
 const CN=900, crowd=[]; const CM=[0,1].map(k=>{ const A=new GB(), S=new GB(), l=k?.26:-.26, sk=[.62,.45,.34];
@@ -57,29 +57,34 @@ function sendWarning(b0){ const b=b0||aim?.b; if(state!=='play') return false; i
 // ---------- a food convoy: it stops on the open strip in front of the houses. Homes get emptier, the street gets full ----------
 // Numbers and texts: "convoy" and "convoy_says" in rules.json. A strike close to the queue hits everybody in it, and they all have phones.
 // Somewhere else the houses are half empty as long as it stays. Whoever queues does not run from a bomb three streets away.
-const FEED=CONF.convoy, SAYS=CONF.convoy_says, feedZ=()=>HZ+4.5, bakeryGone=()=>builds.some(b=>b.sym==='bakery'&&b.state!=='up');
+const FEED=CONF.convoy, SAYS=CONF.convoy_says, feedZ=()=>HZ+LANE.food, bakeryGone=()=>builds.some(b=>b.sym==='bakery'&&b.state!=='up');
 const queue=()=>crowd.filter(c=>c.kind==='aid'&&c.go&&c.stop&&(c.i<=c.stop||c.wait>T)), awayQ=b=>crowd.reduce((n,c)=>n+(c.kind==='aid'&&c.go&&c.b===b&&c.p.alive?1:0),0);
 let feeds=[], feedN=0, feedT=0, feedX=0, feedOff=false, queueHit=-1; const mkAid=()=>body(B=>{ const c=[.93,.93,.9]; B.box(2,0,1.3,3,2.3,2.1,1.7,c); B.box(2,0,1.7,3.75,2,.9,.3,[.06,.08,.1]); B.box(2,0,1,-1,2.4,.3,6.2,[.25,.25,.26]); for(const [x,z] of [[-.6,-3],[.6,-3],[-.6,-1.7],[.6,-1.7],[-.6,-.4],[.6,-.4],[-.6,.9],[.6,.9]]) for(let k=0;k<2;k++) B.box(2,x,1.5+k*.62,z,1.08,.56,1.15,k?[.93,.9,.8]:[.86,.82,.7]); for(const a of [-1,1]) for(const b of [-3.2,-1.9,2.9]) B.box(2,a*1,.45,b,.3,.9,.9,[.03,.03,.03]); });
 function aidReset(){ for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; crowd.length=0; feedT=T+FEED.first_after; feedN=0; feedOff=false; queueHit=-1; }
 function feed(){ feedN++; feedT=T+FEED.every; for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; const z=feedZ(), n=FEED.trucks, more=bakeryGone()?FEED.without_bakery:1;
   feedX=rr(-.45,-.05)*HX; if(wed&&!wed.over&&!wed.hit&&wed.z>0&&Math.abs(feedX-wed.x)<HX*.4) feedX=wed.x>-.2*HX?-.5*HX:.2*HX; // to the left: the buttons cover the right end of the strip
-  for(let i=0;i<n;i++){ const m=sim?null:take('aid',mkAid); if(m) m.scale.set(1,1,1); feeds.push({x:-HX-26-i*10,tx:feedX+((n-1)/2-i)*9.5,z,out:T+FEED.stays,m}); }
-  const go=(p,b)=>{ const f=pick(feeds), a=rnd()*6.283, r=rr(2.2,5), tx=f.tx+Math.cos(a)*r*1.3, tz=z+Math.sin(a)*r*.85, sd=(b?b.x<feedX:rnd()<.5)?-1:1, side=sd*(HX-1.4);
+  const s=sideIn(); for(let i=0;i<n;i++){ const m=sim?null:take('aid',mkAid), x=s*(HX+26+i*TRUCK); if(m) m.scale.set(1,1,1); feeds.push({x,tx:feedX-s*((n-1)/2-i)*TRUCK,z:roadZ(x,LANE.food),d:-s,a:-s*Math.PI/2,out:T+FEED.stays,m}); }
+  const go=(p,b)=>{ const f=pick(feeds), tx=f.tx+rr(-5,5), tz=z+pick([-1,1])*rr(2,4.3), /* beside the truck, never inside it */ sd=(b?b.x<feedX:rnd()<.5)?-1:1, side=sd*(HX-1.4);
     const home=!b?[[sd*(HX+13),z+rr(-3,3)]]:HZ-b.z-b.d/2<5?[[b.x+rr(-.3,.3)*b.w,b.z+b.d/2+.7]]:[[b.x+rr(-.3,.3)*b.w,b.lane],[side,b.lane],[side,z+rr(-2,2)]];
     p.act=pick(['waiting for flour','running for flour','waiting since three in the morning','holding a pot']); outer(p,{kind:'aid',b,from:!!b,t0:T+rr(1.5,4.5),path:[...home,[tx,tz],...home.slice().reverse()],stop:home.length}); };
   for(const b of builds) if(b.state==='up') for(const p of b.res.slice()) if(p.alive&&!p.trap&&!p.press&&p.age&&rnd()<Math.min(.9,FEED.share_of_homes*more)) go(p,b); for(let i=0;i<FEED.from_outside*more;i++) go(person(rnd),null);
   say(...SAYS[more>1?'hungry':'comes'],6); }
 function updateAid(dt){ if(!isOpen('convoy')) return; if(T>feedT&&!feedOff&&!allDown()) feed();
-  for(const f of feeds){ if(f.hit) continue; if(T>f.out) f.tx=HX+40; if(f.x<f.tx) f.x+=Math.min(f.tx-f.x,dt*(T>f.out?Math.abs(f.x)>HX?40:9:Math.abs(f.x)>HX?44:22)); if(f.m){ f.m.visible=f.x<HX+39; f.m.position.set(f.x,0,f.z); f.m.rotation.set(0,Math.PI/2,0); } }
-  if(feeds.length&&T>feeds[0].out+12){ for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; } }
+  for(const f of feeds) if(!f.hit) driveFood(f,dt);
+  if(feeds.length&&T>feeds[0].out+14){ for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; } }
+// They drive one behind the other and never into each other. Round a truck that was hit they drive in a curve
+const TRUCK=9.6; function driveFood(f,dt){ const go=T>f.out, out=sideOut(), end=go?out*(HX+40):f.tx, d=Math.sign(end-f.x)||f.d, far=Math.abs(f.x)>HX; if(Math.abs(end-f.x)>.01) f.d=d;
+  const wreck=feeds.reduce((q,o)=>o.hit?Math.max(q,1-ss(5.5,11,Math.abs(o.x-f.x))):q,0), want=heading(f.x,f.d,LANE.food); f.a=turnTo(f.a,want,dt); const straight=Math.abs(Math.sin((f.a-want)/2))<.16;
+  if(straight){ let s=Math.min(Math.abs(end-f.x),dt*(go?far?40:9:far?44:22)); for(const o of feeds) if(o!==f&&!o.hit&&(o.x-f.x)*d>0) s=Math.min(s,Math.max(0,Math.abs(o.x-f.x)-TRUCK+.4)); f.x+=d*s; }
+  f.z=roadZ(f.x,LANE.food)+wreck*3.2; if(f.m){ f.m.visible=Math.abs(f.x)<HX+39; drive(f.m,f.x,f.z,f.d,f.a); } }
 const trucksAt=(x,z,r)=>feeds.filter(f=>!f.hit&&Math.abs(f.x)<=HX&&Math.hypot(f.x-x,f.z-z)<r*.62);
 // a truck was hit: two drivers in each, the others drive off, and no more food comes to this area
-function convoyHit(x,z,r,report){ const L=trucksAt(x,z,r); if(!L.length) return; queueHit=T; for(const f of L){ f.hit=1; for(let i=0;i<2;i++){ const age=24+(rnd()*30|0); die({name:pick(MEN),age,ageStr:String(age),child:false,act:'driving a food truck',alive:true},null,'outside',report); } smolder.push({x:f.x,y:1.4,z:f.z,r:1.6,t1:T+16}); if(f.m){ f.m.scale.set(1,.5,1); f.m.rotation.set(0,Math.PI/2+rr(-.5,.5),.16); blast(f.x,1,f.z,.8); } }
+function convoyHit(x,z,r,report){ const L=trucksAt(x,z,r); if(!L.length) return; queueHit=T; for(const f of L){ f.hit=1; for(let i=0;i<2;i++){ const age=24+(rnd()*30|0); die({name:pick(MEN),age,ageStr:String(age),child:false,act:'driving a food truck',alive:true},null,'outside',report); } smolder.push({x:f.x,y:1.4,z:f.z,r:1.6,t1:T+16}); if(f.m){ f.m.scale.set(1,.5,1); f.m.rotation.set(0,f.a+rr(-.18,.18),.16); blast(f.x,1,f.z,.8); } }
   for(const f of feeds) if(!f.hit) f.out=Math.min(f.out,T); for(const c of queue()){ c.wait=0; c.v=Math.max(c.v,8.5); if(c.i<=c.stop) c.i=c.stop+1; }
   if(!feedOff){ feedOff=true; outrage=Math.min(99.5,outrage+FEED.outrage*(clean_?CLEAN:1)*fatigue()*liveMul()); } startCoverage('Convoy'); say(...SAYS.struck,7); }
 // a tower that falls into the street falls on the queue
 const underIt=(b,k)=>k&&tall(b)?crowd.filter(c=>c.kind==='aid'&&c.go&&buries(b,k,c)):[];
-function fallOnQueue(b,k){ const L=new Set(underIt(b,k)); if(!L.size) return; for(let i=crowd.length-1;i>=0;i--) if(L.has(crowd[i])){ die(crowd[i].p,null,'outside'); crowd.splice(i,1); } if(!sim) floatT(`${num(L.size,'person').replace('persons','people')} ${L.size===1?'was':'were'} waiting for flour`,b.x,5,feedZ()); startCoverage('Queue'); say(...SAYS.fell_on_the_queue,6); }
+function fallOnQueue(b,k){ const L=new Set(underIt(b,k)); if(!L.size) return; for(let i=crowd.length-1;i>=0;i--) if(L.has(crowd[i])){ knocked=true; die(crowd[i].p,null,'outside'); knocked=false; crowd.splice(i,1); } if(!sim) floatT(`${num(L.size,'person').replace('persons','people')} ${L.size===1?'was':'were'} waiting for flour`,b.x,5,feedZ()); startCoverage('Queue'); say(...SAYS.fell_on_the_queue,6); }
 
 // ---------- two more ways to take a building down ----------
 const mkRobot=()=>body(B=>{ const c=[.36,.37,.27]; B.box(2,0,1.15,0,2.3,1.3,4.6,c); B.box(2,0,1.95,-.3,2,.4,3.4,[.32,.33,.24]); B.box(2,0,1.25,2.35,2.1,.8,.3,[.28,.29,.21],-.5); for(const s of [-1,1]){ B.box(2,s*1.15,.5,0,.42,.95,4.5,[.08,.08,.08]); for(let k=0;k<5;k++) B.cyl(2,s*1.38,.42,-1.7+k*.8,.3,.3,.06,[.25,.25,.22],8); } B.cyl(2,.7,2.1,-1.4,.03,.03,1.8,[.1,.1,.1],5); for(let k=0;k<4;k++) B.box(2,-.5+k*.34,2.35,-.2,.3,.4,1.6,[.5,.42,.25]); });

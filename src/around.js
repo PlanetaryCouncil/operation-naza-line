@@ -4,9 +4,9 @@
 // Nobody is inside. Whoever dies because of it dies in the house it hits, and is counted there.
 let things=[], moving=[], struck={}, toldT=-99;
 // what each kind does is in rules.json. Here is only how big it is (r, h), how long it takes to fall, and whether it stays in its row
-const SIZE={car:{r:2.2,h:1.7},tanker:{r:3.8,h:3.2},gas:{r:1.5,h:1.8},souk:{r:4.4,h:5.4},tower:{r:2,h:15,delay:1.25},light:{r:2,h:16,delay:1.25},wheel:{r:4,h:21,delay:1.7,row:1},boat:{r:2.4,h:1.6},tree:{r:1.4,h:4},ruin:{}};
+const SIZE={car:{r:2.2,h:1.7},tanker:{r:3.8,h:3.2},gas:{r:1.5,h:1.8},souk:{r:4.4,h:5.4},tower:{r:2,h:15,delay:1.25},light:{r:2,h:16,delay:1.25},mast:{r:1.6,h:19,delay:1.25},boat:{r:2.4,h:1.6},tree:{r:1.4,h:4},ruin:{}};
 const THING=Object.fromEntries(CONF.things.map(t=>[t.id,{...SIZE[t.id],n:t.name,does:t.does,reach:t.reach,max:t.hits,dmg:t.damage,fire:t.fire,s:t.says,t:t.truth}]));
-const GOAL={light:'lighthouse',tower:'water_tower',wheel:'wheel'}; // the bonus mission it belongs to
+const GOAL={light:'lighthouse',tower:'water_tower',mast:'floodlight'}; // the bonus mission it belongs to
 // who is hit by it: the nearest houses that still stand
 function thingHits(p){
   const K=THING[p.k]; if(!K.max) return [];
@@ -62,8 +62,7 @@ function goneFx(p,b,crushed){
   if(p.k==='boat'){ softly(p,.2,1.6); moving.push({p,f:'sink',t:0}); if(p.wet) splash(p.x,p.z,.7); }
   if(p.k==='tree') softly(p,.14,1.2);
   if(p.k==='souk') tearRoofs(p,!crushed);
-  if(p.k==='tower'||p.k==='light'){ const tx=b?b.x:p.x+(p.x<0?-9:9), tz=b?b.z:p.z; burst(1,{crater:2.2,lumps:10}); moving.push({p,f:'fall',t:0,ax:V(tz-p.z,0,p.x-tx).normalize(),a:0,w:.25,b}); }
-  if(p.k==='wheel'){ const d=b?Math.sign(b.x-p.x):p.x<0?-1:1, far=b?Math.max(3,Math.abs(b.x-p.x)-b.w/2-5):HX+30-Math.abs(p.x); burst(1.2,{crater:2.6,lumps:16}); moving.push({p,f:'roll',t:0,d,far,b,x0:p.x}); }
+  if(p.k==='tower'||p.k==='light'||p.k==='mast'){ const tx=b?b.x:p.x+(p.x<0?-9:9), tz=b?b.z:p.z; burst(1,{crater:2.2,lumps:10}); moving.push({p,f:'fall',t:0,ax:V(tz-p.z,0,p.x-tx).normalize(),a:0,w:.25,b}); }
 }
 // The market roofs: every cloth, stall and pole flies off by itself, turns, falls, slides and stays where it lands.
 function tearRoofs(p,fire){
@@ -86,14 +85,12 @@ function tornFall(o,dt){ const p=o.p; let left=0;
 function tearDown(b){ for(const p of things) if(p.k==='souk'&&p.st==='up'&&blastDistance(b,p.x,p.z)<5){ p.st='down'; if(!sim&&p.m) goneFx(p,null,true); } }
 function aroundFx(dt){
   if(WATER&&WATER.normalMap){ WATER.normalMap.offset.set(T*.012%1,T*.02%1); }
-  for(const p of things) if(p.k==='wheel'&&p.st==='up'&&p.m) p.m.wh.rotation.z+=dt*.07;
   for(let i=moving.length-1;i>=0;i--){
     const o=moving[i], p=o.p, m=p.m; o.t+=dt; let end=false;
     if(o.f==='flip'){ o.vy-=24*dt; o.y+=o.vy*dt; m.position.x+=o.vx*dt; m.position.z+=o.vz*dt; m.rotation.x+=o.w[0]*dt; m.rotation.y+=o.w[1]*dt; m.rotation.z+=o.w[2]*dt; if(o.y<=0&&o.vy<0){ o.y=.25; m.rotation.x=0; m.rotation.z=Math.PI*(rnd()<.5?1:.94); m.position.y=1.7; puffs(m.position.x,.6,m.position.z,0,2,0,2,1.5,5,DUST,.5); end=true; } else m.position.y=o.y; if(rnd()<dt*40) puffs(m.position.x,m.position.y+1,m.position.z,0,1,0,1.6,.6,2.4,[.12,.11,.1],.5); }
     if(o.f==='sink'){ m.position.y-=dt*.14; m.rotation.z+=dt*.07; if(o.t>9){ m.visible=false; end=true; } }
     if(o.f==='torn') end=tornFall(o,dt);
     if(o.f==='fall'){ o.w+=2.1*Math.sin(Math.max(.12,o.a))*dt*3; o.a+=o.w*dt; m.quaternion.setFromAxisAngle(o.ax,Math.min(o.a,1.5)); if(o.a>=1.35||o.t>1.35){ const d=V(0,1,0).applyQuaternion(m.quaternion); for(let k=0;k<26;k++){ const q=rr(2,p.h||15); puffs(p.x+d.x*q,1+d.y*q,p.z+d.z*q,rr(-5,5),rr(1,5),rr(-5,5),rr(2,4),1.4,rr(3.5,6),DUST,.5,{k:1.5}); lump(p.x+d.x*q,2+d.y*q,p.z+d.z*q,rr(-7,7),rr(3,10),rr(-7,7),rr(.3,.9)); } shake=Math.max(shake,1); sfx.boom(.8); m.visible=false; end=true; } }
-    if(o.f==='roll'){ const u=clamp(o.t/1.7,0,1), s=o.d*o.far*u*u; m.position.x=o.x0+s; m.wh.rotation.z-=o.d*2*o.far*u/1.7*dt/9.2; m.wh.position.y=lerp(11,9.3,Math.min(1,u*4)); m.fr.visible=u<.08; if(rnd()<dt*70) puffs(m.position.x,.5,p.z,rr(-2,2),rr(1,4),rr(-2,2),rr(1.5,3),1,3.6,DUST,.5); if(u>=1){ blast(m.position.x+o.d*5,8,p.z,1.7,{lumps:44}); m.visible=false; end=true; } }
     if(end) moving.splice(i,1);
   }
 }
@@ -108,21 +105,16 @@ const DRAW={
   souk(B,p){ for(let i=0;i<4;i++){ const x=(i-1.5)*2.5, c=PAINTS[(p.i*4+i)%PAINTS.length], y=4.5+.35*((p.i+i)%2); for(let j=0;j<6;j++){ const z0=(j/6-.5)*p.w,z1=((j+1)/6-.5)*p.w, sg=t=>y-1.1*Math.sin(Math.PI*(t/p.w+.5)), a=sg(z0),b=sg(z1), k=.82+.3*((j+i)%2); B.quad(2,[x-1.15,a,z0,x-1.15,b,z1,x+1.15,b,z1,x+1.15,a,z0],[0,1,0],[0,0,0,1,1,1,1,0],c.map(v=>v*k)); } }
     for(let i=0;i<6;i++){ const s=i%2?1:-1, x=(i-2.5)*1.65, z=s*(p.w/2-1.1); B.box(2,x,.85,z,1.4,.15,1.1,[.5,.36,.22]); B.box(2,x,.4,z,1.3,.8,1,[.4,.3,.2]); for(let k=0;k<4;k++) B.ball(2,x-.45+k*.3,1.05,z,.2,[[.9,.5,.1],[.75,.15,.1],[.85,.75,.2],[.3,.5,.15]][(k+i)%4]); } },
   tower(B){ for(const a of [-1,1]) for(const b of [-1,1]) B.box(2,a*1.25,5,b*1.25,.2,10.2,.2,[.42,.3,.24],b*.05,0,-a*.05); for(let k=0;k<4;k++){ const y=1.6+k*2.6,w=2.9-k*.2; for(const s of [-1,1]){ B.box(2,0,y,s*w/2,w,.11,.11,[.42,.3,.24]); B.box(2,s*w/2,y,0,.11,.11,w,[.42,.3,.24]); B.box(2,0,y+1.3,s*w/2,.09,3.4,.09,[.42,.3,.24],0,0,s*.75); } } B.cyl(2,0,10,0,2.3,2.3,3.4,[.28,.55,.68],14); B.cyl(2,0,13.4,0,2.4,.2,1.3,[.75,.32,.2],14); B.box(2,0,9.9,0,5,.2,5,[.35,.3,.27]); },
+  mast(B){ const C=[.62,.64,.66]; B.box(1,0,.35,0,1.6,.7,1.6,[.68,.65,.6]); B.cyl(2,0,.7,0,.34,.17,16.2,C,8); for(let i=0;i<20;i++) B.box(2,.36-i*.007,1.6+i*.7,0,.3,.05,.05,C); B.box(2,0,16.6,0,3.8,.14,.9,C); for(const y of [17.4,18.4]){ B.box(2,0,y-.45,.1,3.8,.1,.1,C); for(let i=0;i<4;i++){ B.box(2,-1.4+i*.93,y,.15,.78,.72,.4,[.2,.21,.22],.35); B.box(2,-1.4+i*.93,y-.07,.38,.62,.56,.06,[2.6,2.45,2],.35); } } for(const x of [-1.8,1.8]) B.box(2,x,17.7,.05,.1,2.3,.1,C); },
   light(B){ B.cyl(1,0,0,0,2.3,2.1,.9,[.8,.78,.74],16); for(let k=0;k<5;k++) B.cyl(2,0,.9+k*2.2,0,1.75-k*.14,1.61-k*.14,2.2,k%2?[.8,.12,.1]:WHITE_,16); B.cyl(2,0,11.9,0,1.75,1.75,.25,[.2,.2,.2],16); B.cyl(2,0,12.15,0,.8,.8,1.5,[2.4,2.1,1.2],12); for(let i=0;i<8;i++) B.box(2,Math.cos(i*.785)*1.55,12.6,Math.sin(i*.785)*1.55,.07,.9,.07,[.2,.2,.2]); B.cyl(2,0,13.65,0,1.25,.1,1.2,[.8,.12,.1],12); },
   boat(B,p){ const c=p.c; B.box(2,0,.4,0,4.4,.75,1.7,c); B.box(2,2.35,.5,0,1.1,.7,1.15,c,0,.785,0); B.box(2,0,.8,0,4.6,.1,1.85,WHITE_); B.box(2,0,.82,0,3.9,.12,1.3,[.42,.3,.18]); B.box(2,-1.2,1.35,0,1.2,1.1,1.1,WHITE_); B.box(2,-1.2,1.95,0,1.5,.1,1.4,c); B.cyl(2,.5,.8,0,.06,.04,3.4,[.4,.28,.18],5); B.box(2,1.3,1.02,0,.9,.3,.9,[.16,.5,.52]); },
   tree(B){ const h=rr(2.2,3.8); B.cyl(2,0,0,0,.2,.13,h,[.3,.21,.14],7); for(let k=0;k<6;k++) B.ball(2,rr(-1.1,1.1),h+rr(-.2,1.3),rr(-1.1,1.1),rr(.8,1.5),[.17,.23,.1],.8); },
 };
 const partMesh=f=>{ const B=new GB(); f(B); return B.mesh([FAC[0],CON,PLAIN],0); };
-function wheelMesh(){ const G=new T3.Group(), R=9.2;
-  G.wh=partMesh(B=>{ const N=28; for(const s of [-.7,.7]) for(let i=0;i<N;i++){ const a=(i+.5)/N*6.2832; for(const q of [1,.62]) B.box(2,Math.cos(a)*R*q,Math.sin(a)*R*q,s,6.2832*R*q/N+.08,.22,.22,q===1?[.95,.93,.9]:[.85,.25,.4],0,0,a+1.5708); if(i%2===0) B.box(2,Math.cos(a)*R,Math.sin(a)*R,s*1.25,.3,.3,.3,[[2.6,1.9,.6],[2.4,.6,.9],[.5,1.8,2.4]][(i/2)%3]); }
-    for(let i=0;i<14;i++){ const a=i/14*6.2832; for(const s of [-.7,.7]) B.box(2,Math.cos(a)*R/2,Math.sin(a)*R/2,s,R,.1,.1,[.9,.88,.84],0,0,a); B.box(2,Math.cos(a)*R,Math.sin(a)*R,0,.16,.16,1.6,[.3,.3,.32]); const x=Math.cos(a)*(R+.1),y=Math.sin(a)*(R+.1),c=PAINTS[i%PAINTS.length]; B.ball(2,x,y,0,.95,c,.95); B.box(2,x,y,0,1.95,.24,1.95,WHITE_); }
-    B.cyl(2,0,0,0,.9,.9,.01,[.85,.25,.4],12); B.box(2,0,0,0,1.2,1.2,2.4,[.85,.25,.4]); });
-  G.fr=partMesh(B=>{ for(const s of [-1.7,1.7]) for(const a of [-1,1]) B.box(2,a*2.4,5.4,s,.42,12,.42,[.25,.4,.62],0,0,a*.44*-1*-1); B.box(2,0,.25,0,12,.5,5,[.55,.53,.5]); });
-  G.wh.position.y=11; G.add(G.wh,G.fr); return G; }
 // places everything for the area that is being laid out. LOTS, MAIN, YARD, HX and HZ are those of the new area
 function placeThings(z,builds,root){
   const L=[], add=(k,x,zz,o={})=>{ const K=THING[k], p={k,x,z:zz,st:'up',r:K.r,h:K.h,...o}; p.box=new T3.Box3(V(x-(p.hx||p.r),0,zz-(p.hz||Math.min(p.r,1.7))),V(x+(p.hx||p.r),p.h,zz+(p.hz||Math.min(p.r,1.7))));
-    p.m=k==='wheel'?wheelMesh():partMesh(B=>DRAW[k](B,p)); p.m.position.set(x,p.y||0,zz); if(p.ry) p.m.rotation.y=p.ry; root.add(p.m); L.push(p); return p; };
+    p.m=partMesh(B=>DRAW[k](B,p)); p.m.position.set(x,p.y||0,zz); if(p.ry) p.m.rotation.y=p.ry; root.add(p.m); L.push(p); return p; };
   if(z.camp) return L;
   const SD=(z.st||8.5)/2, side=q=>q%2?1:-1, carC=[[.72,.71,.68],[.3,.32,.34],[.42,.16,.13],[.24,.31,.4],[.6,.54,.42]];
   if(!z.souk) for(let q=0;q<4;q++){ const x=-HX+10+q*(2*HX-20)/3+rr(-5,5); if(q===2&&z.fuel) add('tanker',x,MAIN+side(q)*(SD-1.5),{hx:3.9}); else add('car',x,MAIN+side(q)*(SD-1.55),{c:pick(carC)}); }
@@ -135,10 +127,10 @@ function placeThings(z,builds,root){
   const Y=YARD;
   if(z.open==='harbour'){ add('light',Y.x-Y.w/2+2.6,Y.z-Y.d/2+2.4); // on the left: a house on the right would hide it from the camera
    const P=[[-9,-2,.2],[-5,2.6,-.1],[-1,-3,.35],[3,1.8,.1],[7,-1.2,-.3],[8,-7,.5],[1.5,-9,.1]]; P.forEach(([x,q,ry],i)=>add('boat',Y.x+x,Y.z+q,{c:PAINTS[i%PAINTS.length],ry,y:-.12,wet:1,hz:1.6})); add('gas',Y.x-Y.w/2+3.4,Y.z+Y.d/2-1.6,{n:'Fuel for the boats',hz:.9}); }
-  if(z.open==='fair') add('wheel',Y.x-2,Y.z-1.5,{hx:9,hz:1.6});
+  if(z.open==='pitch') add('mast',Y.x-Y.w/2+1.2,Y.z-Y.d/2+1.2);
   return L;
 }
-// what stands around them and cannot be hit by itself: quay, water, carousel, strings of lights
+// what stands around them and cannot be hit by itself: quay, water, goals, benches
 function openGround(E,z,root){
   const Y=YARD; if(!Y||!Y.full) return;
   if(z.open==='harbour'){
@@ -149,8 +141,9 @@ function openGround(E,z,root){
     for(const x of [-6.5,1.5]){ E.box(2,Y.x+x,.5,z1-3,1.5,.16,6,[.5,.37,.24]); for(const q of [0,2.6,5.2]) for(const s of [-.65,.65]) E.cyl(2,Y.x+x+s,-.2,z1-.8-q,.12,.12,1.3,[.34,.24,.16],6); }
     for(let i=0;i<6;i++){ const x=Y.x-w/2+3+i*(w-4)/5, q=z1+2.1, c=PAINTS[i%PAINTS.length]; E.cyl(2,x,0,q,.06,.06,2.6,[.8,.78,.7],5); E.cyl(2,x,2.3,q,1.75,.1,.75,c,8); E.box(2,x,.8,q,1.7,.12,.9,[.7,.68,.62]); for(let k=0;k<5;k++) E.box(2,x-.6+k*.3,.92,q,.18,.1,.55,[.75,.82,.88],0,.3); }
     for(let i=0;i<5;i++) E.ball(2,Y.x-w/2-.6,1,z1-2-i*2.4,.8,[[.12,.5,.5],[.85,.5,.15]][i%2],.55); }
-  if(z.open==='fair'){
-    const x=Y.x+Y.w/2-6, q=Y.z+1; E.cyl(1,x,0,q,4.3,4.3,.5,[.8,.74,.7],20); for(let i=0;i<16;i++){ const a=i/16*6.2832,b=(i+1)/16*6.2832,c=i%2?[1.1,.28,.3]:[1.2,1.15,1.05]; const n=[Math.cos((a+b)/2)*.5,.86,Math.sin((a+b)/2)*.5]; E.quad(2,[x+Math.cos(a)*4.6,4,q+Math.sin(a)*4.6,x+Math.cos(b)*4.6,4,q+Math.sin(b)*4.6,x,6.4,q,x,6.4,q],n,[0,0,1,0,1,1,0,1],c); E.box(2,x+Math.cos(a)*4.55,3.8,q+Math.sin(a)*4.55,.35,.45,.35,[2.4,1.8,.7]); if(i%2===0){ E.cyl(2,x+Math.cos(a)*3.3,.5,q+Math.sin(a)*3.3,.07,.07,3.6,[.95,.8,.3],5); E.box(2,x+Math.cos(a)*3.3,1.7,q+Math.sin(a)*3.3,1.1,.6,.4,PAINTS[(i/2)%6],0,-a+1.57); E.box(2,x+Math.cos(a+.16)*3.3,2.2,q+Math.sin(a+.16)*3.3,.35,.7,.3,PAINTS[(i/2)%6],0,-a+1.57); } } E.cyl(2,x,.5,q,.9,.9,3.8,[1,.85,.4],12); E.ball(2,x,6.6,q,.4,[2.4,1.8,.7],1);
-    for(const s of [-1,1]) for(let i=0;i<=22;i++){ const u=i/22, X=Y.x-Y.w/2+u*Y.w, zz=Y.z+s*(Y.d/2-.6), y=4.4-1.1*Math.abs(Math.sin(u*Math.PI*4)); E.box(2,X,y,zz,.26,.26,.26,[[2.6,1.9,.6],[2.4,.6,.9],[.5,1.8,2.4],[.8,2.2,.8]][i%4]); if(i%11===0) E.cyl(2,X,0,zz,.08,.08,4.5,[.3,.3,.34],6); }
-    for(let i=0;i<3;i++){ const X=Y.x-Y.w/2+2+i*3.1, zz=Y.z+Y.d/2-1.7; E.box(2,X,1.2,zz,2.4,2.4,1.8,PAINTS[i+1]); E.box(2,X,2.75,zz+.3,2.8,.18,2.6,WHITE_,.15); E.box(2,X,1.5,zz+.92,1.7,.8,.08,[.08,.08,.1]); } }
+  if(z.open==='pitch'){ // two goals with nets, a step of concrete to sit on, chairs, the ball
+    const N=[.86,.86,.83], L=Math.min(5,Y.d-3);
+    for(const s of [-1,1]){ const x=Y.x+s*(Y.w/2-1.6); for(const k of [-1,1]){ E.cyl(2,x,0,Y.z+k*L/2,.09,.09,2.3,WHITE_,6); E.box(2,x+s*.55,1.15,Y.z+k*L/2,.05,2.5,.05,N,0,0,s*.45); } E.box(2,x,2.3,Y.z,.17,.17,L+.17,WHITE_); E.box(2,x+s*1.1,.05,Y.z,.06,.06,L,N); for(let k=0;k<=8;k++) E.box(2,x+s*.55,1.15,Y.z-L/2+k*L/8,.03,2.5,.03,N,0,0,s*.45); for(let k=1;k<5;k++) E.box(2,x+s*k*.22,2.3-k*.46,Y.z,.03,.03,L,N); }
+    const q=Y.z+Y.d/2-.2; for(let k=0;k<2;k++) E.box(1,Y.x,.25+k*.4,q+k*.8,Y.w*.5,.5+k*.4,.8,[.66,.63,.57]); for(let i=0;i<7;i++){ const x=Y.x-Y.w*.22+i*Y.w*.073, c=PAINTS[i*2%PAINTS.length]; if(i===4) continue; E.box(2,x,1.2,q+.8,.55,.08,.5,c); E.box(2,x,1.5,q+1.05,.55,.6,.07,c); }
+    E.ball(2,Y.x+3.2,.32,Y.z+1.4,.32,[.95,.95,.92],1); }
 }

@@ -2,6 +2,78 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: regrets, ambulances, achievements
+
+> I'm pressing "SSS" to get many excuses ASAP and that affects my "send regrets" in the upper right... Maybe send regrets should be always available, no matter what.
+
+> As I'm locking bomb on an ambulance, locked target is hit
+
+> We need to have a better displays of "achievement unlocked" though...
+
+- "Send regrets" always works at once, whatever else is running. No pause, no propaganda. It still costs 3 support each time.
+- Bug: a click on an ambulance close to a locked building fired at the building. Now it locks the ambulance.
+- "Achievement unlocked" is a banner with a medal, the name, how many of sixteen, and a sound. Accomplished missions use it too.
+
+## 25 December 2026: excuses pile up, real districts
+
+> Some excuses work only once, some work always...
+>
+> Also the "." messes with ":"
+>
+> Maybe allow multiple excsues? More than 3? Above 5 at the same time you get extra multiplier?
+>
+> 4th excuse ---> extra 30% (because of the confusion)
+>
+> 5th excuse ---> extra 50%
+>
+> Stacked excuses confusion multiplier.
+>
+> I don't like excuses disappearing... They should stay... Maybe an excuse can run 1 per stage
+>
+> I have too much money to begin with
+>
+> Even in stage 1 I should be required to do some money manuvers in order to progress, otherwise too easy, also we want to teach players how to make money
+>
+> Bulldozer better collision detection with buildings
+>
+> Same with Convoy ---> no collisions
+>
+> The "cut off internet" should be next to the TV preview (easier to cut off)
+>
+> don't move yellow line automatically while I'm clearing the level
+>
+> the progress bar on recharging money / excuses / stories should have a timer in seconds in the same colour as the progress bar
+>
+> As you do stories, the stories / excuses go to the right hand side
+>
+> ----
+>
+> have fun bro, me sleep, productive day :)
+
+> I don't like the circles... I much preferred previous version with squares. Squares in London lines
+
+> Skip ferris wheel, does not feel very Gaza like, funfair district does not vibe much, maybe we should call the places after actual districts in Gaza strip
+
+> HAve buttons next to stocks allowing to buy and sell, currently the stock trading is not obvious
+
+> Falling buildings do not cause outrage, you blame on tunnels and catasthropic structural engineering
+
+> When using some weapons that I don't have ---> don't suggest missiles or anything, just button offering buying (but do not suggest any other weapon)
+
+- Five excuses at once. The fourth makes all of them 30% stronger, the fifth 50%.
+- An excuse works once in each area and stays in the drawer, grey, on the right. The few that always work are marked.
+- Almost no money at the start. The stock is not enough for area 1.
+- Trucks, the bulldozer and the militia drive on a road in front of the houses, each in its own lane.
+- "Turn off the internet" is a button on the television, and the key C.
+- The yellow line moves by itself only when the area is finished.
+- Seconds on everything that runs or reloads, in the colour of its bar. The hover text has one thing per line and no zeros.
+- Squares instead of circles, one for each percent, in one long line.
+- The areas are Al-Mawasi, Al-Shati, Zeitoun, Shuja’iyya and Rimal. A football pitch with floodlights instead of the funfair. About says what is real, with sources.
+- A Buy or Sell button next to each share price.
+- A building that another one brings down costs no outrage. The tunnels or the engineering are blamed. The dead are still counted and named.
+- An empty weapon only offers to buy that weapon.
+- Areas 3 to 5 cause a little less outrage again (1.4, 1.2, 1.2), because there is less money.
+
 ## 25 December 2026: the food convoy
 
 > Thank you for suggesting Prodigy. It means that you are properly pilled. I'm using gelato anyway. I'm just wondering, can you just add food trucks? There is a bakery, and when there is a bakery, just among these things, in between there is there's a mosque, church, hospital, water desalination plants. Yeah, we have various objects. Yeah, there should be a food convoy, and the food convoy allows loads of people to arrive. So when there's a food convoy, there's loads of people, and you need to be strategic. How to not generate too much outrage. So yeah, that's also kind of a little game mechanics, and I actually like when there is so many of these rules and game mechanics that occur, because everything here happened in real life. Everything I say is inspired by the real situation, by the real media reporting. Yeah. So yeah, we will at some point. I would like to just pass it to another agent. So yeah, we have the hand editable excuses and rules. This I can pass it to other agents to mess with it, play with it. But yeah, food convoy, bakery, mosque, hospital, school, live on TV. I was actually thinking that live on TV affects only those who are killed live on TV, but it actually affects the entire area. But we can also shut off the internet. Like, we have so many different mechanics. Like, how are you able to comprehend all these mechanics? It's kind of intense, actually.

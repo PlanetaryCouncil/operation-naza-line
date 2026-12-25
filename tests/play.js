@@ -1,25 +1,25 @@
 const weap_=id=>WEAP.findIndex(w=>w.id===id);
 // Gameplay tests. They play whole situations through window.Game, the way a person would, without a mouse or a picture.
-const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.start(m,{seed}); goTo(2); return st(); }, // most rules need houses: the tests begin at the Harbour
+const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.start(m,{seed}); goTo(2); if(m==='strategy') money=2; return st(); }, /* the game starts poorer: only the test about that needs it */ // most rules need houses: the tests begin at the Harbour
     camp=(m='strategy',seed=7)=>{ Game.start(m,{seed}); offerT=T+9e9; return st(); }, goTo=a=>{ goArea(a-1); offerT=T+9e9; }, names=()=>Game.cards();
   const until=(f,s=60)=>{ for(let i=0;i<s;i++){ if(f()) return true; Game.wait(1); } return !!f(); };
-  test('each of the four public drawers runs three cards independently',()=>{
+  test('excuses run five at a time, the other three drawers three, all independently',()=>{
     start(); goTo(5); money=50; outrage=50;
     for(let i=0;i<4;i++){
       const picks=()=>names().filter(c=>c.drawer===CATS[i].n&&c.ready&&c.id!=='send-regrets');
-      const list=picks(); ok(list.length>=4,CATS[i].n);
-      for(const c of list.slice(0,3)) ok(Game.play(c.name).ok,c.name);
-      eq(st().runningByDrawer[i],3,'active'); ok(/running/.test(Game.play(list[3].name).why),'fourth '+i);
+      const list=picks(), n=slotsOf(i); eq(n,i?3:5,'slots'); ok(list.length>n,CATS[i].n);
+      for(const c of list.slice(0,n)) ok(Game.play(c.name).ok,c.name);
+      eq(st().runningByDrawer[i],n,'active'); ok(/running/.test(Game.play(list[n].name).why),'one more '+i);
     }
     Game.wait(31); eq(st().runningByDrawer.join(','),'0,0,0,0','released');
   });
-  test('three excuses run for ten seconds, regrets and other drawers stay available',()=>{
+  test('five excuses run for ten seconds, regrets and other drawers stay available',()=>{
     start(); outrage=60; const n='They use human shields.', sum=()=>running.filter(q=>q.card.cat===0).reduce((s,q)=>s-q.delta,0);
-    for(const c of ['Blame Hamas.','They are the terrorists.','It is self-defence.']) ok(Game.play(c).ok,c);
-    eq(st().outrage,60,'instant effect'); eq(st().excusesRunning,3,'slots');
-    const reject=Game.play(n); ok(!reject.ok&&/running/.test(reject.why),'fourth excuse');
-    ok(!names().find(c=>c.id===slug(n)).ready,'fourth shown as ready');
-    const all=sum(); Game.wait(5); near(st().outrage,60-all/2-1.1,'halfway',.1);
+    for(const c of ['Blame Hamas.','They are the terrorists.','It is self-defence.','War is hell.','We knocked first.']) ok(Game.play(c).ok,c);
+    eq(st().outrage,60,'instant effect'); eq(st().excusesRunning,5,'slots');
+    const reject=Game.play(n); ok(!reject.ok&&/running/.test(reject.why),'sixth excuse');
+    ok(!names().find(c=>c.id===slug(n)).ready,'sixth shown as ready');
+    const all=sum(); Game.wait(5); near(st().outrage,60-all*CONF.propaganda.confusion_from_five*.5-1.1,'halfway',1.5);
     ok(Game.play('Send regrets').ok,'regrets'); ok(Game.play('Investigate ourselves').ok,'story');
     Game.wait(5); eq(st().excusesRunning,0,'released'); ok(Game.play(n).ok,'fresh slot');
     start(); eq(st().excusesRunning,0,'reset'); eq(st().outrageBoostSeconds,0,'timer reset');
@@ -56,7 +56,7 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
   test('regrets stay free and immediate, but every statement costs support',()=>{
     start(); outrage=40; const before=st();
     for(let i=1;i<=6;i++){
-      const a=Game.play('Send regrets'); ok(a.ok,a.why); ok(!Game.play('Send regrets').ok,'twice at once'); regrets.r=0;
+      const a=Game.play('Send regrets'); ok(a.ok,a.why); 
       eq(a.state.money,before.money,'cash'); eq(a.state.outrage,40-i*5,'outrage');
       eq(a.state.support,before.support-i*3,'support');
     }
@@ -209,12 +209,12 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
         for(const w of was) ok(w.b.state!=='up'||w.b.burn||w.b.hp<w.hp,`${k} did nothing to ${w.b.label}`); ok(!Game.strikeThing(i).ok,k+' twice'); } }
     for(const k of Object.keys(THING)) if(k!=='ruin') ok(seen.has(k),'never tested: '+k);
   });
-  test('the Harbour, the Old City and the Funfair have something the others do not',()=>{ const K=a=>{ start('rich'); if(a>1) goTo(a); return things.map(p=>p.k); }; const [a,b,c]=[2,3,4].map(K); ok(a.includes('light')&&a.includes('boat')&&!b.includes('light')&&!c.includes('light'),'harbour'); ok(b.includes('souk')&&!a.includes('souk')&&!c.includes('souk'),'market'); ok(c.includes('wheel')&&!a.includes('wheel')&&!b.includes('wheel'),'wheel'); });
+  test('areas 2, 3 and 4 have something the others do not',()=>{ const K=a=>{ start('rich'); if(a>1) goTo(a); return things.map(p=>p.k); }; const [a,b,c]=[2,3,4].map(K); ok(a.includes('light')&&a.includes('boat')&&!b.includes('light')&&!c.includes('light'),'harbour'); ok(b.includes('souk')&&!a.includes('souk')&&!c.includes('souk'),'market'); ok(c.includes('mast')&&!a.includes('wheel')&&!b.includes('wheel'),'wheel'); });
   test('cooking gas sets one house on fire, and that house falls later by itself',()=>{ let seen=0, dead=0; for(let s=1;s<9;s++){ start('rich',s); goTo(4); clearLot(); const g=Game.things().find(t=>t.kind==='gas'&&t.hits.length===1); if(!g) continue; const b=builds.find(b=>b.n===g.hits[0]); Game.strikeThing(g.id,{wait:3.2}); if(b.state!=='up') continue; ok(b.burn,'no fire'); seen++; const n=ledger.length; Game.wait(14); eq(b.state,'down','still stands'); dead+=ledger.length-n; } ok(seen>3,'houses on fire: '+seen); ok(dead>0,'nobody counted'); });
   test('the ruins can be struck once more: the stones hurt the houses next to them',()=>{ for(let s=1;s<9;s++){ start('rich',s); goTo(3); clearLot(); const a=builds.find(b=>builds.some(o=>o!==b&&gapTo(b,o)<3)); collapse(a,a.x,a.z); Game.wait(6); const t=Game.things().find(t=>t.id==='ruin '+a.n); if(!t||!t.hits.length) continue; const L=t.hits.map(n=>builds.find(b=>b.n===n)), hp=L.map(b=>b.hp); ok(Game.strikeThing(t.id).ok,'refused'); L.forEach((b,i)=>ok(b.hp<hp[i],b.label)); ok(!Game.strikeThing(t.id).ok,'a second time'); return; } throw new Error('no ruins'); });
   test('the sea, the wall and open ground can be hit. The next area and the far side of the wall cannot, and it says why',()=>{ start('rich'); unlocked=true; clearLot(); const n=ledger.length;
     ok(Game.strikeAt(0,-HZ-40).ok,'sea'); eq(whereIs(0,-HZ-40),'sea','sea'); ok(Game.strikeAt(0,HZ+18).ok,'fence'); eq(whereIs(0,HZ+18),'wall','wall'); eq(ledger.length,n,'somebody died');
-    ok(/needs a target/.test(Game.strikeAt(0,-HZ-40,{weapon:'missile'}).why),'a missile at the sea'); const m=ammo[0]; ok(/Old City is next/.test(Game.strikeAt(HX+30,0).why),'next'); ok(/ours/.test(Game.strikeAt(0,HZ+60).why),'beyond'); ok(ammo[0]>=m,'it cost a missile'); for(const w of ['bomb','carpet','bunker','thermo']){ unlocked=true; wi=WEAP.findIndex(x=>x.id===w); ammo[wi]=2; ok(Game.strikeAt(0,-HZ-40,{weapon:w}).ok,w+' at sea'); } });
+    ok(/needs a target/.test(Game.strikeAt(0,-HZ-40,{weapon:'missile'}).why),'a missile at the sea'); const m=ammo[0]; ok(/Zeitoun is next/.test(Game.strikeAt(HX+30,0).why),'next'); ok(/ours/.test(Game.strikeAt(0,HZ+60).why),'beyond'); ok(ammo[0]>=m,'it cost a missile'); for(const w of ['bomb','carpet','bunker','thermo']){ unlocked=true; wi=WEAP.findIndex(x=>x.id===w); ammo[wi]=2; ok(Game.strikeAt(0,-HZ-40,{weapon:w}).ok,w+' at sea'); } });
   test('one shot can set off the next thing',()=>{ start('rich'); clearLot(); const g=things.find(p=>p.k==='gas'), c=things.find(p=>p.k==='car'); c.x=g.x+3; c.z=g.z; thingGoes(g); Game.wait(2); eq(c.st,'down','the car'); });
   test('every area is bigger than the one before',()=>{ let w=0,d=0; for(const z of ZONES){ const a=zoneHX(z),b=zoneHZ(z); ok(a>=w&&a*b>w*d,`${z.name}: ${a.toFixed(0)} x ${b.toFixed(0)} after ${w.toFixed(0)} x ${d.toFixed(0)}`); w=a; d=b; } });
   test('people who run are not lost: they fill the next area, or walk past it',()=>{ start('rich',5); goTo(3); quota.n=quota.of; flyers(.6); until(()=>!crowd.some(c=>c.kind==='leave'),40); const ran=st().ranToNextArea; ok(ran>40,'ran '+ran); for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); until(()=>st().state==='between',20); Game.next(); const n=st().arriving+st().ranToNextArea; eq(n,ran,'people'); ok(st().arriving>ran*.3,'arriving '+st().arriving); until(()=>!st().arriving,60); const B=Game.buildings(), here=B.reduce((n,b)=>n+b.ranHere,0), out=builds.reduce((n,b)=>n+(b.away||[]).filter(q=>(q.p||q).alive&&(q.p||q).runs).length,0)+crowd.filter(c=>c.kind==='aid'&&c.go&&c.p.runs).length; eq(here+out+st().ranToNextArea,ran,`after they arrived, ${night?'night':'day'}, ${out} sleep outside`); ok(here>0,'nobody moved in'); });
@@ -226,7 +226,10 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
     const a=L(0), b=L(45), c=L(90); eq(a,10,'normal'); ok(b>=16&&b<=18,'level 1: '+b); const l2=EXCUSE_TIME*CONF.propaganda.level_2_slower; ok(c>=l2*.6&&c<=l2+1,'level 2: '+c);
     start(); eq(st().bullshitLevel,0,'start'); let k=0; for(const q of CATS[0].L.concat(CATS[1].L)) if(!q.z&&!q.c&&k<5&&Game.play(q.n).ok){ k++; for(const r of running) r.left=0; stepExcuses(0); } ok(st().bullshitLevel>=1,k+' statements, propaganda '+st().propaganda); const m=st().propaganda; Game.wait(20); ok(st().propaganda<m-8,'it does not fade'); Game.play('Phone Washington'); ok(st().propaganda<=m-8,'a phone call is not propaganda');
   });
-  test('regrets need a pause: clicking on and on does not cost all support',()=>{ start(); outrage=50; const h=home; let n=0; for(let i=0;i<30;i++) n+=Game.play('Send regrets').ok; eq(n,1,'at once'); near(home,h-3,'support',.01); Game.wait(9); ok(Game.play('Send regrets').ok,'after the pause'); });
+  test('regrets are always there: whatever else is running, at any bullshit level, one after the other. Each one costs support',()=>{
+    start(); goTo(5); outrage=90; home=60; bull=100; for(const c of CATS[0].L) if(c!==regrets&&can(CATS[0],c)) play(0,CATS[0].L.indexOf(c)); eq(activeCount(0),slotsOf(0),'all slots full'); const b=bull, h=home, n=activeCount(0); let k=0; for(let i=0;i<5;i++) k+=Game.play('Send regrets').ok; eq(k,5,'refused'); eq(bull,b,'propaganda'); eq(activeCount(0),n,'it took a slot'); ok(home<=h-14.9,'it cost no support: '+home);
+    start(); outrage=60; for(let i=0;i<9;i++){ const q=best(0); if(q<0) break; ok(CATS[0].L[q]!==regrets,'A sent regrets'); play(0,q); }
+  });
   test('the next area starts with no outrage and no propaganda',()=>{ start(); quota.n=quota.of; for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); until(()=>st().state==='between',20); outrage=88; bull=80; ok(Game.next().ok,'next'); eq(st().outrage,0,'outrage'); eq(st().bullshitLevel,0,'propaganda'); });
   test('an ambulance can be hit while it drives',()=>{ let n=0; for(let s=1;s<9;s++){ start('rich',s); const b=frontier(); collapse(b,b.x,b.z); for(const p of b.res) p.trap=p.alive=false; b.res[0].alive=b.res[0].trap=true; for(let i=0;i<900&&!(amb&&amb.st==='in'&&Math.abs(amb.x)<HX-4);i++) update(1/20); if(!amb||amb.st!=='in') continue; const q=quota.n; ok(Game.strikeAmbulance().ok,'shot'); eq(quota.n,q+1,'missed, seed '+s); n++; } ok(n>=4,'driving ambulances: '+n); });
   test('the missile decides which way a tower falls, and the label tells the truth',()=>{ let n=0, two=0; for(let s=1;s<4;s++) for(const k of WAYS){ start('rich',s); goTo(5); const b=builds.find(b=>tall(b)&&fallsOn(b,k).length); if(!b) continue; for(const o of builds) if(o!==b&&tall(o)) o.hp=Math.min(o.hp,3); const L=fallsOn(b,k), was=L.map(o=>o.hp); b.hp=1; ok(Game.strike(b.n,{part:'base',falls:k.n,wait:4+L.length*3}).ok,'shot'); L.forEach((o,i)=>ok(o.state!=='up'||o.hp<was[i],`${k.n}: ${o.label} was not hit`)); two+=L.length>1; n++; } ok(n>=6,'towers '+n); ok(two>0,'no dominoes'); });
@@ -251,22 +254,42 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
   test('only a missile chooses the part of a tower. A bomb brings it straight down and sets nobody on fire',()=>{
     start('rich',3); goTo(5); const t=builds.filter(tall).find(b=>catches(b)); for(const [w,k] of [['missile',0],['bomb',-1],['bunker',-1]]){ wi=weap_(w); eq(partOf(t,1),k,w); } wi=weap_('bomb'); ammo[wi]=3; const others=builds.filter(o=>o!==t).map(o=>[o,o.hp]); t.hp=1; const p=planAt({b:t,pt:V(t.x,t.h/2,t.z)}); ok(!p.fire&&!p.falls.length,'the aim promises more'); hit(t,2,t.x,t.h/2,t.z,8,'bomb'); Game.wait(8); eq(t.state,'down','the tower'); ok(others.every(([o])=>!o.lit&&!o.burn&&o.state==='up'),'a neighbour burns or fell');
   });
-  test('an excuse works once in a game and is then gone. A few always work, at full strength',()=>{
+  test('an excuse works once in each area and comes back in the next one. A few always work, at full strength',()=>{
     start(); const L=CATS[0].L, all=L.filter(c=>c.always), one=L.find(c=>!c.always&&c.z===0); ok(all.length>=3&&all.length<9,'always: '+all.length); ok(all.includes(cardAt('blame-hamas'))&&all.includes(regrets),'Blame Hamas');
-    outrage=60; const w=worth(one); near(w,one.k*CONF.propaganda.excuse_said_once,'stronger'); ok(Game.play(one.id).ok,'first'); Game.wait(200); const r=Game.play(one.id); ok(!r.ok&&/only once/.test(r.why),'second: '+r.why); ok(names().find(c=>c.id===one.id).used,'not shown as used');
+    outrage=60; const w=worth(one); near(w,one.k*CONF.propaganda.excuse_said_once,'stronger'); ok(Game.play(one.id).ok,'first'); Game.wait(200); const r=Game.play(one.id); ok(!r.ok&&/once in each area/.test(r.why),'second: '+r.why); ok(names().find(c=>c.id===one.id).used,'not shown as used');
     const c=cardAt('blame-hamas'), k=worth(c); for(let i=0;i<6;i++){ outrage=60; ok(until(()=>can(CATS[0],c),60),'blocked '+i); near(worth(c),k,'it wore off'); ok(Game.play(c.id).ok,'again '+i); }
-    goTo(3); ok(!Game.play(one.id).ok,'it came back in the next area'); start(); ok(Game.play(one.id).ok,'a new game');
+    goTo(3); ok(!names().find(c=>c.id===one.id).used,'still marked as used'); ok(Game.play(one.id).ok,'not back in the next area'); start(); ok(Game.play(one.id).ok,'a new game');
   });
-  test('missions by playing: the lighthouse, scrap, gas, a warning, the water tower, the wheel',()=>{
+  test('confusion: four excuses at once take away 30% more, five 50% more. Three do not',()=>{
+    const F=n=>{ start('rich'); goTo(5); live=null; for(const b of builds) b.res.length=0; const L=CATS[0].L.filter(c=>c!==regrets&&can(CATS[0],c)).slice(0,n); outrage=90; for(const c of L) ok(play(0,CATS[0].L.indexOf(c)),c.id); const sum=running.filter(q=>q.card.cat===0).reduce((s,q)=>s-q.delta/q.dur,0), o=outrage; near(confusion(),[1,1,1,1,1.3,1.5][n],'factor '+n); stepExcuses(1); return (o-outrage)/sum; };
+    near(F(3),1,'three',.02); near(F(4),CONF.propaganda.confusion_from_four,'four',.02); near(F(5),CONF.propaganda.confusion_from_five,'five',.02);
+  });
+  test('area 1 cannot be finished with what you start with. Money is always to be had there',()=>{ for(const m of ['strategy','quiet','poor']){ Game.start(m,{seed:3}); const need=builds.reduce((n,b)=>n+b.hp,0), have=ammo[0]+Math.floor(money/WEAP[0].cost+1e-9); ok(have<need,`${m}: ${have} missiles for ${need} hits`); ok(CATS[2].L.some(c=>can(CATS[2],c)),m+': no way to get money'); money=0; ammo[0]=0; outrage=0; Game.wait(70); ok(CATS[2].L.some(c=>can(CATS[2],c)),m+': stuck without money'); } });
+  test('the yellow line never moves by itself while there is something left to do, and the area can still be finished',()=>{
+    start('rich'); goTo(3); offerT=T+9e9; for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); live=null; outrage=0; home=60; for(let i=0;i<8;i++){ Game.wait(1); outrage=0; } ok(quotaLeft()>0,'no quota left'); eq(state,'play','state'); eq(lineX,-HX,'it moved by itself'); ok(lineCan(),'it cannot be moved'); eq(scrap,0,'scrap'); ok(Game.moveLine().ok,'line'); for(let i=0;i<12;i++){ outrage=0; Game.wait(1); } ok(scrap>0,'no scrap');
+    start('rich'); for(const b of builds) collapse(b,b.x,b.z); quota.n=quota.of; quota.up=1; for(let i=0;i<40&&state!=='between';i++){ outrage=0; home=60; Game.wait(1); } eq(state,'between','the area does not end');
+  });
+  test('a building that another one brings down: no outrage, tunnels or engineering are blamed, and the dead are counted',()=>{
+    ok(['it-was-the-tunnels','it-was-the-engineering'].every(id=>cardAt(id).auto),'they are cards'); let seen=0;
+    for(let s=1;s<8&&seen<2;s++){ start('rich',s); goTo(5); offerT=T+9e9; live=null; feedT=T+9e9; crowd.length=0; const t=builds.filter(tall).find(b=>WAYS.some(k=>fallsOn(b,k).length)); if(!t) continue; const k=WAYS.find(k=>fallsOn(t,k).length), row=fallsOn(t,k); for(const b of builds) if(b!==t&&!row.includes(b)) b.res.length=0; t.res.length=0; t.hp=1; outrage=20; const n0=ledger.length, u=cardAt('it-was-the-tunnels').u+cardAt('it-was-the-engineering').u; const p=planAt({b:t,pt:V(t.x-k.nx*t.w/2,1,t.z-k.nz*t.d/2)}); hit(t,2,t.x-k.nx*t.w/2,1,t.z-k.nz*t.d/2,8,'missile',undefined,k); Game.wait(3+row.length*2.2); ok(row.every(b=>b.state==='down'),'the row stands'); ok(outrage<=20.01,'outrage '+outrage); ok(ledger.length>n0+5,'nobody counted'); ok(p.naza>5,'the aim hides the dead'); eq(cardAt('it-was-the-tunnels').u+cardAt('it-was-the-engineering').u,u+1,'said'); seen++; }
+    ok(seen===2,'no towers in a row');
+  });
+  test('vehicles never drive through a house, a ruin, the pitch or each other, in every area',()=>{
+    for(let a=1;a<=5;a++) for(const seed of [3,8]){ start('rich',seed); if(a===1) Game.start('rich',{seed}); else if(a>2) goTo(a); offerT=T+9e9; const front=Math.max(...builds.map(b=>b.z+b.d/2)), t=onRoad({}), X=x=>x+ZX[zi]>X0-1&&x+ZX[zi]<X1+1; let steps=0, end=false; ok(X(t.x),'the truck starts behind the wall');
+      for(;steps<4000&&!end;steps++){ end=moveTruck(t,1/20); ok(X(t.x),`area ${a}: through the wall at ${t.x.toFixed(0)}`); ok(t.z-1.9>roadZ(t.x,0)+1,'over the edge of the land'); ok(Math.abs(t.x)>HX||t.z-1.9>front+.5,`area ${a}: into a house`); } ok(end,'it never leaves');
+      if(a<3) continue; feed(); eq(feeds.length,FEED.trucks,'trucks'); live=null; for(let i=0;i<20*(FEED.stays+13);i++){ outrage=0; home=60; update(1/20); const L=feeds.filter(f=>!f.hit&&Math.abs(f.x)<HX+38); for(const f of L){ ok(f.z-1.4>front+.2||Math.abs(f.x)>HX,`area ${a}: food truck in a house`); ok(X(f.x),'food truck through the wall'); for(const g of L) if(g!==f) ok(Math.abs(f.x-g.x)>7||Math.abs(f.z-g.z)>2.6,`area ${a}: two trucks in one place`); } if(state!=='play') break; } }
+    ok(LANE.heavy-LANE.food>5,'the lanes touch');
+  });
+  test('missions by playing: the lighthouse, scrap, gas, a warning, the water tower, the floodlights',()=>{
     on(2,'lighthouse'); const l=things.find(p=>p.k==='light'); ok(Game.strikeThing(things.indexOf(l)).ok,'lighthouse'); Game.wait(6); up();
     on(1,'scrap'); for(const b of byX()){ if(lineCan()) break; collapse(b,b.x,b.z); } Game.wait(5); ok(Game.moveLine().ok,'line'); Game.wait(5); ok(Game.play('sell-scrap-metal').ok,'sell'); up();
     on(3,'fire'); const g=things.find(p=>['gas','souk'].includes(p.k)&&thingHits(p).length); Game.strikeThing(things.indexOf(g)); Game.wait(6); up();
     on(2,'warned'); const w=frontier(); Game.warn(w.n); w.hp=1; Game.strike(w.n,{wait:4}); up();
-    on(4,'wheel'); const r=things.find(p=>p.k==='wheel'); Game.strikeThing(things.indexOf(r)); Game.wait(6); up();
+    on(4,'floodlight'); const r=things.find(p=>p.k==='mast'); Game.strikeThing(things.indexOf(r)); Game.wait(6); up();
     let t=0; for(let s=1;s<9&&!t;s++){ on(3,'water_tower',s); const p=things.find(p=>p.k==='tower'&&thingHits(p).length); if(!p) continue; Game.strikeThing(things.indexOf(p)); Game.wait(6); t=1; up(); } ok(t,'no water tower near a house'); });
   const row=n=>{ for(let s=1;s<30;s++){ on(5,'dominoes',s); things.length=0; for(const b of builds) for(const k of WAYS) if(tall(b)&&fallsOn(b,k).length>=n-1) return [b,k,fallsOn(b,k)]; } throw new Error('no row of '+n); };
   test('dominoes: no limit, every building in the row comes down, more points for each, one report about the row',()=>{ const [b,k,L]=row(5); const p=st().points; quota.n=0; b.hp=1; Game.strike(b.n,{part:"base",falls:k.n,wait:3+L.length*3}); ok(L.every(o=>o.state==='down'),'still standing: '+L.filter(o=>o.state==='up').map(o=>o.label)); let want=0; L.forEach((o,i)=>want+=POINTS.domino*(i+1)); ok(st().points-p>=want,`points ${st().points-p} of ${want}`); ok(got.includes('domino'),'not written down'); up(); });
-  test('a building knocked down by another costs less outrage than one that was hit',()=>{ const F=v=>{ start('rich'); goTo(5); live=null; const b=frontier(); outrage=0; knocked=v; collapse(b,b.x,b.z); knocked=false; return outrage; }; const a=F(true), b=F(false); near(a/b,CONF.outrage.building_knocked_down_by_another,'share',.05); });
+  test('a building knocked down by another costs no outrage',()=>{ const F=v=>{ start('rich'); goTo(5); live=null; const b=frontier(); outrage=0; knocked=v; collapse(b,b.x,b.z); knocked=false; return outrage; }; const a=F(true), b=F(false); near(a/b,CONF.outrage.building_knocked_down_by_another,'share',.05); });
   test('missions by playing: debris from the middle of a tower, and the aim says so before',()=>{ on(4,'debris'); const b=builds.find(b=>tall(b)&&catches(b)); ok(b,'nobody next door'); const o=catches(b); b.hp=1; const p=planAt({pt:V(b.x,b.h*.5,b.z+b.d/2),b}); eq(p.fire,o,'the aim'); Game.strike(b.n,{part:'middle',wait:7}); ok(o.burn||o.state==='down','no fire'); up(); });
   test('insider trading: buy, lift it with diplomacy, sell the same day. Not without the card, not the day after',()=>{
     const go=(card,wait)=>{ start(); goTo(3); missionI=MISSIONS[2].findIndex(m=>m.goal==='insider'); money=9; const p=st().points; Game.trade('LMT'); if(card) ok(Game.play(card).ok,card); Game.wait(wait); price[2]=Math.max(price[2],120); ok(Game.trade('LMT').ok,'sold'); return [st().missionsDone,st().points-p].join(); };

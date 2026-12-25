@@ -9,11 +9,11 @@ The game starts small. Every area adds something. Time trial has everything open
 
 | Area | Houses | New |
 |---|---|---|
-| 1. The Camp | tents | Missile, Excuses, Money |
-| 2. Harbour | 1 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers |
-| 3. Old City | 2 to 4 floors | Carpet bombing, White phosphorus, Diplomacy, share prices, food convoys |
-| 4. Funfair District | 3 to 8 floors | Bunker buster, Controlled demolition, On the ground |
-| 5. Seafront Towers | 8 to 13 floors | Explosive robot, Thermobaric bomb |
+| 1. Al-Mawasi | tents | Missile, Excuses, Money |
+| 2. Al-Shati | 1 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers |
+| 3. Zeitoun | 2 to 4 floors | Carpet bombing, White phosphorus, Diplomacy, share prices, food convoys |
+| 4. Shuja’iyya | 3 to 8 floors | Bunker buster, Controlled demolition, On the ground |
+| 5. Rimal | 8 to 13 floors | Explosive robot, Thermobaric bomb |
 
 ## How to lose a life
 You start with 3 lives. The run ends when they are gone.
@@ -35,13 +35,13 @@ For a missile, a building of 6 floors or more has three parts:
 - **Middle**: debris flies wide and sets the house next door on fire.
 - **Top**: it falls straight down, next door is safe.
 
-A missile in the base throws it over, away from the side you click. A tall building that is knocked down falls on in the same direction, and so on: **dominoes, without a limit**. Every building in the row pays 500 points more than the one before. Their dead cost only 15% of the usual outrage: nobody aimed at them.
+A missile in the base throws it over, away from the side you click. A tall building that is knocked down falls on in the same direction, and so on: **dominoes, without a limit**. Every building in the row pays 500 points more than the one before. Only the first building costs outrage. For the others the spokesperson blames tunnels or structural engineering. Their dead are counted and named all the same.
 
 **How to use the debris**: finish a tower with a missile in the middle. The debris sets the nearest house on fire. The aim says which one before you fire. Hit at the top, no fire. A house on fire falls by itself.
 
 **Carpet bombing** follows the map. Turn the map, and the run turns with it.
 
-Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: The Camp ×2, Harbour ×1.8, Old City ×1.5, Funfair District ×1.4, Seafront Towers ×1.6. About a third of the people sleep by the sea at night, and at night outrage is lower.
+Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: Al-Mawasi ×2, Al-Shati ×1.8, Zeitoun ×1.4, Shuja’iyya ×1.2, Rimal ×1.2. About a third of the people sleep by the sea at night, and at night outrage is lower.
 
 ## Weapons
 You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. After a shot the same weapon reloads. The others do not wait.
@@ -64,13 +64,15 @@ The makers keep 40% of the price of every bomb. It comes back as a donation or a
 ## The yellow line
 - Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same. The two machines come only for that, and drive away again.
 - What it passes becomes scrap: about $850K for 100 tonnes. Sell it in Money.
-- It never moves by itself, except when the whole area is flat.
+- It never moves by itself. Only when an area is finished it is taken to the edge.
 
 ## Money
 No money comes by itself. It comes from the Money drawer, scrap and shares.
 
 ## Excuses, the story, money, diplomacy
-Each drawer runs up to 3 cards at once. A card works over 10 seconds. An excuse works once in a game. A few always work: they are marked ∞, and each time they do a little less.
+Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 seconds. An excuse works once in each area and stays in the drawer, on the right. A few always work: they are marked ∞.
+
+**Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
 Every excuse and every story adds 9 to **Propaganda**. It fades by 0.5 a second. From 40 it is Bullshit level 1, from 75 level 2: excuses and stories take 1.7 and 5 times as long.
 
@@ -97,7 +99,7 @@ From area 3. 4 trucks stop in front of the houses, the first time after 20 secon
 - Closer than 14 m, a strike makes the queue run.
 
 ## Live on television
-While a journalist or a crowd is on air, every strike in the whole area causes 2 times the outrage, not only a strike on them. If the hospital is broadcasting, 5 times. **Turn off the internet** ends it at once, and for 24 seconds nobody can film.
+While a journalist or a crowd is on air, every strike in the whole area causes 2 times the outrage, not only a strike on them. If the hospital is broadcasting, 5 times. **Turn off the internet**, the button on the television, ends it at once, and for 24 seconds nobody can film.
 
 ## Eric
 A close strike takes 25% of his health, a direct one 50%. Time heals him. The more followers he has, the more outrage he takes away, at most double. Airlift the donkeys and he is safe in France, and still posts.
@@ -114,13 +116,13 @@ You can ignore them. They come one after the other, and each one pays in weapons
 | 3 | Insider trading: buy shares, lift them with diplomacy, sell the same day | 1 × carpet |
 | 3 | Drop the water tower on a house | 3 × missile |
 | 4 | Hit a tower in the base and drop it on a building | 3 × missile |
-| 4 | Roll the Ferris wheel into a house | 2 × bombs |
+| 4 | Drop the floodlights of the football pitch on a house | 2 × bombs |
 | 4 | Finish a tower in the middle: debris burns next door | 1 × phosphorus |
 | 5 | Dominoes: three towers with one missile | 1 × bunker, 2 × bombs |
 | 5 | Bring down three towers at night | 1 × thermobaric, 3 × missile |
 
 ## Shares
-A click buys for $1M, the next click sells. Cards and bombs move the prices.
+**Buy** and **Sell** stand next to each price. A stake costs $1M, and you can hold one of each company. Cards and bombs move the prices.
 
 **Insider trading**: buy, lift the price with a diplomacy card, and sell at a profit within one day (110 seconds). 500 points.
 
@@ -134,7 +136,7 @@ A click buys for $1M, the next click sells. Cards and bombs move the prices.
 | Market roofs | Burns. Sets fire to the nearest house |
 | Water tower | Falls on the nearest house |
 | Lighthouse | Falls on the nearest house |
-| Ferris wheel | Rolls into a house in its row |
+| Floodlights | Falls on the nearest house |
 | Fishing boat | Burns. Nothing else |
 | Tree | Burns. Nothing else |
 | Ruins | The stones hit the three nearest houses |
@@ -156,11 +158,11 @@ A click buys for $1M, the next click sells. Cards and bombs move the prices.
 
 | Mode | Start money | What is different |
 |---|---|---|
-| Strategy | $2M | No countdown. Press Space to stop the world and think. |
-| Low outrage | $2.5M | The world has had enough at 60%, not at 100%. |
-| Small budget | $1M | Start with $1M and half the bombs. Everybody gives you half. |
+| Strategy | $100K | No countdown. Press Space to stop the world and think. |
+| Low outrage | $300K | The world has had enough at 60%, not at 100%. |
+| Small budget | $0 | Start with nothing and half the bombs. Everybody gives you half. |
 | Unlimited money | unlimited | Every bomb you want. Money cannot buy you a mandate. |
-| Time trial | $4M | The only mode with a clock. Beat the ceasefire vote. |
+| Time trial | $1.5M | The only mode with a clock. Beat the ceasefire vote. |
 
 ## Accomplishments
 They pay nothing, and none of them counts the dead.
@@ -200,7 +202,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | The journalist was a terrorist with a camera. | 1 | free | −7.5 | 0 | again after 44 s |
 | It was a tragic mishap. | 1 | free | −7.5 | −3 | again after 44 s |
 | We knocked first. | 1 | free | −7.5 | 0 | again after 44 s |
-| Send regrets | 1 | free | −5 | −3 | again after 8 s |
+| Send regrets | 1 | free | −5 | −3 |  |
 | “No innocents in Gaza.” | 1 | free | −7.5 | 0 | again after 44 s |
 | “Everyone is a military target.” | 1 | free | −7.5 | 0 | again after 44 s |
 | “Children grow up to be Arabs.” | 1 | free | −7.5 | 0 | again after 44 s |
@@ -314,7 +316,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Airlift the donkeys | 4 | $150K | −10 | −1 | again after 75 s |
 | Pay an anti-Hamas militia | 4 | $800K | −6 | −2 | half outrage for 28 s, again after 45 s |
 | Numbered map with a QR code | 4 | $50K | −6 | −2 | again after 40 s |
-| Turn off the internet | 4 | free | −3 | +1 | half outrage for 20 s, nobody can film for 24 s, again after 55 s |
+| Turn off the internet | 2 | free | −3 | +1 | half outrage for 20 s, nobody can film for 24 s, again after 55 s |
 | Send in the bulldozers | 4 | $300K | +3 | +4 | again after 45 s |
 | Let four trucks in | 4 | $50K | −8 | −8 | again after 40 s |
 | Humanitarian zone | 4 | $100K | −8 | −4 | again after 55 s |

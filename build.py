@@ -22,12 +22,12 @@ SHAPE={
  'modes':{'id':str,'name':str,'text':str,'money':float,'income':float,'outrage_limit':float,'?start_weapons':float,'?unlimited':bool,'?clock':bool,'?everything_open':bool},
  'accomplishments':{'id':str,'name':str,'text':str,'how':str}}
 # the code finds these by name: they cannot be added or taken away here
-IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church','things':'car tanker gas souk tower light wheel boat tree ruin',
+IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church','things':'car tanker gas souk tower light mast boat tree ruin',
  'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap five three sorry two domino warn arms scrap shares plane vote calm tame'}
-GOALS='lighthouse scrap fire warned topple insider wheel dominoes debris two_fires water_tower night'.split()
-NUMBERS={'opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors square_metres_per_person',
+GOALS='lighthouse scrap fire warned topple insider floodlight dominoes debris two_fires water_tower night'.split()
+NUMBERS={'opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors square_metres_per_person',
  'outrage':'per_death per_strike building_knocked_down_by_another fades_per_second fades_without_water each_new_area at_night on_television hospital_on_television television_seconds donkey_hurt',
- 'support':'start too_soft_below protest_below building_down row_of_tents_down protester_shot','propaganda':'per_statement fades_per_second level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once',
+ 'support':'start too_soft_below protest_below building_down row_of_tents_down protester_shot','propaganda':'per_statement fades_per_second level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once confusion_from_four confusion_from_five',
  'money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','eric':'direct_hit close_hit heals_per_second',
  'convoy':'first_after every stays trucks share_of_homes from_outside without_bakery scares_within outrage',
  'points':'ambulance double_tap building_on_ambulance quota_filled wedding domino insider_trading'}

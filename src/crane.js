@@ -41,7 +41,7 @@ const lineCan=()=>state==='play'&&!lineJob&&availableRubble().length>0&&clearEdg
 function moveLine(){
   if(state!=='play') return false;
   if(lineJob||lineX<lineT-1e-6){ nope('The yellow line is moving','The machines carry one block after the other.'); return false; }
-  if(!lineCan()){ const f=frontier(); nope('The yellow line cannot move',f?`${f.label} is in the way. Bring it down first.`:'It is on its way.'); return false; }
+  if(!lineCan()){ const f=frontier(); nope('The yellow line cannot move',f?`${f.label} is in the way. Bring it down first.`:'It has reached the end of this area.'); return false; }
   lineT=clearEdge(); lineMoves++; pushAll({CAT:3}); say('The yellow line moved. For security.','Nobody moved except the line. People woke up on the wrong side of it.'); sfx.ok(); return true;
 }
 // where it can be clicked: on the blocks, on the machines, and on the arrow that shows when it can move
@@ -65,6 +65,6 @@ function drawLineTag(){
   if(lineTag){ const [x,y]=lineTag, k=clearEdge(), p=proj(lineX,0,0), q=proj(k,0,0), k_=CALM?0:Math.sin(performance.now()*.006); panels.push([{lock:true,x:x-20,y:y-20,left:x-20,top:y-20,right:x+20,bottom:y+20},0]);
     g.save(); g.translate(x,y); g.fillStyle='#f2b90f'; g.strokeStyle=hot?'#fff':'#141210'; g.lineWidth=2; g.beginPath(); g.arc(0,0,(hot?18:16)+k_,0,7); g.fill(); g.stroke(); g.rotate(Math.atan2(q[1]-p[1],q[0]-p[0])); g.strokeStyle='#141210'; g.lineWidth=3; g.lineCap=g.lineJoin='round'; g.beginPath(); g.moveTo(-7,0); g.lineTo(7,0); g.moveTo(1,-6); g.lineTo(7,0); g.lineTo(1,6); g.stroke(); g.restore(); }
   const at=hot?[mx,my]:lineTag&&lineMoves<2?lineTag:null; if(!at) return; const t=availableRubble().reduce((s,b)=>s+tonsOf(b),0), f=frontier();
-  label(lineCan()?[['Move the yellow line',1,'#f2b90f'],[`${Math.round(t)} tonnes of scrap, ${usd(t*PRICE)}`,0]]:[['The yellow line',1],[f?`${f.label} is in the way`:'It is on its way',0]],at[0]+28,at[1]+(hot&&at[0]===mx?20:-18));
+  label(lineCan()?[['Move the yellow line',1,'#f2b90f'],[`${Math.round(t)} tonnes of scrap, ${usd(t*PRICE)}`,0]]:[['The yellow line',1],[f?`${f.label} is in the way`:'The end of this area',0]],at[0]+28,at[1]+(hot&&at[0]===mx?20:-18));
 }
 let lineHot=false, lineMoves=0;

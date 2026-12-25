@@ -22,7 +22,7 @@ function lossPoster(kind){
   z=74; do{ z-=2; x.font=`600 ${z}px ${mono}`; }while(x.measureText(line).width>w-2*P); put(line,1930,z,'#f3efe9');
   put(`${zone.name}. ${num(ledger.length,'person').replace('persons','people')} killed, ${kids} of them children.`,2060,46,'#f3efe9');
   x.font=`500 32px ${mono}`; L.forEach((l,i)=>{ x.fillStyle=l.child?'#f3efe9':'rgba(243,239,233,.6)'; x.fillText(`${l.name}, ${l.ageStr}`.slice(0,33),P+(i%3)*720,2170+(i/3|0)*46); });
-  put('NAZA-A-MOLE',h-P,46,'#ff3b30',800); x.font=`500 32px ${mono}`; x.textAlign='right'; x.fillStyle='rgba(243,239,233,.6)'; x.fillText('A satire. The people and the area are invented.',w-P,h-P);
+  put('NAZA-A-MOLE',h-P,46,'#ff3b30',800); x.font=`500 32px ${mono}`; x.textAlign='right'; x.fillStyle='rgba(243,239,233,.6)'; x.fillText('A satire. The people are invented. The district is real.',w-P,h-P);
   return c;
 }
 const saveAs=(url,name)=>{ const a=document.createElement('a'); a.href=url; a.download=name; a.click(); };

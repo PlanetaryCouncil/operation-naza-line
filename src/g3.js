@@ -126,7 +126,7 @@ function planAt(a){
   const amb_=ambulanceFate(target,set,drops,w,b=>b===target?push:null);
   for(const o of falls) if(!set.includes(o)){ const L=o.res.filter(p=>p.alive).length*.93, k=CONF.outrage.building_knocked_down_by_another; heatN+=L*k; dominoN+=L*(1-k); } // everybody counts as dead, only part of it as outrage
   const under=new Set(target&&push&&target._dm>=target.hp&&set.includes(target)?[target,...falls].flatMap(b=>underIt(b,push)):[]), hitT=new Set(drops.flatMap(o=>trucksAt(o.x,o.z,w.r)));
-  const inQ=c=>inBlast(c,pt.x,pt.z,w)||under.has(c), out=crowd.filter(inQ).length, inQueue=crowd.filter(c=>c.kind==='aid'&&inQ(c)).length; heatN+=out+hitT.size*2; if(hitT.size&&!feedOff) extra+=FEED.outrage; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,inQueue,trucks:hitT.size,tons,pk,ambulance:amb_,sup:sup*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
+  const hitC=c=>inBlast(c,pt.x,pt.z,w), inQ=c=>hitC(c)||under.has(c), out=crowd.filter(hitC).length, fellOn=crowd.filter(c=>under.has(c)&&!hitC(c)).length, inQueue=crowd.filter(c=>c.kind==='aid'&&inQ(c)).length; { const k=CONF.outrage.building_knocked_down_by_another; heatN+=out+hitT.size*2+fellOn*k; dominoN+=fellOn*(1-k); } if(hitT.size&&!feedOff) extra+=FEED.outrage; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,inQueue,trucks:hitT.size,tons,pk,ambulance:amb_,sup:sup*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
 
 // ---------- Eric ----------
 const eric={x:0,z:0,y:0,v:1,gone:false,flown:0,t:0,sc:-99,hp:100,ht:-99,m:null}; const mkEric=()=>body(B=>{ const c=[.47,.42,.38],d=[.3,.26,.24],w=[.82,.79,.74]; B.box(2,0,1.35,0,.75,.8,1.75,c); B.box(2,0,1.8,1.05,.36,.85,.5,c,0,0,0); B.box(2,0,2.3,1.45,.36,.4,.85,c); B.box(2,0,2.2,1.86,.3,.3,.2,w); for(const a of [-1,1]){ B.box(2,a*.16,2.75,1.15,.11,.62,.16,d); for(const b of [-.65,.6]){ B.box(2,a*.24,.5,b,.2,1,.22,c); B.box(2,a*.24,.08,b,.22,.16,.26,d); } } B.box(2,0,1.4,-.98,.09,.8,.1,d); B.box(2,0,1.79,-.05,.8,.1,.9,[.6,.13,.1]); });
@@ -144,7 +144,7 @@ function airlift(){ if(eric.gone) return; eric.flown++; eric.gone=true; if(sim) 
 // ---------- sound (off until asked for) ----------
 let AC=null,snd=false,nbuf=null;
 const sfx=(()=>{ const N=(d,f0,f1,v,type='lowpass',q=.7)=>{ if(!snd||sim||!AC) return; const s=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain(),t=AC.currentTime; s.buffer=nbuf; s.loop=true; f.type=type; f.Q.value=q; f.frequency.setValueAtTime(f0,t); f.frequency.exponentialRampToValueAtTime(f1,t+d); a.gain.setValueAtTime(v,t); a.gain.exponentialRampToValueAtTime(.0008,t+d); s.connect(f).connect(a).connect(AC.destination); s.start(t,rnd()*2); s.stop(t+d); }, O=(f0,f1,d,v,ty='sine')=>{ if(!snd||sim||!AC) return; const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime; o.type=ty; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+d); a.gain.setValueAtTime(v,t); a.gain.exponentialRampToValueAtTime(.0008,t+d); o.connect(a).connect(AC.destination); o.start(t); o.stop(t+d); };
-  return {boom:k=>{ N(1.6+k*.5,900*k+300,50,.5*Math.min(1.5,k)); O(90,28,.9,.4*Math.min(1.4,k)); },fall:()=>N(3,1400,120,.22),whoosh:d=>N(d,400,2600,.09,'bandpass',1.2),whistle:d=>O(1500,420,d,.035),jet:()=>N(3.2,1800,260,.13,'bandpass',.6),no:()=>O(150,110,.08,.05,'square'),ok:()=>O(640,820,.12,.04)}; })();
+  return {boom:k=>{ N(1.6+k*.5,900*k+300,50,.5*Math.min(1.5,k)); O(90,28,.9,.4*Math.min(1.4,k)); },fall:()=>N(3,1400,120,.22),whoosh:d=>N(d,400,2600,.09,'bandpass',1.2),whistle:d=>O(1500,420,d,.035),jet:()=>N(3.2,1800,260,.13,'bandpass',.6),no:()=>O(150,110,.08,.05,'square'),win:()=>{ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>O(f,f*.995,i===3?.7:.2,.09,'triangle'),i*110)); },ok:()=>O(640,820,.12,.04)}; })();
 function toggleSound(){ snd=!snd; if(snd&&!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); nbuf=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate); const d=nbuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=rnd()*2-1; } if(AC) AC.resume(); uiTools(); }
 
 // ---------- the arsenal: five drawers, closed until you open one ----------
@@ -154,9 +154,10 @@ const cashOnHand=m=>m<=0?'$0':m<1?`$${Math.floor(m*1000+1e-8)}K`:`$${Math.floor(
 const demoN=()=>Object.values(DEMO).reduce((a,b)=>a+b,0), demoVal=()=>{ const n=demoN(); return n?Math.min(1.3,Math.round((n*.04+Object.keys(DEMO).length*.2)*10)/10):0; };
 const youngest=()=>ledger.reduce((a,l)=>!a||l.age<a.age?l:a,null), nPress=()=>ledger.filter(l=>l.press).length, nMed=()=>ledger.filter(l=>l.medic).length;
 /*CARDS*/
-for(const C of [...CATS,{L:AUTO}]){ C.r=0; C.L.forEach(c=>{ c.z0=c.z; c.cat=Math.max(0,CATS.indexOf(C)); c.r=0; c.u=0; c.run=null; c.cd=c.cd??40; c.once=C.key==='excuses'&&!c.always&&!c.auto; c.c=c.c||0; c.k=c.k||0; }); }
+for(const C of [...CATS,{L:AUTO}]){ C.r=0; C.L.forEach(c=>{ c.z0=c.z; c.cat=Math.max(0,CATS.indexOf(C)); c.r=0; c.u=0; c.at=-1; c.run=null; c.cd=c.cd??40; c.once=C.key==='excuses'&&!c.always&&!c.auto; c.c=c.c||0; c.k=c.k||0; }); }
 // a card opens with its area or with its drawer, whichever comes later
-function openAll(v){ everything=v; for(const C of CATS) for(const c of C.L) c.z=v?c.z0:Math.max(c.z0,CONF.opens_in_area[C.key]-1); }
+const netCard=cardAt('turn-off-the-internet'); // not in a drawer: its button is on the television
+function openAll(v){ everything=v; for(const C of CATS) for(const c of C.L) c.z=v?c.z0:Math.max(c.z0,CONF.opens_in_area[c===netCard?'journalists':C.key]-1); }
 openAll(false);
 // a card that nobody has to click
 function byItself(id){ const c=cardAt(id), o0=outrage; cool(worth(c)); c.u++; used.excuse.add(c.n); if(sim) return; playSet(0,c); said={s:$('cap').children[0].textContent,d:Math.round(outrage-o0),t:T}; }
@@ -166,7 +167,7 @@ let libN=0; const kOf=c=>(c.kf?c.kf():c.k)+(mode.clock?0:(c.sec||0)*.2), gift=c=
 // Card effect and secondary consequences. The price and availability have their own row.
 function potency(c){
   const o=[], S=mode.clock?c.sec||0:0;
-  const away=Math.round(c.run?.delta??((c.h||0)-worth(c))), home=c.run?.home??homeOf(c);
+  const mix=timedExcuse(c)?confusionOf(activeCount(0)+(c.run?0:1)):1, away=Math.round(c.run?c.run.delta*mix:(c.h||0)-worth(c)*mix), home=c.run?.home??homeOf(c);
   if(c.eff) o.push('Backfires');
   if(c.m&&!c.d) o.push(outrage>25?'Pays less with high outrage':'Paying in full');
   if(c.v) o.push('+1 life');
@@ -181,18 +182,20 @@ function potency(c){
   if(c.u>1&&c.wear!==1) o.push(`heard ${c.u} times`);
   return {away,home,gain:c.m?gift(c):0,det:o.join(' · ')};
 }
-// dots instead of numbers: filled is more, rings are less, a big one is five. Nothing at all for zero
-const dots=(kind,n)=>n?`<span class="pips ${kind}${n<0?' less':''}" aria-hidden="true">${'<i class="five"></i>'.repeat(Math.abs(n)/5|0)+'<i></i>'.repeat(Math.abs(n)%5)}</span>`:'';
+// squares instead of numbers, one for each percent: filled is more, outlined is less. Nothing at all for zero
+const dots=(kind,n)=>n?`<span class="pips ${kind}${n<0?' less':''}" aria-hidden="true">${'<i></i>'.repeat(Math.abs(n))}</span>`:'';
+// a row of squares for stock and running cards: a are filled, of n
+const boxes=(a,n)=>`<span class="box" aria-hidden="true">${'<i class="on"></i>'.repeat(a)+'<i></i>'.repeat(Math.max(0,n-a))}</span>`;
 function say(s,t,d=6){ lastTruth=t||''; if(sim) return; if(said){ saids.push(said); said=null; } const c=$('cap'); c.children[0].textContent=s; c.children[1].textContent=expose?t||'':''; c.style.opacity=1; capT=T+d; }
 // several statements at once: the ones before stay above the newest, small, with what they did
 let said=null, saids=[], saidK='';
 function saidTick(){ saids=saids.filter(q=>T-q.t<7).slice(-3); const h=saids.map(q=>`<i>${esc(q.s)}${q.d?` <u>${q.d>0?'+':'−'}${Math.abs(q.d)}%</u>`:''}</i>`).join(''); if(h!==saidK) $('cap').children[2].innerHTML=saidK=h; }
 // the shot that does not happen says why, in the middle of the screen
 let brokeT=0;
-// nothing left of this weapon: buy one here, or use another one
-function noStock(i){ if(sim) return; const w=WEAP[i], o=WEAP.findIndex((q,k)=>!q.hide&&q.zone<=lvl()&&ammo[k]>=1), can_=money+1e-9>=w.cost, other=o<0?'':`<button data-o><kbd>${o+1}</kbd>Use ${WEAP[o].name.toLowerCase()}: ${ammo[o]|0} left</button>`;
-  nope(can_?'None left':'Not enough money',`${w.name}: none left in stock.<br>One costs ${usd(w.cost)}. You have ${cashOnHand(money)}.`,`${can_?`<button data-b><kbd>E</kbd>Buy one: ${usd(w.cost)}</button>`:GET}${other}`,()=>empty(i));
-  const e=$('broke'), B=e.querySelector('[data-b]'), O=e.querySelector('[data-o]'); if(B) B.onclick=()=>buy(i); if(O) O.onclick=()=>{ brokeT=0; pickWeap(o); }; }
+// nothing left of this weapon: buy one here. It never offers another weapon, the author asked for that
+function noStock(i){ if(sim) return; const w=WEAP[i], can_=money+1e-9>=w.cost;
+  nope(can_?'None left':'Not enough money',`${w.name}: none left in stock.<br>One costs ${usd(w.cost)}. You have ${cashOnHand(money)}.`,`${can_?`<button data-b><kbd>E</kbd>Buy one: ${usd(w.cost)}</button>`:GET}`,()=>empty(i));
+  const e=$('broke'), B=e.querySelector('[data-b]'); if(B) B.onclick=()=>buy(i); }
 function buy(i){ const w=WEAP[i]; if(state!=='play'||!w||w.hide) return false; if(w.zone>lvl()){ nope('Locked',`${w.name}: reach area ${w.zone+1} to unlock it.`); return false; } if(!shelf(i)){ nope('No room',`${w.name}: ${w.max} is the most you can store.`); return false; } if(!order(i)){ noCash(w.name,w.cost); return false; } brokeT=0; sfx.ok(); return true; }
 // every click that does nothing says why, in the same place
 const GET='<button><kbd>D</kbd>Get money</button>'; let brokeIf=null;
@@ -202,15 +205,18 @@ const noCash=(n,c)=>nope('Not enough money',`${esc(n)} costs ${usd(c)}. You have
 const cardWait=(C,c)=>Math.max(0,Math.ceil(Math.max(c.r,C.r)-T-1e-8));
 // Support changes when the statement is issued. The original outrage
 // effect is spread over game time.
-const EXCUSE_LIMIT=CONF.game.cards_at_once, EXCUSE_TIME=CONF.game.card_seconds, running=[];
+const EXCUSE_TIME=CONF.game.card_seconds, running=[], slotsOf=ci=>ci===0?CONF.game.excuses_at_once:CONF.game.cards_at_once;
+// Four excuses at once confuse people, five even more: then every running excuse takes away more outrage
+const confusionOf=n=>n>=5?CONF.propaganda.confusion_from_five:n===4?CONF.propaganda.confusion_from_four:1, confusion=()=>confusionOf(activeCount(0)), moreText=k=>`+${Math.round((k-1)*100)}%`;
 const timedExcuse=c=>c.cat===0&&c!==regrets;
 const usesSlot=c=>c.cat<4&&c!==regrets;
 const activeCount=i=>running.filter(q=>q.card.cat===i).length;
 function stepExcuses(dt){
+  const k=confusion();
   for(let i=running.length-1;i>=0;i--){
     const q=running[i], t=Math.min(dt,q.left);
     if(timedExcuse(q.card)&&outrage<mode.lim&&voteAfter===null)
-      outrage=clamp(outrage+q.delta*t/q.dur,0,100);
+      outrage=clamp(outrage+q.delta*(q.delta<0?k:1)*t/q.dur,0,100);
     q.left-=t;
     if(q.left<1e-8){ q.card.run=null; running.splice(i,1); }
   }
@@ -219,9 +225,9 @@ function cardStatus(C,c){
   if(c.z>lvl()) return 'locked';
   if(c.v&&vetoes>=LIVES) return 'full';
   if(c.run) return 'running';
-  if(c.once&&c.u) return 'used';
+  if(c.once&&c.at===zi) return 'used';
   if(cardWait(C,c)) return 'reload';
-  if(usesSlot(c)&&activeCount(c.cat)>=EXCUSE_LIMIT) return 'busy';
+  if(usesSlot(c)&&activeCount(c.cat)>=slotsOf(c.cat)) return 'busy';
   if(c.need&&c.need()) return 'need';
   if(c.g&&c.cat===2&&!crateRoom(c.g)) return 'stocked';
   if(money+1e-10<c.c) return 'short';
@@ -230,12 +236,12 @@ function cardStatus(C,c){
 function cardNo(C,c){
   switch(cardStatus(C,c)){
     case 'locked': return nope('Locked',`It opens in area ${c.z+1}.`);
-    case 'used': return nope('Said already',`${esc(c.n)} It works only once.`);
+    case 'used': return nope('Said already',`${esc(c.n)} It works once in each area.`);
     case 'full': return nope('Not needed',`You have all ${LIVES} lives.`);
     case 'need': return nope('Not possible yet',c.need()+'.');
     case 'stocked': return nope('No room','Your stock is full. Use some of it first.');
     case 'short': return noCash(c.n,c.c);
-    case 'busy': return nope(`${C.n}: ${EXCUSE_LIMIT} of ${EXCUSE_LIMIT} are running`,slotText(c.cat));
+    case 'busy': return nope(`${C.n}: ${slotsOf(c.cat)} of ${slotsOf(c.cat)} are running`,slotText(c.cat));
     case 'running':
     case 'reload': return nope('Too soon',`${esc(c.n)}: ready again in ${cardWait(C,c)} s.`);
     default: return nope('Nothing to collect yet',`${esc(c.n)}: ${emptyWhy(c)}`);
@@ -244,13 +250,15 @@ function cardNo(C,c){
 function hint(s){ if(!sim) say(s,'',5); }
 function cool(k){ outrage=Math.max(0,outrage-k); }
 const can=(C,c)=>cardStatus(C,c)==='ready';
-// when the first of the three running cards of a drawer ends
+// said once in a game for four, and once for five
+let confusedAt=1; function confused(){ const k=confusion(); if(k<=confusedAt) return; confusedAt=k; const n=activeCount(0); if(!sim) later(1.6,()=>{ if(state==='play') say(`Confusion: every excuse works ${moreText(k).slice(1)} better.`,`${n===4?'Four':'Five'} explanations for one building. They cannot all be true.`,5); }); }
+// when the first of the running cards of a drawer ends
 const slotFree=ci=>{ const L=running.filter(q=>q.card.cat===ci).map(q=>q.left); return L.length?Math.max(1,Math.ceil(Math.min(...L)-1e-8)):0; };
 const slotText=ci=>`The first one ends in ${slotFree(ci)} s.`;
 // No card of this drawer can be played. Say exactly which of the reasons it is.
 function nothingReady(ci){
   const C=CATS[ci], by=k=>C.L.filter(c=>cardStatus(C,c)===k), out=[];
-  if(activeCount(ci)>=EXCUSE_LIMIT) return nope(`${C.n}: ${EXCUSE_LIMIT} of ${EXCUSE_LIMIT} are running`,slotText(ci));
+  if(activeCount(ci)>=slotsOf(ci)) return nope(`${C.n}: ${slotsOf(ci)} of ${slotsOf(ci)} are running`,slotText(ci));
   const wait=by('reload').concat(by('running')).sort((a,b)=>cardWait(C,a)-cardWait(C,b))[0], short=by('short').sort((a,b)=>a.c-b.c)[0];
   if(wait) out.push(`Next: ${esc(wait.n)} in ${Math.max(1,cardWait(C,wait))} s.`);
   if(short) out.push(`${esc(short.n)} costs ${usd(short.c)}. You have ${cashOnHand(money)}.`);
@@ -270,21 +278,29 @@ function play(ci,i){ if(state!=='play') return false; const C=CATS[ci], c=C.L[i]
   }
   homeAdd(hm,true); if(c.damp) dampT=Math.max(T,dampT)+c.damp; if(c.sec&&mode.clock) voteT+=c.sec; if(c.v) vetoes++; if(c.dark){ netT=T+c.dark; coverage.left=0; } if(c.fx==='gate'){ feedOff=false; feedT=T; } playSet(ci,c);
   if(c.fx==='fly') leaving=flyers(.35); if(c.fx==='qr'||c.fx==='zone') leaving=flyers(.25,1); const t=typeof c.t==='function'?c.t():c.t; if(c.fx==='air') airdrop(); if(c.fx==='mil') militia(); if(c.fx==='eric') airlift(); if(c.fx==='doz') bulldoze(); if(c.g) deliver(c.g);
-  c.u++; c.r=T+c.cd*(isTalk(c)?bullSlow():1); addBull(c); C.r=T+(c.gap??C.gap??0); played++; say(typeof c.s==='function'?c.s():c.s,c.recycled?'':t);
+  c.u++; c.at=zi; c.rt=c.cd*(isTalk(c)?bullSlow():1); c.r=T+c.rt; addBull(c); if(ci===0&&c.run) confused(); C.r=T+(c.gap??C.gap??0); played++; say(typeof c.s==='function'?c.s():c.s,c.recycled?'':t);
   if(!sim&&c===regrets){
     const drop=+(o0-outrage).toFixed(1);
     $('cap').children[1].textContent=(drop?'Outrage −'+drop+'%':'Outrage already at 0%')+' · Support −'+(-hm)+'%';
   }
   if(!sim) said={s:$('cap').children[0].textContent,d:Math.round(outrage-o0),t:T}; sfx.ok(); if(open_===ci&&!sim) trayTick(); return true; }
-function best(ci){ const C=CATS[ci]; let b=-1,v=-1; C.L.forEach((c,i)=>{ if(!can(C,c)) return; const q=ci===2?(c.m?gift(c):0)+(c.g?.9:0)-(c.h||0)*.25:(c.v&&vetoes<LIVES?22:0)+(mode.clock&&voteT<30&&(c.v||c.sec)?20+(c.v||0)*40+(c.sec||0):0)+Math.min(worth(c),outrage+2)+(c.damp||0)*.35-(c.h||0)*1.5-c.c*3.6+homeOf(c)*(home<40?1.6:.15); if(q>v){ v=q; b=i; } }); return b; }
+function best(ci){ const C=CATS[ci]; let b=-1,v=-1; C.L.forEach((c,i)=>{ if(c===netCard||c===regrets||!can(C,c)) return; const q=ci===2?(c.m?gift(c):0)+(c.g?.9:0)-(c.h||0)*.25:(c.v&&vetoes<LIVES?22:0)+(mode.clock&&voteT<30&&(c.v||c.sec)?20+(c.v||0)*40+(c.sec||0):0)+Math.min(worth(c),outrage+2)+(c.damp||0)*.35-(c.h||0)*1.5-c.c*3.6+homeOf(c)*(home<40?1.6:.15); if(q>v){ v=q; b=i; } }); return b; }
 const drawerShut=C=>!everything&&zi+1<CONF.opens_in_area[C.key];
 function drawer(ci){ if(state!=='play') return; if(drawerShut(CATS[ci])){ nope('Not open yet',`${CATS[ci].n} opens in area ${CONF.opens_in_area[CATS[ci].key]}.`); return; } if(open_===ci){ const b=best(ci); if(b>=0) play(ci,b); else nothingReady(ci); return; } open_=ci; uiTray(); }
 let hoverC=null, hoverW=-1; let overTray=false; $('tray').addEventListener('pointerenter',()=>{ overTray=true; }); $('tray').addEventListener('pointerleave',()=>{ overTray=false; });
 function shut(){ hoverC=null; overTray=false; if(open_<0) return; open_=-1; uiTray(); }
 function bulldoze(){ const L=builds.filter(b=>b.state==='up').sort((a,b)=>a.res.filter(p=>p.alive).length-b.res.filter(p=>p.alive).length); if(L[0]) collapse(L[0],L[0].x-L[0].w,L[0].z,0,'bunker'); }
 let truck=null; const mkTruck=()=>body(B=>{ const c=[.62,.58,.5]; B.box(2,0,.85,1.2,1.8,.9,2,c); B.box(2,0,1.55,.8,1.6,.7,1.2,[.06,.07,.09]); B.box(2,0,1.92,.8,1.6,.08,1.2,c); B.box(2,0,.75,-1.1,1.8,.5,2.6,c); for(const a of [-1,1]) for(const b of [-1.3,1.4]) B.box(2,a*.85,.38,b,.24,.76,.76,[.03,.03,.03]); for(const [x,z] of [[-.45,-.5],[.45,-.9],[-.3,-1.7]]){ B.box(2,x,1.55,z,.42,1.15,.3,[.16,.18,.14]); B.box(2,x,2.3,z,.26,.3,.26,[.1,.1,.1]); B.box(2,x+.25,1.7,z+.15,.06,.95,.06,[.02,.02,.02],.4); } });
-function militia(){ for(const c of crates) if(c.m&&c.t>5) c.m.visible=false; if(sim) return; if(truck&&truck.m) truck.m.visible=false; const l=HZ-2.6; truck={x:-HX-44,z:l,m:take('truck',mkTruck),a:'Local partners',b:'Paid in rifles'}; }
-function updateTruck(dt){ if(!truck) return; const t=truck; t.x+=dt*(Math.abs(t.x)<4?3:Math.abs(t.x)>HX?40:12); t.m.position.set(t.x,0,t.z+1); t.m.rotation.set(0,Math.PI/2,0); if((t.puff-=dt)<0){ t.puff=.12; puffs(t.x+1.9,6.4,t.z+1.5,rr(-.6,0),rr(1.6,2.6),0,rr(.3,.5),1.4,rr(1,1.8),[.16,.15,.14],.5); puffs(t.x+6.5,.5,t.z+rr(-2,3.6),rr(.5,2),rr(.4,1.2),rr(-.6,.6),rr(.5,.9),1.5,rr(1.2,2),[.62,.54,.43],.35); } if(t.x>HX+44){ t.m.visible=false; truck=null; } }
+function militia(){ for(const c of crates) if(c.m&&c.t>5) c.m.visible=false; if(sim) return; if(truck&&truck.m) truck.m.visible=false; truck=onRoad({m:take('truck',mkTruck),a:'Local partners',b:'Paid in rifles'}); }
+// ---------- the road: a free strip in front of the houses, one lane for the food trucks and one further out for the heavy machines ----------
+// It follows the edge of the land, so it also passes in front of the houses of the areas before and after. At both ends of the land there is a wall: there they turn round.
+const LANE={food:4.5,heavy:11.2}, roadZ=(x,off)=>widthAt(x+ZX[zi])+off, sideIn=()=>zi===0?1:-1, sideOut=()=>zi===ZONES.length-1?-1:1;
+const onRoad=t=>{ const s=sideIn(); return {...t,x:s*(HX+44),d:-s,z:roadZ(s*(HX+44),LANE.heavy),a_:-s*Math.PI/2}; };
+// puts a vehicle on the road: at the height of the ground, its front where it drives
+function drive(m,x,z,d,a){ const y0=bumpAt(x-d*2.4,z), y1=bumpAt(x+d*2.4,z); m.position.set(x,(y0+y1)/2,z); m.rotation.set(-Math.atan2(y1-y0,4.8),a,0,'YXZ'); }
+const heading=(x,d,off)=>{ const q=roadZ(x+d,off)-roadZ(x-d,off); return Math.atan2(d*2,q); }, turnTo=(a,b,dt)=>{ const q=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI; return a+clamp(q,-dt*2.2,dt*2.2); };
+function moveTruck(t,dt){ const out=sideOut(); if(t.d!==out&&t.x*t.d>=0) t.d=out; const want=heading(t.x,t.d,LANE.heavy); t.a_=turnTo(t.a_,want,dt); const off=Math.abs(((t.a_-want+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI); if(off<.3) t.x+=t.d*dt*(Math.abs(t.x)<4?3:Math.abs(t.x)>HX?40:12); t.z=roadZ(t.x,LANE.heavy); return t.d===out&&t.x*out>HX+44; }
+function updateTruck(dt){ if(!truck) return; const t=truck, gone=moveTruck(t,dt); drive(t.m,t.x,t.z,t.d,t.a_); if((t.puff-=dt)<0){ t.puff=.12; puffs(t.x+t.d*1.9,6.4,t.z+.5,rr(-.6,0)*t.d,rr(1.6,2.6),0,rr(.3,.5),1.4,rr(1,1.8),[.16,.15,.14],.5); puffs(t.x+t.d*6.5,.5,t.z+rr(-3,2.6),rr(.5,2)*t.d,rr(.4,1.2),rr(-.6,.6),rr(.5,.9),1.5,rr(1.2,2),[.62,.54,.43],.35); } if(gone){ t.m.visible=false; truck=null; } }
 // ---------- the yellow line: what is behind it is yours to sell ----------
 let nLine=0, lineX=-99, lineT=-99, lineN=0, scrap=0, sold=0, nSold=0;
 const PRICE=CONF.money.scrap_per_tonne, held=()=>zi+clamp((lineX+HX)/(2*HX),0,1), scrapM=()=>Math.floor(saleTons()*PRICE*100)/100;
@@ -322,8 +338,8 @@ const tonsOf=b=>b.tent?1.5:b.fl*b.w*b.d*.02;
 function claim(b){ b.claimed=1; const t=tonsOf(b); scrap+=t; if(!sim&&state==='play') floatT(`+${Math.round(t)||1} tonnes of scrap`,b.x,4,b.z); }
 // it can only move over ground that is clear, so what stands furthest left is in the way
 const frontier=()=>{ let f=null; for(const b of builds) if(b.state==='up'&&(!f||b.x-b.w/2<f.x-f.w/2)) f=b; return f; }, waiting=()=>builds.reduce((s,b)=>s+(b.state!=='up'&&!b.claimed?tonsOf(b):0),0);
-function updateLine(dt){ const dn=builds.reduce((n,b)=>n+(b.state!=='up'),0); if(dn!==lineN){ lineN=dn; nLine=dn; if(dn===builds.length) lineT=HX; } stepLine(dt); for(const b of builds) if(lineX>-HX&&!b.claimed&&b.state!=='up'&&b.x<lineX+1&&T-b.t>1.5) claim(b); if(!sim) lineFx(dt); }
-function scrapTruck(){ if(sim) return; if(truck&&truck.m) truck.m.visible=false; truck={x:-HX-44,z:HZ-2.6,puff:0,m:take('d9',mkD9),a:'D9 bulldozer',b:'Somebody\'s home'}; }
+function updateLine(dt){ const dn=builds.reduce((n,b)=>n+(b.state!=='up'),0); if(dn!==lineN){ lineN=dn; nLine=dn; } if(state==='clear') lineT=HX; stepLine(dt); for(const b of builds) if(lineX>-HX&&!b.claimed&&b.state!=='up'&&b.x<lineX+1&&T-b.t>1.5) claim(b); if(!sim) lineFx(dt); }
+function scrapTruck(){ if(sim) return; if(truck&&truck.m) truck.m.visible=false; truck=onRoad({puff:0,m:take('d9',mkD9),a:'D9 bulldozer',b:'Somebody\'s home'}); }
 // a D9 pushes the scrap out: big blade with side plates, two lift cylinders, high tracks like a triangle, black cab, ripper behind. The front is +z
 const mkD9=()=>{ const m=body(B=>{ const Y=[.95,.62,.05], D=[.8,.5,.04], K=[.05,.05,.05], S=[.34,.33,.31];
   for(const a of [-1.35,1.35]){ // tracks: low in front and behind, the drive wheel high up
@@ -351,7 +367,7 @@ function vote(full){ voteAfter=null; vetoes--; const nth=LIVES-vetoes; if(vetoes
 let stopT=0, stopK=''; const STOP={
   loud:()=>['Too much outrage.',`Overseas outrage reached ${mode.lim}%. Fourteen Security Council members voted for a ceasefire. One permanent member vetoed it.`,
     'Please continue. Just make the Western world care less.',
-    ['Three excuses can run at once. Diplomacy works at once (<kbd>F</kbd>).',
+    [`${slotsOf(0)} excuses can run at once. Diplomacy works at once (<kbd>F</kbd>).`,
      'Outrage doubles while you are on air, and counts five times at the hospital. Hold your fire until it is over.'],
     'The ceasefire failed. The press office has been promoted.',`Go on with ${Math.round(outrage)}% outrage`],
   soft:()=>['You lost support at home.','Support at home fell to 0%. You were seen as too soft and lost your mandate. The new coalition is the old coalition, with one more general in it.','You do not have to be right. You only have to look harder.',['Bring a building down. Support goes up.','Go easy on aid, regrets and ceasefires. They cost support.'],'Not too hard, either. Overseas they are watching.',`Go on with ${Math.round(home)}% support`],
@@ -437,7 +453,7 @@ let state='intro', expose=false, exT=0, doneT=0, coldT=0, cardT=0, hinted=0, ove
 const floatT=(s,x,y,z)=>floats.push({s,x,y,z,t:T});
 const flat=()=>builds.length?builds.reduce((s,b)=>s+(b.state!=='up'?1:1-b.hp/b.hp0),0)/builds.length:0;
 const alive=()=>builds.reduce((s,b)=>s+b.res.filter(p=>p.alive).length+awayN(b)+awayQ(b),0);
-function startGame(){ syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; openAll(!!mode.open); preT=-99; libN=bagN=0; offer=null; offerN=0; offerT=T+30; DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; night=false; nightTold=0; eric.gone=false; eric.ht=-99; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; missionsUp=0; ammo=stock0(); for(const C of [...CATS,{L:AUTO}]){ C.r=0; for(const c of C.L){ c.r=0; c.u=0; c.run=null; } } vetoes=LIVES; voteT=VOTE; playT=0; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Click a building twice.','People live here.',8); }
+function startGame(){ syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; openAll(!!mode.open); preT=-99; libN=bagN=0; offer=null; offerN=0; offerT=T+30; DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; night=false; nightTold=0; eric.gone=false; eric.ht=-99; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; missionsUp=0; ammo=stock0(); for(const C of [...CATS,{L:AUTO}]){ C.r=0; for(const c of C.L){ c.r=0; c.u=0; c.at=-1; c.run=null; } } confusedAt=1; blameN=0; blameT=-99; vetoes=LIVES; voteT=VOTE; playT=0; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Click a building twice.','People live here.',8); }
 function clearAir(){ voteAfter=null; for(const s of shots) if(s.m) s.m.visible=false; for(const j of jets) if(j.m) j.m.visible=false; for(const c of crates) c.m.visible=false; if(amb&&amb.m) amb.m.visible=false; if(truck&&truck.m) truck.m.visible=false; truck=null; said=null; saids=[]; brokeT=0; if(!sim) tvQ.length=0; open_=-1; if(!sim) uiTray(); shots=[]; jets=[]; pend=[]; crowd.length=0; for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; if(show){ ST.remove(show.s.G); show=null; } embers=[]; crates=[]; amb=null; P.length=0; DB.length=0; waves=[]; floats=[]; lastHit=null; pendingLock=null; mark=null; }
 function update(dt){
   if(state==='halt') return;
@@ -465,27 +481,33 @@ function uiTools(){ $('bE').innerHTML=`<kbd>T</kbd>${expose?'Hide the truth':'Sh
 function pickWeap(i){ const w=WEAP[i]; if(!w) return; if(w.zone>lvl()){ if(state==='play') nope('Locked',`${w.name}: reach area ${w.zone+1} to unlock it.`); return; } pendingLock=null; wi=i; brokeT=0; if(state==='play'&&empty(i)) noStock(i); uiTick(); }
 function uiWeap(){ if(sim) return; $('weap').innerHTML=''; WEAP.forEach((w,i)=>{ if(w.hide) return; const d=document.createElement('div'), b=document.createElement('button'), L=w.zone>lvl(); d.className='wpn'; b.innerHTML=`<s></s><kbd>${i+1}</kbd>${w.short||w.name}<small><u></u></small><em class="pw" title="Power"><i style="width:${Math.min(100,w.dmg/8*100)}%"></i></em><em class="pw ar" title="Area"><i style="width:${(w.len?1:Math.max(.05,w.r/26))*100}%"></i></em>`; b.onpointerenter=()=>{ hoverW=i; }; b.onpointerleave=()=>{ hoverW=-1; }; b.className=L?'gun lock':'gun'; b.onclick=()=>pickWeap(i); b.dataset.i=i; b.title=L?`Opens in area ${w.zone+1}`:`${w.name}. ${w.how}`; d.append(b);
   if(!L){ const q=document.createElement('button'); q.className='buy'; q.innerHTML=`<b>+</b>${usd(w.cost)}`; q.title=`Buy one: ${w.name}, ${usd(w.cost)} (Shift+${i+1})`; q.setAttribute('aria-label',q.title); q.onclick=()=>buy(i); d.append(q); } $('weap').append(d); }); $('moves').innerHTML='<div id="prop"><div><span>Propaganda</span><b></b></div><i><u></u><em></em></i></div>'; CATS.forEach((C,i)=>{ const b=document.createElement('button'); b.innerHTML=`<s></s><kbd>${C.k}</kbd>${C.n}<small></small>`; b.onclick=()=>open_===i?shut():drawer(i); b.dataset.i=i; b.classList.toggle('lock',drawerShut(C)); b.title=drawerShut(C)?`Opens in area ${CONF.opens_in_area[C.key]}`:C.note; $('moves').append(b); }); $('prop').hidden=!isOpen('the_story'); }
-function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><span>${dots('away',-3)}less outrage ${dots('away',3)}more ${dots('home',3)}more support ${dots('home',-3)}less. A big one is five.</span><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
-    b.innerHTML=`<div class="name">${esc(c.n)}</div><div class="terms"><span></span><small></small><b></b></div><i></i>`;
+function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><em></em><span>${dots('away',-3)}less outrage ${dots('away',3)}more ${dots('home',3)}more support ${dots('home',-3)}less</span><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
+    b.innerHTML=`<div class="name">${esc(c.n)}</div><div class="terms"><span></span><small></small><em></em><b></b></div><i></i>`;
     b.onpointerenter=()=>{ hoverC=c; }; b.onpointerleave=()=>{ if(hoverC===c) hoverC=null; };
     b.onclick=()=>play(open_,i); G.append(b);
   }); trayTick(); fitTray();
 }
 // Every drawer has the same size. All cards that are open fit on one page: more columns first, then lower cards.
 // What opens later fills the room that is left, blurred. Only in a very small window there is a second page.
+const placeOf=(C,c)=>c===regrets||c===netCard?'gone':c.z>lvl()?'later':['used','reload'].includes(cardStatus(C,c))?'spent':'open', placesOf=C=>C.L.map(c=>placeOf(C,c)[0]).join('');
+let trayMove=0; for(const n of ['pointermove','pointerdown']) $('tray').addEventListener(n,()=>{ trayMove=performance.now(); });
 let page_=0; const CARD_H=48, CARD_HI=58, CARD_W=196, CARD_MIN=138, CARD_GAP=4;
 function fitTray(){
   const t=$('tray'), grid=t.lastElementChild, C=CATS[open_], all=[...grid.children];
-  const place=c=>c===regrets||c.once&&c.u&&!c.run?'gone':c.z>lvl()?'later':'open', is=k=>C.L.map((c,i)=>i).filter(i=>place(C.L[i])===k);
-  const open=is('open').sort((a,b)=>!!C.L[b].always-!!C.L[a].always), later=is('later').sort((a,b)=>C.L[a].z-C.L[b].z);
+  const is=k=>C.L.map((c,i)=>i).filter(i=>placeOf(C,C.L[i])===k); t._places=placesOf(C);
+  const open=is('open').sort((a,b)=>!!C.L[b].always-!!C.L[a].always), later=is('later').sort((a,b)=>C.L[a].z-C.L[b].z), spent=is('spent'), main=[...open,...spent];
   const w=t.clientWidth-12, h=t.clientHeight-t.firstElementChild.offsetHeight-12, fit=(room,size)=>Math.max(1,Math.floor((room+CARD_GAP)/(size+CARD_GAP)));
   let cols=fit(w,CARD_W); const low=n=>(w+CARD_GAP)/n-CARD_GAP<CARD_W?CARD_H+14:CARD_H, room=n=>n*fit(h,low(n)), most=fit(w,CARD_MIN); // a narrow card needs a third line for its name
-  for(let n=cols,best=room(n);n<=most&&room(cols)<open.length;n++) if(room(n)>best){ best=room(n); cols=n; }
-  const cap=room(cols), pages=Math.ceil(open.length/cap)||1; page_=clamp(page_,0,pages-1);
-  const list=open.slice(page_*cap,(page_+1)*cap); if(page_===pages-1) list.push(...later.slice(0,cap-list.length));
+  for(let n=cols,best=room(n);n<=most&&room(cols)<main.length;n++) if(room(n)>best){ best=room(n); cols=n; }
+  const cap=room(cols), pages=Math.ceil(main.length/cap)||1; page_=clamp(page_,0,pages-1);
+  const list=main.slice(page_*cap,(page_+1)*cap); if(page_===pages-1) list.push(...later.slice(0,cap-list.length));
   const used=Math.max(1,Math.ceil(list.length/cols)), H=clamp(Math.floor((h+CARD_GAP)/used)-CARD_GAP,low(cols),Math.max(low(cols),CARD_HI));
   grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))'; grid.style.gridTemplateRows='repeat('+used+','+H+'px)';
-  all.forEach((b,i)=>{ const k=list.indexOf(i); b.hidden=k<0; b.style.order=k; });
+  // what was just used stands on the right, from the top. The others fill the rest, row by row
+  const cells=[]; for(let r=0;r<used;r++) for(let c=0;c<cols;c++) cells.push([r,c]); const at=new Map(), right=list.filter(i=>spent.includes(i));
+  for(const [k,i] of right.entries()){ const c=cols-1-(k/used|0), r=k%used; at.set(i,[r,c]); } const taken=new Set([...at.values()].map(String)), free=cells.filter(q=>!taken.has(String(q)));
+  list.filter(i=>!at.has(i)).forEach((i,k)=>at.set(i,free[k]));
+  all.forEach((b,i)=>{ const q=at.get(i); b.hidden=!q; if(q){ b.style.gridRow=q[0]+1; b.style.gridColumn=q[1]+1; } });
   const nav=t.querySelector('nav'); nav.hidden=pages<2; nav.querySelector('i').textContent=`${page_+1} of ${pages}`;
   const N=nav.querySelectorAll('button'); N[0].disabled=page_===0; N[1].disabled=page_===pages-1;
 }
@@ -494,23 +516,27 @@ let wheelT=0; $('tray').addEventListener('wheel',e=>{ e.preventDefault(); const 
 addEventListener('resize',()=>{ if(open_>=0&&!sim) fitTray(); });
 function trayTick(){
   const C=CATS[open_]; if(!C) return;
-  const G=$('tray').lastElementChild;
+  const G=$('tray').lastElementChild, mix=confusion();
+  // cards change places only while the mouse rests, never under a click
+  if($('tray')._places!==undefined&&$('tray')._places!==placesOf(C)&&(!overTray||performance.now()-trayMove>600)) fitTray();
+  { const e=$('tray').querySelector('header em'), s=open_===0&&mix>1?`Confusion ${moreText(mix)}`:''; if(e.textContent!==s) e.textContent=s; }
   C.L.forEach((c,i)=>{
     const b=G.children[i], status=cardStatus(C,c), e=potency(c), wait=cardWait(C,c);
     // the words are for the mouse and for screen readers. On the card there is only what differs from normal
-    const label={locked:`Opens in area ${c.z+1}`,used:'Said already',running:'Running',busy:`${EXCUSE_LIMIT} are running`,reload:`Again in ${wait} s`,short:`$${Math.max(1,Math.ceil((c.c-money)*1000-1e-8))}K short`,full:'You have all your lives',need:c.need?.(),empty:'Nothing to collect yet',stocked:'Your stock is full'}[status]||'';
+    const label={locked:`Opens in area ${c.z+1}`,used:'Said already in this area',running:'Running',busy:`${slotsOf(open_)} are running`,reload:'Not ready yet',short:`$${Math.max(1,Math.ceil((c.c-money)*1000-1e-8))}K short`,full:'You have all your lives',need:c.need?.(),empty:'Nothing to collect yet',stocked:'Your stock is full'}[status]||'';
     const key=[status,label,e.away,e.home,e.gain,e.det].join('|');
     if(b._key!==key){
       b._key=key; b.className=status+(['ready','running','locked','used'].includes(status)?'':' off');
       b.setAttribute('aria-disabled',status!=='ready');
-      b.title=status==='locked'?label:[c.n,label,`Outrage ${e.away}%`,`Support ${e.home}%`,e.det,c.always?'Works every time':c.once?'Works only once':''].filter(Boolean).join(' · ');
-      b.setAttribute('aria-label',b.title);
+      const pct=(n,v)=>v?`${n} ${v>0?'+':'−'}${Math.abs(v)}%`:'', L=status==='locked'?[label]:[c.n.replace(/\.(”?)$/,'$1'),label,pct('Outrage',e.away),pct('Support',e.home),...e.det.split(' · '),c.always?'Works every time':c.once?'Works once in each area':''].filter(Boolean);
+      b.title=L.join('\n'); b.setAttribute('aria-label',L.join(', '));
       b.querySelector('.terms span').innerHTML=dots('away',e.away)+(e.away&&e.home?' ':'')+dots('home',e.home);
       b.querySelector('.terms small').textContent=c.g?crateText(c.g):c.v?'+1 life':'';
-      const m=b.querySelector('.terms b'); m.className=c.always?'inf':''; m.textContent=c.c?usd(c.c):e.gain?'+'+usd(e.gain):c.always?'∞':'';
+      const m=b.querySelector('.terms b'); m.className=c.always?'inf':''; m.textContent=status==='used'?'✓':c.c?usd(c.c):e.gain?'+'+usd(e.gain):c.always?'∞':'';
     }
+    { const s=b.querySelector('.terms em'), t=status==='running'?Math.max(1,Math.ceil(c.run.left-1e-8))+' s':status==='reload'?Math.max(1,wait)+' s':''; if(s.textContent!==t) s.textContent=t; }
     const bar=b.lastElementChild;
-    bar.style.width=status==='running'?100*(1-c.run.left/c.run.dur)+'%':status==='reload'?100*clamp(1-(Math.max(c.r,C.r)-T)/(c.cd||C.gap||1),0,1)+'%':'0';
+    bar.style.width=status==='running'?100*(1-c.run.left/c.run.dur)+'%':status==='reload'?100*clamp(1-(Math.max(c.r,C.r)-T)/(c.rt||c.cd||C.gap||1),0,1)+'%':'0';
   });
 }
 const regretButton=$('bR');
@@ -525,7 +551,16 @@ function regretShortcut(){
   b._grade=grade; b._support=support; b._wait=wait; b.classList.toggle('wait',wait>0);
   b.querySelector('small').innerHTML=wait?`Again in ${wait} s`:dots('away',-regrets.k)+' '+dots('home',support);
   b.querySelector('span').textContent=grade+'/'+REGRETS.length;
-  b.title=`${regretSays(grade-1)} Free · Outrage −${regrets.k}% · Support −${-homeOf(regrets)}%`;
+  b.title=[regretSays(grade-1).replace(/\.$/,''),'Free',`Outrage −${regrets.k}%`,`Support −${-homeOf(regrets)}%`].join('\n');
+}
+// ---------- the button on the television: turn off the internet while somebody is filming ----------
+$('cut').onclick=()=>cutNet();
+function cutNet(){ return play(4,CATS[4].L.indexOf(netCard)); }
+function cutShortcut(){
+  const b=$('cut'), show_=onAir()&&state==='play'; if(b.hidden===show_) b.hidden=!show_; if(!show_) return;
+  const st=cardStatus(CATS[4],netCard), wait=cardWait(CATS[4],netCard), t=st==='locked'?`Area ${netCard.z+1}`:wait?wait+' s':'', k=st+t; if(b._k===k) return; b._k=k;
+  b.querySelector('em').textContent=t; b.classList.toggle('wait',st!=='ready');
+  b.title=[netCard.n,st==='locked'?`Opens in area ${netCard.z+1}`:wait?`Ready again in ${wait} s`:`Nobody can film for ${netCard.dark} s`].join('\n'); b.setAttribute('aria-label',b.title.replace('\n',', '));
 }
 const ericCards=['make-eric-an-influencer','post-as-eric'].map(id=>CATS[1].L.findIndex(c=>c.id===id));
 $('ericPost').onclick=()=>play(1,ericCards[+!!ericF]);
@@ -540,14 +575,14 @@ function ericShortcut(){
   if(b.querySelector('small').textContent!==detail) b.querySelector('small').textContent=detail;
   b.title=`${title} · Support at home ${homeOf(c)}%`;
 }
-function uiTick(){ regretShortcut(); ericShortcut(); const o=Math.round(outrage), f=Math.round(flat()*100), set=(id,l,v,w,hot)=>{ const e=$(id), k=l+v+w+hot; if(e._k===k) return; e._k=k; e.children[0].children[0].textContent=l; e.children[0].children[1].textContent=v; e.children[1].children[0].style.width=w+'%'; e.classList.toggle('hot',!!hot); };
+function uiTick(){ regretShortcut(); ericShortcut(); cutShortcut(); const o=Math.round(outrage), f=Math.round(flat()*100), set=(id,l,v,w,hot)=>{ const e=$(id), k=l+v+w+hot; if(e._k===k) return; e._k=k; e.children[0].children[0].textContent=l; e.children[0].children[1].textContent=v; e.children[1].children[0].style.width=w+'%'; e.classList.toggle('hot',!!hot); };
   { let go=0,gm=0,gh=0; if(state==='play'){ const c=hoverC; if(c&&c.z<=lvl()){ go=-(c.eff?0:Math.min(o,worth(c)))+(c.h||0); gm=c.m&&!(c.need&&c.need())?gift(c):-c.c; gh=homeOf(c); } else if(plan&&!$('tray').offsetHeight){ go=plan.heat; gh=plan.sup; gm=0; } } const G=(id,v,d,mx)=>{ const e=$(id).children[1].children[1], a=clamp(Math.min(v,v+d)/mx*100,0,100), w=clamp(Math.abs(d)/mx*100,0,100-a), k=a.toFixed(1)+w.toFixed(1)+(d>0); if(e._k!==k){ e._k=k; e.style.left=a+'%'; e.style.width=w+'%'; e.className=d>0?'up':'dn'; } }; G('mO',o,go,mode.lim); G('mM',money,gm,9); G('mH',home,gh,100); }
   $('cap').classList.toggle('lift',!!aim?.ambulance&&my>H*.66&&open_<0);
   const coverageNote=hospitalLive()?'×5 LIVE':coverage.left?`×2 · ${Math.ceil(coverage.left-1e-8)}s`:onAir()?'×2 LIVE':T<netT?`offline · ${Math.ceil(netT-T)}s`:'';
   if($('coverage').textContent!==coverageNote) $('coverage').textContent=coverageNote;
   set('mO',voteAfter!==null?'Vote pending':coverageNote?'Outrage':T<dampT?`Half heat, ${Math.ceil(dampT-T)}s`:'Outrage overseas',mode.lim<100?`${o}/${mode.lim}%`:o+'%',Math.min(100,o/mode.lim*100),o>mode.lim*.65); set('mH',onAir()?'Support ×2':expose?'Votes':'Support at home',Math.round(home)+'%',home,home<SOFT); set('mM','Money',mode.rich?'No limit':cashOnHand(money),clamp(money/9*100,0,100)); set('mF',expose?'Homes gone':'Flattened',f+'%',f); $('zone').textContent=zone.name+(mode.id==='strategy'?'':`. ${mode.n}`);
-  for(const d of $('weap').children){ const b=d.firstChild; if(b.classList.contains('lock')) continue; const i=+b.dataset.i,w=WEAP[i], a=ammo[i]|0, k=loadIn(i)/w.rl, t='●'.repeat(a)+'○'.repeat(Math.max(0,w.max-a)), u=b.querySelector('u'); if(u.textContent!==t){ u.textContent=t; b.title=`${w.name}. ${a} in stock, room for ${w.max}.`; } b.classList.toggle('on',i===wi); b.classList.toggle('wait',k>0&&a>0); b.classList.toggle('poor',empty(i)); d.lastChild.classList.toggle('no',money+1e-9<w.cost||!shelf(i)); b.children[0].style.width=k>0?(1-k)*100+'%':'0'; }
-  const M=$('moves').querySelectorAll('button'); uiBull(); if(M.length){ CATS.forEach((C,i)=>{ const k=clamp((C.r-T)/(C.gap||1),0,1), s=M[i].lastElementChild, a=activeCount(i), t=a?'●'.repeat(a)+'○'.repeat(EXCUSE_LIMIT-a):''; if(s.textContent!==t) s.textContent=t; M[i].classList.toggle('wait',k>0); M[i].classList.toggle('on',open_===i); M[i].children[0].style.width=k>0?(1-k)*100+'%':'0'; }); $('moves').classList.toggle('need',o>55); } trayTick();
+  for(const d of $('weap').children){ const b=d.firstChild; if(b.classList.contains('lock')) continue; const i=+b.dataset.i,w=WEAP[i], a=ammo[i]|0, k=loadIn(i)/w.rl, t=a+'/'+w.max, u=b.querySelector('u'); if(u._k!==t){ u._k=t; u.innerHTML=boxes(a,w.max); b.title=`${w.name}. ${a} in stock, room for ${w.max}.`; } b.classList.toggle('on',i===wi); b.classList.toggle('wait',k>0&&a>0); b.classList.toggle('poor',empty(i)); d.lastChild.classList.toggle('no',money+1e-9<w.cost||!shelf(i)); b.children[0].style.width=k>0?(1-k)*100+'%':'0'; }
+  const M=$('moves').querySelectorAll('button'); uiBull(); if(M.length){ CATS.forEach((C,i)=>{ const k=clamp((C.r-T)/(C.gap||1),0,1), s=M[i].lastElementChild, a=activeCount(i), t=a?boxes(a,slotsOf(i))+(i===0&&confusion()>1?' '+moreText(confusion()):''):''; if(i===2) M[i].classList.toggle('broke',state==='play'&&!mode.rich&&ammo.every(n=>n<1)&&money+1e-9<WEAP[0].cost); if(s._k!==t){ s._k=t; s.innerHTML=t; } M[i].classList.toggle('wait',k>0); M[i].classList.toggle('on',open_===i); M[i].children[0].style.width=k>0?(1-k)*100+'%':'0'; }); $('moves').classList.toggle('need',o>55); } trayTick();
   { const S=$('stat'), put=(e,t)=>{ if(e.textContent!==t) e.textContent=t; }; put($('ck'),mode.clock?mmss(voteT):''); $('clk').classList.toggle('hot',!!mode.clock&&voteT<20&&state==='play'); put($('ckl'),mode.clock?'to the ceasefire vote':''); [...$('lv').children].forEach((e,i)=>{ e.className=i<vetoes?'on':''; }); $('lv').classList.toggle('last',vetoes===1); { const t=`${vetoes===1?'Last life':vetoes+' lives'}. Outrage at ${mode.lim}% or support at 0% takes one.`; if($('lv').title!==t) $('lv').title=t; } put($('tK'),String(expose?ledger.length:counted())); for(const [id,n] of [['tM',nMed()],['tJ',nPress()],['tW',displaced]]){ put($(id),String(n)); $(id).parentNode.hidden=!n; } { const e=$('qt'), k=Math.min(quota.n,quota.of)+'/'+quota.of; if(e._k!==k){ e._k=k; e.innerHTML=Array.from({length:quota.of},(_,i)=>AMBULANCE(i<quota.n)).join(''); e.title=`Ambulance quota: ${k.replace('/',' of ')}`; e.setAttribute('aria-label',e.title); } }
   put($('quotaHint'),allDown()&&quotaLeft()?'Fill the quota to advance.':''); $('qt').className=quotaLeft()?(allDown()?'now':'due'):''; put($('pt'),pts?`${pts.toLocaleString('en-US')} points`:''); const L=$('land').children, h=held(); ZONES.forEach((z,i)=>{ L[i].firstChild.style.width=clamp(h-i,0,1)*100+'%'; L[i].className=i===zi?'now':''; }); $('pau').style.display=paused&&state==='play'?'block':'none'; }
   saidTick(); recordTick(); marketTick(); uiMarket(); uiMission(); if(brokeT&&(performance.now()>brokeT||state!=='play'||brokeIf&&!brokeIf())) brokeT=0; if(!brokeT&&$('broke').style.display==='block') $('broke').style.display='none'; uiOffer(); if(T>capT) $('cap').style.opacity=0; }
@@ -646,18 +681,21 @@ function lockSays(){
   const p=plan; if(!p||!pendingLock) return []; const n=p.set.length, L=[], F=p.push&&p.one===pendingLock.b?fallsOn(p.one,p.push):[], left=p.one._need-1;
   if(p.w.id==='demo'||n===1) L.push([left<1?`${p.one.label} falls`:`${p.one.label}: ${left} more ${left===1?'hit':'hits'} after this`,0]); else L.push([`Hits ${n} buildings. ${p.down?`${p.down} ${p.down===1?'falls':'fall'}`:'None falls yet'}`,0]);
   if(p.push) L.push([F.length>2?`Dominoes: ${F.length+1} buildings in a row`:F.length?`It ${left<1?'falls':'will fall'} on ${F.map(b=>low1(b.label)).join(', then ')}`:`It ${left<1?'falls':'will fall'} into the street`,0,F.length?'#f2b90f':undefined]);
+  if(F.length&&!CONF.outrage.building_knocked_down_by_another) L.push(['Only the first one costs outrage',0]);
   if(p.fire&&left<1) L.push([`Debris sets ${low1(p.fire.label)} on fire`,0,'#ffb27a']);
   if(p.w.len) L.push(['Turn the map to turn the run',0,'#f2b90f']);
   if(p.w.clean) L.push([CLEAN?'Nobody is found, few people ask':'No bodies, no outrage',0,'#f2b90f']);
   if(p.ambulance&&p.ambulance!=='later') L.push([p.ambulance==='aimed'?'The ambulance is in the blast':'The ambulance is under it',0,'#f2b90f']);
   return L;
 }
+// Is this spot on the FIRE mark? An ambulance often stops right next to the building that is locked: a click on it locks it, it never fires at the building
+function onFireMark(point,x,y){ if(!point) return false; const d=Math.hypot(point[0]-x,point[1]-y); return d<=lockR()&&!(d>7&&!pendingLock.ambulance&&castAt(x,y)?.ambulance); }
 function drawLock(){
   if(state!=='play'||down?.drag&&!WEAP[wi].len) return;
   const point=lockPoint();
   if(point&&point[2]){
     const [x,y]=point;
-    const over=Math.hypot(mx-x,my-y)<=lockR();
+    const over=onFireMark(point,mx,my);
     panels.push([{lock:true,x:x-22,y:y-22,left:x-22,top:y-22,right:x+22,bottom:y+22},0]);
     g.save(); g.fillStyle=over?'#ff2418':'rgba(20,12,12,.92)'; g.strokeStyle=over?'#fff':'#ffac92'; g.lineWidth=2;
     g.beginPath(); g.arc(x,y,over?21:18,0,Math.PI*2); g.fill(); g.stroke();
@@ -768,7 +806,7 @@ addEventListener('pointerup',e=>{
   if(state==='end'){ advance(); return; }
   if(state!=='play') return;
   const point=lockPoint();
-  if(point&&point[2]&&Math.hypot(point[0]-d.x,point[1]-d.y)<=lockR()){
+  if(point&&point[2]&&onFireMark(point,d.x,d.y)){
     if(!empty(wi)&&loadIn(wi)>0){ noLoad(); return; }
     const a=pendingLock; pendingLock=null;
     if(fire(a.pt,a.ambulance)){
@@ -796,15 +834,15 @@ function toggleExpose(){ expose=!expose; uiTools(); if(expose&&lastTruth&&capT>T
 addEventListener('click',e=>{ if(e.detail>0) e.target.closest?.('button')?.blur(); });
 $('bE').title='What is true behind each statement, and the deaths that are not counted.';
 $('bE').onclick=toggleExpose; $('bS').onclick=toggleSound; $('bP').onclick=pauseToggle; $('bX').onclick=()=>devToggle(); let about_=false; function aboutShow(v){ about_=v; $('about').style.display=v?'block':'none'; trailer(v); if(v) $('about').scrollTop=0; } $('bA').onclick=()=>aboutShow(!about_); $('aboutX').onclick=()=>aboutShow(false);
-addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(about_&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey) buy(e.code[5]-1); else if(k>='1'&&k<='8') pickWeap(k-1); if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='escape'){ if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
+addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(about_&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey) buy(e.code[5]-1); else if(k>='1'&&k<='8') pickWeap(k-1); if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='escape'){ if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='c'&&state==='play'){ if(onAir()) cutNet(); else nope('Nobody is filming','The internet can stay on.'); } if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
 addEventListener('resize',resize);
 
 // ---------- frame ----------
 let lt=0, slow=0, slowT=1;
 function view(dt){ exT+=((expose?1:0)-exT)*(1-Math.exp(-6*dt)); U.ex.value=exT; for(const m of FAC) m.emissiveIntensity=exT*1.5+(zone.camp?.5:zone.lamps||0)+(1-dayLight)*.42; if(state==='intro') drift+=dt*.03; if(state==='clear') drift+=dt*.05; updateCam(dt);
   const point=lockPoint();
-  lineHot=!down?.drag&&!(point&&Math.hypot(mx-point[0],my-point[1])<=lockR())&&overLine(mx,my);
-  const cursor=down?.drag?'grabbing':lineHot?'pointer':point?(Math.hypot(mx-point[0],my-point[1])<=18?'pointer':'crosshair'):'';
+  lineHot=!down?.drag&&!onFireMark(point,mx,my)&&overLine(mx,my);
+  const cursor=down?.drag?'grabbing':lineHot?'pointer':point?(onFireMark(point,mx,my)?'pointer':'crosshair'):'';
   if(cv.style.cursor!==cursor) cv.style.cursor=cursor;
   aim=point?pendingLock:lineHot?null:state==='play'&&mx>-900&&!down?.drag?castAt(mx,my):null;
   if(mark&&!lockText()) mark=null;

@@ -4,7 +4,19 @@ State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game 
 
 ## Latest checkpoint
 
-Newest, 25 December, fifth round. Details are in AGENTS.md and PROMPTS.md.
+Newest, 25 December, sixth round, after the author played it again. Details are in AGENTS.md and PROMPTS.md.
+- **Five excuses at once**, with a bonus for confusion. Each works once per area and stays in the drawer. "Send regrets" is always there.
+- **Almost no money at the start.** Area 1 teaches the Money drawer. Each share price has a Buy or Sell button.
+- **Dominoes cost no outrage**, only the building that was aimed at does. The tunnels are blamed. In the arena `domino` wins with three lives, faster than `careful`.
+- **Real districts**: Al-Mawasi, Al-Shati, Zeitoun, Shuja’iyya, Rimal. A football pitch instead of the funfair. Older notes below use the old names.
+- **Vehicles stay on a road.** The yellow line moves only when it is clicked, or when the area is finished. The internet switch is on the television.
+- **"Achievement unlocked"** has a banner with a medal.
+- A bug is gone: a click on an ambulance next to a locked building fired at the building.
+- Measured over 24 games, a blind player wins none. A careful one wins 6 of 6 in Strategy and 8 of 9 in both Low outrage and Small budget. `outrage` of areas 3 to 5 is 1.4, 1.2, 1.2.
+
+What to watch in play: is it clear at once where the first money comes from? Are dominoes now too good in Rimal? Is one regret after the other a trick, or is losing 3 support each time enough?
+
+The round before, 25 December, fifth round.
 - **Food convoy** from area 3 on: loads of people around four trucks. The houses are emptier meanwhile, the street is full. Hit a truck and no more food comes.
 - **The old church** in the Old City, a **desalination plant** in the Harbour as well as in Seafront Towers. Without it outrage fades more slowly.
 - **Live TV says that it counts for the whole area.** Turning off the internet now stops all of it, also after a wedding or a school.

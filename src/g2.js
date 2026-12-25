@@ -54,8 +54,10 @@ function heat(n){ outrage=clamp(outrage+n*fatigue()*liveMul()*(T<dampT?.5:1),0,1
 const reported=n=>n<=1?n:.65*n+.35*Math.sqrt(n);
 function die(p,b,from,report){ if(b){ } p.alive=false; ledger.push({gone:clean_,name:p.name,age:p.age,ageStr:p.ageStr,child:p.child,medic:p.medic,press:p.press,runs:p.runs||0,act:p.act,kind:from,zone:zi}); const weight=report?reported(report.count+1)-reported(report.count):1;
   if(report) report.count++;
-  if(!spared) heat(weight*HEAT*(clean_?CLEAN:1)*(knocked?CONF.outrage.building_knocked_down_by_another:1)); if(from!=='cold'&&!clean_) claimed++; }
-// clean_: the thermobaric bomb is burning. knocked: a falling building is knocking this one down
+  if(!spared) heat(weight*HEAT*(clean_?CLEAN:1)*fellShare(b)); if(from!=='cold'&&!clean_) claimed++; }
+// clean_: the thermobaric bomb is burning. knocked: a falling building or a fire next door brings this one down. Nobody aimed at it, so nobody is blamed: tunnels, bad engineering
+const fellShare=b=>knocked||b&&b.felled?CONF.outrage.building_knocked_down_by_another:1;
+let blameN=0, blameT=-99; function blameTunnels(){ if(T-blameT<12) return; blameT=T; const id=['it-was-the-tunnels','it-was-the-engineering'][blameN++%2], c=cardAt(id); say(c.n,typeof c.t==='function'?c.t():c.t,6); byItself(id); }
 let clean_=false, knocked=false; const CLEAN=CONF.weapons.find(w=>w.id==='thermo').outrage??1, counted=()=>ledger.reduce((n,l)=>n+(l.gone?0:1),0), missing=()=>ledger.length-counted(); // the counter only counts what it can find
 let HEAT=CONF.outrage.per_death, dampT=0; // the same for every person
 function killIn(b,test,frac=.86,report){ for(const p of b.res) if(p.alive&&!p.trap&&test(p)){ if(rnd()<frac){ die(p,b,'strike',report); b.dead++; } else p.trap=true; } }
@@ -74,7 +76,7 @@ function topple(b,k){
     chainDead+=ledger.length-n0;
     if(o.state==='up'){ if(!sim) floatT(`It fell on ${o.label}`,o.x,o.h,o.z); o.chain=0; dominoEnd(b); return; }
     const n=POINTS.domino*(at-1); pts+=n; if(!sim) floatT(`${at>2?`Domino ${at}`:`It fell on ${o.label}`}. +${n.toLocaleString('en-US')} points`,o.x,o.h,o.z);
-    done('two'); if(at>=5) done('domino'); obey('topple'); obey('dominoes',at); if(!tall(o)) dominoEnd(o);
+    if(at===2) blameTunnels(); done('two'); if(at>=5) done('domino'); obey('topple'); obey('dominoes',at); if(!tall(o)) dominoEnd(o);
   });
 }
 // the last one is down: say what the whole row was
@@ -83,7 +85,7 @@ function hit(b,dmg,x,y,z,r,kind,report,push){ if(b.state!=='up') return; const l
   const L=b.chunks.filter(c=>!c.st&&Math.hypot(c.x-x,(c.y-y)*.9,c.z-z)<r*.62+1.5);
   if(b.hp<=0){ if(kind!=='debris'&&kind!=='domino') DEMO[kind||'wp']=(DEMO[kind||'wp']||0)+1; fell_(); homeAdd(CONF.support[b.tent?'row_of_tents_down':'building_down']); if(b.warned) obey('warned'); if(night) obey('night'); collapse(b,low?b.x+low.nx*b.w:x,low?b.z+low.nz*b.d:z,low?0:y,low?'weak':kind,report); fallOnAmb(b,low); fallOnQueue(b,low); if(low) topple(b,low); else if(kind==='missile'&&!(tall(b)&&y>b.h*2/3)) spark(b); if(b.school) startCoverage('School'); return; }
   for(const c of L) c.st=2; punch(b,x,y,z,r*.62+1.5,9); killIn(b,p=>L.includes(p.ch),undefined,report); killIn(b,p=>Math.hypot(p.x-x,p.y-y,p.z-z)<r,.35,report); b.smoke=T+20; b.hurt=b.dead>0; smolder.push({x,y:Math.min(y,b.h),z,r:1.4,t1:T+14}); reportHit(b); if(b.school) startCoverage('School'); }
-function collapse(b,x,z,y=0,kind='',report){ if(b.state!=='up') return; b.state='down'; b.t=T; if(!sim) fell={b,t:T,mx,my}; liveDown(b); killIn(b,()=>true,undefined,report); if(b.sym) symLoss(b); reportHit(b); smolder.push({x:b.x,y:b.tent?1:3,z:b.z,r:b.tent?1.5:2.6,t1:T+(b.tent?9:16)}); if(smolder.length>9) smolder.shift();
+function collapse(b,x,z,y=0,kind='',report){ if(b.state!=='up') return; b.state='down'; b.felled=knocked; b.t=T; if(!sim) fell={b,t:T,mx,my}; liveDown(b); killIn(b,()=>true,undefined,report); if(b.sym) symLoss(b); reportHit(b); smolder.push({x:b.x,y:b.tent?1:3,z:b.z,r:b.tent?1.5:2.6,t1:T+(b.tent?9:16)}); if(smolder.length>9) smolder.shift();
   tearDown(b);
   if(sim) return;
   if(b.tent) dropTent(b); else { startFall(b,x,z,y,kind); if(kind==='missile'||kind==='weak'||kind==='bomb') punch(b,x,y,z,kind==='bomb'?9:6.5,11); }
