@@ -2,6 +2,21 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: the plane from Iran
+
+> I don't like "B" bombs from Iran changing view
+>
+> And skip exhaust from the plane, it appears badly damaged
+
+- The camera no longer follows the plane. It also arrives two seconds sooner.
+- No plane has smoke, trails or a glow any more.
+
+## 25 December 2026: closed drawers
+
+> Diplomacy section disappeared completely :(
+
+- It was not gone, it opens in area 3, but nothing said so. Closed drawers are now visible in grey, with the area in which they open, like the weapons.
+
 ## 25 December 2026: the people inside
 
 > What is "t" doing? whow detail?

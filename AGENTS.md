@@ -41,7 +41,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 `agent.py` keeps one game open between commands (a hidden Chrome and a small server that only this computer can reach). `tests/agents.py` tests it.
 
 ## It starts small
-- Area 1: low houses, missiles, two drawers. `opens_in_area` in `rules.json` says when the rest opens, `openAll` in `g3.js` does it. Whatever is closed is not on the screen. Time trial has everything open.
+- Area 1: low houses, missiles, two drawers. `opens_in_area` in `rules.json` says when the rest opens, `openAll` in `g3.js` does it. Closed weapons and drawers are grey and say "Area 3". The author thought Diplomacy had disappeared when it was hidden. Everything else that is closed is not on the screen. Time trial has everything open.
 - Most tests want everything open. `OPEN` in `tests/tests.js` does that. Bots, `play.py`, `agent.py` and the arena play the real thing.
 
 ## The two sliders that pull against each other
@@ -168,5 +168,6 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 - Anything the About page calls real has a source. Disputed things are called disputed. Invented things are called invented, in the entry itself. The long list of invented things at the end was replaced by the author's own words on 24 December. Do not bring it back, and do not change the wording of the start page or of "What is the goal?".
 - The Guardian blocks the full film from playing on other pages, so About links to it. The trailer is a plain YouTube embed: test it through a web server, not as a file.
 - No countdown, except in Time trial.
-- The camera stays above the whole area. No zooming in when you aim.
+- The camera stays above the whole area. No zooming in when you aim. Only the player turns the view during play: the leftover bombs from Iran (B) used to tilt it, and the author did not like that.
+- Planes leave no smoke and no glow. It looked as if they were badly damaged.
 - Four bars in two pairs, one under the other: outrage and support, money and flattened. The propaganda bar is the only other one, the author asked for it. No more bars. One clear place to look.

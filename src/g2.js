@@ -200,14 +200,12 @@ function fireMissile(tp,done,chase,push){
 // a bomb: leaves the jet at the jet's speed, drag bends the path steeper as it falls
 function ballistic(tp,d,h,v,k,gr){ const t=Math.sqrt(2*(h-tp.y)/gr), X=v/k*(1-Math.exp(-k*t)); return {t,X,at:(u,o=V())=>{ const s=u*t; return o.set(tp.x-d.x*X+d.x*v/k*(1-Math.exp(-k*s)),h-.5*gr*s*s,tp.z-d.z*X+d.z*v/k*(1-Math.exp(-k*s))); }}; }
 function fly(kind,tp,d,h,v,X,lead){ const m=sim?null:take(kind,kind==='jet'?mkJet:mkBomber); const jet={m,d:d.clone(),t0:T,v,h,x:tp.x-d.x*(X+v*lead),z:tp.z-d.z*(X+v*lead),dur:(X+v*lead+150)/v,big:kind!=='jet'}; jets.push(jet); sfx.jet(); return jet; }
-// The leftovers from Iran: the plane comes back from space, crosses all of Gaza and leaves the picture on this side.
-const SPACE=4.4; let spaceT=-99;
+// The leftovers from Iran: the plane comes down from space, crosses all of Gaza and leaves the picture on this side. The camera does not follow it: the author wants the view left alone.
+const SPACE=2.4;
 let spaceJet=null; const _sp=new T3.Vector3();
-// the camera follows it down. Returns how much, and where to look: x is the weight, y the height of the point to look at
-function skyLook(r,h){ const t=T-spaceT; if(CALM||!spaceJet||t<0||t>6.8) return null; spacePos(spaceJet,t,_sp); const d=Math.hypot(_sp.x-cam.position.x,_sp.z-cam.position.z); return [ss(0,.5,t)*(1-ss(4.2,6.6,t)),h+r*((_sp.y-h)/d-.1)]; }
 function fromSpace(w){
   const a=camA+.32, d=V(Math.sin(a),0,Math.cos(a)), v=36, h=Math.max(...builds.map(b=>b.state==='up'?b.h:0),16)+11, l=HX+HZ, c0=V(-d.x*l*.4,0,-d.z*l*.4), b0=ballistic(c0,d,h-2,v,.85,24), report={count:0};
-  spaceT=T; const jet=fly('bomber',c0,d,h,v,b0.X,SPACE); jet.space=SPACE; spaceJet=jet; jet.dur=SPACE+(l*2+240)/v; jet.release=SPACE;
+  const jet=fly('bomber',c0,d,h,v,b0.X,SPACE); jet.space=SPACE; spaceJet=jet; jet.dur=SPACE+(l*2+240)/v; jet.release=SPACE;
   randomDrops().forEach(({x,z},i)=>{ const tp=V(x,topAt(x,z),z); dropBomb(tp,jet,SPACE+i*l*.8/5/v,()=>{ blast(x,Math.max(.6,tp.y),z,1.4,{lumps:12}); strikeAt(x,tp.y,z,w.r,w.dmg,w.id,null,0,report); },1); });
 }
 function spacePos(j,t,o){ const s=Math.max(0,j.space-t)/j.space, back=330*s*s; return o.set(j.x+j.d.x*(j.v*t-back),j.h+235*Math.pow(s,1.7),j.z+j.d.z*(j.v*t-back)); }
@@ -269,10 +267,9 @@ function updateShots(dt){
     s.last.copy(p); if(u>=1){ if(s.m) s.m.visible=false; shots.splice(i,1); resolveImpact(s.id,s.done); if(state==='halt') return; } }
   for(let i=jets.length-1;i>=0;i--){
     const j=jets[i], t=T-j.t0;
-    if(j.m&&j.space){ // out of the dark, glowing, level over the roofs, and out over the player's head
+    if(j.m&&j.space){ // out of the dark, level over the roofs, and out over the player's head
       spacePos(j,t,_v); j.m.position.copy(_v); const q=spacePos(j,t+.05,V()).sub(_v); j.m.rotation.set(-Math.atan2(q.y,Math.hypot(q.x,q.z)),Math.atan2(j.d.x,j.d.z),0,'YXZ');
       const hot=clamp((j.h+190-_v.y)<0?1:(_v.y-j.h)/190,0,1); j.m.scale.setScalar(1+hot*1.2);
-      const k=dt*(30+90*hot); for(let n=0;n<k||rnd()<k%1&&n<1;n++){ const u=rnd()*dt; spacePos(j,t-u,_v); if(hot>.04) puffs(_v.x+rr(-1,1),_v.y+rr(-1,1),_v.z+rr(-1,1),0,0,0,rr(.4,.9),3+5*hot,.8,WHITE,.9,{add:1,fire:1.5}); for(const x of [-9,9]) puffs(_v.x+j.d.z*x*(1+hot),_v.y,_v.z-j.d.x*x*(1+hot),0,0,0,2.4,.35+hot,1.6+hot*2,WHITE,.3); }
     } else if(j.m){
       // Straight through the last release. Then climb and roll into the turn.
       const a=Math.max(0,t-(j.release||1)-.45), turn=j.big?.11:.22;
@@ -281,10 +278,6 @@ function updateShots(dt){
       _v.set(j.x+x*j.v*t+z*bend,j.h+lift,j.z+z*j.v*t-x*bend);
       j.m.position.copy(_v);
       j.m.rotation.set(-Math.atan((j.big?4.6:8)*a/j.v),Math.atan2(x,z)+Math.atan(a*turn),-(j.big?.36:.65)*ss(0,1.2,a),'YXZ');
-      if(rnd()<dt*70) for(const dx of j.big?[5,9.6,-5,-9.6]:[-.49,.49]){
-        const tail=V(dx,j.big?-.4:-.12,j.big?-1.7-Math.abs(dx)*.32:-6.8).applyQuaternion(j.m.quaternion).add(_v);
-        puffs(tail.x,tail.y,tail.z,0,0,0,1.8,.18,.92,WHITE,.16);
-      }
     }
     if(t>j.dur){ if(j.m){ j.m.visible=false; j.m.scale.setScalar(1); } jets.splice(i,1); }
   }
