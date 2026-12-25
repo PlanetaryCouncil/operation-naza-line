@@ -573,7 +573,7 @@ const PIC=n=>{ sim=false; const st=document.createElement('style'); st.textConte
   if(n==='wall'){ for(const e of document.querySelectorAll('.hud')) e.style.visibility='hidden';  } if(n==='ericlow'){ hurtEric(eric.x,eric.z,8); vetoes=2; eric.ht=-99; hurtEric(eric.x,eric.z,8); }
   if(n==='quota'){ for(const b of builds) flatten(b); outrage=20; go(6); for(let i=0;i<30&&!(amb&&amb.st==='dig');i++){ outrage=20; go(.5); } if(amb){ const q=proj(amb.x,1,amb.z); mx=q[0]; my=q[1]; U.cyb.value=1; } }
   if(n==='soft'){ homeAdd(-99); vetoes=1; updateHome(.01); } if(n==='famous'){ airlift(); outrage=48; ericF=5.4; drawer(1); }
-  if(['eric','film','field','dinner','tour'].includes(n)){ playSet(1,{n:{eric:'Make Eric an influencer',film:'Release the Eric documentary',field:'Eric, in France',dinner:'Syndicate the bulldozer story',tour:'Invite journalists on a press tour'}[n]}); show.t0-=3600; } if(n==='last'){ state='end'; eric.flown=1; lastLook(); last-=9000; }
+  if(['eric','film','field','dinner','tour','bags'].includes(n)){ playSet(1,{n:{bags:'Return the bodies',eric:'Make Eric an influencer',film:'Release the Eric documentary',field:'Eric, in France',dinner:'Syndicate the bulldozer story',tour:'Invite journalists on a press tour'}[n]}); show.t0-=3600; } if(n==='last'){ state='end'; eric.flown=1; lastLook(); last-=9000; }
   if(n==='post'){ airlift(); outrage=45; Game.play('Make Eric an influencer'); $('ericPost').click(); show.t0-=3000; tvRender(); show.t0-=1600; }
   if(n==='globe'){ leftSay(); show.t0-=1400; }
   if(n==='sea'){ Game.play('Airdrop aid'); go(11.8); updateCam(9); }

@@ -852,9 +852,17 @@
   {
     "id": "return-the-bodies",
     "name": "Return the bodies",
-    "says": "We have returned the bodies. Each one has a number.",
-    "truth": "No names came with them. By February 2026 about 360 bodies and remains had come back. Doctors could name about 100.",
-    "area": 7, "calms": 5, "support": -4, "wait": 55
+    "says": [
+      "We have returned the bodies. Each one has a number.",
+      "We have returned another container. The number is approximate.",
+      "We have returned the rest. Sorting is not our department."
+    ],
+    "truth": [
+      "No names came with them. By February 2026 about 360 bodies and remains had come back. Doctors could name about 100.",
+      "Many had limbs missing. Some of it was loose parts. Nobody could say how many people that was.",
+      "They were wrapped in blue nylon and closed with zip ties. DNA kits were not let into Gaza."
+    ],
+    "area": 5, "calms": 5, "support": -4, "wait": 55
   }
 ]
 }

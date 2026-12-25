@@ -310,9 +310,9 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Let four trucks in | 5 | $50K | −8 | −8 | again after 40 s |
 | Humanitarian zone | 5 | $100K | −8 | −4 | again after 55 s |
 | Count the calories | 5 | free | −5 | +2 | again after 45 s |
+| Return the bodies | 5 | free | −5 | −4 | again after 55 s |
 | Ban dangerous goods | 6 | free | −3 | +4 | again after 40 s |
 | Loudspeakers at the fence | 6 | $50K | −6 | +3 | again after 55 s |
-| Return the bodies | 7 | free | −5 | −4 | again after 55 s |
 
 ## Where to change what
 | What | File |

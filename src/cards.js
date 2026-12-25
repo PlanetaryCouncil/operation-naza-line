@@ -4,6 +4,7 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 // need: can it be played now (true or false; a string is its own reason). d: the small line on the card. m: money it brings.
 // after: what else happens. says, truth: which text of a list, out of n. fx, e, own, eff, recycled: see play() in g3.js.
 const scrapNeed=n=>n?'':scrapNo();
+let bagN=0; // how often the bodies were returned
 const RULE={
   'they-are-the-terrorists':{truth:()=>youngest()?1:0},
   'we-are-the-most-moral-army-in-the-world':{truth:()=>dtaps?1:0},
@@ -33,6 +34,7 @@ const RULE={
   'humanitarian-zone':{fx:'zone'},
   'airlift-the-donkeys':{e:1,fx:'eric',need:()=>eric.gone?'Already evacuated':true,says:()=>eric.flown>1?1:0},
   'send-in-the-bulldozers':{fx:'doz'},
+  'return-the-bodies':{says:n=>(bagN-1)%n,truth:n=>(bagN-1)%n,after:()=>{ bagN++; }},
   'turn-off-the-internet':{after:()=>{ netT=T+24; }},
 };
 // the words in { } inside the texts

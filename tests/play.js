@@ -212,6 +212,11 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>Game.st
   test('one bomb, two bombs',()=>{ start(); goTo(2); eq(crateText({bomb:1}),'+1 bomb','one'); eq(crateText({missile:1,bomb:2}),'+1 missile, +2 bombs','several'); });
   // Every mission is reached by playing. on(goal) puts the mission first in line
   const on=(area,goal,seed=7)=>{ start('rich',seed); goTo(area); missionI=MISSIONS[area-1].findIndex(m=>m.goal===goal); missionN=0; ok(missionI>=0,'no mission '+goal); }, up=n=>eq(st().missionsDone,n??1,'missions done');
+  test('Return the bodies: every container says something else, then it starts again',()=>{
+    start(); goTo(5); const q=TEXTS.on_the_ground.find(c=>c.id==='return-the-bodies'), n=q.truth.length; ok(n>2,'texts'); eq(q.says.length,n,'one answer for each statement');
+    const c=cardAt('return-the-bodies'); for(let i=0;i<=n;i++){ outrage=60; home=60; ok(until(()=>names().find(x=>x.id==='return-the-bodies').ready,90),'ready '+i); const r=Game.play('return-the-bodies'); ok(r.ok,r.why); eq(c.s(),q.says[i%n],'says '+i); eq(c.t(),q.truth[i%n],'truth '+i); }
+    start(); goTo(5); outrage=60; Game.play('return-the-bodies'); eq(c.s(),q.says[0],'a new game starts with the first');
+  });
   test('missions by playing: the lighthouse, scrap, gas, a warning, the water tower, the wheel',()=>{
     on(1,'lighthouse'); const l=things.find(p=>p.k==='light'); ok(Game.strikeThing(things.indexOf(l)).ok,'lighthouse'); Game.wait(6); up();
     on(1,'scrap'); for(const b of byX()){ if(lineCan()) break; collapse(b,b.x,b.z); } Game.wait(5); ok(Game.moveLine().ok,'line'); Game.wait(5); ok(Game.play('sell-scrap-metal').ok,'sell'); up();

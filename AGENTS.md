@@ -160,7 +160,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 ## Rules of the satire
 - It exposes, it does not celebrate. Every death weighs the same. The machine hands out points (wedding, double, triple tap, quota), and points must stay worthless: they buy nothing, win nothing, and the strike costs outrage.
 - The goal is precise: erase Gaza from existence. Whether to kill as many or as few people as possible is precisely undefined. The game counts every death, never calls a number good or bad, and saves no best result for it. Do not "fix" this.
-- No gore. No militants. The people and the seven areas are invented. The place is called Gaza; "Naza" is only the title and the film.
+- No gore. Loose limbs are in the words, never in the picture: "Return the bodies" shows closed blue parcels, some of them much too small (`bags` in `g4.js`). It says something worse each time it is played. No militants. The people and the seven areas are invented. The place is called Gaza; "Naza" is only the title and the film.
 - No claim that a people or a country controls the media. No organ selling: it is not proven, and it repeats an old lie about Jewish people. About explains what is proven.
 - Support at home is about a government and its polls, never about a whole people.
 - Eric the donkey can be hurt, never killed, and nobody sees him hurt. The more followers he has, the more outrage he takes away (at most double).

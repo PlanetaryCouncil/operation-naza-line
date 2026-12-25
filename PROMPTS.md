@@ -2,6 +2,18 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: loose limbs
+
+> Loose limbs?
+>
+> https://www.972mag.com/gaza-palestinian-bodies-israel-transfer-chaos/
+>
+> We need some loose limbs actually...
+
+- "Return the bodies" opens in area 5 instead of 7. It has three statements and three answers, one after the other: numbered bodies, then loose parts that nobody can count, then no DNA kits.
+- It has its own scene: a container with closed blue parcels. The last ones are much too small, and the soldier stops counting. No limb is shown.
+- About names the source, and says who it relies on.
+
 ## 25 December 2026: the numbers in one file, a simple start, dominoes, KAPOOF, agents
 
 > Thank you, bro. I've read the rules. It was a very interesting experience. It was very, very, very, very interesting. And I think we have loads of excuses, loads of rules. Yeah, the rules are generated from. Yeah, I think that the parameters should be in the easily configurable JSON file or YAML or that is both machine readable and human readable. Because currently we've extracted from code into the rules, but I think if the files are, I would say, the human readable files are the source of truth. I also like the rules, and I think that we should just build an API so then we can just do agents playing and developing new strategies. Like currently, I would love if the game was playable by the agents so that other can play. And yeah, I made some comments, and yeah, currently the game seems a little bit monotonous, and I think that we should start from simple thing. We start from a refugee camp that there is no complex. Refugee camp is kind of boring. We just start from a flat, and then we add more and more stuff. So we just need to. At first, there will be just the flat buildings, and then we add a little bit more stuff. So yeah, I'm enjoying it. This is artistic project. I love it. Thank you very much. I'm also gonna give you some other comments. Yeah, keep working, keep doing it.
