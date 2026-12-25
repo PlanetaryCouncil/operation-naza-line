@@ -32,7 +32,7 @@ const RULE={
   'drop-flyers':{fx:'fly'},
   'numbered-map-with-a-qr-code':{fx:'qr'},
   'humanitarian-zone':{fx:'zone'},
-  'airlift-the-donkeys':{e:1,fx:'eric',need:()=>eric.gone?'Already evacuated':true,says:()=>eric.flown>1?1:0},
+  'airlift-the-donkeys':{e:1,fx:'eric',need:()=>eric.gone?'Already evacuated':true,says:()=>clamp(eric.flown-1,0,2)},
   'send-in-the-bulldozers':{fx:'doz'},
   'return-the-bodies':{says:n=>(bagN-1)%n,truth:n=>(bagN-1)%n,after:()=>{ bagN++; }},
 };

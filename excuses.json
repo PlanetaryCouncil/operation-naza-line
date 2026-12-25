@@ -494,10 +494,10 @@
   },
   {
     "id": "syndicate-the-bulldozer-story",
-    "name": "Syndicate the bulldozer story",
-    "says": "\"Bulldozer operator can no longer eat meat.\" Syndicated in 40 countries.",
+    "name": "CNN: bulldozer operator can no longer eat meat",
+    "says": "\"Bulldozer operator can no longer eat meat.\" As seen on CNN. Please be kind to him.",
     "truth": "A real driver told CNN this in 2024. He had told parliament they ran over \"terrorists, dead and alive, in the hundreds\". His trauma is real. The people under the bulldozer have no names in the article.",
-    "area": 4, "calms": 10, "support": 5, "price": 0.05, "wait": 55, "repeat": 0.7
+    "area": 2,"calms": 10, "support": 5, "price": 0.05, "wait": 55, "repeat": 0.7
   },
   {
     "id": "publish-a-report",
@@ -793,9 +793,10 @@
     "name": "Airlift the donkeys",
     "says": [
       "Eric the donkey has been airlifted to a sanctuary in France.",
-      "More donkeys have landed in France."
+      "More donkeys have landed in France.",
+      "The donkeys are not coming back. Somebody could use them to rebuild."
     ],
-    "truth": "Donkeys really were flown from Gaza to France, through a Belgian airport. The children waiting for a hospital were not on the plane.",
+    "truth": "Donkeys really were flown from Gaza to France, through a Belgian airport. Fifty of them on 29 July 2025. Thousands of patients in Gaza were waiting for a way out. They were not on the plane.",
     "area": 1, "calms": 10, "support": -1, "price": 0.15, "wait": 75,
     "half_outrage_seconds": 20
   },

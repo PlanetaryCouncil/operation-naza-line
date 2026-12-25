@@ -2,6 +2,20 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: the donkeys, and the bulldozer operator who cannot eat meat
+
+> https://warcrimes.planetarycouncil.org/gaza-donkey-airlifts-starting-over-sanctuary-liege-airport-france-soldiers-kan-ahmed-najar/
+>
+> Donkey situation
+>
+> Bulldozer operator who can no longer eat meat... LOL... This situtation is concerning.
+>
+> Maybe one of the story / diplomatic excuses should be "Run CNN story about bulldozer operator who can no longer eat meat"
+
+- The card was there, as "Syndicate the bulldozer story" in area 4. Now it is called "CNN: bulldozer operator can no longer eat meat" and opens in area 2. The author's full sentence is too long for a card.
+- From the third plane on: "The donkeys are not coming back. Somebody could use them to rebuild." The truth behind the plane names a date, and the patients who were not on it.
+- About says more about the donkeys, with both sides, and links the page.
+
 ## 25 December 2026: the double-edged sword, achievements, a better D9, the plane from Iran
 
 > Okay, that's kind of cool. I love it. But when you have multiple excuses running at the same time, they are both more efficient, but also bullshit omitter should increase faster. So it's like a double-edged sword. And right now I've lost the bullshit omitter. Like we should have a bullshit omitter available. And in terms of the multiple excuses running at the same time, don't change the amount of squares. Just have a little like maybe info like for like just say 30 per just have it maybe on this top bar saying there's like 30% bonus for multiple excuses, but don't change the amount of squares because it shifts the layout and it is confusing basically. I don't like when the things happens, and I think that this bullshit level should be running roughly next to the excuses. Oh yeah, it's actually, I see it is a plus 50% because it is actually very, very interesting thingy. And I think that the D9 bulldozers have a wheels sideways. We should have a better better bulldozer.

@@ -261,13 +261,13 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Release the Eric documentary | 2 | $700K | −20 | −5 | again after 90 s |
 | Hold a document up | 2 | free | −4 | 0 | again after 40 s |
 | Invite journalists on a press tour | 2 | $100K | −9 | −2 | again after 50 s |
+| CNN: bulldozer operator can no longer eat meat | 2 | $50K | −10 | +5 | again after 55 s |
 | Send troops for a healing trip to Thailand | 3 | $300K | −4 | +12 | again after 60 s |
 | Win the song contest | 3 | $400K | −6 | −2 | half outrage for 16 s, again after 40 s |
 | Rename the famine | 3 | free | −4 | −2 | again after 40 s |
 | Ban foreign reporters | 3 | free | −3 | +3 | half outrage for 14 s, again after 60 s |
 | Show the beach resort | 4 | $50K | −6 | +3 | again after 40 s, moves share prices |
 | Deplatform critics | 4 | free | −4 | +2 | again after 40 s |
-| Syndicate the bulldozer story | 4 | $50K | −10 | +5 | again after 55 s |
 | Publish a report | 4 | $100K | −8 | −3 | again after 40 s |
 | Feed the chatbots | 5 | $800K | −5 | −2 | half outrage for 28 s, again after 40 s, moves share prices |
 | Appoint a panel | 5 | $50K | −6 | −2 | again after 40 s |
