@@ -4,7 +4,18 @@ State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game 
 
 ## Latest checkpoint
 
-Newest, 25 December, sixth round, after the author played it again. Details are in AGENTS.md and PROMPTS.md.
+Newest, 25 December, seventh round. Details are in AGENTS.md and PROMPTS.md.
+- **Fog of war**: the next area is hidden, so the view from that side is free.
+- **The donkey's plane** has its own button from area 1 on: $150K for less outrage, then half outrage for 20 seconds. A new donkey comes in each area.
+- **Support at home** falls faster and rises with each person killed.
+- **Cards never move.** A blue square means once in each area. Squares stand in rows and are never squeezed.
+- **The television is split** when a live report and a statement run together.
+- The church was rebuilt in old stone. Buy is green, Sell is red. The D9 has real tracks.
+- Measured: a careful player wins 8 of 8 in Strategy, 7 of 8 in Low outrage and 7 of 8 in Small budget. A blind one wins none of 24.
+
+What to watch in play: is the donkey's plane now a button people press without thinking, at the start of each area? Is it clear why support falls while nothing happens?
+
+The round before, 25 December, sixth round, after the author played it again. Details are in AGENTS.md and PROMPTS.md.
 - **Five excuses at once**, with a bonus for confusion. Each works once per area and stays in the drawer. "Send regrets" is always there.
 - **Almost no money at the start.** Area 1 teaches the Money drawer. Each share price has a Buy or Sell button.
 - **Dominoes cost no outrage**, only the building that was aimed at does. The tunnels are blamed. In the arena `domino` wins with three lives, faster than `careful`.

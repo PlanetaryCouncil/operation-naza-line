@@ -36,6 +36,8 @@ The author's messages, word for word, and what each one changed. Newest first. I
 
 > it is an issue that if you attack from this side, you don't see because the other buildings obstruct the view. So we need to maybe just have a fog of war. Just don't show what's next. Just have a little fog underneath, and it just says explicitly fog of war. Have a fog of war there, yes. So I can better attack from that angle.
 
+> Sometimes in the upper right section there are two screens overlapping... Running an excuse and live from hospital ----> should not overlap
+
 - The D9 has a real track: wheels, rollers, a sprocket with teeth, plates that move.
 - No full stop before a colon in messages. Statements on top of each other have one size.
 - The offer says "bombs", and warns when the donkey has low health.
@@ -48,6 +50,7 @@ The author's messages, word for word, and what each one changed. Newest first. I
 - After a building falls: "12 people no longer live there."
 - The donkey has a button of his own from area 1 on: $150K, less outrage, then half outrage for 20 seconds, and no bomb can hurt him. The card and the free offer are gone.
 - The next area is hidden under a low fog that says "Fog of war". Nothing stands in the way any more when looking from that side.
+- A live report and a statement at the same time: the television is split in two, and the internet button stands below.
 - Found on the way: a school or a wedding in the news did not always show the television, so the internet could not be turned off.
 
 ## 25 December 2026: regrets, ambulances, achievements

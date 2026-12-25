@@ -79,6 +79,7 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 
 ## Live television
 - The television also shows a school, a wedding or an ambulance in the news without a journalist (`filmed`). While a journalist, the hospital or a crowd is on air, every strike in the whole area counts double (the hospital: five times), not only a strike on them. The label in the scene says so.
+- A live report and the scene of a statement never share a picture. When both run, the television is split (`tvRender`, `#chL` and `#chS`), with the button below. The author saw them overlap.
 - "Turn off the internet" is a button on the television (key C), not a card in a drawer (`netCard`, `cutNet`). It ends all of it at once and for a while nobody can film (`netT`, `no_camera_seconds`). The outrage bar shows "offline".
 
 ## Bonus missions (`orders.js`, texts in `rules.json`)
