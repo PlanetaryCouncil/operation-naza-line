@@ -138,6 +138,6 @@ def texts(raw=None):
 def page():
     r=lambda f:(R/'src'/f).read_text(); d=texts(); js=lambda x: json.dumps(x,ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029'); conf=rules(); conf.pop('read_me',None)
     cards=r('cards.js').replace('/*TEXTS*/',js({k:d[k] for k in DRAWERS}))
-    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('earth.js')+r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('around.js')+r('day.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')).replace('/*CARDS*/',cards)
+    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('earth.js')+r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('bull.js')+r('around.js')+r('day.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')).replace('/*CARDS*/',cards)
     poster=base64.b64encode((R/'src/infant-taxidermy.png').read_bytes()).decode('ascii')
     return r('shell.html').replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game)

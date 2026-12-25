@@ -2,6 +2,18 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: a bull on a toilet
+
+> And we should have just like there is this car salesman with a cut-proof and thermobaric weapons. When you exceed the critical level of bullshit, there is like literally a bull, like male of the cow, sitting on a toilet, and he says too much bullshit. Even I don't buy this anymore. So it's like a caricature of a bull sitting on a toilet with a speech bubble that says too much bullshit. Even I don't buy this anymore.
+
+- The bull sits next to "Bullshit level exceeded.", in the style of the KAPOOF advert, and reads the paper "Excuses". He is on the poster too.
+- Found on the way: Print from a warning page printed no poster. Now every poster fills one page.
+
+> Skip "Both pages describe torture and killing in detail."
+>  it has "warcrimes" in the URL so cannot make it more obvious.
+
+- The sentence is gone from About.
+
 ## 25 December 2026: the bullshit level is a surprise
 
 > Actually, don't give a warning. It will be a nice surprise when there's this bullshit level. The player needs to discover that when the bullshit level is exceeded, they lose life. It will be a nice little surprise for them that that even y- too much too much bullshit. Even you stopped believing your own bullshit. Bullshit level exceeded, even you stopped believing it. So the losing life will become a surprise.
