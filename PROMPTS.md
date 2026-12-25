@@ -2,6 +2,16 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 25 December 2026: fog from the start, Shift, night vision, clicking protesters
+
+> Więc to nawet na początkowych etapach chcę, żeby było fog of war oraz zrób tak, żeby mógł przy pomocy shiftu sobie zmieniać perspektywę, żeby w razie czego móc analizować różne żeby móc analizować ludzi i może włącz night vision, że jak nacisnę N, to w nocy widzę ile ludzi jest gdzie, że widzę takie jakby night vision or infrared, może takie troszeczkę zielonkawe jak w Matrixie, że naza jest taka czerwonawa, może zrób troszeczkę bardziej jaskrawą czerwoną w naza, jak sobie najadę, widzę tak bardzo na czerwono, a w nocy naciskam night vision i widzę takie troszeczkę bardziej zielone, że widzę, gdzie są ludzie, żeby wiedzieć, co może spowodować większy support at home. I kiedy klikam dużo na protesterów, to nie pojawiaj mi tego, że nie możesz tam bombardować, tylko po prostu jak sobie klikam w okolicach protesterów, to się nie pojawia ten error message, że tam nie mogę kliknąć. Po prostu, żebym mógł ich po prostu dużo tam klikać i jak tam klikam, to po prostu jest bum, bum, bum, bum, bum i się po prostu dzieją te malutkie eksplozje tam koło pasku poparcia.
+
+- Fog of war lies around every area, from the first one on, darker than before. The wall and the ruins behind stay clear.
+- Hold Shift and move the mouse: the view turns, and the house you pointed at stays marked.
+- N at night: night vision. Everybody glows green through the walls, with the number inside beside each house.
+- The house you point at is bright red.
+- Every click around the protesters is a small explosion. No message there any more.
+
 ## 25 December 2026: a bull on a toilet
 
 > And we should have just like there is this car salesman with a cut-proof and thermobaric weapons. When you exceed the critical level of bullshit, there is like literally a bull, like male of the cow, sitting on a toilet, and he says too much bullshit. Even I don't buy this anymore. So it's like a caricature of a bull sitting on a toilet with a speech bubble that says too much bullshit. Even I don't buy this anymore.

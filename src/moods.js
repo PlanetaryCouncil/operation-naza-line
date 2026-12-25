@@ -23,18 +23,22 @@ const proWant=()=>state==='play'&&home<PRO0?1+Math.round((PRO0-home)/PRO0*6):0;
 const SHOT=`<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="ray">${Array.from({length:10},(_,i)=>`<path d="M0-22V-${i%2?54:42}" transform="rotate(${i*36})"/>`).join('')}</g><circle class="ring" r="20"/>${[-38,-15,16,40].map((x,i)=>`<path class="bit" style="--x:${x}px;--d:${.42+i*.05}s" d="M0-7C5 0 5 5 0 6C-5 5-5 0 0-7Z"/>`).join('')}</svg><i class="bang">💥</i><i class="drop">🩸</i>`;
 function shootProtester(p){
   if(state!=='play'||!pros.includes(p)) return;
-  if(home>=PRO0){ nope('The protest is over','Support has recovered.'); return; }
+  if(home>=PRO0) return; // the protest is over. The click still makes its small bang
   const marker=document.createElement('span');
   marker.className='proDrop'; marker.innerHTML=SHOT;
   marker.style.transform=p.e.style.transform;
   $('pros').append(marker);
   setTimeout(()=>marker.remove(),1700);
-  p.e.remove(); pros.splice(pros.indexOf(p),1);
+  p.e.remove(); pros.splice(pros.indexOf(p),1); sfx.pop();
   die({name:p.name,age:p.age,ageStr:String(p.age),act:'protesting at home'},null,'protest');
   const gain=CONF.support.protester_shot*pollMul();
   homeAdd(gain,true);
   say(`Support +${gain}%. One fewer dissenting voice.`, 'The pollster removed the dead respondent from the sample.');
 }
+// Around the protest every click is a small explosion, as fast as you like. No message, and never a target on the ground behind it.
+let proSeen=-9e9; const proNear=(x,y)=>{ if(state!=='play'||about_||!pros.length&&performance.now()-proSeen>2500) return false; const r=$('mH').getBoundingClientRect(); return x>r.left-26&&x<r.right+20&&y>r.top-6&&y<r.bottom+58; };
+function proPop(x,y){ const e=document.createElement('span'); e.className='proPop'; e.innerHTML=SHOT.replace(/<path class="bit".*?\/>|<i class="drop">.*?<\/i>/g,''); e.style.cssText=`left:${x}px;top:${y}px;rotate:${rr(-40,40)|0}deg;scale:${rr(.42,.68).toFixed(2)}`; $('pros').append(e); setTimeout(()=>e.remove(),620); sfx.pop(); }
+addEventListener('pointerdown',e=>{ if(e.button!==0||!proNear(e.clientX,e.clientY)||e.target!==cv&&!e.target.closest?.('#meters,#pros')) return; const p=pros.find(p=>p.e.contains(e.target)); if(p&&home<PRO0) shootProtester(p); else proPop(e.clientX,e.clientY); },true);
 function proAdd(){
   const i=proN++, e=document.createElement('button'), h=HAIR[i%HAIR.length], c=COAT[(i*3)%COAT.length], skin=['#e2b48f','#b98058','#f0cbaa','#8a5a3c'][i%4];
   e.className='pro'; e.innerHTML=`<b style="rotate:${rr(-5,5).toFixed(1)}deg">${SIGNS[i*5%SIGNS.length]}</b><svg width="34" height="58" viewBox="0 0 34 58"><path d="M23 24V-6" stroke="#b08a5a" stroke-width="2.4"/><g class="l"><path d="M16 36l-2 20h6" stroke="#2c3442" stroke-width="5" fill="none"/></g><g class="l r"><path d="M17 36l1 20h6" stroke="#39445a" stroke-width="5" fill="none"/></g><path d="M9 20q7-5 14 0l1 19H8z" fill="${c}"/><path d="M20 23l4-7" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M11 23l4 8 7-3" stroke="${c}" stroke-width="4.6" stroke-linecap="round" fill="none" style="filter:brightness(.8)"/><circle cx="16" cy="11" r="6.4" fill="${skin}"/><path d="M9 11q0-9 7.500-9t7 6q-5-1-8 0-1 6-3 7z" fill="${h}"/>${i%3===0?`<path d="M9 18h14l-2 5H11z" fill="#eee"/><path d="M11 19l10 3M21 19l-10 3" stroke="#222" stroke-width=".9"/>`:''}</svg>`;
@@ -47,6 +51,7 @@ function proStep(dt){
   const box=$('pros'), want=proWant();
   box.style.display=state==='play'?'':'none';
   if(paused||state!=='play'||about_) return;
+  if(pros.length) proSeen=performance.now();
   if(!want){ if(pros.length) proClear(); return; }
   if(!proTold){ proTold=true; say('Protesters have gathered under the polls.','They want the bombing to stop.',7); }
   proT+=dt;

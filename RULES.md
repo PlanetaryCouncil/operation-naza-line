@@ -26,7 +26,9 @@ You start with 3 lives. The run ends when they are gone.
 ## Firing
 1. The first click locks the target. You see the blast circle, every building it will hit, the life it will take from each, and what falls.
 2. The second click, on FIRE, launches.
-3. Any click elsewhere locks another target. Escape cancels. Drag to turn the view.
+3. Any click elsewhere locks another target. Escape cancels.
+
+Hold **Shift** and move the mouse to turn the view. Dragging and the arrow keys do the same. After dark, **N** is night vision: everybody who is warm glows green, and each house shows how many people are inside right now.
 
 **A missile hits one building**, the one you aim at, on the side and at the height you choose. **Bombs fall from above** and hit every building in their circle. They can also fall into the street between buildings.
 

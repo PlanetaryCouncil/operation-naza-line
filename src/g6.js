@@ -19,8 +19,9 @@ function buildZone(i){ emptyWorld(); activate(makeZone(i)); if(sim) return; for(
 function neighbours(){ if(!land) land=mkLand(); land.visible=true; land.position.x=-ZX[zi]; if(zi+1<ZONES.length){ nxt=makeZone(zi+1); nxt.off=ZX[zi+1]-ZX[zi]; nxt.root.position.x=nxt.off; setIds(nxt,false); nxt.root.visible=false; scene.add(nxt.root); } }
 // Fog of war: what comes next is not shown, so nothing tall stands in the way when you look from that side.
 // The next area is already built, but hidden under a low bank of fog (drawn in the last shader, `fw`). The fog draws back while the camera travels.
-const FOGH=7, fogEdge=()=>{ const u=trip?1-camX/trip.x:1; return lerp(-HX-GAP/2,HX+GAP/2,u); };
-function fogSet(){ const on=zi+1<ZONES.length||!!trip; U.fw.value.set(fogEdge(),X1-ZX[zi]+30,Math.max(...ZONES.slice(zi).map(zoneHZ))+16,on?FOGH:0); }
+// It lies all around the area, from the first one on (`fr`). Only the ruins behind you stay clear. It begins behind the wall, so the wall can be seen.
+const FOG_BACK=13, FOG_FRONT=25, FOGH=7, fogEdge=()=>{ const u=trip?1-camX/trip.x:1; return lerp(-HX-GAP/2,HX+GAP/2,u); };
+function fogSet(){ const on=zi+1<ZONES.length||!!trip; U.fw.value.set(fogEdge(),X1-ZX[zi]+30,Math.max(...ZONES.slice(zi).map(zoneHZ))+16,on?FOGH:0); const past_=zi>0||!!trip; U.fr.value.set(FOG_BACK,FOG_FRONT,past_?9e3:FOG_FRONT,1); }
 function fogLabel(){ if(state!=='play'||zi+1>=ZONES.length||trip) return; for(const d of [14,24,8]){ const q=proj(HX+GAP/2+d,FOGH,0); if(q[2]&&q[0]>90&&q[0]<W-90&&q[1]>60&&q[1]<H-60&&document.elementFromPoint(q[0],q[1])===cv){ label([['Fog of war',0]],q[0],q[1]-16,'center'); return; } } }
 // leave this area behind and make the next one the centre. Returns how far the world moved
 function moveOn(){ const D=ZX[zi+1]-ZX[zi]; if(sim){ buildZone(zi+1); return D; }
