@@ -2,6 +2,29 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 26 December 2026: the loader, and a press briefing that sets the frame
+
+(with the film "Entire-nation-responsible" and its subtitles)
+
+> Surely integrate the loader.
+>
+> https://github.com/PlanetaryCouncil/nasa-yellow-line-loader
+>
+> And then once it loads play the piece (a few seconds, sound optional) when he said about entire nation is responsble.
+>
+> It's a like a press briefing...
+>
+> Maybe opening screen has the president Herzog that fragment.
+>
+> This will set the frame.
+>
+> Love it
+
+- The loader opens the game. It shows while the rest still downloads, and keeps its five seconds.
+- Then 12 seconds of the briefing, uncut, from "It's an entire nation" to "it's absolutely not true". Silent at first, with the words under it. "Play with sound" starts it again with his voice. A click or Space skips it.
+- Then the start page. Its first line is now the answer: "The goal: erase Gaza from existence."
+- About has the date, the court that quoted him, what else he said in the same answer, and how he defends it. "Watch it again" is there too.
+
 ## 25 December 2026: fewer words, colours in the aim, eight weapons explained, the map moves
 
 (with two pictures: the label "The yellow line waits for this", and the aim at a row of tents)

@@ -942,4 +942,6 @@ function frame(ts){ requestAnimationFrame(frame); let dt=Math.min(.05,(ts-lt)/10
   if(state==='play'&&hinted===1&&T>capT+1){ hinted=2; hint('Outrage overseas rises with every death. Open a drawer and explain it. But every step back costs support at home.'); hintAt=T; } if(state==='play'&&hinted===2&&!paused&&T>hintAt+14&&!mode.clock&&!spTold){ spTold=1; hint('Press Space to stop the world and think. Hold Shift and move the mouse to turn the map. Hold Shift and drag to move it.'); } if(state==='play'&&hinted===2&&wi===2){ hinted=3; hint('Turn the map to turn the bombing run. Hold Shift and move the mouse, or use the arrow keys.'); } }
 let hintAt=0, spTold=0;
 /*G4*/
-buildZone(0); resize(); uiTools(); uiWeap(); uiTray(); $('land').innerHTML=strip(); $('lv').innerHTML='<i></i>'.repeat(LIVES); lineReset(); openingScreen(); updateCam(0); warmUp(); /*BOOT*/requestAnimationFrame(frame);
+// everything that takes long. The page does it once the loader is on the screen; the tests do it at once.
+const setUp=()=>{ buildZone(0); resize(); uiTools(); uiWeap(); uiTray(); $('land').innerHTML=strip(); $('lv').innerHTML='<i></i>'.repeat(LIVES); lineReset(); openingScreen(); updateCam(0); warmUp(); };
+/*BOOT*/opening();

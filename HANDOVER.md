@@ -4,7 +4,11 @@ State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game 
 
 ## Latest checkpoint
 
-Newest, 25 December, seventh round. Details are in AGENTS.md and PROMPTS.md.
+Newest, 26 December, eighth round. Details are in AGENTS.md and PROMPTS.md.
+- **The opening**: the author's yellow line loader, then 12 real seconds of President Herzog's press briefing of 12 October 2023, then the start page. `python3 check.py opening` tests it.
+- Before it goes online, the author should know: the film belongs to i24NEWS and the map in the loader to Google. Both are credited on the screen. Nobody has asked for permission yet.
+
+The round before, 25 December, seventh round.
 - **The map moves** with Shift and drag. Outrage and support have a line each in the aim. `README.md` explains the eight weapons. The aim of white phosphorus was wrong: it left out the burning.
 - **The bulldozer story** has a new name and opens in area 2. The third donkey plane says that they are not coming back.
 - **A double-edged sword**: many excuses at once work better and fill the propaganda bar faster. **Achievements** have a drawer (H). Two **D9** push the yellow line. The plane from Iran flies level and leaves over the sea.

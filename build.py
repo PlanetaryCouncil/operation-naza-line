@@ -135,9 +135,25 @@ def texts(raw=None):
     for i in sorted(rules-set(ids)): bad.append(f'"{i}" is gone, but it has rules of its own in src/cards.js. Put it back, or take those out as well.')
     if bad: sys.exit('excuses.json needs a correction:\n'+'\n'.join('  - '+b for b in bad))
     return d
+def captions():
+    """Reads src/briefing.srt: when each line of the press briefing starts and ends, in seconds, and its words."""
+    s=lambda t: round(sum(float(x)*k for x,k in zip(t.replace(',','.').split(':'),(3600,60,1))),2)
+    L=[b.split('\n') for b in re.split(r'\n\s*\n',(R/'src/briefing.srt').read_text().strip())]
+    if any(len(b)<3 or ' --> ' not in b[1] for b in L): sys.exit('src/briefing.srt cannot be read. Each entry needs a number, a line like 00:00:00,150 --> 00:00:05,150, and its words.')
+    return [[*map(s,b[1].split(' --> ')),' '.join(x.strip() for x in b[2:])] for b in L]
+def loader():
+    """Fits src/loader.html into the page. The file itself stays as it is in its own repository, so a new version can simply be copied over it."""
+    t=(R/'src/loader.html').read_text(); part=lambda a,b: t[t.index(a)+len(a):t.index(b,t.index(a))]
+    try: style,main,code=part('<style>','</style>'),part('<body>','<script>'),part('<script>','</script>')
+    except ValueError: sys.exit('src/loader.html has changed its form: build.py finds no <style>, <body> or <script>.')
+    find='document.querySelector(s)'
+    if code.count(find)!=1 or 'loadGameAssets' not in code or 'yellowline:ready' not in code: sys.exit('src/loader.html has changed: loader() in build.py has to be fitted to it.')
+    style=re.sub(r'(?<![\w-])body\{',':host{',style) # its own little world: its styles do not touch the game, and those of the game do not touch it
+    return '<div id="yellowline"></div><template id="yellowlineT"><style>'+style+'</style>'+main+'</template><script>{ const ROOT=document.getElementById("yellowline").attachShadow({mode:"open"}), T_=document.getElementById("yellowlineT"); ROOT.append(T_.content); T_.remove(); const seen=new Promise(r=>{ window.loaderSeen=r; }), made=new Promise(r=>{ window.gameReady=r; }); window.LOADER_SEEN=seen; window.loadGameAssets=()=>{ window.loaderSeen(); return made; };'+code.replace(find,'ROOT.querySelector(s)')+'}</script>'
 def page():
     r=lambda f:(R/'src'/f).read_text(); d=texts(); js=lambda x: json.dumps(x,ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029'); conf=rules(); conf.pop('read_me',None)
     cards=r('cards.js').replace('/*TEXTS*/',js({k:d[k] for k in DRAWERS}))
-    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('bull.js')+r('around.js')+r('day.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')).replace('/*CARDS*/',cards)
+    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('bull.js')+r('around.js')+r('day.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
     poster=base64.b64encode((R/'src/infant-taxidermy.png').read_bytes()).decode('ascii')
-    return r('shell.html').replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game)
+    film=base64.b64encode((R/'src/briefing.mp4').read_bytes()).decode('ascii')
+    return r('shell.html').replace('<!--LOADER-->','<!--LOADER-->'+loader()).replace('/*BRIEF*/',film).replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game)

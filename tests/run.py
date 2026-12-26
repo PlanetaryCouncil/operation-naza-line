@@ -16,10 +16,10 @@ def chrome():
         if c and os.path.exists(c): return c
     sys.exit('Chrome not found. Set CHROME to its path.')
 def prepare(page,script=''):
-    boot='/*BOOT*/requestAnimationFrame(frame);'
+    boot='/*BOOT*/opening();'; page=re.sub('<!--LOADER-->.*?<!--/LOADER-->','',page,count=1,flags=re.S) # the opening has its own test, tests/opening.py
     if page.count(boot)!=1: sys.exit('The line that starts the game is missing.')
     i=page.rindex('<script>'); d=pathlib.Path(tempfile.mkdtemp(prefix='naza-test-'))
-    (d/'t.html').write_text((page[:i]+SEED+page[i:]).replace(boot,(T/'tests.js').read_text().replace('/*PLAY*/',(T/'play.js').read_text()+script))); return d
+    (d/'t.html').write_text((page[:i]+SEED+page[i:]).replace(boot,'setUp(); '+(T/'tests.js').read_text().replace('/*PLAY*/',(T/'play.js').read_text()+script))); return d
 def launch(d,g,size,extra,out,err):
     return subprocess.Popen([chrome(),'--headless=new','--use-angle='+('metal' if sys.platform=='darwin' else 'swiftshader'),'--enable-gpu','--ignore-gpu-blocklist',f'--user-data-dir={d}/{g}','--no-first-run','--hide-scrollbars','--window-size='+size.replace('x',','),'--timeout=110000',extra,f'file://{d}/t.html#{g}'],stdout=out,stderr=err)
 def tests(page,groups):
