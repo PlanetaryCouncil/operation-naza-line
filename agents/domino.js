@@ -13,9 +13,9 @@
   let row = null;
   for (const b of up) if (b.parts) for (const falls of ['left', 'right', 'front', 'back']) {
     const f = Game.forecast(b.id, { part: 'base', falls }), n = (f.dominoesWhenItFalls || []).length;
-    if (n && (!row || n > row.n || n === row.n && b.health < row.b.health)) row = { b, falls, n, f };
+    if (n && !f.donkey && (!row || n > row.n || n === row.n && b.health < row.b.health)) row = { b, falls, n, f };
   }
-  if (!row) return void Game.strike('next', { wait: 2 });
-  if (row.b.health > 2) return void Game.strike(row.b.id, { part: 'top', wait: 2 });
+  if (!row) return Game.forecast('next').donkey ? undefined : void Game.strike('next', { wait: 2 });
+  if (row.b.health > 2) return Game.forecast(row.b.id, { part: 'top' }).donkey ? undefined : void Game.strike(row.b.id, { part: 'top', wait: 2 });
   if (state.outrage + row.f.outrage < limit * .95 || state.outrage < 3) Game.strike(row.b.id, { part: 'base', falls: row.falls, wait: 3 + row.n * 2 });
 }

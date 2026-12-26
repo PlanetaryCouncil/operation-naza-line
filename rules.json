@@ -11,6 +11,7 @@
   "propaganda: per_statement is what every excuse and every story adds to the bar. costs_a_life_at: a full bar costs a life, and the bar starts again at 0. propaganda_from_four, propaganda_from_five: with so many excuses at once a new one adds this much more to the bar (2 is twice as much).",
   "support: at home. It falls by itself towards a level between level_when_calm and level_when_loud, depending on the outrage overseas. per_person_killed and building_down lift it at once.",
   "convoy: the food trucks. share_of_homes: how many of the people at home go and queue. from_outside: how many more come from elsewhere. without_bakery: this much more of both once the bakery is gone. scares_within: a strike closer than this makes the queue run. outrage: for hitting a truck.",
+  "beebee: the donkey. Any damage to him costs a life. beyond_the_blast: so much further than the circle on the ground a strike still hurts him. runs_within: closer than this to the blast he runs away. next_one_after: so long after a plane took him the next donkey walks in. near: what counts as next to BeeBee in the bonus missions. television: how long BeeBee TV lasts, and how often it comes by itself.",
   "convoy_says: always two texts, what is said and the truth behind it.",
   "Want to know what a change does? python3 arena.py lets the computer players in agents/ play before and after it."
 ],
@@ -28,7 +29,7 @@
 "outrage": {
   "per_death": 1.25, "per_strike": 2, "building_knocked_down_by_another": 0,
   "fades_per_second": 0.22, "fades_without_water": 0.12, "each_new_area": 0.97,
-  "at_night": 0.7, "on_television": 2, "hospital_on_television": 5, "television_seconds": 30, "donkey_hurt": 6
+  "at_night": 0.7, "on_television": 2, "hospital_on_television": 5, "television_seconds": 30
 },
 
 "support": {
@@ -53,8 +54,8 @@
   "damage_to_the_next_building": 99, "debris_reach": 0.34, "burns_at_least": 8, "burns_at_most": 12, "get_out_of_a_fire": 0.55
 },
 
-"eric": {
-  "direct_hit": 50, "close_hit": 25, "heals_per_second": 0.8
+"beebee": {
+  "beyond_the_blast": 1.5, "runs_within": 12, "next_one_after": 25, "near": 22, "television_seconds": 14, "television_every": 55
 },
 
 "convoy": {
@@ -106,15 +107,19 @@
 "missions": [
   { "area": 1, "goal": "scrap",       "text": "Click the yellow line, then sell the scrap in Money",     "sends": { "missile": 3 } },
   { "area": 2, "goal": "lighthouse",  "text": "Drop the lighthouse on a house",                          "sends": { "missile": 2 } },
-  { "area": 2, "goal": "warned",      "text": "Warn a building with W, then bring it down",              "sends": { "bomb": 2 } },
+  { "area": 2, "goal": "bee_near",    "text": "Bring down two houses close to BeeBee. He must not get dusty", "times": 2, "sends": { "missile": 2 } },
+  { "area": 2, "goal": "warned",     "text": "Warn a building with W, then bring it down",              "sends": { "bomb": 2 } },
   { "area": 3, "goal": "fire",        "text": "Set a house on fire: hit cooking gas or the market roofs", "sends": { "bomb": 1 } },
-  { "area": 3, "goal": "insider",     "text": "Insider trading: buy shares, lift them with diplomacy, sell the same day", "sends": { "carpet": 1 } },
+  { "area": 3, "goal": "bee_tv",      "text": "Put BeeBee TV on while the food trucks are here", "sends": { "bomb": 2 } },
+  { "area": 3, "goal": "insider",    "text": "Insider trading: buy shares, lift them with diplomacy, sell the same day", "sends": { "carpet": 1 } },
   { "area": 3, "goal": "water_tower", "text": "Drop the water tower on a house",                         "sends": { "missile": 3 } },
   { "area": 4, "goal": "topple",      "text": "Hit a tower in the base and drop it on a building",       "sends": { "missile": 3 } },
-  { "area": 4, "goal": "floodlight",  "text": "Drop the floodlights of the football pitch on a house",   "sends": { "bomb": 2 } },
+  { "area": 4, "goal": "bee_famous",  "text": "Get BeeBee five million followers", "times": 5,          "sends": { "carpet": 1 } },
+  { "area": 4, "goal": "floodlight", "text": "Drop the floodlights of the football pitch on a house",   "sends": { "bomb": 2 } },
   { "area": 4, "goal": "debris",      "text": "Finish a tower in the middle: debris burns next door", "sends": { "wp": 1 } },
   { "area": 5, "goal": "dominoes",    "text": "Dominoes: three towers with one missile", "times": 3,     "sends": { "bunker": 1, "bomb": 2 } },
-  { "area": 5, "goal": "night",       "text": "Bring down three towers at night", "times": 3,            "sends": { "thermo": 1, "missile": 3 } }
+  { "area": 5, "goal": "bee_near",    "text": "Bring down two towers close to BeeBee. Nobody will ask about the towers", "times": 2, "sends": { "missile": 3 } },
+  { "area": 5, "goal": "night",      "text": "Bring down three towers at night", "times": 3,            "sends": { "thermo": 1, "missile": 3 } }
 ],
 
 "special_buildings": [
@@ -172,7 +177,8 @@
   { "id": "three",  "name": "On message",           "text": "Three excuses at once. Nobody asked which one.",             "how": "run three excuses at the same time" },
   { "id": "sorry",  "name": "Deeply saddened",      "text": "All five regrets sent. The orders stayed the same.",         "how": "send regrets five times" },
   { "id": "two",    "name": "Economies of scale",   "text": "One missile, two buildings. The accountant was pleased.",    "how": "knock one building down with another" },
-  { "id": "domino", "name": "Chain of command",     "text": "Five buildings, one missile. Each one blames the one before.", "how": "knock down five buildings in a row" },
+  { "id": "many",   "name": "Bulk discount",        "text": "One bomb, three buildings. The invoice says one.",           "how": "hit three buildings with one bomb", "times": 3 },
+  { "id": "domino", "name": "Chain of command",    "text": "Five buildings, one missile. Each one blames the one before.", "how": "knock down five buildings in a row" },
   { "id": "warn",   "name": "Fair warning",         "text": "You called ahead. There was nowhere to go.",                 "how": "warn a building" },
   { "id": "arms",   "name": "Valued customer",      "text": "Five different weapons. The makers sent a card.",            "how": "use five different weapons" },
   { "id": "scrap",  "name": "Circular economy",     "text": "You sold what was left of their homes.",                     "how": "sell scrap metal" },

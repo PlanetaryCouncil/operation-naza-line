@@ -16,7 +16,7 @@ const CALM=matchMedia('(prefers-reduced-motion: reduce)').matches; let rage=0;
 function rageView(dt){ const t=state==='play'?ss(.55,1,outrage/mode.lim):0; rage+=(t-rage)*(1-Math.exp(-2.5*dt)); U.rage.value.set(rage,CALM?0:1,performance.now()/1000%600); const on=rage>.12&&!CALM; if(on!==rageView.on){ rageView.on=on; document.body.classList.toggle('rage',on); } if(on) document.body.style.setProperty('--rage',rage.toFixed(2)); }
 
 // ---------- too little support: a demonstration beneath the poll ----------
-const SIGNS=['Stop','Ceasefire now','You cannot do this','They are children','Not in our name','Bring them all home','Stop the bombing','War is not a mandate','Every name counts','Let the food in','No','I am missing work for this','Eric agrees with us','Not a target'];
+const SIGNS=['Stop','Ceasefire now','You cannot do this','They are children','Not in our name','Bring them all home','Stop the bombing','War is not a mandate','Every name counts','Let the food in','No','I am missing work for this','BeeBee agrees with us','Not a target'];
 const HAIR=['#2b1d16','#8a4b22','#c9c3ba','#6d2f8f','#1d1b1b','#d08a3c','#2f7d6b'], COAT=['#b8433a','#3b6ea5','#4d8a57','#caa23a','#7a5aa6','#c76b8f','#4b4f58']; const PRO0=CONF.support.protest_below; let pros=[], proT=0, proAt=0, proTold=false, proN=0;
 const proWant=()=>state==='play'&&home<PRO0?1+Math.round((PRO0-home)/PRO0*6):0;
 // First the bang, with rays, then the drop with four small ones. With less movement asked for: the drop alone, standing still.

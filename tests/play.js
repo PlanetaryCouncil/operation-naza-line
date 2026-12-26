@@ -98,13 +98,13 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
     ok(n>2,'not enough for a comparison');
     near(r.state.outrage,(LAUNCH+reported(n)*HEAT)*fatigue()-6*.22,'one report',.15);
   });
-  test('Eric posts only after the flight and the influencer card, even with no money',()=>{
-    start(); ok(!Game.play('Post as Eric').ok,'before the flight');
-    Game.play('Airlift the donkeys'); ok(!Game.play('Post as Eric').ok,'no followers');
-    ok(Game.play('Make Eric an influencer').ok,'promotion');
+  test('BeeBee posts only after the flight and the influencer card, even with no money',()=>{
+    start(); ok(!Game.play('post-as-eric').ok,'before the flight');
+    Game.play('Airlift the donkeys'); ok(!Game.play('post-as-eric').ok,'no followers');
+    ok(Game.play('make-eric-an-influencer').ok,'promotion');
     money=0; outrage=60;
-    for(let i=0;i<2;i++){ const o=outrage; ok(Game.play('Post as Eric').ok,'post'); ok(outrage<o,'outrage'); }
-    start(); ok(!Game.play('Post as Eric').ok,'new game');
+    for(let i=0;i<2;i++){ const o=outrage; ok(Game.play('post-as-eric').ok,'post'); ok(outrage<o,'outrage'); }
+    start(); ok(!Game.play('post-as-eric').ok,'new game');
   });
   test('coastal aid lost at sea is recorded once, inland aid stays on land',()=>{
     for(const area of [2,3,5]){
@@ -190,7 +190,10 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
     start(); const m=money,o=outrage,h=home,q=pts; RECORD.forEach(r=>done(r.id)); done('fell'); eq(got.length,RECORD.length,'each one once'); eq([money,outrage,home,pts].join(),[m,o,h,q].join(),'a reward');
     for(const r of RECORD) ok(!/kill|death|dead|casualt/i.test(r.n+r.h),r.n); eq(new Set(RECORD.map(r=>r.id)).size,RECORD.length,'ids');
   });
-  test('a quota filled only by falling buildings means clean hands',()=>{ parked(); quota.aimed=0; areaPeak=10; areaRecord(); ok(got.includes('clean')&&got.includes('calm')&&got.includes('tame'),got.join()); start(); quota.aimed=1; areaPeak=80; eric.ht=T; areaRecord(); eq(got.length,0,got.join()); });
+  test('achievements come the moment they are earned: a clean quota, a calm area and an unhurt donkey',()=>{ start('rich'); goTo(2); outrage=0; quota.of=1; got=[]; quotaHit(); ok(got.includes('clean'),'the quota is full: '+got); const L=builds.filter(b=>b.state==='up'); L.forEach((b,i)=>{ ok(!got.includes('tame')&&!got.includes('calm'),'before the last building'); collapse(b,b.x,b.z); }); outrage=0; areaPeak=10; Game.wait(.1); ok(got.includes('calm')&&got.includes('tame'),got.join());
+    start('rich'); goTo(2); got=[]; quota.of=1; quota.aimed=1; quotaHit(); for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); areaPeak=80; eric.ht=T; Game.wait(.1); eq(got.filter(g=>['clean','calm','tame'].includes(g)).length,0,got.join()); });
+  test('one bomb on three buildings at once is an achievement, two are not',()=>{ start('rich'); goTo(3); got=[]; const b=builds.filter(b=>b.state==='up'); const at=(x,z,r)=>b.filter(o=>o.state==='up'&&blastDistance(o,x,z)<r*.62).length; let two=null, three=null; for(let x=-HX;x<HX;x+=2) for(let z=-HZ;z<HZ;z+=2){ const n=at(x,z,12); if(n===2) two=two||[x,z]; if(n>=3) three=three||[x,z]; } ok(two&&three,'no such place'); for(const o of b) o.hp=99; strikeAt(two[0],0,two[1],12,1,'bomb'); ok(!got.includes('many'),'two are enough'); strikeAt(three[0],0,three[1],12,1,'bomb'); ok(got.includes('many'),'three are not'); });
+  test('search ads, the song contest and BeeBee TV lift support at home',()=>{ start('rich'); goTo(3); for(const id of ['buy-search-ads','win-the-song-contest','beebee-tv']) ok(homeOf(cardAt(id))>=5,id); });
   test('ambulances: double, triple, quadruple tap, and a quota for the area',()=>{ start('rich'); goTo(3); const b=frontier(); collapse(b,b.x,b.z); for(const p of b.res) p.trap=p.alive=false; b.res[0].alive=b.res[0].trap=true; b.res[0].gone=false; const P=[]; for(let k=0;k<3;k++){ outrage=0; ok(until(()=>st().ambulance&&st().ambulance.digging,40),`ambulance ${k+1} did not come`); const p=st().points; Game.strikeAmbulance(); until(()=>!amb||!amb.under,5); P.push(st().points-p); } const by=POINTS.building_on_ambulance, q=POINTS.quota_filled; ok([POINTS.double_tap,by].includes(P[0])&&[POINTS.triple_tap+q,by+q].includes(P[1])&&[POINTS.quadruple_tap,by].includes(P[2]),'points '+P); eq(st().quota.hit,3,'hit'); eq(st().quota.of,2,'quota'); eq(st().quota.filled,1,'filled'); eq(ledger.filter(l=>l.medic).length,8,'two of each crew, then the one left behind'); });
   test('a flat area is not finished before the ambulance quota is filled',()=>{ start('rich'); goTo(3); for(const b of builds) if(b.state==='up'){ collapse(b,b.x,b.z); for(const p of b.res) p.trap=false; } Game.wait(20); outrage=0; eq(st().state,'play','it let you go'); ok(!Game.next().ok,'next'); let n=0; while(st().state==='play'&&n++<20){ outrage=0; home=60; ok(until(()=>st().ambulance,40),'no ambulance came'); Game.wait(3); Game.strikeAmbulance(); } ok(n>=2&&n<=4,'ambulances needed: '+n); until(()=>st().state==='between',12); eq(st().state,'between','state'); ok(Game.next().ok,'next'); eq([st().quota.hit,st().quota.of].join(),'0,3','a new quota'); });
   test('every area after the first has a quota, and it can be filled there',()=>{ camp(); eq(st().quota.of,0,'area 1'); for(let a=2;a<=5;a++){ start('rich',a); if(a>1) goTo(a); ok(st().quota.of>=1,'area '+a); flyers(1); quota.n=0; for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); let n=0; while(st().state==='play'&&n++<12){ outrage=0; home=60; vetoes=3; ok(until(()=>{ outrage=0; return st().ambulance||st().state!=='play'; },60),`area ${a}: no ambulance`); Game.wait(3); if(st().ambulance) Game.strikeAmbulance(); } ok(st().state!=='play',`area ${a}: stuck at ${st().quota.hit} of ${st().quota.of}`); } });
@@ -243,6 +246,10 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
   test('one bomb, two bombs',()=>{ start(); goTo(3); eq(crateText({bomb:1}),'+1 bomb','one'); eq(crateText({missile:1,bomb:2}),'+1 missile, +2 bombs','several'); });
   // Every mission is reached by playing. on(goal) puts the mission first in line
   const on=(area,goal,seed=7)=>{ start('rich',seed); goTo(area); missionI=MISSIONS[area-1].findIndex(m=>m.goal===goal); missionN=0; ok(missionI>=0,'no mission '+goal); }, up=n=>eq(st().missionsDone,n??1,'missions done');
+  test('the donkey missions by playing: close to him, on television, famous',()=>{ const near=()=>builds.filter(b=>b.state==='up').sort((p,q)=>Math.hypot(p.x-eric.x,p.z-eric.z)-Math.hypot(q.x-eric.x,q.z-eric.z));
+    on(2,'bee_near'); for(let k=0;k<2;k++){ const b=near()[0]; eric.x=b.x; b.hp=1; hit(b,1,b.x,1,b.z,3,'bomb'); eric.x=b.x; Game.wait(.4); } up(); on(2,'bee_near'); { const b=near()[0]; b.hp=1; eric.x=b.x; hurtEric(eric.x,eric.z,8); hit(b,1,b.x,1,b.z,3,'bomb'); Game.wait(.3); eq(missionN,0,'he was hit'); }
+    on(3,'bee_tv'); ok(Game.play('BeeBee TV').ok,'card'); Game.wait(.2); eq(st().missionsDone,0,'without a convoy'); cardAt('beebee-tv').r=0; running.length=0; ok(until(()=>feeds.some(f=>!f.hit),90),'no convoy'); outrage=0; const h=home; ok(Game.play('BeeBee TV').ok,'card again'); ok(home>h+5,'no support for a donkey'); Game.wait(.2); up();
+    on(4,'bee_famous'); ericF=4.9; Game.wait(.1); eq(st().missionsDone,0,'too early'); ericF=5; Game.wait(.1); up(); });
   test('Return the bodies: every container says something else, then it starts again',()=>{
     start(); goTo(4); const q=TEXTS.on_the_ground.find(c=>c.id==='return-the-bodies'), n=q.truth.length; ok(n>2,'texts'); eq(q.says.length,n,'one answer for each statement');
     const c=cardAt('return-the-bodies'); for(let i=0;i<=n;i++){ outrage=60; home=60; ok(until(()=>names().find(x=>x.id==='return-the-bodies').ready,90),'ready '+i); const r=Game.play('return-the-bodies'); ok(r.ok,r.why); eq(c.s(),q.says[i%n],'says '+i); eq(c.t(),q.truth[i%n],'truth '+i); }

@@ -361,21 +361,21 @@
   },
   {
     "id": "make-eric-an-influencer",
-    "name": "Make Eric an influencer",
+    "name": "Make BeeBee an influencer",
     "says": [
-      "\"Hey guys, it is Eric. New field, new me.\"",
+      "\"Hey guys, it is BeeBee. New field, new me.\"",
       "\"So many of you asked about my morning routine.\"",
       "\"This post is sponsored by a hay company.\"",
       "\"I do not do politics. I am a donkey.\""
     ],
-    "truth": "Eric has {followers} followers. The journalist who filmed his street had 900. Her account has been removed.",
+    "truth": "BeeBee has {followers} followers. The journalist who filmed his street had 900. Her account has been removed.",
     "needs": "Airlift the donkeys first",
     "area": 1, "calms": 8, "support": -2, "price": 0.1, "wait": 50, "repeat": 1
   },
   {
     "id": "post-as-eric",
-    "name": "Post as Eric",
-    "says": "Eric posts “{post}”",
+    "name": "Post as BeeBee",
+    "says": "BeeBee posts “{post}”",
     "truth": "{post_truth}",
     "posts": [
       {"post": "The grass is excellent.", "truth": "Nobody here has asked him who he left behind."},
@@ -385,7 +385,7 @@
       {"post": "They say I am very brave.", "truth": "He was carried onto a plane."},
       {"post": "Please do not worry about me.", "truth": "Everybody worries about him."}
     ],
-    "needs": "Make Eric an influencer first",
+    "needs": "Make BeeBee an influencer first",
     "area": 1, "calms": 3, "support": -2, "wait": 0, "repeat": 1
   },
   {
@@ -422,8 +422,24 @@
     "name": "Buy search ads",
     "says": "Sponsored: \"There is food in Gaza. Any other claim is a lie.\"",
     "truth": "People searching for \"famine\" see this first.",
-    "area": 2, "calms": 6, "price": 0.6, "wait": 40,
+    "area": 2, "calms": 6, "support": 6, "price": 0.6, "wait": 40,
     "half_outrage_seconds": 20
+  },
+  {
+    "id": "beebee-tv",
+    "name": "BeeBee TV",
+    "says": [
+      "Live from Gaza: the world as a donkey sees it.",
+      "BeeBee TV. No comment, no context, no people.",
+      "Our most watched programme. Please do not adjust your donkey."
+    ],
+    "truth": [
+      "Viewers wrote in to ask if he had eaten. Nobody asked about the street behind him.",
+      "People walked through the picture. The comments asked them to move.",
+      "214,000 people signed a petition for him. The house behind him had no petition."
+    ],
+    "needs": "BeeBee is on a plane",
+    "area": 2, "calms": 3, "support": 7, "wait": 60
   },
   {
     "id": "pay-influencers",
@@ -434,10 +450,10 @@
   },
   {
     "id": "release-the-eric-documentary",
-    "name": "Release the Eric documentary",
-    "says": "\"ERIC. One donkey. One journey.\" An eleven-minute standing ovation.",
+    "name": "Release the BeeBee documentary",
+    "says": "\"BEEBEE. One donkey. One journey.\" An eleven-minute standing ovation.",
     "truth": "The film is 94 minutes long. The family who raised him is in it for eleven seconds, out of focus.",
-    "needs": "Make Eric an influencer first",
+    "needs": "Make BeeBee an influencer first",
     "area": 2, "calms": 20, "support": -5, "price": 0.7, "wait": 90, "repeat": 0.6
   },
   {
@@ -459,7 +475,7 @@
     "name": "Win the song contest",
     "says": "It is only music! You can vote up to twenty times.",
     "truth": "The government's advertising agency bought the adverts that said so.",
-    "area": 3, "calms": 6, "price": 0.4, "wait": 40,
+    "area": 3, "calms": 6, "support": 7, "price": 0.4, "wait": 40,
     "half_outrage_seconds": 16
   },
   {
@@ -571,9 +587,9 @@
   },
   {
     "id": "adopt-eric",
-    "name": "Adopt Eric",
-    "says": "For $15 a month, you can sponsor Eric.",
-    "truth": "Eric has {followers} followers and a vet. Nobody has opened a page for the family he worked for.",
+    "name": "Adopt BeeBee",
+    "says": "For $15 a month, you can sponsor BeeBee.",
+    "truth": "BeeBee has {followers} followers and a vet. Nobody has opened a page for the family he worked for.",
     "needs": "Airlift the donkeys first",
     "area": 2, "calms": 2, "pays": 0.3, "wait": 70
   },
@@ -792,7 +808,7 @@
     "id": "airlift-the-donkeys",
     "name": "Airlift the donkeys",
     "says": [
-      "Eric the donkey has been airlifted to a sanctuary in France.",
+      "BeeBee the donkey has been airlifted to a sanctuary in France.",
       "More donkeys have landed in France.",
       "The donkeys are not coming back. Somebody could use them to rebuild."
     ],

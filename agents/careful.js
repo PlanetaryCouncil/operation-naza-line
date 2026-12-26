@@ -11,5 +11,6 @@
   if (state.ambulance?.digging && state.quota.hit < state.quota.of && state.outrage < limit * .35) return void Game.strikeAmbulance();
   if (!state.standing) return;
   const f = Game.forecast('next', { part: 'middle' });
+  if (f.donkey) return; // he walks on
   if (state.outrage + f.outrage < limit * .9 || state.outrage < 5) Game.strike('next', { part: 'middle', wait: 2 });
 }

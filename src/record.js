@@ -8,8 +8,12 @@ function buries(b,k,p){
   if(b.tent) return false;
   const dx=p.x-b.x, dz=p.z-b.z, m=Math.min(5,2+b.h*.12);
   if(Math.abs(dx)<b.w/2+m&&Math.abs(dz)<b.d/2+m) return true;
+  return crushes(b,k,p);
+}
+// Only the part of it that goes over sideways.
+function crushes(b,k,p){
   if(!k) return false;
-  const gap=(q,half)=>q.x*k.nx+q.z*k.nz-half, o=landsOn(b,k), half=(k.nx?b.w:b.d)/2;
+  const dx=p.x-b.x, dz=p.z-b.z, gap=(q,half)=>q.x*k.nx+q.z*k.nz-half, o=landsOn(b,k), half=(k.nx?b.w:b.d)/2;
   const far=o?gap({x:o.x-b.x,z:o.z-b.z},half+(k.nx?o.w:o.d)/2):b.h*.75, g_=gap({x:dx,z:dz},half);
   return g_>0&&g_<far&&Math.abs(dx*k.nz-dz*k.nx)<(k.nx?b.d:b.w)/2+1;
 }
@@ -40,18 +44,20 @@ function cardDone(c){ // before the card counts as played
   if(c.fx==='eric') done('plane');
 }
 function armsDone(id){ used.arms.add(id); if(used.arms.size>=5) done('arms'); }
-function areaRecord(){ if(!quota.aimed) done('clean'); if(areaPeak<mode.lim/2) done('calm'); if(!eric.gone&&eric.ht<0) done('tame'); }
-// Each one gets a banner of its own, with a medal. Bonus missions use it too. One after the other, and only while the player can see it: no drawer open, no message in the way.
+// The moment the last building is down, not later: the author wants each achievement when it is earned.
+let flat_=false; const MANY=CONF.accomplishments.find(r=>r.id==='many').times;
+function flatNow(){ if(flat_||!allDown()) return; flat_=true; if(Math.max(areaPeak,outrage)<mode.lim/2) done('calm'); if(!eric.sent&&eric.ht<0&&eric.hit===null) done('tame'); }
+// Each one gets a banner of its own, with a medal. Bonus missions use it too. At once, also with a drawer open. One after the other, and faster while the next one waits.
 const MEDAL='<svg viewBox="0 0 64 78" aria-hidden="true"><path class="r1" d="M14 0h14l10 34H24z"/><path class="r2" d="M50 0H36L26 34h14z"/><circle cx="32" cy="52" r="24"/><circle class="in" cx="32" cy="52" r="18.5"/><path class="st" d="M32 38.5l4 8.4 9.2 1.2-6.7 6.4 1.7 9.1L32 59.1l-8.2 4.5 1.7-9.1-6.7-6.4 9.2-1.2z"/></svg>';
-const AWARD_TIME=5.5; let award=null, awardT=0;
+const AWARD_TIME=5.5, AWARD_SHORT=2.4; let award=null, awardT=0;
 function recordTick(){
-  const e=$('award'), dt=clamp(T-awardT,0,.2), free=state==='play'&&!paused&&open_<0&&!medals_&&!brokeT; awardT=T; medalTick();
+  const e=$('award'), dt=clamp(T-awardT,0,.2), free=(state==='play'||state==='clear')&&!medals_&&!brokeT; awardT=T; medalTick();
   if(!award&&told.length&&free){
-    const q=told.shift(), r=typeof q==='string'?RECORD.find(r=>r.id===q):null; award={left:AWARD_TIME};
+    const q=told.shift(), r=typeof q==='string'?RECORD.find(r=>r.id===q):null; award={left:AWARD_TIME,short:AWARD_SHORT};
     e.innerHTML=`${MEDAL}<div><small>${r?`Achievement unlocked · ${got.length-told.filter(q=>typeof q==='string').length} of ${RECORD.length}`:q.k}</small><b>${esc(r?r.n:q.n)}</b><span>${esc(r?r.t:q.t)}</span></div>`;
     e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); sfx.win();
   }
-  if(award&&free&&(award.left-=dt)<=0) award=null;
+  if(award&&told.length) award.left=Math.min(award.left,award.short); if(award&&free){ award.short-=dt; if((award.left-=dt)<=0) award=null; }
   const on=award&&free?'flex':'none'; if(e.style.display!==on) e.style.display=on;
 }
 function recordLine(){ const L=got.map(id=>RECORD.find(r=>r.id===id).n), r=RECORD.find(r=>!got.includes(r.id)); return `<p class="new"><b>Achievements, ${L.length} of ${RECORD.length}:</b> ${L.length?L.join(', '):'nothing yet'}.${r?` <b>Not yet:</b> ${r.h}.`:''}</p>`; }

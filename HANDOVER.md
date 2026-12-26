@@ -124,7 +124,7 @@ Then open `naza.html` in a window of 1440 x 900 and play two areas yourself, bef
 - The look: the towers, the light over the day, the wall.
 - The short lines after a strike: "17 people lived there. 11 children." They carry the game. Nothing may cover them or hurry them away.
 - The dry voice of the excuses.
-- Eric. The author loves Eric.
+- The donkey. The author loves him. He was called Eric and is now BeeBee.
 
 ## What is weak
 
@@ -138,7 +138,7 @@ Then open `naza.html` in a window of 1440 x 900 and play two areas yourself, bef
 
 **5. The aim label is long,** up to ten lines. Keep the people, the hits needed and the outrage. Show the rest when paused.
 
-**6. Eric and the ambulance stop at the same spot at times.** Then the quota and the donkey cannot both be served, and it looks like bad luck. Either move Eric, or make it a choice on purpose.
+**6. The donkey and the ambulance stop at the same spot at times.** Now that any damage to him costs a life, this is a choice on purpose: wait until he has walked on, or let a building fall on the ambulance.
 
 ## More realistic
 The author wants to go this way. More real means more recognisable, not bloodier. No gore, no real places, people or logos. These are suggestions, none is agreed:

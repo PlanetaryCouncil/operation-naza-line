@@ -7,7 +7,7 @@ const POSTER={
   soft:()=>['TOO SOFT.','You do not have to be right. You only have to look harder.'],
   vote:()=>['VETOED.','Fourteen in favour. One against. Please continue.'],
   bull:()=>['BULLSHIT LEVEL EXCEEDED.','Even you stopped believing it.'],
-  eric:()=>['YOU HIT ERIC.','Fourteen countries voted within the hour. He is a donkey.'],
+  eric:()=>['YOU HIT THE DONKEY.','Fourteen countries voted within the hour. He is a donkey.'],
 };
 // The poster shows the area as it was at that moment. 2400 x 3200 is 20 x 27 cm at 300 dpi, and fine up to 40 x 53 cm.
 function lossPoster(kind){

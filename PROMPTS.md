@@ -2,6 +2,28 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 26 December 2026: BeeBee, achievements at once, and the briefing becomes the start page
+
+(with a picture of the end card "Bullshit level exceeded.")
+
+> ittle twist that the Eric, the donkey, he is vulnerable, so he doesn't have a health bar. He just any damage to donkey makes you lose, make you lose life. But it isn't the game over. It is just this is just just like any other losing life, but it gives you when the donkey, yeah. So you learn about this rule by surprise. It'll be a little what the fuck effect. Yeah, loader is actually kind of cool. I like the loader. The loader is pretty epic, and actually I think that the Eric should be, or maybe we should call the donkey something else.
+>
+> Not bibi but "BeeBee" nazwa dla osiola to pszczola pszczola
+>
+> Wiesz, sobie myślę, że różne moje achievements powinny być na bieżąco, a nie, że moje achievement się pojawiło, kiedy przeszedłem do następnego etapu i nagle mam dużo achievements unlocked. Nie, no ja myślę,  osioł powinien być cały czas na miejscu i są różne misje osiołkowe i czasami może być takie osioł TV, że widzimy gazę z perspektywy osła. Nie, no bo osioł jest tutaj główną częścią programu i właśnie chodzi o to, żeby pokazać, że jak się dba o osiołki, a się nie dba o ludzi. No, dobrze jest. I wydaje mi się, że powinniśmy mieć parę rzeczy, które wspierają morale at home, że na przykład pay by search ads, give some morale at home. Oh my goodness, this is sickening. Ale nie, trzeba nieźle kombinować w ogóle. Tak naprawdę trzeba nieźle kombinować, bo nie ma się dużo pieniędzy i trzeba dobrze trafiać w budynki, żeby jedna bomba jak najwięcej trafiała. I może zróbmy też jakiś kolejny achievement, że kiedy jedna bomba trafi w kilka budynków jednocześnie. Dobre to jest, dobre, bardzo dobre. Bardzo wybitne to jest. Wiesz co, powinien być już skrót klawiaturowy, że jeżeli mam ten zaznaczone broń, to żebym mógł kupować, wiesz, rakiety, żebym mógł kupić wszystko od razu z poziomu klawiatury. Tak jak mogę brać te... Kurde, udało mi się przekroczyć bullshit level exceeded. Oh my goodness.
+>
+> When you have "1" selected missile, then pressing "1" buys you more missiles.
+>
+> Okay, on the loading screen there's this naza, but simplified a bit. There's just the Gaza map, and I think that I'll prepare some prepare it soon, not yet, like an image of the mosaic. There's a Gaza yellow line increasing, and the background will consist of a mosaic of the portraits from. This will be probably a blurred or pixelated photo that will, with some war crimes brutality. And then on this President Herzog thingy, he will be just running on repeat without words. But upon click, and then will be like a big button. Listen to the briefing mission. I will be listening to the briefing, and it hits harder with the voice, of course. And then when you progress from the Herzog to the actual naza, or maybe the mode of the. The goal of the game should be pretty obvious. Actually, maybe we have the loading, this strategy, low outrage, small budget, unlimited money, time trial. All these modes will be in the directly upon the Herzog. So there's less clicking, less waiting screens. But yeah, it will be nice if you can listen to him with the voice. And then directly on him there are the buttons, and we have a few different modes. Maybe we should call this naza yellow line. We'll figure out the exact name exactly, but initial loading screen. There will be the mosaic. I'll give you the best images. They are not ready quite there yet. I'm working on it, and I'm excited. I'm super excited. We commit to Git. […]
+>
+> Gra jest fajna. Zbalansowana. Trzeba kminic. Trzeba kombinowac. Dobra jest.
+
+- The donkey is called BeeBee, everywhere. No health bar. Any damage to him costs a life, and nothing says so before the first time. A falling tower counts, too.
+- There is always a donkey: after a plane the next one walks in. BeeBee TV shows Gaza through his eyes, by card and now and then by itself. Four bonus missions are about him.
+- Achievements come the moment they are earned, also with a drawer open. A new one: three buildings with one bomb.
+- The number of the weapon you hold buys one more. Search ads, the song contest and BeeBee TV lift support at home.
+- Waiting for the author: the mosaic for the loader, and the final name.
+
 ## 26 December 2026: the loader, and a press briefing that sets the frame
 
 (with the film "Entire-nation-responsible" and its subtitles)
