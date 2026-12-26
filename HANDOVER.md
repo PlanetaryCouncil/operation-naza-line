@@ -4,7 +4,14 @@ State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game 
 
 ## Latest checkpoint
 
-Newest, 26 December, eighth round. Details are in AGENTS.md and PROMPTS.md.
+Newest, 26 December, ninth round. The author likes the balance ("Trzeba kminic"): do not upset it. Details are in AGENTS.md and PROMPTS.md.
+- **BeeBee** (was Eric): any damage to the donkey costs a life, by surprise. There is always one. `src/beebee.js` has all of it, with BeeBee TV and his missions.
+- **Achievements** come the moment they are earned. Nineteen now.
+- **The start page stands on the briefing**: he runs silently behind it, a button plays his voice, one click on a mode starts the game.
+- The number of the weapon you hold buys one more. Three cards of The story lift support at home.
+- Open: the author is preparing a mosaic for the background of the loader, and thinks about the name "Naza Yellow Line". Wait for both.
+
+The round before, 26 December, eighth round. Details are in AGENTS.md and PROMPTS.md.
 - **The opening**: the author's yellow line loader, then 12 real seconds of President Herzog's press briefing of 12 October 2023, then the start page. `python3 check.py opening` tests it.
 - Before it goes online, the author should know: the film belongs to i24NEWS and the map in the loader to Google. Both are credited on the screen. Nobody has asked for permission yet.
 

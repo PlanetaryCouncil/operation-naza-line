@@ -22,6 +22,7 @@ The author's messages, word for word, and what each one changed. Newest first. I
 - There is always a donkey: after a plane the next one walks in. BeeBee TV shows Gaza through his eyes, by card and now and then by itself. Four bonus missions are about him.
 - Achievements come the moment they are earned, also with a drawer open. A new one: three buildings with one bomb.
 - The number of the weapon you hold buys one more. Search ads, the song contest and BeeBee TV lift support at home.
+- The start page stands on the briefing: he runs silently, again and again, without words. A big button, "Listen to the briefing", plays him with his voice. The five modes stand directly on him, so there is one page less.
 - Waiting for the author: the mosaic for the loader, and the final name.
 
 ## 26 December 2026: the loader, and a press briefing that sets the frame

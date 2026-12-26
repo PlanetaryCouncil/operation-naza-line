@@ -1,4 +1,4 @@
-"""The opening as a visitor sees it, in real time and served like a web page: loader, press briefing, start screen. The other tests leave it out."""
+"""The opening as a visitor sees it, in real time and served like a web page: loader, then the start page on the press briefing. The other tests leave it out."""
 import concurrent.futures as cf, http.server, json, pathlib, queue, shutil, subprocess, sys, tempfile, threading
 R=pathlib.Path(__file__).resolve().parent.parent; sys.path[:0]=[str(R),str(R/'tests')]
 import run
@@ -7,13 +7,14 @@ PROBE='''<script>(async()=>{ const bad=[], ok=(v,m)=>{ if(!v) bad.push(m); }, wa
 try{ const W=location.pathname; ok($('yellowline').shadowRoot.querySelector('output'),'there is no loader'); let gone=0; addEventListener('yellowline:ready',()=>{ gone=performance.now(); });
   const at=T; press('Enter'); press(' '); ok(W==='/link'||state==='intro','a key during the loader started the game'); ok(!paused,'a key during the loader paused the game');
   await wait(()=>gone,20); took.loader=Math.round(gone); ok(gone,'the loader never ended'); ok(gone>4900,'the loader is shorter than five seconds'); ok(gone<14000,'the loader took '+gone); ok(!$('yellowline'),'the loader is still in the page');
-  if(W==='/link'){ ok(state==='play'&&mode.id==='poor','a link to a mode does not start it: '+state); ok(at<.1&&T<1,'time ran behind the loader: '+T); ok($('brief').hidden,'the briefing covers a game that has started'); }
-  else{ ok(!$('brief').hidden&&briefOn,'no briefing'); ok(briefV.muted,'the briefing has sound before anybody asked for it'); ok(Math.abs(briefV.duration-12.72)<.2,'the film is '+briefV.duration+' s long');
-    await wait(()=>briefV.currentTime>.6,6); ok(briefV.currentTime>.5,'the film does not play by itself'); ok($('briefT').textContent===BRIEF_SAYS[0][2],'the first words are missing: '+$('briefT').textContent);
-    for(const id of ['briefV','briefT','briefS','briefX']){ const r=$(id).getBoundingClientRect(); ok(r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth&&r.width>20,id+' is not wholly on the screen'); }
-    if(W==='/skip'){ press('ArrowUp'); ok(briefOn,'any key ends the briefing'); press(' '); ok(!briefOn&&$('brief').hidden&&briefV.paused,'Space does not skip it'); ok(state==='intro','Space went on into the game'); }
-    else{ briefV.currentTime=7; await wait(()=>$('briefT').textContent===BRIEF_SAYS[1][2],3); ok($('briefT').textContent===BRIEF_SAYS[1][2],'the second words are missing'); briefV.currentTime=12.2; await wait(()=>!briefOn,5); ok(!briefOn&&$('brief').hidden,'the briefing does not end by itself'); ok(state==='intro','it does not lead to the start screen'); }
-    ok($('card').querySelector('[data-m]')&&!$('card').inert,'the start screen cannot be used'); $('card').querySelector('[data-m]').click(); await wait(()=>T>.1,3); ok(state==='play'&&T>0,'the game does not run after the opening'); }
+  if(W==='/link'){ ok(state==='play'&&mode.id==='poor','a link to a mode does not start it: '+state); ok(at<.1&&T<1,'time ran behind the loader: '+T); ok(!startOpen()&&briefV.paused,'the briefing covers a game that has started'); }
+  else{ const btn=$('card').querySelector('.listen'); ok(startOpen()&&!$('card').inert,'no start page'); ok(briefV.muted&&briefV.loop&&!briefOn,'the briefing has sound before anybody asked for it'); ok(Math.abs(briefV.duration-12.72)<.2,'the film is '+briefV.duration+' s long');
+    await wait(()=>briefV.currentTime>.6,6); ok(briefV.currentTime>.5,'the film does not play by itself'); ok(!briefT.textContent,'words before anybody asked for them');
+    briefV.currentTime=12.3; await wait(()=>briefV.currentTime<3,4); ok(briefV.currentTime<3&&!briefV.paused,'it does not run again and again');
+    if(W==='/end'){ btn.click(); await wait(()=>briefT.textContent===BRIEF_SAYS[0][2],3); ok(briefT.textContent===BRIEF_SAYS[0][2],'the first words are missing: '+briefT.textContent); ok(!briefV.muted&&briefV.currentTime<2.5,'no voice, or not from the first word'); briefV.currentTime=7; await wait(()=>briefT.textContent===BRIEF_SAYS[1][2],3); ok(briefT.textContent===BRIEF_SAYS[1][2],'the second words are missing'); briefV.currentTime=12.2; await wait(()=>!briefOn,5); ok(!briefOn&&briefV.muted&&!briefT.textContent&&state==='intro','it does not go back to silence'); await wait(()=>!briefV.paused,2); ok(!briefV.paused,'it stops for good');
+      press('m'); ok(briefOn,'M does not play his voice'); press('Escape'); ok(!briefOn&&startOpen(),'Escape does not stop it');
+      aboutShow(true); ok(briefV.paused,'it goes on behind About'); $('briefAgain').click(); await wait(()=>briefOn&&briefV.currentTime>.2,3); ok(briefOn&&briefV.closest('#about')&&!briefV.muted,'no film in About: '+[briefOn,about_,briefV.parentNode.id,briefV.muted,briefV.paused,briefV.currentTime,briefV.error&&briefV.error.message]); aboutShow(false); await wait(()=>!briefV.paused,2); ok(briefV.closest('.start')&&briefV.muted&&!briefV.paused,'it does not come back from About'); }
+    $('card').querySelector('[data-m]').click(); await wait(()=>T>.1,3); ok(state==='play'&&T>0,'one click does not start the game'); ok(briefV.paused&&!briefV.closest('#card'),'he goes on speaking behind the game'); }
 }catch(e){ bad.push(String(e.stack)); } await fetch('/result',{method:'POST',body:JSON.stringify([location.pathname,bad,took])}); })();</script>'''
 def check(new=None):
     raw=((new or page()).replace('</body></html>',PROBE+'</body></html>')).encode(); answers=queue.Queue()
@@ -25,7 +26,7 @@ def check(new=None):
     s=http.server.ThreadingHTTPServer(('127.0.0.1',0),H); s.daemon_threads=True; threading.Thread(target=s.serve_forever,daemon=True).start(); d=pathlib.Path(tempfile.mkdtemp(prefix='naza-opening-')); P=[]; got={}
     try:
         for i,(w,size) in enumerate({'skip':'1440,900','end':'1024,768','link?gameMode=small-budget':'1280,800'}.items()):
-            P.append(subprocess.Popen([run.chrome(),'--headless=new','--use-angle='+('metal' if sys.platform=='darwin' else 'swiftshader'),'--enable-gpu','--ignore-gpu-blocklist','--hide-scrollbars','--no-first-run',f'--user-data-dir={d}/{i}','--window-size='+size,f'http://127.0.0.1:{s.server_port}/{w}'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+            P.append(subprocess.Popen([run.chrome(),'--headless=new','--use-angle='+('metal' if sys.platform=='darwin' else 'swiftshader'),'--enable-gpu','--ignore-gpu-blocklist','--hide-scrollbars','--autoplay-policy=no-user-gesture-required','--no-first-run',f'--user-data-dir={d}/{i}','--window-size='+size,f'http://127.0.0.1:{s.server_port}/{w}'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
         try:
             while len(got)<3: w,bad,took=answers.get(timeout=45); got[w[1:]]=bad; print(f'        {w[1:]}: {took}')
         except queue.Empty: pass
@@ -34,7 +35,7 @@ def check(new=None):
         for p in P: p.wait()
         s.shutdown(); shutil.rmtree(d,ignore_errors=True)
     n=0
-    for w,name in (('skip','loader, briefing without sound, Space skips it, the game starts'),('end','the briefing shows its words and ends by itself'),('link','a link to a mode goes from the loader straight into the game')):
+    for w,name in (('skip','loader, then the start page on the silent film, one click starts the game'),('end','"Listen to the briefing": his voice and his words, then silence again; also in About'),('link','a link to a mode goes from the loader straight into the game')):
         bad=got.get(w,['no answer: the page crashed or took too long']); n+=bool(bad); print(('FAIL  ' if bad else 'ok    ')+'opening: '+name+''.join('\n        '+b for b in bad))
     return n
 if __name__=='__main__': sys.exit(check())

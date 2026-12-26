@@ -21,7 +21,7 @@ You start with 3 lives. The run ends when they are gone.
 - **Outrage overseas** reaches the limit (100%, in Low outrage 60%): one life. Outrage goes back to 0%.
 - **Support at home** reaches 0%: one life. Support goes back to 100%. It falls by itself, faster the calmer it is overseas, but never to 0 by waiting alone. Each person killed lifts it by 0.2%, each building by 0.2%. On air both count double. The poll does not ask who they were.
 - **Propaganda** reaches 100%: one life. It goes back to 0%, and everything that was still being said stops working. The game never says so before: it is meant to be a surprise.
-- **Eric the donkey** reaches zero health: he is evacuated, and the run is over at once. He is hurt, never killed.
+- **BeeBee the donkey** is hurt: one life. He counts as hurt when he stands less than 1.5 m outside the circle of a strike, or when a tower falls on him. Outrage goes back to 0%. A plane takes him to France, and 25 seconds later the next donkey walks in. He is hurt, never killed. The game never says so before the first time: it is meant to be a surprise.
 
 ## Firing
 1. The first click locks the target. You see the blast circle, every building it will hit, the life it will take from each, and what falls.
@@ -47,7 +47,7 @@ A missile in the base throws it over, away from the side you click. A tall build
 Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: Al-Mawasi ×2, Al-Shati ×1.8, Zeitoun ×1.4, Shuja’iyya ×1.2, Rimal ×1.2. About a third of the people sleep by the sea at night, and at night outrage is lower.
 
 ## Weapons
-You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. After a shot the same weapon reloads. The others do not wait.
+You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. The keys **1** to **8** choose a weapon. The number of the one you hold buys one more. After a shot the same weapon reloads. The others do not wait.
 
 | Weapon | Price | Room for | Reload | Blast reaches | Damage | From area |
 |---|---|---|---|---|---|---|
@@ -117,8 +117,10 @@ From area 3. 4 trucks stop in front of the houses, the first time after 20 secon
 ## Live on television
 While a journalist or a crowd is on air, every strike in the whole area causes 2 times the outrage, not only a strike on them. If the hospital is broadcasting, 5 times. **Turn off the internet**, the button on the television, ends it at once, and for 24 seconds nobody can film.
 
-## Eric
-A close strike takes 25% of his health, a direct one 50%. Time heals him. The more followers he has, the more outrage he takes away, at most double. Airlift the donkeys and he is safe in France, and still posts.
+## BeeBee the donkey
+There is always one in the area. A strike close by makes him run away from it. Airlift the donkeys, once in each area, and for 25 seconds there is none. Then the next one comes, and is called BeeBee, too. The one in France can have followers and post. The more followers, the more outrage he takes away, at most double.
+
+**BeeBee TV** shows Gaza as he sees it for 14 seconds. The card lifts support at home. It also comes by itself now and then, and then it changes nothing.
 
 ## Bonus missions
 You can ignore them. They come one after the other, and each one pays in weapons, once.
@@ -127,14 +129,18 @@ You can ignore them. They come one after the other, and each one pays in weapons
 |---|---|---|
 | 1 | Click the yellow line, then sell the scrap in Money | 3 × missile |
 | 2 | Drop the lighthouse on a house | 2 × missile |
+| 2 | Bring down two houses close to BeeBee. He must not get dusty | 2 × missile |
 | 2 | Warn a building with W, then bring it down | 2 × bombs |
 | 3 | Set a house on fire: hit cooking gas or the market roofs | 1 × bombs |
+| 3 | Put BeeBee TV on while the food trucks are here | 2 × bombs |
 | 3 | Insider trading: buy shares, lift them with diplomacy, sell the same day | 1 × carpet |
 | 3 | Drop the water tower on a house | 3 × missile |
 | 4 | Hit a tower in the base and drop it on a building | 3 × missile |
+| 4 | Get BeeBee five million followers | 1 × carpet |
 | 4 | Drop the floodlights of the football pitch on a house | 2 × bombs |
 | 4 | Finish a tower in the middle: debris burns next door | 1 × phosphorus |
 | 5 | Dominoes: three towers with one missile | 1 × bunker, 2 × bombs |
+| 5 | Bring down two towers close to BeeBee. Nobody will ask about the towers | 3 × missile |
 | 5 | Bring down three towers at night | 1 × thermobaric, 3 × missile |
 
 ## Shares
@@ -194,6 +200,7 @@ They pay nothing, and none of them counts the dead.
 | On message | run three excuses at the same time |
 | Deeply saddened | send regrets five times |
 | Economies of scale | knock one building down with another |
+| Bulk discount | hit three buildings with one bomb |
 | Chain of command | knock down five buildings in a row |
 | Fair warning | warn a building |
 | Valued customer | use five different weapons |
@@ -205,7 +212,7 @@ They pay nothing, and none of them counts the dead.
 | Animal lover | finish an area without hurting the donkey |
 
 ## Every card
-Outrage and support in percent points, as measured at the start of a game with 50% outrage. 111 cards.
+Outrage and support in percent points, as measured at the start of a game with 50% outrage. 112 cards.
 
 ### Excuses
 
@@ -264,19 +271,20 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Investigate ourselves | 2 | free | −5 | −4 | again after 60 s |
 | Pre-bunk a false flag | 2 | $100K | −4 | −2 | half outrage for 20 s, again after 50 s |
 | Hire influencers to debate | 2 | $250K | −10 | −2 | again after 45 s |
-| Make Eric an influencer | 2 | $100K | −8 | −2 | again after 50 s |
-| Post as Eric | 2 | free | −3 | −2 |  |
+| Make BeeBee an influencer | 2 | $100K | −8 | −2 | again after 50 s |
+| Post as BeeBee | 2 | free | −3 | −2 |  |
 | Dancing soldiers | 2 | free | −3 | +4 | again after 40 s |
 | Send troops for a healing trip to India | 2 | $200K | −3 | +9 | again after 50 s |
 | Stage a false flag | 2 | $400K | −15 | −6 | again after 70 s |
-| Buy search ads | 2 | $600K | −6 | −2 | half outrage for 20 s, again after 40 s |
+| Buy search ads | 2 | $600K | −6 | +6 | half outrage for 20 s, again after 40 s |
+| BeeBee TV | 2 | free | −3 | +7 | again after 60 s |
 | Pay influencers | 2 | $100K | −7 | −3 | again after 40 s |
-| Release the Eric documentary | 2 | $700K | −20 | −5 | again after 90 s |
+| Release the BeeBee documentary | 2 | $700K | −20 | −5 | again after 90 s |
 | Hold a document up | 2 | free | −4 | 0 | again after 40 s |
 | Invite journalists on a press tour | 2 | $100K | −9 | −2 | again after 50 s |
 | CNN: bulldozer operator can no longer eat meat | 2 | $50K | −10 | +5 | again after 55 s |
 | Send troops for a healing trip to Thailand | 3 | $300K | −4 | +12 | again after 60 s |
-| Win the song contest | 3 | $400K | −6 | −2 | half outrage for 16 s, again after 40 s |
+| Win the song contest | 3 | $400K | −6 | +7 | half outrage for 16 s, again after 40 s |
 | Rename the famine | 3 | free | −4 | −2 | again after 40 s |
 | Ban foreign reporters | 3 | free | −3 | +3 | half outrage for 14 s, again after 60 s |
 | Show the beach resort | 4 | $50K | −6 | +3 | again after 40 s, moves share prices |
@@ -294,7 +302,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Donation from the arms makers | 1 | free | 0 | 0 | pays money, again after 12 s |
 | Charity gala | 1 | free | 0 | 0 | pays money, again after 50 s |
 | Weapons trade show | 1 | free | 0 | 0 | pays money, again after 60 s, moves share prices |
-| Adopt Eric | 2 | free | −2 | 0 | pays money, again after 70 s |
+| Adopt BeeBee | 2 | free | −2 | 0 | pays money, again after 70 s |
 | Emergency funds | 3 | free | +3 | −2 | pays money, again after 100 s, moves share prices |
 | Sell the target software | 3 | free | +1 | 0 | pays money, again after 90 s, moves share prices |
 | War bonds | 3 | free | 0 | +2 | pays money, again after 80 s |

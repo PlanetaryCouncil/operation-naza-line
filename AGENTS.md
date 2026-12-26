@@ -41,13 +41,14 @@ python3 play.py "Game.start('strategy',{seed:1}); Game.strike('next',{weapon:'mi
 `agent.py` keeps one game open between commands (a hidden Chrome and a small server that only this computer can reach). `tests/agents.py` tests it.
 
 ## The opening (`src/briefing.js`)
-- Loader, then the press briefing, then the start page. The author asked for this: the briefing "will set the frame".
-- `src/loader.html` is an unchanged copy of https://github.com/PlanetaryCouncil/nasa-yellow-line-loader. Never edit it here: copy a new version over it. `loader()` in `build.py` fits it into the page, in a shadow root, and stops with a message if its form has changed. It keeps its five seconds.
+- Loader, then the start page, and the start page stands on a real press briefing. The author asked for this: the briefing "will set the frame", and "less clicking, less waiting screens". There is no page between the loader and the start page.
+- `src/loader.html` is an unchanged copy of https://github.com/PlanetaryCouncil/nasa-yellow-line-loader. Never edit it here: copy a new version over it. `loader()` in `build.py` fits it into the page, in a shadow root, and stops with a message if its form has changed. It keeps its five seconds. The author is preparing a mosaic for its background: wait for the picture.
 - It is the first thing in the page, so it shows while the rest still downloads. `setUp()` in `g3.js` (everything slow) starts only when the loader is on the screen. The clock of the game starts when it has gone. No key reaches the game before.
-- The film is real: Isaac Herzog, 12 October 2023, 12 seconds without a cut. Never cut inside it, change the picture or the voice, or put other words under it. `briefing.srt` holds the words, from the author's file. About says what he said besides, and what he answered later. That has to stay.
-- No sound until somebody asks for it (button or M). Then it starts again from the first word. A click, Space, Enter or Escape skips it. A film that does not load is left out by itself.
-- A link to a mode goes from the loader straight into the game. "Watch it again" is in About.
-- `python3 check.py opening` tests it in real time, like a visitor. All other tests leave the opening out (`prepare` in `tests/run.py`).
+- The film is real: Isaac Herzog, 12 October 2023, 12 seconds without a cut. On the start page (`introCard`, `.start`) it runs again and again, silent and without words. The big button "Listen to the briefing" (or M) plays it once from the first word, with his voice and his words, and everything else steps aside except the five modes. Then it is silent again.
+- Never cut inside the film, change the picture or the voice, or put other words under it. `briefing.srt` holds the words, from the author's file. The line at the lower edge says that the film is real and that the words of the game are not his: it has to stay, because the goal of the game stands beside him. Nothing may cover his face, a test checks that. About says what he said besides, and what he answered later. That has to stay, too.
+- There is one film in the page. It moves (`briefTo`): behind the start page, or into its entry in About ("Watch it again"). A film that does not load is left out by itself: the page is black then, and works. People who asked their computer for less movement get a still picture.
+- A link to a mode goes from the loader straight into the game. One click on a mode starts it, also while he speaks.
+- `python3 check.py opening` tests it in real time, like a visitor. All other tests leave the loader out (`prepare` in `tests/run.py`), and there the film is empty.
 
 ## It starts small
 - Five areas, from small to tall: Al-Mawasi (tents), Al-Shati (1 to 3 floors, by the sea), Zeitoun (2 to 4), Shuja’iyya (3 to 8), Rimal (8 to 13). The author asked for real districts of Gaza. The streets and houses are invented, and About says so. No Ferris wheel, no funfair: "does not feel very Gaza like". Below, the Harbour is Al-Shati, the Old City is Zeitoun and Seafront Towers is Rimal. The author asked for this order and for five instead of seven. A test checks that each one is higher than the one before.
