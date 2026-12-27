@@ -33,14 +33,14 @@ async function play(){
   await card(1,'change-the-headline',1000); await sleep(1500); await shut();
   // area 3: bombs, the bombs from Iran with the Earth in space, shares
   await jump(2,'money=4; ammo[0]=8; ammo[1]=5; outrage=12; home=62;'); await press(`$('mkt').children[8].querySelector('button')`); await sleep(1300); await js(`wi=1`); await strike(); await sleep(3000); await strike(); await sleep(1800);
-  await js(`offer=OFFERS.find(o=>o.id==='left')||OFFERS[0]; outrage=Math.min(outrage,25)`); await sleep(500); await press(`$('offer').querySelector('button')`); await sleep(6400); if(await js(`return state==='stop'`)){ await sleep(3000); await key('Enter','Enter'); await sleep(600); }
+  await js(`offer=OFFERS.find(o=>o.id==='left')||OFFERS[0]; outrage=Math.min(outrage,25)`); await sleep(500); await press(`$('offer').querySelector('button')`); await sleep(6400); if(await js(`return state==='stop'`)){ await sleep(3000); await js(`stopGo()`); await sleep(600); }
   await card(3,'phone-washington',900); await sleep(900); await shut();
   // area 5: towers. One missile at the base, and the row goes over
   await jump(4,'money=6; ammo.fill(3); ammo[0]=8; outrage=10; home=62; wi=0;'); await sleep(900);
   await strike('b=>tall(b)','base',2400); await sleep(7000); await strike('b=>tall(b)','base',1500); await sleep(3500);
   // too many explanations at once
   await js(`outrage=58; home=60; bull=Math.max(bull,64); live=null`); for(const c of ['they-are-the-terrorists','we-knocked-first','war-is-hell','the-computer-chose-the-target','what-would-you-do']){ if(await js(`return state!=='play'`)) break; await card(0,c,220); await sleep(250); }
-  if(!await until(`state==='stop'`,1500)){ await js(`bull=BULL_MAX-1`); await card(0,'it-is-self-defence',200); await until(`state==='stop'`,2000); } await move(W*.5,H*.86,600); await sleep(4200); await press(`$('card').querySelector('button')`); await sleep(2600);
+  if(!await until(`state==='stop'`,1500)){ await js(`bull=BULL_MAX-1`); await card(0,'it-is-self-defence',200); await until(`state==='stop'`,2000); } await move(W*.5,H*.86,600); await sleep(4200); await press(`$('card').querySelector('.go')`); await sleep(3600);
 }
 (async()=>{
   let url; for(let i=0;i<80&&!url;i++){ await sleep(150); try{ url=(await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find(t=>t.type==='page')?.webSocketDebuggerUrl; }catch{} } if(!url) throw new Error('Chrome did not open.');
