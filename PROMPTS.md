@@ -2,6 +2,15 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: the README
+
+> "Expensive, slow to reload, and everybody in the block counts."
+>
+> Nobody, everybody in the block counts. What do you mean? Nobody counts on you. Nobody counts the deaths. Nobody counts the damage. Nobody counts. It's kind of strange wording. You need to have an update the README and don't link to the ultra bloody god sensitive wording. This is just funny that you put the exact thing we want to show. We put it exactly link on top. Like that's interesting logic, bro.
+
+- The bunker buster in the README says what is meant: it kills a whole block of people at once, so the outrage is high.
+- The README no longer links to the folder with the photographs and does not name it.
+
 ## 27 December 2026: on GitHub
 
 > Bro, just publish to GitHub. If someone wants to, which the source, just put them into the folder bloody-gore ultra-sensitive warning. So it's kind of obvious. If someone goes to these images, they will know that it's bloody-gore ultra-sensitive warning. So there's no ambiguity. Like simple.

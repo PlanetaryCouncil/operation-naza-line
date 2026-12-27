@@ -15,7 +15,7 @@ The game is one file, `naza.html`. Never edit it by hand: it is built from `src/
 
 ## Save progress as you work
 - Work on one small area at a time. Keep each change and its tests together. Only touch another module if this change requires it.
-- Commit to Git after every finished step, with a message that says what changed. The author asked for this on 25 December, so do not ask each time. Nothing is pushed or published without being asked. It is on GitHub since 27 December: github.com/PlanetaryCouncil/operation-naza-line. Every push to `main` publishes `naza.html` as the page (`.github/workflows/pages.yml`), so only push what `check.py` has released. The real photographs stay in the folder with the warning in its name, never in `pictures/`.
+- Commit to Git after every finished step, with a message that says what changed. The author asked for this on 25 December, so do not ask each time. Nothing is pushed or published without being asked. It is on GitHub since 27 December: github.com/PlanetaryCouncil/operation-naza-line. Every push to `main` publishes `naza.html` as the page (`.github/workflows/pages.yml`), so only push what `check.py` has released. The real photographs stay in the folder with the warning in its name, never in `pictures/`, and the README does not link to it or name it: the author does not want the front page to lead there.
 - On resuming, look at `git log` and `git status` first. Uncommitted changes may be the author's own edits: keep them, and commit them separately.
 
 ## Every change

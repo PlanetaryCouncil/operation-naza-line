@@ -4,7 +4,7 @@
 
 A satirical strategy game about the destruction of Gaza, in one HTML file. You are the machine. You flatten five areas, from tents to towers, one after the other, and you explain it: with excuses, stories, money and diplomacy. The game counts every death and gives it a name and an age.
 
-**We are not normalising. We are exposing.** The excuses are satire of real talking points. What the About page calls real has a source. What is disputed is called disputed, and what is invented is called invented. The five districts are real. The people, streets and houses are invented. There is no gore in the drawn game. **⚠ Two real photographs of people who were killed are part of it**, behind a warning. In the source they are in [`src/bloody-gore-ultra-sensitive-warning`](src/bloody-gore-ultra-sensitive-warning).
+**We are not normalising. We are exposing.** The excuses are satire of real talking points. What the About page calls real has a source. What is disputed is called disputed, and what is invented is called invented. The five districts are real. The people, streets and houses are invented. There is no gore in the drawing. The game also has two real photographs of people who were killed. It asks before it shows them.
 
 "Naza" is the word Israeli intelligence uses for the number of civilians a strike is expected to kill. It is also the name of a film.
 
@@ -22,7 +22,7 @@ Each one is good at something else. The number is its key. Prices, reach and rel
 | 2 | **Bombs** | Come from above and hit everything in the circle. The one in the middle takes two damage, the others one. They can also fall between two buildings. | Low houses that stand close together. | You cannot choose how a tower falls. |
 | 3 | **Carpet bombing** | A long strip across the area. Turn the map to turn it. The whole run is one news story, so many deaths cost less outrage than the same number one by one. | Rows of low houses. | Little damage to each house, and a long reload. |
 | 4 | **White phosphorus** | A wide circle that goes on burning for about five seconds, also in the houses next to it. | Weakening many houses at once. | It kills far more people than it brings down houses, so the outrage is high. |
-| 5 | **Bunker buster** | Goes off under the ground. The most damage in the widest circle. | A whole block of towers with one shot. | Expensive, slow to reload, and everybody in the block counts. |
+| 5 | **Bunker buster** | Goes off under the ground. The most damage in the widest circle. | A whole block of towers with one shot. | Expensive and slow to reload. It kills a whole block of people at once, so the outrage is high. |
 | 6 | **Explosive robot** | An old armoured vehicle that drives in along the street. Almost as strong as the bunker buster, and cheaper. | A tower and its neighbours. | It needs a building as its target, and time to get there. |
 | 7 | **Controlled demolition** | One building of any height, with one shot, straight down. Next door nothing happens. | The one tall building that is left. Beside the donkey, a hospital or a camera. | Only one building. The wiring takes about four seconds. |
 | 8 | **Thermobaric bomb** | No bodies, so no outrage, and the counter does not count its dead. **T** still shows their names. | When outrage is close to the limit. | The most expensive. Nobody counted the dead, so they do not lift support at home either. |
