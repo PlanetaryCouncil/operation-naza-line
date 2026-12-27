@@ -1,6 +1,6 @@
 // Waits when the world is angry, explains itself first, and fires only when the forecast fits below the limit.
 (Game, state, memory) => {
-  const cards = Game.cards().filter(c => c.ready && c.cost <= state.money && !(c.propaganda && state.oneMoreStatementCostsALife)), best = f => cards.map(c => [f(c), c]).filter(q => q[0] > 0).sort((a, b) => b[0] - a[0])[0]?.[1];
+  const cards = Game.cards().filter(c => c.ready && c.cost <= state.money && !c.costsALife), best = f => cards.map(c => [f(c), c]).filter(q => q[0] > 0).sort((a, b) => b[0] - a[0])[0]?.[1];
   const limit = state.outrageLimit;
   if (state.line.canMove) Game.moveLine();
   if (state.money < 1.5) { const c = cards.find(c => c.drawer === 'Money' && c.cost === 0 && c.outrage < limit * .3 - state.outrage * .3); if (c) Game.play(c.id); }

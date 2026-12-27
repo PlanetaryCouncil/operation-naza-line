@@ -43,7 +43,6 @@ function drawAway(t){
   g.restore();
 }
 // ---------- his bonus missions: close to him but never at him, on television, famous ----------
-function nearBee(b){ if(eric.hit!==null||T<eric.ht+1||donkeys.every(e=>Math.hypot(b.x-e.x,b.z-e.z)>BEE.near)) return; later(.2,()=>{ if(eric.hit===null) obey('bee_near'); }); }
 function updateBee(){
   if(mission()?.goal==='bee_famous'&&ericF>=mission().times) obey('bee_famous',Math.floor(ericF));
   if(beeOn()&&feeds.some(f=>!f.hit)) obey('bee_tv');

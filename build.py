@@ -3,7 +3,7 @@ import base64, html, json, pathlib, re, sys
 R=pathlib.Path(__file__).resolve().parent
 AREAS=5 # as many as LOOK in src/g1.js
 DRAWERS=['excuses','the_story','money','diplomacy','on_the_ground']
-TEXT={'id','name','needs','detail','why_not'}; MANY={'says','truth'}; NUMBER={'area','calms','angers','support','price','pays','wait','repeat','uses','extra_lives','half_outrage_seconds','no_camera_seconds','vote_seconds'}
+TEXT={'id','name','needs','detail','why_not'}; MANY={'says','truth'}; NUMBER={'area','calms','angers','support','price','pays','wait','repeat','uses','extra_lives','half_outrage_seconds','no_camera_seconds','vote_seconds','propaganda'}
 def read(name,raw):
     """Reads a file that is edited by hand, and says in plain words where it cannot be read."""
     if raw is None: raw=(R/name).read_text()
@@ -26,11 +26,11 @@ SHAPE={
 # the code finds these by name: they cannot be added or taken away here
 IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church','things':'car tanker gas souk tower light mast boat tree ruin',
  'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap ttap qtap five three sorry two domino warn arms scrap shares plane vote calm tame many'}
-GOALS='lighthouse scrap fire warned topple insider floodlight dominoes debris two_fires water_tower night bee_near bee_tv bee_famous'.split()
-NUMBERS={'opening':'loader_before_a_mode','opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors square_metres_per_person',
+GOALS='lighthouse scrap fire warned topple insider floodlight dominoes debris two_fires water_tower night bee_tv bee_famous'.split()
+NUMBERS={'opening':'loader_before_a_mode','opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote weapons_for_a_new_area warning_price tall_from_floors square_metres_per_person',
  'outrage':'per_death per_strike building_knocked_down_by_another fades_per_second fades_without_water each_new_area at_night on_television hospital_on_television television_seconds protester_shot',
  'support':'start too_soft_below protest_below level_when_calm level_when_loud falls_per_second rises_per_second per_person_killed building_down row_of_tents_down protester_shot','propaganda':'per_statement fades_per_second costs_a_life_at level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once confusion_from_four confusion_from_five bull_asks_from a_photo_takes',
- 'cold':'first_after at_least at_most most_in_a_game','money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','beebee':'beyond_the_blast runs_within side_by_side gap_changes_by spared_after near television_seconds television_every followers_per_friend','bulldozers':'one_from_area one_takes',
+ 'cold':'first_after at_least at_most most_in_a_game','money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','beebee':'beyond_the_blast runs_within side_by_side gap_changes_by spared_after television_seconds television_every followers_per_friend','bulldozers':'one_from_area one_takes',
  'convoy':'first_after every stays trucks share_of_homes from_outside without_bakery scares_within outrage',
  'points':'ambulance double_tap triple_tap quadruple_tap building_on_ambulance quota_filled wedding domino insider_trading'}
 WORDS={'convoy_says':'comes hungry struck fell_on_the_queue','beebee_says':'first_friend next_friend last_seat accomplished','bulldozer_says':'one_left line_moves'} # each one is a pair: what is said, and the truth behind it
@@ -122,7 +122,8 @@ def texts(raw=None):
                     if not (isinstance(v,str) or isinstance(v,list) and v and all(isinstance(x,str) for x in v)): no(f'"{q}" must be a text, or a list of texts in [ ].')
                 elif q in NUMBER:
                     if not number: no(f'"{q}" must be a number without quotes.')
-                    elif q!='support' and v<0: no(f'"{q}" cannot be below 0.')
+                    elif q=='propaganda' and k not in ('excuses','the_story'): no('"propaganda" is only for excuses and stories.')
+                    elif q not in ('support','propaganda') and v<0: no(f'"{q}" cannot be below 0.')
                     elif q=='uses' and (k!='excuses' or c.get('always') or v not in (1,2,3)): no('"uses" is 1, 2 or 3, and only for excuses without "always".')
                 elif q in ('automatic','always'):
                     if v is not True: no(f'"{q}" is true, or it is left out.')

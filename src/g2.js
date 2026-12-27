@@ -84,7 +84,7 @@ function topple(b,k){
 function dominoEnd(b){ const n=b.chain||1; b.chain=0; if(n<3) return; say(`${n} buildings, one missile. Every one of them blames the building before it.`,`${num(chainDead,'person').replace('persons','people')} died in buildings nobody aimed at.`,7); }
 function hit(b,dmg,x,y,z,r,kind,report,push){ if(b.state!=='up') return; const low=hitSide(b,x,y,z,kind,push); if(b===live?.b&&onAir()) startCoverage('Live TV'); b.hp-=dmg; scorchB(b,x,y,z,r);
   const L=b.chunks.filter(c=>!c.st&&Math.hypot(c.x-x,(c.y-y)*.9,c.z-z)<r*.62+1.5);
-  if(b.hp<=0){ if(kind!=='debris'&&kind!=='domino') DEMO[kind||'wp']=(DEMO[kind||'wp']||0)+1; fell_(); homeAdd(CONF.support[b.tent?'row_of_tents_down':'building_down']); if(b.warned) obey('warned'); if(night) obey('night'); nearBee(b); collapse(b,low?b.x+low.nx*b.w:x,low?b.z+low.nz*b.d:z,low?0:y,low?'weak':kind,report); fallOnAmb(b,low); fallOnQueue(b,low); fallOnEric(b,low); if(low) topple(b,low); else if(kind==='missile'&&!(tall(b)&&y>b.h*2/3)) spark(b); if(b.school) startCoverage('School'); return; }
+  if(b.hp<=0){ if(kind!=='debris'&&kind!=='domino') DEMO[kind||'wp']=(DEMO[kind||'wp']||0)+1; fell_(); homeAdd(CONF.support[b.tent?'row_of_tents_down':'building_down']); if(b.warned) obey('warned'); if(night) obey('night'); collapse(b,low?b.x+low.nx*b.w:x,low?b.z+low.nz*b.d:z,low?0:y,low?'weak':kind,report); fallOnAmb(b,low); fallOnQueue(b,low); fallOnEric(b,low); if(low) topple(b,low); else if(kind==='missile'&&!(tall(b)&&y>b.h*2/3)) spark(b); if(b.school) startCoverage('School'); return; }
   for(const c of L) c.st=2; punch(b,x,y,z,r*.62+1.5,9); killIn(b,p=>L.includes(p.ch),undefined,report); killIn(b,p=>Math.hypot(p.x-x,p.y-y,p.z-z)<r,.35,report); b.smoke=T+20; b.hurt=b.dead>0; smolder.push({x,y:Math.min(y,b.h),z,r:1.4,t1:T+14}); reportHit(b); if(b.school) startCoverage('School'); }
 function collapse(b,x,z,y=0,kind='',report){ if(b.state!=='up') return; b.state='down'; b.felled=knocked; b.t=T; if(!sim) fell={b,t:T,mx,my}; liveDown(b); killIn(b,()=>true,undefined,report); if(b.sym) symLoss(b); reportHit(b); smolder.push({x:b.x,y:b.tent?1:3,z:b.z,r:b.tent?1.5:2.6,t1:T+(b.tent?9:16)}); if(smolder.length>9) smolder.shift();
   tearDown(b);
@@ -183,7 +183,7 @@ const pool={}; function take(k,f){ const L=pool[k]||(pool[k]=[]); let m=L.find(m
 const FWD=V(0,0,1), _d=V(); const aimMesh=(m,p,d)=>{ m.position.copy(p); m.quaternion.setFromUnitVectors(FWD,_d.copy(d).normalize()); };
 // a missile: comes off its rail, wobbles, locks, then dives
 // The missile follows an ambulance that drives. Bombs are dropped where it will be.
-const CHASE={bomb:3.5,wp:4,bunker:4.9,thermo:4.4};
+const CHASE={bomb:3.5,carpet:4.3,wp:4,bunker:4.9,thermo:4.4};
 function ambAt(t){ const a={...amb}; for(let s=0;s<t;s+=.05){ const v=(Math.abs(a.x)>HX+2?60:15)*.05; if(a.st==='in'){ a.x-=a.sd*v; if((a.x-a.tx)*a.sd<=0){ a.st='dig'; a.t=T+s; } } else if(a.st==='dig'){ if(T+s-a.t>7) a.st='out'; } else a.x+=a.sd*v; } return clamp(a.x,-HX,HX); }
 function fireMissile(tp,done,chase,push){
   const rt=V(1,0,0).applyQuaternion(cam.quaternion).setY(0).normalize();

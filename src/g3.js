@@ -9,9 +9,9 @@ attribute float aId; varying vec3 vN; varying float vD,vI; void main(){ vec3 tra
  vec4 m=modelViewMatrix*p; vN=normalMatrix*n; vD=-m.z; vI=aId; gl_Position=projectionMatrix*m; }`,fragmentShader:`varying vec3 vN; varying float vD,vI; void main(){ vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; gl_FragColor=vec4(n.xy,vD,vI); }`});
 const FS=`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 const BLUR=new T3.ShaderMaterial({uniforms:{t:{value:null},d:{value:new T3.Vector2()},thr:{value:0}},depthTest:false,vertexShader:FS,fragmentShader:`uniform sampler2D t; uniform vec2 d; uniform float thr; varying vec2 vUv; void main(){ if(thr>0.){ vec3 q=vec3(0.); for(int i=0;i<4;i++) for(int j=0;j<4;j++){ vec3 c=texture2D(t,vUv+d*(vec2(float(i),float(j))-1.5)).rgb; q+=min(max(c-thr,0.),vec3(8.)); } gl_FragColor=vec4(q/16.,1.); return; } vec3 s=vec3(0.); float w=0.; for(int i=-6;i<=6;i++){ float k=exp(-float(i*i)/14.); vec3 c=texture2D(t,vUv+d*float(i)).rgb; s+=c*k; w+=k; } gl_FragColor=vec4(s/w,1.); }`});
-const U={nv:{value:0},fr:{value:new T3.Vector4()},daylight:{value:1},tC:{value:colRT.texture},tG:{value:geoRT.texture},tB:{value:blA.texture},res:{value:new T3.Vector2()},cur:{value:new T3.Vector2(-999,-999)},lens:{value:150},ex:{value:0},cw:{value:new T3.Matrix4()},cp:{value:V()},tanF:{value:new T3.Vector2()},sel:{value:new Float32Array(40)},scan:{value:Array.from({length:40},()=>new T3.Vector4())},sec:{value:new T3.Vector4()},ar:{value:new T3.Vector4()},fw:{value:new T3.Vector4()},time:{value:0},expo:{value:1},px:{value:1},cyb:{value:1},rage:{value:V()},wv:{value:[new T3.Vector4(),new T3.Vector4(),new T3.Vector4(),new T3.Vector4()]}};
+const U={nv:{value:0},fr:{value:new T3.Vector4()},daylight:{value:1},tC:{value:colRT.texture},tG:{value:geoRT.texture},tB:{value:blA.texture},res:{value:new T3.Vector2()},cur:{value:new T3.Vector2(-999,-999)},lens:{value:150},ex:{value:0},cw:{value:new T3.Matrix4()},cp:{value:V()},tanF:{value:new T3.Vector2()},sel:{value:new Float32Array(40)},scan:{value:Array.from({length:40},()=>new T3.Vector4())},sec:{value:new T3.Vector4()},ar:{value:new T3.Vector4()},fw:{value:new T3.Vector4()},time:{value:0},expo:{value:1},px:{value:1},cyb:{value:1},rage:{value:V()},gli:{value:V()},wv:{value:[new T3.Vector4(),new T3.Vector4(),new T3.Vector4(),new T3.Vector4()]}};
 const COMP=new T3.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,vertexShader:FS,fragmentShader:`
-uniform sampler2D tC,tG,tB; uniform vec2 res,cur,tanF; uniform float lens,ex,time,expo,px,cyb,daylight,nv; uniform mat4 cw; uniform vec3 cp; uniform vec4 sec,ar,fw,fr; uniform float sel[40]; uniform vec4 scan[40]; uniform vec3 rage; uniform vec4 wv[4]; varying vec2 vUv;
+uniform sampler2D tC,tG,tB; uniform vec2 res,cur,tanF; uniform float lens,ex,time,expo,px,cyb,daylight,nv; uniform mat4 cw; uniform vec3 cp; uniform vec4 sec,ar,fw,fr; uniform float sel[40]; uniform vec4 scan[40]; uniform vec3 rage; uniform vec3 gli; uniform vec4 wv[4]; varying vec2 vUv; float gh(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float fogH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float fogN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(fogH(i),fogH(i+vec2(1.,0.)),f.x),mix(fogH(i+vec2(0.,1.)),fogH(i+vec2(1.,1.)),f.x),f.y); }
 vec3 vp(vec2 uv,float z){ return vec3((uv*2.-1.)*tanF*z,-z); }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
@@ -25,10 +25,17 @@ vec3 heaven(float y,float up){ vec3 low=mix(vec3(.085,.108,.145),vec3(.33,.375,.
 vec2 bank(vec3 p){ vec2 r=p.xz-ar.xy; float d=max(max(-r.y-ar.w-fr.x,r.y-ar.w-fr.y),max(-r.x-ar.z-fr.z,p.x-fw.x)); if(d<-8.) return vec2(0.);
   vec2 q=p.xz*.052+vec2(time*.026,time*.011)+p.y*vec2(.05,-.07); float n=.62*fogN(q)+.38*fogN(q*2.7+7.), top=3.6+7.*n; return vec2(smoothstep(-4.,12.,d+n*13.-6.5)*(1.-smoothstep(top*.2,top,p.y)),n); }
 vec3 nrm(vec2 e){ return vec3(e,sqrt(max(0.,1.-dot(e,e)))); }
-void main(){ vec2 uv=vUv, e=1./res; if(rage.x>.01){ float t=rage.z, a=rage.x*rage.x*rage.y*.0085; uv+=a*vec2(sin(uv.y*17.+t*1.9)+.5*sin(uv.y*37.-t*2.7),sin(uv.x*13.+t*1.6)+.5*sin(uv.x*29.+t*2.3)); uv=clamp(uv,e,1.-e); } vec4 G=texture2D(tG,uv); float z=G.b; bool bg=z<=0.; float cov=clamp(texture2D(tC,uv).a,0.,1.);
+void main(){ vec2 uv=vUv, e=1./res; float gs=0.;
+  // too much propaganda. gli: how much, the time, and 0 for people who asked for less movement
+  if(gli.x>.01&&gli.z>0.){ float t=floor(gli.y*8.), on=step(gh(vec2(floor(gli.y*1.7),3.)),.25+.35*gli.x), row=floor(uv.y*mix(9.,26.,gh(vec2(t,1.)))), h=gh(vec2(row,t));
+    if(h<.34*gli.x) gs=(gh(vec2(row,t+9.))-.5)*.13*gli.x*on;
+    vec2 cell=floor(uv*vec2(20.,12.)); if(gh(cell+floor(gli.y*3.))<.13*gli.x*on) uv=(floor(uv*vec2(150.,90.))+.5)/vec2(150.,90.);
+    uv.x=clamp(uv.x+gs,e.x,1.-e.x); }
+  if(rage.x>.01){ float t=rage.z, a=rage.x*rage.x*rage.y*.0085; uv+=a*vec2(sin(uv.y*17.+t*1.9)+.5*sin(uv.y*37.-t*2.7),sin(uv.x*13.+t*1.6)+.5*sin(uv.x*29.+t*2.3)); uv=clamp(uv,e,1.-e); } vec4 G=texture2D(tG,uv); float z=G.b; bool bg=z<=0.; float cov=clamp(texture2D(tC,uv).a,0.,1.);
   if(bg&&cov>.01){ for(int i=0;i<6;i++){ vec4 q=texture2D(tG,uv+(i==0?vec2(e.x,0.):i==1?vec2(-e.x,0.):i==2?vec2(0.,e.y):vec2(0.,-e.y*(i==3?1.:i==4?5.:13.)*px))); if(q.b>G.b&&(i<4||G.b<=0.)) G=q; } z=G.b; bg=z<=0.; } // half sky, half something: what is next to it says how far
   vec2 w1=vec2(0.); for(int i=0;i<4;i++){ if(wv[i].w>0.&&!bg){ vec3 W=cp+mat3(cw)*vp(uv,z); float d=distance(W.xz,wv[i].xy)-wv[i].z; w1+=normalize(W.xz-wv[i].xy+.001)*exp(-d*d*.09)*wv[i].w; } }
   vec3 c=texture2D(tC,uv+w1*.006).rgb; float ao=1.; if(rage.x>.05){ vec2 q=(vUv-.5)*rage.x*rage.x*.0045; c.r=texture2D(tC,uv+q).r; c.b=texture2D(tC,uv-q).b; }
+  if(gli.x>.01){ vec2 q=vec2(.0035*gli.x+abs(gs)*.35,0.); c.r=texture2D(tC,uv+q).r; c.b=texture2D(tC,uv-q).b; }
   c/=max(cov,.02);
   if(!bg){ vec3 P=vp(uv,z),N=nrm(G.rg); float s=0.,r0=ign(gl_FragCoord.xy)*6.283, R=min(3.4/z/tanF.y*.5,.09); for(int i=0;i<14;i++){ float a=r0+float(i)*2.3999, r=R*sqrt((float(i)+.5)/14.); vec2 q=uv+vec2(cos(a)*res.y/res.x,sin(a))*r; float d=texture2D(tG,q).b; if(d<=0.) continue; vec3 v=vp(q,d)-P; float l=dot(v,v); s+=max(0.,dot(N,v)-.03-z*.0007)/(l+.25)*smoothstep(24.,4.,l); } ao=clamp(1.-s*.21,.16,1.); }
   c*=mix(1.,ao,.92); vec3 glow=texture2D(tB,uv).rgb*.5; c+=glow; c*=expo;
@@ -81,6 +88,7 @@ void main(){ vec2 uv=vUv, e=1./res; if(rage.x>.01){ float t=rage.z, a=rage.x*rag
   vec2 vg=uv-.5; out3*=1.-dot(vg,vg)*.55; out3+=(fract(sin(dot(fc+time*60.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;
   if(nv>0.) out3=mix(out3,tube(out3,fc)*(1.-dot(vg,vg)*.9),nv);
   if(rage.x>.01){ float beat=pow(.5+.5*sin(rage.z*(3.+3.5*rage.x)),3.)*rage.y, k=rage.x*smoothstep(.16,.74,length(vg*vec2(1.,.92)))*(.62+.38*beat); out3=mix(out3,vec3(dot(out3,vec3(.3,.5,.2))*.9+.13,.012,.008),clamp(k*1.15,0.,.9)); }
+  if(gli.x>.01){ float l=dot(out3,vec3(.3,.55,.15)); out3=mix(out3,vec3(l*.86,l*1.02,l*1.1)+.012,.5*gli.x); out3*=1.-gli.x*.2*step(.5,fract(fc.y/(3.*max(1.,px)))); if(gs!=0.) out3=out3*1.12+.02; out3+=(gh(floor(fc/2.)+floor(gli.y*12.*gli.z))-.5)*.09*gli.x; }
 gl_FragColor=vec4(out3,1.); }`});
 const fsq=new T3.Mesh(new T3.PlaneGeometry(2,2),COMP), fsS=new T3.Scene(), fsC=new T3.OrthographicCamera(-1,1,1,-1,0,1); fsq.frustumCulled=false; fsS.add(fsq);
 // edges between near and far things, softened on the finished picture (after FXAA by Timothy Lottes)
@@ -111,6 +119,8 @@ const _pv=V(); function proj(x,y,z){ _pv.set(x,y,z).project(cam); return [(_pv.x
 
 // ---------- aiming ----------
 let mx=-999,my=-999,aim=null,pendingLock=null,mark=null,fired=0,down=null; const ray=new T3.Ray(), _nd=new T3.Vector3();
+// Everything that comes from the air can hit an ambulance, and locks on to it like a missile. A robot and a demolition team need a building
+const airborne=w=>!['demo','robot'].includes(w.id), AMB_NEAR=34;
 function castAt(x,y){ _nd.set(x/W*2-1,-(y/H)*2+1,.5).unproject(cam).sub(cam.position).normalize(); ray.set(cam.position,_nd); let best=1e9,b0=null,pt=null; for(const b of builds){ if(b.state!=='up') continue; const h=ray.intersectBox(b.box,_v); if(h){ const d=h.distanceTo(cam.position); if(d<best){ best=d; b0=b; pt=h.clone(); } } }
   if(amb&&Math.abs(amb.x)<=HX&&Math.abs(amb.z)<=HZ){
     ambBox.min.set(amb.x-2.8,0,amb.z-1.2);
@@ -119,9 +129,12 @@ function castAt(x,y){ _nd.set(x/W*2-1,-(y/H)*2+1,.5).unproject(cam).sub(cam.posi
     if(hit&&hit.distanceTo(cam.position)<best) return {pt:V(amb.x,1,amb.z),b:null,ambulance:amb};
   }
   let p0=null, at=null; for(const p of things){ if(p.st!=='up') continue; const h=ray.intersectBox(p.box,_v), q=h&&h.distanceTo(cam.position); if(h&&q<best){ best=q; p0=p; at=h.clone(); } } if(p0) return {pt:V(p0.x,.5,p0.z),at,b:null,thing:p0};
+  if(amb&&airborne(WEAP[wi])&&Math.abs(amb.x)<=HX&&best>cam.position.distanceTo(_v.set(amb.x,1,amb.z))){ const q=proj(amb.x,1,amb.z); if(q[2]&&Math.hypot(q[0]-x,q[1]-y)<(b0?AMB_NEAR*.7:AMB_NEAR)) return {pt:V(amb.x,1,amb.z),b:null,ambulance:amb}; } // close enough: it moves, and it is small
   if(!pt&&_nd.y<-.02){ const t=-cam.position.y/_nd.y; pt=cam.position.clone().addScaledVector(_nd,t); const r=builds.find(b=>b.state!=='up'&&T-b.t>4&&!b.stirred&&blastDistance(b,pt.x,pt.z)<.3); if(r) return {pt,b:null,thing:ruinOf(r)}; } return pt?{pt,b:b0}:null; }
 // The forecast and the animation share each impact centre, including the edges of the map.
 let plan=null;
+// What a bomb on the ambulance does to the houses around it. It drives, so this is about the place where the bomb meets it. A missile hits nothing else
+const ambPlan=()=>{ const w=WEAP[wi]; return w.id==='missile'||!airborne(w)?null:planAt({pt:V(ambAt(CHASE[w.id]||0),1,amb.z),b:null}); };
 function planAt(a){
   const w=WEAP[wi], target=a.b;
   if(!target&&['demo','robot','missile'].includes(w.id)) return null;
@@ -250,7 +263,7 @@ const EXCUSE_TIME=CONF.game.card_seconds, running=[], slotsOf=ci=>ci===0?CONF.ga
 // Four excuses at once confuse people, five even more: then every running excuse takes away more outrage
 const confusionOf=n=>n>=5?CONF.propaganda.confusion_from_five:n===4?CONF.propaganda.confusion_from_four:1, confusion=()=>confusionOf(activeCount(0)), moreText=k=>`+${Math.round((k-1)*100)}%`;
 // how long a card is busy once it is played: until it can be played again, or, when it works only once in an area, until it has done its work
-const busyFor=c=>Math.round(c.once?runTime(c):Math.max(timedExcuse(c)?runTime(c):0,c.cd*(isTalk(c)?bullSlow():1))), leftNow=(C,c)=>Math.max(c.run?c.run.left:0,c.once?0:Math.max(c.r,C.r)-T), leftOf=(C,c)=>Math.ceil(leftNow(C,c)-1e-8);
+const busyFor=c=>Math.round(c.once?runTime(c):Math.max(timedExcuse(c)?runTime(c):0,c.cd*(bullOf(c)>0?bullSlow():1))), leftNow=(C,c)=>Math.max(c.run?c.run.left:0,c.once?0:Math.max(c.r,C.r)-T), leftOf=(C,c)=>Math.ceil(leftNow(C,c)-1e-8);
 const timedExcuse=c=>c.cat===0&&c!==regrets;
 const usesSlot=c=>c.cat<4&&c!==regrets;
 const activeCount=i=>running.filter(q=>q.card.cat===i).length;
@@ -323,7 +336,7 @@ function play(ci,i){ if(state!=='play') return false; const C=CATS[ci], c=C.L[i]
   }
   homeAdd(hm,true); if(c.damp) dampT=Math.max(T,dampT)+c.damp; if(c.sec&&mode.clock) voteT+=c.sec; if(c.v) vetoes++; if(c.dark){ netT=T+c.dark; coverage.left=0; } if(c.fx==='gate'){ feedOff=false; feedT=T; } if(c.fx==='tv') beeShow(); if(c.fx!=='tv'||filmed()) playSet(ci,c);
   if(c.fx==='fly') leaving=flyers(.35); if(c.fx==='qr'||c.fx==='zone') leaving=flyers(.25,1); const t=typeof c.t==='function'?c.t():c.t; if(c.fx==='air') airdrop(); if(c.fx==='mil') militia(); if(c.fx==='eric') flyOut(); if(c.fx==='doz') bulldoze(); if(c.g) deliver(c.g);
-  c.u++; c.hit=c.at===zi?c.hit+1:1; c.at=zi; c.rt=c.once?runTime(c):c.cd*(isTalk(c)?bullSlow():1); c.r=T+c.rt; addBull(c); if(ci===0&&c.run) confused(); C.r=T+(c.gap??C.gap??0); played++; say(typeof c.s==='function'?c.s():c.s,c.recycled?'':t);
+  c.u++; c.hit=c.at===zi?c.hit+1:1; c.at=zi; c.rt=c.once?runTime(c):c.cd*(bullOf(c)>0?bullSlow():1); c.r=T+c.rt; addBull(c); if(ci===0&&c.run) confused(); C.r=T+(c.gap??C.gap??0); played++; say(typeof c.s==='function'?c.s():c.s,c.recycled?'':t);
   if(!sim&&c===regrets){
     const drop=+(o0-outrage).toFixed(1);
     $('cap').children[1].textContent=(drop?'Outrage −'+drop+'%':'Outrage already at 0%')+' · Support −'+(-hm)+'%';
@@ -434,7 +447,7 @@ let stopT=0, stopK=''; const STOP={
   soft:()=>['You lost support at home.','Support at home fell to 0%. You were seen as too soft and lost your mandate. The new coalition is the old coalition, with one more general in it.','You do not have to be right. You only have to look harder.',['Support goes up when people die. The poll does not ask who they were.','Go easy on aid, regrets and ceasefires. They cost support.'],'Not too hard, either. Overseas they are watching.',`Go on with ${Math.round(home)}% support`],
   vote:()=>['Ceasefire vetoed.','Fourteen Security Council members voted for a ceasefire. One permanent member vetoed it.','The next vote is already planned.',['Work faster, or order a veto: open Diplomacy (<kbd>F</kbd>).'],'',`Go on. The next vote is in ${Math.ceil(voteT)} seconds`]};
 STOP.bull=()=>['Bullshit level exceeded.','Even you stopped believing it.','Say less. Do the same.',
-  [`Every excuse and every story adds ${BULL_ADD}%. It fades by itself while you say nothing.`,'Diplomacy, money and regrets add nothing.'],'There is a new spokesman. He has the old notes.','Go on. Propaganda and outrage are down to 0%'];
+  ['Every excuse and every story adds to it, the wilder ones more. It fades by itself while you say nothing.','Diplomacy, money and regrets add nothing.'],'There is a new spokesman. He has the old notes.','Go on. Propaganda and outrage are down to 0%'];
 STOP.eric=()=>{ const f=eric.who===pal, n=f?flownLast:donkeyName(); return ['You hit the donkey.',f?`${n} is a friend of BeeBee, and the whole world saw it. Fourteen countries voted to stop you. A plane took ${n} to a clinic in France within the hour. ${n} will live. BeeBee is still here.`:'His name is BeeBee, and the whole world saw it. Fourteen countries voted to stop you. A vet was flown in within the hour. He will live. He did not want to leave without the others.','You can hit anything here. Not a donkey.',['Any damage to a donkey costs a life. Look where they are before you strike.','The bigger the bomb, the further it reaches. A falling tower counts, too.'],'The children on the waiting list are still on the waiting list.','Go on. Outrage is down to 0%']; };
 function stopCard(k){ stopT=performance.now(); stopK=k; shut(); pendingLock=null; mark=null; down=null; state='stop'; const [h,p,q,L,n,go]=STOP[k](), bar=(id,l,v)=>`<div class="m" id="${id}"><div><span>${l}</span><b>${v}%</b></div><i><u style="width:${v}%"></u></i></div>`; $('black').style.transition='opacity .25s'; $('black').style.opacity=.86; if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); sfx.no();
   card(`<div class="stop"><div class="bars">${k==='vote'||k==='eric'?'':k==='bull'?bar('sB','Propaganda',BULL_MAX):k==='loud'?bar('sO','Outrage overseas',mode.lim)+bar('sH','Support at home',Math.round(home)):bar('sO','Outrage overseas',Math.round(outrage))+bar('sH','Support at home',0)}</div><h2>${h}</h2><div class="lv">${Array.from({length:LIVES},(_,i)=>`<i class="${i<vetoes?'on':''}"></i>`).join('')}<span>${vetoes===1?'You lost a life. This is the last one.':`You lost a life. ${vetoes} left.`}</span></div><p>${p}</p><p><b>${q}</b></p><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>${n?`<p class="fine">${n}</p>`:''}<div class="go">${go}</div></div>`); addPoster(k); stopT=performance.now(); }
@@ -536,13 +549,13 @@ function update(dt){
     }
     if(eric.hit===null&&areaDone()){ state='clear'; doneT=T; } }
   if(state==='clear'&&T-doneT>4.6&&!lineJob){ state='between'; cardT=T; if(zi<ZONES.length-1) zoneCard(); else if(!sim) lastSeat(); else { state='end'; over=performance.now(); if(!sim) document.body.classList.add('done'); } } }
-function nextZone(){ if(state!=='between') return; state='fade'; const go=()=>{ for(const b of builds) if(!b.claimed) claim(b); homecoming(); const pos=gather(); clearAir(); const D=moveOn(); lineReset(); const came=arrive(D,pos); outrage=bull=0; voteAfter=null; state='play'; voteT=Math.max(voteT,50); card(null); uiWeap(); $('black').style.transition='opacity .7s'; $('black').style.opacity=0; const u=[...WEAP.filter(w=>w.zone===zi&&!w.hide).map(w=>w.name.toLowerCase()),...newHere(zi)]; say(`${zone.name}.${u.length?` New: ${listOf(u)}.`:''}`,zone.camp?`Everyone who was told to leave was sent here. ${came} people are arriving now.`:came?`${alive()} people live here. ${came} more are arriving from the last area.`:`${alive()} people live here.`,7); if(crew()<CREW&&!dozTold) later(3.5,dozNews); if(eric.flown) later(crew()<CREW&&!dozTold?17:9,postcard); }; if(sim) return go(); $('black').style.transition='opacity .45s'; $('black').style.opacity=1; setTimeout(go,480); }
+function nextZone(){ if(state!=='between') return; state='fade'; const go=()=>{ for(const b of builds) if(!b.claimed) claim(b); homecoming(); const pos=gather(); clearAir(); const more_=Object.fromEntries(WEAP.filter(w=>!w.hide&&w.zone<=lvl()).map(w=>[w.id,CONF.game.weapons_for_a_new_area])); const D=moveOn(); deliver(more_); lineReset(); const came=arrive(D,pos); outrage=bull=0; voteAfter=null; state='play'; voteT=Math.max(voteT,50); card(null); uiWeap(); $('black').style.transition='opacity .7s'; $('black').style.opacity=0; const u=[...WEAP.filter(w=>w.zone===zi&&!w.hide).map(w=>w.name.toLowerCase()),...newHere(zi)]; say(`${zone.name}.${CONF.game.weapons_for_a_new_area&&!mode.rich?` +${CONF.game.weapons_for_a_new_area} of each weapon you have.`:''}${u.length?` New: ${listOf(u)}.`:''}`,zone.camp?`Everyone who was told to leave was sent here. ${came} people are arriving now.`:came?`${alive()} people live here. ${came} more are arriving from the last area.`:`${alive()} people live here.`,7); if(crew()<CREW&&!dozTold) later(3.5,dozNews); if(eric.flown) later(crew()<CREW&&!dozTold?17:9,postcard); }; if(sim) return go(); $('black').style.transition='opacity .45s'; $('black').style.opacity=1; setTimeout(go,480); }
 
 // ---------- the interface ----------
 const card=h=>{ if(sim) return; const c=$('card'); if(briefV.closest('#card')) briefTo($('briefHome')); document.body.classList.remove('start'); c.style.display=h?'flex':'none'; c.innerHTML=h||''; for(const e of document.querySelectorAll('.hud')) if(e.id!=='tools') e.style.opacity=h?0:e.id==='cap'?e.style.opacity:1; };
 function uiTools(){ $('bE').innerHTML=`<kbd>T</kbd>Names`; $('bE').title='The names of the people and what they were doing.\nUnder each statement: what is behind it.'; $('bE').setAttribute('aria-pressed',expose); $('bE').classList.toggle('on',expose); $('bP').innerHTML=`<kbd>Space</kbd>${paused?'Go on':'Pause'}`; $('bP').classList.toggle('on',paused); $('bS').innerHTML=`<kbd>M</kbd>Sound ${snd?'on':'off'}`; }
 function pickWeap(i){ const w=WEAP[i]; if(!w) return; if(w.zone>lvl()){ if(state==='play') nope('Locked',`${w.name}: reach area ${w.zone+1} to unlock it.`); return; } pendingLock=null; wi=i; brokeT=0; if(state==='play'&&empty(i)) noStock(i); uiTick(); }
-function uiWeap(){ if(sim) return; $('weap').innerHTML=''; WEAP.forEach((w,i)=>{ if(w.hide) return; const d=document.createElement('div'), b=document.createElement('button'), L=w.zone>lvl(); d.className='wpn'; b.innerHTML=`<s></s><kbd>${i+1}</kbd>${w.short||w.name}<small><u></u></small><em class="pw" title="Power"><i style="width:${Math.min(100,w.dmg/8*100)}%"></i></em><em class="pw ar" title="Area"><i style="width:${(w.len?1:Math.max(.05,w.r/26))*100}%"></i></em>`; b.onpointerenter=()=>{ hoverW=i; }; b.onpointerleave=()=>{ hoverW=-1; }; b.className=L?'gun lock':'gun'; b.onclick=()=>pickWeap(i); b.dataset.i=i; b.title=L?`Opens in area ${w.zone+1}`:`${w.name}. ${w.how}`; d.append(b);
+function uiWeap(){ if(sim) return; $('weap').innerHTML=''; WEAP.forEach((w,i)=>{ if(w.hide) return; const d=document.createElement('div'), b=document.createElement('button'), L=w.zone>lvl(); d.className='wpn'; b.innerHTML=`<s></s><kbd>${i+1}</kbd>${w.short||w.name}<small><u></u></small><em class="pw"><i style="width:${Math.min(100,w.dmg/8*100)}%"></i></em><em class="pw ar"><i style="width:${(w.len?1:Math.max(.05,w.r/26))*100}%"></i></em><span class="pwn" aria-hidden="true"><i>power</i><i>reach</i></span>`; b.onpointerenter=()=>{ hoverW=i; }; b.onpointerleave=()=>{ hoverW=-1; }; b.className=L?'gun lock':'gun'; b.onclick=()=>pickWeap(i); b.dataset.i=i; b.title=L?`Opens in area ${w.zone+1}`:`${w.name}. ${w.how}\nRed: power. ${w.dmg>20?'Brings down any building':`Takes ${w.dmg} off the life bar`}\nGrey: reach. ${w.id==='missile'||w.id==='demo'?'One building':w.len?`A strip of ${Math.round(w.len*2)} m`:`${(w.r*.62).toFixed(w.r*.62<10?1:0)} m around`}`; d.append(b);
   if(!L){ const q=document.createElement('button'); q.className='buy'; q.innerHTML=`<b>+</b>${usd(w.cost)}`; q.title=`Buy one: ${w.name}, ${usd(w.cost)} (${i+1} twice, or Shift+${i+1})`; q.setAttribute('aria-label',q.title); q.onclick=()=>buy(i); d.append(q); } $('weap').append(d); }); $('moves').innerHTML=''; $('prop').style.cssText='--a:'+CONF.propaganda.level_1_from+'%;--b:'+CONF.propaganda.level_2_from+'%'; CATS.forEach((C,i)=>{ const b=document.createElement('button'); b.innerHTML=`<s></s><kbd>${C.k}</kbd>${C.n}<small></small>`; b.onclick=()=>open_===i?shut():drawer(i); b.dataset.i=i; b.classList.toggle('lock',drawerShut(C)); b.title=drawerShut(C)?`Opens in area ${CONF.opens_in_area[C.key]}`:C.note; $('moves').append(b); }); }
 function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><span class="what"></span><em${open_===0?' class="bonus"':''}></em><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
     b.innerHTML=`<div class="top"><b class="corner"></b><div class="name">${esc(c.n)}</div></div><div class="terms"><span></span><small></small><em></em></div><i></i>`;
@@ -594,7 +607,7 @@ function trayTick(){
     if(b._key!==key){
       b._key=key; b.className=status+(['ready','running','locked','used'].includes(status)?'':' off')+(b._tight?' tight':'');
       b.setAttribute('aria-disabled',status!=='ready');
-      const pct=(n,v)=>v?`${n} ${v>0?'+':'−'}${Math.abs(v)}%`:'', L=status==='locked'?[label]:[bare(c.n),label,pct('Outrage',e.away),pct('Support',e.home),isTalk(c)?`Propaganda +${BULL_ADD}%`:'',c.c?`Costs ${usd(c.c)}`:e.gain?`Pays ${usd(e.gain)}`:'',...e.det.split(' · ')].filter(Boolean); b._what=status==='locked'?L:L.slice(1);
+      const pct=(n,v)=>v?`${n} ${v>0?'+':'−'}${Math.abs(v)}%`:'', L=status==='locked'?[label]:[bare(c.n),label,pct('Outrage',e.away),pct('Support',e.home),pct('Propaganda',bullOf(c)),c.c?`Costs ${usd(c.c)}`:e.gain?`Pays ${usd(e.gain)}`:'',...e.det.split(' · ')].filter(Boolean); b._what=status==='locked'?L:L.slice(1);
       b.title=L.join('\n'); b.setAttribute('aria-label',L.join(', '));
       const R=rowsOf(e.away,e.home,cardW-20-(c.g||c.v?66:0)-34); // room for the seconds, also when there are none: nothing moves when a card starts
       b.querySelector('.terms span').innerHTML=dots('away',e.away,R)+(e.away&&e.home?' ':'')+dots('home',e.home,R);
@@ -667,9 +680,9 @@ function endCard(kind){ if(sim) return; const kids=ledger.filter(l=>l.child).len
   else card(`<div><h2>All of Gaza is flat.</h2>${report(kind)}<p>${kids} children. ${num(med,'first responder')}. ${num(nPress(),'journalist')}. ${frozenN} froze to death. ${saved} pulled out alive.<br>Militants claimed: ${claimed}. Militants found: 0. People held responsible: 0.</p><div class="names"><div id="roll">${rows}</div></div><p>Whack-a-mole is a game. Every window was a home.<br>This may look like dark satire. Some people would say it is real.</p><div class="go">Start again</div></div>`);
   addPoster(kind==='bull'?kind:undefined);
   scrollN={t:performance.now()+800,dur:Math.max(16000,ledger.length*85),loop:1}; }
-function tickCard(){ const r=$('roll'); if(!r||!scrollN) return; const k=clamp((performance.now()-scrollN.t)/scrollN.dur,0,1), h=Math.max(0,r.scrollHeight-r.parentElement.clientHeight); r.style.transform=`translateY(${-h*k}px)`; if(state==='between'&&performance.now()-scrollN.t>scrollN.dur+600) nextZone(); }
+function tickCard(){ const r=$('roll'); if(!r||!scrollN) return; { const n=performance.now(); if(picking()) scrollN.t+=n-(scrollN.n||n); scrollN.n=n; } const k=clamp((performance.now()-scrollN.t)/scrollN.dur,0,1), h=Math.max(0,r.scrollHeight-r.parentElement.clientHeight); r.style.transform=`translateY(${-h*k}px)`; if(state==='between'&&performance.now()-scrollN.t>scrollN.dur+600) nextZone(); }
 function introCard(){ $('black').style.opacity=.62; const was=mode; card(`<div class="start"><canvas class="glow" width="32" height="18"></canvas><div class="film_"><div class="said_"><button class="listen" data-say="Listen to the briefing with audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M4 9v6h4l5 4.5v-15L8 9zM16 8.2a5 5 0 0 1 0 7.6M18.6 5.4a9 9 0 0 1 0 13.2"/><path class="q" d="M6 5h12v14H6z"/></svg><span>Listen to the briefing with audio</span></button></div></div>
-  <div class="say"><h1>${CONF.title}</h1><p class="how"><b>The goal: erase Gaza from existence.</b><span>Keep the outrage within the acceptable level.</span><span>Maintain the popular support at home.</span><span>Keep the propaganda within the acceptable bullshit level.</span><span>To clear the level you need to clear the level and fulfill the ambulance quota.</span></p></div>
+  <div class="say"><h1>${CONF.title}</h1><p class="how"><b>The goal: erase Gaza from existence.</b><span>Keep the outrage within the acceptable level.</span><span>Maintain the popular support at home.</span><span>Keep the propaganda within the acceptable bullshit level.</span><span>To clear the level you need to clear the level and fulfill the ambulance quota.</span><span>Be careful not to hurt the donkey.</span></p></div>
   <div class="modes">${MODES.map((m,i)=>{ mode=m; const b=bestGet(); return `<button data-m="${i}"><b>${m.n}</b>${m.d}<small>${b.days?`Best: ${num(b.days,'day')}, ${usd(b.spent)} spent, outrage ${b.peak}%`:''}</small></button>`; }).join('')}</div>
   <footer><p class="fine">This may look like dark satire. Some people would say it is real.${matchMedia('(pointer:coarse)').matches?' Best played on a computer.':''}<br><u id="goAbout">About, the film, and what is real</u></p></footer></div>`); document.body.classList.add('start'); mode=was; for(const b of $('card').querySelectorAll('[data-m]')) b.onclick=e=>{ e.stopPropagation(); mode=MODES[+b.dataset.m]; advance(); }; if($('goAbout')) $('goAbout').onclick=e=>{ e.stopPropagation(); aboutShow(true); }; briefBehind(); }
 
@@ -743,7 +756,7 @@ const blastR=w=>w.id==='demo'||w.id==='missile'?0:w.r*.62;
 function groundRing(x,z,r){ let ok=true; g.beginPath(); for(let i=0;i<=44;i++){ const a=i/44*6.2832, q=proj(x+Math.cos(a)*r,.3,z+Math.sin(a)*r); if(!q[2]){ ok=false; break; } i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]); } return ok; }
 function drawBlast(){
   const lock=!!pendingLock, w=WEAP[wi], r=blastR(w); if(state!=='play'||!aim||down?.drag&&!(lock&&w.len)||!lock&&(mx<-900||watching()&&!aim.ambulance)) return;
-  if(aim.ambulance&&['demo','robot'].includes(w.id)) return; const at=aim.ambulance?[{x:amb.x,z:amb.z}]:plan?plan.drops:aim.b||aim.thing||refuse(aim.pt.x,aim.pt.z)?[]:[aim.pt];
+  if(aim.ambulance&&!airborne(w)) return; const at=aim.ambulance?[{x:amb.x,z:amb.z}]:plan?plan.drops:aim.b||aim.thing||refuse(aim.pt.x,aim.pt.z)?[]:[aim.pt];
   g.save();
   if(r) for(const o of at) if(groundRing(o.x,o.z,r)){ g.fillStyle=`rgba(255,59,48,${at.length>1?.07:lock?.2:.08})`; g.fill(); if(at.length===1){ g.strokeStyle=lock?'#ff5a48':'rgba(255,110,96,.65)'; g.lineWidth=lock?2.5:1.3; g.stroke(); } }
   // which way it goes over: away from the side that is hit
@@ -846,8 +859,8 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
   if(pendingLock) drawLock();
   if(state==='play'&&mx>-900&&!down?.drag&&!pendingLock){ g.strokeStyle='#fff'; g.lineWidth=1.5; g.beginPath(); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ g.moveTo(mx+a*6,my+b*6); g.lineTo(mx+a*15,my+b*15); } g.stroke(); g.fillStyle='#fff'; g.fillRect(mx-1,my-1,2,2);
     if(aim?.ambulance&&!brokeT){
-      const note=!U.sel.value[AMB_ID]?`${WEAP[wi].name} needs a building`:`${amb.crew} paramedics`;
-      label([['Ambulance',1],[note,0]],mx+26,my+20);
+      const note=!U.sel.value[AMB_ID]?`${WEAP[wi].name} needs a building`:`${amb.crew} paramedics`, p=plan;
+      label([['Ambulance',1],[note,0],...(p?[[`The blast also hits ${p.set.length===1?low1(p.one.label):p.set.length+' buildings'}`,0],[`Naza: ${p.naza+amb.crew} expected dead`,0,'#ff8f86']]:[])],mx+26,my+20);
     } else if(aim?.thing&&!brokeT&&!(plan&&WEAP[wi].len)){ // a strip is about the whole strip, not about the one thing under the mouse
       const p=aim.thing, L=thingHits(p), also=plan?plan.set.filter(b=>!L.includes(b)):[], n=Math.round(thingNaza(p)+(plan?plan.naza:0));
       if(p.box){ const q=proj(p.x,p.h/2,p.z), e=proj(p.x,p.h,p.z), s=clamp(Math.abs(e[1]-q[1])+8,16,120); g.strokeStyle='#ffd23a'; g.lineWidth=2; for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ g.beginPath(); g.moveTo(q[0]+a*s,q[1]+b*(s-9)); g.lineTo(q[0]+a*s,q[1]+b*s); g.lineTo(q[0]+a*(s-9),q[1]+b*s); g.stroke(); } }
@@ -911,14 +924,15 @@ addEventListener('pointerup',e=>{
   if(!a) return; // the sky
   { const no=refuse(a.pt.x,a.pt.z); if(no){ nope(...no); return; } }
   if(needsTarget(WEAP[wi],a.pt,a.ambulance)){ nope(...NO_TARGET); return; }
-  if(ammo[wi]<1||(!a.b&&['demo','robot'].includes(WEAP[wi].id))){ fire(a.pt,a.ambulance); return; }
+  if(ammo[wi]<1||(!a.b&&!airborne(WEAP[wi]))){ fire(a.pt,a.ambulance); return; }
   pendingLock={...a,weapon:wi}; mark=null; brokeT=0;
 });
 cv.addEventListener('pointerleave',()=>{ if(!down) mx=my=-999; }); addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{ if(onUI(e)) return; camZt=clamp(camZt*Math.exp(-(e.deltaY||e.deltaX)*.0012),.6,3.2); },{passive:true});
 const TR=9600, TE=22500; function advance(){ if(state==='stop') stopGo(); else if(state==='last') flyAway(); else if(state==='intro'){ if(wiping||begun&&loading_) return; const go=()=>{ document.body.classList.remove('done'); $('black').style.opacity=0; startGame(); }; if(begun) loadMode(go); else go(); } else if(state==='halt'||state==='end'){ if(state==='end'){ const t=performance.now()-over; if(t<TE){ if(t>1500&&(t<TR||t>TR+1200)) over=performance.now()-(t<TR?TR:TE); return; } if(!last){ lastLook(); return; } if(performance.now()-last<900) return; last=0; } document.body.classList.remove('done'); clearAir(); buildZone(0); lineReset(); state='intro'; syncMode(null); introCard(); } else if(state==='between') nextZone(); }
 function pauseToggle(){ if(state!=='play') return; paused=!paused; uiTools(); sfx.ok(); }
-$('card').addEventListener('click',()=>{ if(state!=='intro') advance(); });
+let picked=false; const picking=()=>!!String(getSelection()); addEventListener('pointerdown',()=>{ picked=picking(); },true);
+$('card').addEventListener('click',e=>{ if(state!=='intro'&&(e.target.closest('button,.go')||!picked&&!picking())) advance(); });
 function toggleExpose(){ expose=!expose; uiTools(); if(expose&&lastTruth&&capT>T-4){ $('cap').children[1].textContent=lastTruth; $('cap').style.opacity=1; capT=Math.max(capT,T+6); } else if(!expose) $('cap').children[1].textContent=''; }
 // a button that was clicked keeps no frame around it. Reached with the keyboard, it does.
 addEventListener('click',e=>{ if(e.detail>0) e.target.closest?.('button')?.blur(); });
@@ -938,13 +952,13 @@ function view(dt){ exT+=((expose?1:0)-exT)*(1-Math.exp(-6*dt)); U.ex.value=exT; 
   aim=point?pendingLock:lineHot?null:turning()?turn.aim?.b.state==='up'?turn.aim:null:state==='play'&&mx>-900&&!down?.drag?castAt(mx,my):null;
   if(mark&&!lockText()) mark=null;
   const src=aim;
-  plan=src&&!src.ambulance?planAt(src):null;
+  plan=src?.ambulance?ambPlan():src?planAt(src):null;
   const on=state==='play'&&mx>-900&&(!watching()||aim?.ambulance);
   U.cyb.value=on?Math.min(1,U.cyb.value+.12):state==='play'&&mx>-900?Math.max(0,U.cyb.value-.08):0;
   U.cur.value.set((point?point[0]:mx)*U.k,(H-(point?point[1]:my))*U.k);
   U.lens.value=clamp(Math.min(W,H)*.2,80,190)*U.k;
   U.sel.value.fill(0); U.sec.value.w=0;
-  if(aim?.ambulance&&!['demo','robot'].includes(WEAP[wi].id)){
+  if(aim?.ambulance&&airborne(WEAP[wi])){
     U.sel.value[AMB_ID]=1;
     U.scan.value[AMB_ID].set(amb.x,amb.z,0,0);
   }
@@ -960,7 +974,7 @@ function view(dt){ exT+=((expose?1:0)-exT)*(1-Math.exp(-6*dt)); U.ex.value=exT; 
 }
 function frame(ts){ requestAnimationFrame(frame); let dt=Math.min(.05,(ts-lt)/1000||.016); const real=ts-lt; lt=ts; if(document.hidden||loading_) return; if(real>30&&real<400) slow++; else slow=Math.max(0,slow-1.5); if(slow>70&&quality>.55){ quality-=.15; slow=0; resize(); }
   // reading in a drawer slows time, but never while something you launched is under way
-  const real_=dt; if(about_||look_||state==='stop'||paused&&state==='play') dt=0; { const want=!mode.clock&&open_>=0&&overTray&&!shots.length&&!jets.length&&!falling.length?.3:1; slowT+=(want-slowT)*(1-Math.exp(-7*dt)); } update(dt*slowT); view(about_||look_?0:real_); syncCrowd(); rageView(real_); render(); tvRender(); overlay(); tvHole(); uiTick(); proStep(real_); tickCard();
+  const real_=dt; if(about_||look_||state==='stop'||paused&&state==='play') dt=0; { const want=!mode.clock&&open_>=0&&overTray&&!shots.length&&!jets.length&&!falling.length?.3:1; slowT+=(want-slowT)*(1-Math.exp(-7*dt)); } update(dt*slowT); view(about_||look_?0:real_); syncCrowd(); rageView(real_); glitchView(real_); render(); tvRender(); overlay(); tvHole(); uiTick(); proStep(real_); tickCard();
   if(state==='play'&&hinted===1&&T>capT+1){ hinted=2; hint('Outrage overseas rises with every death. Open a drawer and explain it. But every step back costs support at home.'); hintAt=T; } if(state==='play'&&hinted===2&&!paused&&T>hintAt+14&&!mode.clock&&!spTold){ spTold=1; hint('Press Space to stop the world and think. Hold Shift and move the mouse to turn the map. Hold Shift and drag to move it.'); } if(state==='play'&&hinted===2&&wi===2){ hinted=3; hint('Turn the map to turn the bombing run. Hold Shift and move the mouse, or use the arrow keys.'); } }
 let hintAt=0, spTold=0;
 /*G4*/

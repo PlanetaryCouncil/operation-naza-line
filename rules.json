@@ -1,14 +1,15 @@
 {
 "read_me": [
   "This file is the original of every number in the game. The statements are in excuses.json. Edit both by hand, then run: python3 check.py",
-  "The game, the tests, the rule book (RULES.md) and the players in agents/ all read this file. A typing mistake is explained in plain words.",
+  "The game, the tests, the rule book (RULES.md) and the players in agents/ all read this file. If you mistype something, check.py says what is wrong and where, and the finished game stays as it was.",
   "Money is in millions of dollars. Time is in seconds. Outrage, support, propaganda and health are in percent. Distances are in metres.",
   "outrage, in an area: how closely the world is watching there. 1 is normal, 2 is twice the outrage for the same strike.",
   "area: 1 to 5, where something opens. id and goal: never change them, the code finds things by them. Everything else can change.",
-  "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: which house of the area it is, counted from the first.",
+  "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: the hospital, the school and so on. The number says which house of the area it is: count from left to right, row by row, starting at the back. The first house is 1.",
   "crowded: 1 is normal, 0.8 means 20% fewer people per house. times: how often, or for dominoes how many buildings. sends: weapons it gives. shares: effect on share prices in percent.",
+  "weapons_for_a_new_area: so many of each weapon you already have wait for you in the next area.",
   "same_again: what is left of a story each time it is told again. excuse_said_once: an excuse that works only once in each area is this much stronger than its \"calms\" says. confusion_from_four, confusion_from_five: with so many excuses at once each one works this much better (1.3 is 30% more). how: the text you see when you point at a weapon.",
-  "propaganda: per_statement is what every excuse and every story adds to the bar. costs_a_life_at: a full bar costs a life, and the bar starts again at 0.",
+  "propaganda: per_statement is what an excuse or a story adds to the bar, unless it has a \"propaganda\" of its own in excuses.json. costs_a_life_at: a full bar costs a life, and the bar starts again at 0.",
   "propaganda, bull_asks_from: from here on the bull offers a photograph. a_photo_takes: how much of the bar is gone after looking at one.",
   "photos: real photographs, shown once in a game each, in this order. The files are in src/bloody-gore-ultra-sensitive-warning. sign: the ironic sign before it. sign_says: the words on the sign, for people who cannot see it. warning: says plainly what the photograph shows. Keep it honest, people decide by it. credit: who posted it, where and when. It stands under the photograph and in About. source: the page where that can be checked, linked in About.",
   "support: at home. It falls by itself towards a level between level_when_calm and level_when_loud, depending on the outrage overseas. per_person_killed and building_down lift it at once.",
@@ -16,7 +17,7 @@
   "cold: small children freeze to death, in the camp at any time and elsewhere at night. The first one comes after first_after to twice that, then one after at_least to at_most seconds. most_in_a_game: never more than this.",
   "title: the name of the game, on the loading screen, on the start page and in the corner.",
   "opening, loader_before_a_mode: how long the yellow blocks take to cross the screen after a mode was chosen. It stands still for a third of a second more.",
-  "beebee: the donkeys. There are always two, BeeBee and a friend, and any damage to one of them costs a life. BeeBee stays until the last area is finished, the friends fly out one after the other. donkeys: the friends, in the order in which they come. beebee_says: always two texts, {new} is the friend who has just come. followers_per_friend: millions of followers that each rescued friend adds. beyond_the_blast: so much further than the circle on the ground a strike still hurts him. runs_within: closer than this to the blast he runs away. side_by_side: how far apart the two walk. spared_after: for so long after one was hit nothing can hurt the other. near: what counts as next to BeeBee in the bonus missions. television: how long BeeBee TV lasts, and how often it comes by itself.",
+  "beebee: the donkeys. There are always two, BeeBee and a friend, and any damage to one of them costs a life. BeeBee stays until the last area is finished, the friends fly out one after the other. donkeys: the friends, in the order in which they come. beebee_says: always two texts, {new} is the friend who has just come. followers_per_friend: millions of followers that each rescued friend adds. beyond_the_blast: so much further than the circle on the ground a strike still hurts him. runs_within: closer than this to the blast he runs away. side_by_side: how far apart the two walk. spared_after: for so long after one was hit nothing can hurt the other. television: how long BeeBee TV lasts, and how often it comes by itself.",
   "bulldozers: two push the yellow line, from one_from_area on only one is left. one_takes: so much longer it takes.",
   "convoy_says: always two texts, what is said and the truth behind it.",
   "Want to know what a change does? python3 arena.py lets the computer players in agents/ play before and after it."
@@ -33,7 +34,7 @@
 
 "game": {
   "lives": 3, "seconds_per_day": 110, "night_share_of_day": 0.36, "sleep_outside_at_night": 0.35,
-  "cards_at_once": 3, "excuses_at_once": 5, "card_seconds": 10, "seconds_to_the_vote": 60, "warning_price": 0.05, "tall_from_floors": 6, "square_metres_per_person": 75
+  "cards_at_once": 3, "excuses_at_once": 5, "card_seconds": 10, "seconds_to_the_vote": 60, "weapons_for_a_new_area": 2, "warning_price": 0.05, "tall_from_floors": 6, "square_metres_per_person": 75
 },
 
 "outrage": {
@@ -83,7 +84,7 @@
 },
 
 "beebee": {
-  "beyond_the_blast": 1.5, "runs_within": 12, "side_by_side": 7, "gap_changes_by": 1.5, "spared_after": 4, "near": 22, "television_seconds": 14, "television_every": 55,
+  "beyond_the_blast": 1.5, "runs_within": 12, "side_by_side": 7, "gap_changes_by": 1.5, "spared_after": 4, "television_seconds": 14, "television_every": 55,
   "followers_per_friend": 1.2
 },
 
@@ -163,7 +164,6 @@
 "missions": [
   { "area": 1, "goal": "scrap",       "text": "Click the yellow line, then sell the scrap in Money",     "sends": { "missile": 3 } },
   { "area": 2, "goal": "lighthouse",  "text": "Drop the lighthouse on a house",                          "sends": { "missile": 2 } },
-  { "area": 2, "goal": "bee_near",    "text": "Bring down two houses close to BeeBee. He must not get dusty", "times": 2, "sends": { "missile": 2 } },
   { "area": 2, "goal": "warned",     "text": "Warn a building with W, then bring it down",              "sends": { "bomb": 2 } },
   { "area": 3, "goal": "fire",        "text": "Set a house on fire: hit cooking gas or the market roofs", "sends": { "bomb": 1 } },
   { "area": 3, "goal": "bee_tv",      "text": "Put BeeBee TV on while the food trucks are here", "sends": { "bomb": 2 } },
@@ -174,7 +174,6 @@
   { "area": 4, "goal": "floodlight", "text": "Drop the floodlights of the football pitch on a house",   "sends": { "bomb": 2 } },
   { "area": 4, "goal": "debris",      "text": "Finish a tower in the middle: debris burns next door", "sends": { "wp": 1 } },
   { "area": 5, "goal": "dominoes",    "text": "Dominoes: three towers with one missile", "times": 3,     "sends": { "bunker": 1, "bomb": 2 } },
-  { "area": 5, "goal": "bee_near",    "text": "Bring down two towers close to BeeBee. Nobody will ask about the towers", "times": 2, "sends": { "missile": 3 } },
   { "area": 5, "goal": "night",      "text": "Bring down three towers at night", "times": 3,            "sends": { "thermo": 1, "missile": 3 } }
 ],
 

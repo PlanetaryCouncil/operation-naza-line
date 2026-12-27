@@ -2,6 +2,59 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: a bad signal, bombs on ambulances, no bulldozers on the water
+
+With two screenshots: a bonus mission ("Bring down two houses close to BeeBee"), and the eight weapons with their red and grey bars.
+
+> When entering to a new area ----> give +2 to each weapons that you already have
+>
+> Bonus mission with houses close to Donkey? Makes no sense.
+>
+> What is red and gray on weapons?
+>
+> Propaganda high level ----> make it  glitchy screen, not bloody like with outrage but different type of impairment...
+>
+> Maybe we should have some propaganda that reduces propaganda level? Maybe release some historical Hamas intercepts to distract.
+>
+> Allow to me to copy paste text on the final screen, also on the home  screen :)
+>
+> "To clear the level you need to clear the level" ----> funny
+>
+> Add there another line. "Be careful not to hurt the donkey."
+>
+> In section 2 ----> the bulldozers should not be able to driver over water
+>
+> As I do bombs ----> they shold lock in ambulance ----> who can attack ambulance? Maybe only missiles? Yet another quicky dynamic...? Or maybe bombs too.. We are not racist, anything from the air can take down an ambulance
+>
+> EAch excuse should have a separate bullshit level?
+>
+> Anyway... Like it more and more...
+>
+> Slightly less yellow blocks on the loading screen.
+>
+> Thanks for helping...
+>
+> In the about section: "president Herzog later said that he is sorry" (about that speech)
+>
+> Rules.json feedback:
+>
+> WEIRD: A typing mistake is explained in plain words.
+>
+> WEIRD: special: which house of the area it is, counted from the first.
+
+- A new area: two more of each weapon that was open before, as far as there is room (`weapons_for_a_new_area` in `rules.json`).
+- The two missions with houses close to BeeBee are gone.
+- Red is power, grey is reach. The words stand beside the bars of the weapon you hold or point at, the numbers in the hover text.
+- High propaganda makes the picture a bad signal: bands slip, blocks stick, colours come apart, in bursts.
+- "Release an old Hamas intercept" (The story, from area 2) takes 25% propaganda away. About says that the calls in the game are invented, and that a real one is disputed.
+- Every excuse and story can have its own amount of propaganda (`propaganda` in `excuses.json`), from 4 to 20. Before, each one added 10.
+- Text on the start page and on every card can be copied. The start page says "Be careful not to hurt the donkey."
+- In Al-Shati the blocks wait on the shore and the machines drive around the harbour.
+- Everything that comes from the air locks on to ambulances, also a click close to one. The aim says what else a bomb hits.
+- Fewer blocks on the loading screen, and a little less yellow.
+- The two sentences in `rules.json` are written again.
+- Not done: "Herzog later said that he is sorry". A search found only that he defends the speech. It needs a source first.
+
 ## 27 December 2026: the first impression
 
 With five photographs of the yellow blocks and a screenshot of the start page.

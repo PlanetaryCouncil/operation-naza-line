@@ -47,7 +47,7 @@ A missile in the base throws it over, away from the side you click. A tall build
 Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: Al-Mawasi ×2, Al-Shati ×1.8, Zeitoun ×1.4, Shuja’iyya ×1.2, Rimal ×1.2. About a third of the people sleep by the sea at night, and at night outrage is lower.
 
 ## Weapons
-You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. The keys **1** to **8** choose a weapon. The number of the one you hold buys one more. After a shot the same weapon reloads. The others do not wait.
+You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. The keys **1** to **8** choose a weapon. The number of the one you hold buys one more. After a shot the same weapon reloads. The others do not wait. In every new area 2 more of each weapon you already had are waiting.
 
 | Weapon | Price | Room for | Reload | Blast reaches | Damage | From area |
 |---|---|---|---|---|---|---|
@@ -91,14 +91,14 @@ Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 se
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
-Every excuse and every story adds 10 to **Propaganda**. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
+Every excuse and every story adds to **Propaganda**: 10, or the number that stands with it below. An old intercept takes some away. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 
 ## Ambulances
 The quota for each area: none, 1, 2, 3, 4. They come to buildings that were hit and have wounded people.
 
-- **Aimed at**: outrage, and 30 seconds on air. The first one at a house is a double tap: 1,000 points. The next one at the same house is a triple tap: 2,000. After that: 5,000. Points buy nothing.
+- **Aimed at**, with anything that comes from the air: outrage, and 30 seconds on air. The first one at a house is a double tap: 1,000 points. The next one at the same house is a triple tap: 2,000. After that: 5,000. Points buy nothing.
 - **A building falls on it**: no outrage for the ambulance. "It wasn't us. It was the building." The dead are counted and named all the same. 500 points.
 
 ## People
@@ -130,7 +130,6 @@ You can ignore them. They come one after the other, and each one pays in weapons
 |---|---|---|
 | 1 | Click the yellow line, then sell the scrap in Money | 3 × missile |
 | 2 | Drop the lighthouse on a house | 2 × missile |
-| 2 | Bring down two houses close to BeeBee. He must not get dusty | 2 × missile |
 | 2 | Warn a building with W, then bring it down | 2 × bombs |
 | 3 | Set a house on fire: hit cooking gas or the market roofs | 1 × bombs |
 | 3 | Put BeeBee TV on while the food trucks are here | 2 × bombs |
@@ -141,7 +140,6 @@ You can ignore them. They come one after the other, and each one pays in weapons
 | 4 | Drop the floodlights of the football pitch on a house | 2 × bombs |
 | 4 | Finish a tower in the middle: debris burns next door | 1 × phosphorus |
 | 5 | Dominoes: three towers with one missile | 1 × bunker, 2 × bombs |
-| 5 | Bring down two towers close to BeeBee. Nobody will ask about the towers | 3 × missile |
 | 5 | Bring down three towers at night | 1 × thermobaric, 3 × missile |
 
 ## Shares
@@ -213,87 +211,88 @@ They pay nothing, and none of them counts the dead.
 | Animal lover | finish an area without hurting the donkey |
 
 ## Every card
-Outrage and support in percent points, as measured at the start of a game with 50% outrage. 113 cards.
+Outrage and support in percent points, as measured at the start of a game with 50% outrage. 114 cards.
 
 ### Excuses
 
 | Card | From area | Price | Outrage | Support | Also |
 |---|---|---|---|---|---|
-| Blame Hamas. | 1 | free | −6 | +1 | again after 14 s |
-| They are the terrorists. | 1 | free | −7.5 | +2 | again after 44 s |
-| It is a proportionate response. | 1 | free | −7.5 | 0 | again after 44 s |
-| It is self-defence. | 1 | free | −5 | 0 | again after 20 s |
-| We are the most moral army in the world. | 1 | free | −7.5 | 0 | again after 44 s |
-| They use human shields. | 1 | free | −7.5 | 0 | again after 44 s |
-| The journalist was a terrorist with a camera. | 1 | free | −7.5 | 0 | again after 44 s |
-| It was a tragic mishap. | 1 | free | −7.5 | −3 | again after 44 s |
-| We knocked first. | 1 | free | −7.5 | 0 | again after 44 s |
+| Blame Hamas. | 1 | free | −6 | +1 | propaganda +11, again after 14 s |
+| They are the terrorists. | 1 | free | −7.5 | +2 | propaganda +10, again after 44 s |
+| It is a proportionate response. | 1 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| It is self-defence. | 1 | free | −5 | 0 | propaganda +10, again after 20 s |
+| We are the most moral army in the world. | 1 | free | −7.5 | 0 | propaganda +15, again after 44 s |
+| They use human shields. | 1 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| The journalist was a terrorist with a camera. | 1 | free | −7.5 | 0 | propaganda +13, again after 44 s |
+| It was a tragic mishap. | 1 | free | −7.5 | −3 | propaganda +6, again after 44 s |
+| We knocked first. | 1 | free | −7.5 | 0 | propaganda +8, again after 44 s |
 | Send regrets | 1 | free | −5 | −3 |  |
-| “No innocents in Gaza.” | 1 | free | −7.5 | 0 | again after 44 s |
-| “Everyone is a military target.” | 1 | free | −7.5 | 0 | again after 44 s |
-| “Children grow up to be Arabs.” | 1 | free | −7.5 | 0 | again after 44 s |
-| War is hell. | 1 | free | −7.5 | +1 | again after 44 s |
-| We are the real victims. | 1 | free | −7.5 | 0 | again after 44 s |
-| It is a libellous blood libel. | 1 | free | −5.5 | 0 | again after 20 s |
-| We will look into it. | 1 | free | −4 | −2 | again after 10 s |
-| They hate us because we dance. | 1 | free | −7.5 | 0 | again after 44 s |
-| The computer chose the target. | 2 | free | −7.5 | 0 | again after 44 s, moves share prices |
-| We called ahead. | 2 | free | −7.5 | 0 | again after 44 s |
-| The numbers come from their ministry. | 2 | free | −7.5 | 0 | again after 44 s |
-| That child is a doll. | 2 | free | −7.5 | 0 | again after 44 s |
-| What would you do? | 2 | free | −7.5 | 0 | again after 44 s |
-| Children are not freezing. It is warm outside. | 2 | free | −7.5 | 0 | again after 44 s |
-| It was a meeting of commanders. | 2 | free | −7.5 | 0 | again after 44 s |
-| There is nobody to negotiate with. | 2 | free | −7.5 | 0 | again after 44 s |
-| The bakery was dual use. | 2 | free | −7.5 | 0 | again after 44 s |
-| There was a base under the hospital. | 3 | free | −7.5 | 0 | again after 44 s |
-| It was a misfired rocket. Theirs. | 3 | free | −7.5 | 0 | again after 44 s |
-| They are all actors. | 3 | free | −7.5 | 0 | again after 44 s |
-| They voted for this. | 3 | free | −7.5 | +2 | again after 44 s |
-| It is complicated. | 3 | free | −7.5 | 0 | again after 44 s |
-| We are the only democracy in the region. | 4 | free | −7.5 | 0 | again after 44 s |
-| They still have the sea. | 4 | free | −7.5 | 0 | again after 44 s |
-| We never signed the Rome Statute. | 4 | free | −7.5 | 0 | again after 44 s |
-| Hamas steals the aid. | 4 | free | −7.5 | 0 | again after 44 s |
-| They were warning shots. | 4 | free | −7.5 | 0 | again after 44 s |
-| If they were starving, they could not walk. | 4 | free | −7.5 | 0 | again after 44 s |
-| The court is waging war on us. | 5 | free | −7.5 | +3 | again after 44 s |
-| Why are you not talking about other wars? | 5 | free | −7.5 | 0 | again after 44 s |
-| Nobody can judge us after 1945. | 5 | free | +4 | 0 | again after 44 s, backfires |
+| “No innocents in Gaza.” | 1 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| “Everyone is a military target.” | 1 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| “Children grow up to be Arabs.” | 1 | free | −7.5 | 0 | propaganda +14, again after 44 s |
+| War is hell. | 1 | free | −7.5 | +1 | propaganda +6, again after 44 s |
+| We are the real victims. | 1 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| It is a libellous blood libel. | 1 | free | −5.5 | 0 | propaganda +13, again after 20 s |
+| We will look into it. | 1 | free | −4 | −2 | propaganda +7, again after 10 s |
+| They hate us because we dance. | 1 | free | −7.5 | 0 | propaganda +14, again after 44 s |
+| The computer chose the target. | 2 | free | −7.5 | 0 | propaganda +7, again after 44 s, moves share prices |
+| We called ahead. | 2 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| The numbers come from their ministry. | 2 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| That child is a doll. | 2 | free | −7.5 | 0 | propaganda +17, again after 44 s |
+| What would you do? | 2 | free | −7.5 | 0 | propaganda +6, again after 44 s |
+| Children are not freezing. It is warm outside. | 2 | free | −7.5 | 0 | propaganda +16, again after 44 s |
+| It was a meeting of commanders. | 2 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| There is nobody to negotiate with. | 2 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| The bakery was dual use. | 2 | free | −7.5 | 0 | propaganda +14, again after 44 s |
+| There was a base under the hospital. | 3 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| It was a misfired rocket. Theirs. | 3 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| They are all actors. | 3 | free | −7.5 | 0 | propaganda +17, again after 44 s |
+| They voted for this. | 3 | free | −7.5 | +2 | propaganda +10, again after 44 s |
+| It is complicated. | 3 | free | −7.5 | 0 | propaganda +5, again after 44 s |
+| We are the only democracy in the region. | 4 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| They still have the sea. | 4 | free | −7.5 | 0 | propaganda +13, again after 44 s |
+| We never signed the Rome Statute. | 4 | free | −7.5 | 0 | propaganda +4, again after 44 s |
+| Hamas steals the aid. | 4 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| They were warning shots. | 4 | free | −7.5 | 0 | propaganda +10, again after 44 s |
+| If they were starving, they could not walk. | 4 | free | −7.5 | 0 | propaganda +16, again after 44 s |
+| The court is waging war on us. | 5 | free | −7.5 | +3 | propaganda +10, again after 44 s |
+| Why are you not talking about other wars? | 5 | free | −7.5 | 0 | propaganda +7, again after 44 s |
+| Nobody can judge us after 1945. | 5 | free | +4 | 0 | propaganda +15, again after 44 s, backfires |
 
 ### The story
 
 | Card | From area | Price | Outrage | Support | Also |
 |---|---|---|---|---|---|
-| Press conference | 2 | free | −4 | −2 | again after 40 s |
-| Change the headline | 2 | free | −4 | −2 | again after 40 s |
-| Airdrop aid | 2 | $300K | −11 | −6 | again after 40 s |
-| Cite the polio vaccinations | 2 | free | −7 | −2 | again after 40 s |
-| Investigate ourselves | 2 | free | −5 | −4 | again after 60 s |
-| Pre-bunk a false flag | 2 | $100K | −4 | −2 | half outrage for 20 s, again after 50 s |
-| Hire influencers to debate | 2 | $250K | −10 | −2 | again after 45 s |
-| Make BeeBee an influencer | 2 | $100K | −8 | −2 | again after 50 s |
-| Post from France | 2 | free | −3 | −2 |  |
-| Dancing soldiers | 2 | free | −3 | +4 | again after 40 s |
-| Send troops for a healing trip to India | 2 | $200K | −3 | +9 | again after 50 s |
-| Stage a false flag | 2 | $400K | −15 | −6 | again after 70 s |
-| Buy search ads | 2 | $600K | −6 | +6 | half outrage for 20 s, again after 40 s |
-| BeeBee TV | 2 | free | −3 | +7 | again after 60 s |
-| Pay influencers | 2 | $100K | −7 | −3 | again after 40 s |
-| Release the BeeBee documentary | 2 | $700K | −20 | −5 | again after 90 s |
-| Hold a document up | 2 | free | −4 | 0 | again after 40 s |
-| Invite journalists on a press tour | 2 | $100K | −9 | −2 | again after 50 s |
-| CNN: bulldozer operator can no longer eat meat | 2 | $50K | −10 | +5 | again after 55 s |
-| Send troops for a healing trip to Thailand | 3 | $300K | −4 | +12 | again after 60 s |
-| Win the song contest | 3 | $400K | −6 | +7 | half outrage for 16 s, again after 40 s |
-| Rename the famine | 3 | free | −4 | −2 | again after 40 s |
-| Ban foreign reporters | 3 | free | −3 | +3 | half outrage for 14 s, again after 60 s |
-| Scottish charity: yoga for soldiers with PTSD | 4 | free | +2 | +6 | again after 60 s |
-| Show the beach resort | 4 | $50K | −6 | +3 | again after 40 s, moves share prices |
-| Deplatform critics | 4 | free | −4 | +2 | again after 40 s |
-| Publish a report | 4 | $100K | −8 | −3 | again after 40 s |
-| Feed the chatbots | 5 | $800K | −5 | −2 | half outrage for 28 s, again after 40 s, moves share prices |
-| Appoint a panel | 5 | $50K | −6 | −2 | again after 40 s |
+| Press conference | 2 | free | −4 | −2 | propaganda +10, again after 40 s |
+| Change the headline | 2 | free | −4 | −2 | propaganda +10, again after 40 s |
+| Airdrop aid | 2 | $300K | −11 | −6 | propaganda +10, again after 40 s |
+| Cite the polio vaccinations | 2 | free | −7 | −2 | propaganda +5, again after 40 s |
+| Investigate ourselves | 2 | free | −5 | −4 | propaganda +10, again after 60 s |
+| Pre-bunk a false flag | 2 | $100K | −4 | −2 | propaganda +10, half outrage for 20 s, again after 50 s |
+| Hire influencers to debate | 2 | $250K | −10 | −2 | propaganda +10, again after 45 s |
+| Make BeeBee an influencer | 2 | $100K | −8 | −2 | propaganda +10, again after 50 s |
+| Post from France | 2 | free | −3 | −2 | propaganda +10 |
+| Dancing soldiers | 2 | free | −3 | +4 | propaganda +10, again after 40 s |
+| Send troops for a healing trip to India | 2 | $200K | −3 | +9 | propaganda +5, again after 50 s |
+| Stage a false flag | 2 | $400K | −15 | −6 | propaganda +20, again after 70 s |
+| Buy search ads | 2 | $600K | −6 | +6 | propaganda +10, half outrage for 20 s, again after 40 s |
+| BeeBee TV | 2 | free | −3 | +7 | propaganda +10, again after 60 s |
+| Pay influencers | 2 | $100K | −7 | −3 | propaganda +10, again after 40 s |
+| Release the BeeBee documentary | 2 | $700K | −20 | −5 | propaganda +10, again after 90 s |
+| Hold a document up | 2 | free | −4 | 0 | propaganda +10, again after 40 s |
+| Release an old Hamas intercept | 2 | $150K | 0 | 0 | propaganda −25, again after 75 s |
+| Invite journalists on a press tour | 2 | $100K | −9 | −2 | propaganda +10, again after 50 s |
+| CNN: bulldozer operator can no longer eat meat | 2 | $50K | −10 | +5 | propaganda +10, again after 55 s |
+| Send troops for a healing trip to Thailand | 3 | $300K | −4 | +12 | propaganda +5, again after 60 s |
+| Win the song contest | 3 | $400K | −6 | +7 | propaganda +10, half outrage for 16 s, again after 40 s |
+| Rename the famine | 3 | free | −4 | −2 | propaganda +10, again after 40 s |
+| Ban foreign reporters | 3 | free | −3 | +3 | propaganda +10, half outrage for 14 s, again after 60 s |
+| Scottish charity: yoga for soldiers with PTSD | 4 | free | +2 | +6 | propaganda +4, again after 60 s |
+| Show the beach resort | 4 | $50K | −6 | +3 | propaganda +10, again after 40 s, moves share prices |
+| Deplatform critics | 4 | free | −4 | +2 | propaganda +10, again after 40 s |
+| Publish a report | 4 | $100K | −8 | −3 | propaganda +10, again after 40 s |
+| Feed the chatbots | 5 | $800K | −5 | −2 | propaganda +10, half outrage for 28 s, again after 40 s, moves share prices |
+| Appoint a panel | 5 | $50K | −6 | −2 | propaganda +10, again after 40 s |
 
 ### Money
 
