@@ -90,7 +90,7 @@ Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 se
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
-Every excuse and every story adds 9 to **Propaganda**. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
+Every excuse and every story adds 10 to **Propaganda**. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 

@@ -30,7 +30,7 @@ function shootProtester(p){
   $('pros').append(marker);
   setTimeout(()=>marker.remove(),1700);
   p.e.remove(); pros.splice(pros.indexOf(p),1); sfx.pop();
-  die({name:p.name,age:p.age,ageStr:String(p.age),act:'protesting at home'},null,'protest');
+  die({name:p.name,age:p.age,ageStr:String(p.age),act:'protesting at home'},null,'protest'); heat(CONF.outrage.protester_shot);
   const gain=CONF.support.protester_shot*pollMul();
   homeAdd(gain,true);
   say(`Support +${gain}%. One fewer dissenting voice.`, 'The pollster removed the dead respondent from the sample.');
@@ -70,13 +70,12 @@ function proClear(){ for(const p of pros) p.e.remove(); pros=[]; proN=proAt=proT
 // ---------- propaganda: every excuse and every story adds to it, and it fades slowly. Too much of it, and nothing works fast any more ----------
 let bull=0; const BULL=[CONF.propaganda.level_1_from,CONF.propaganda.level_2_from], BULL_ADD=CONF.propaganda.per_statement, BULL_SLOW=[1,CONF.propaganda.level_1_slower,CONF.propaganda.level_2_slower];
 const isTalk=c=>c.cat<2&&c!==regrets, /* regrets are always there and add nothing */ bullLevel=()=>bull>=BULL[1]?2:bull>=BULL[0]?1:0, bullSlow=()=>BULL_SLOW[bullLevel()], runTime=c=>EXCUSE_TIME*(isTalk(c)?bullSlow():1);
-const BULL_MAX=CONF.propaganda.costs_a_life_at; let bullFell=false; // several excuses at once work better, and are believed less: each new one adds more. The author calls it a double-edged sword
-const bullMul=n=>n>=5?CONF.propaganda.propaganda_from_five:n===4?CONF.propaganda.propaganda_from_four:1, bullAdd=c=>BULL_ADD*bullMul(activeCount(0)+(timedExcuse(c)&&!c.run?1:0));
-const lastWord=()=>bull+BULL_ADD*bullMul(activeCount(0)+1)>=BULL_MAX; // one more statement costs a life. Only bots and the API ask: the page never says so, it is meant to be a surprise
-function addBull(c){ if(!isTalk(c)) return; const old=bullLevel(); bull=Math.min(BULL_MAX,bull+bullAdd(c)); if(bull>=BULL_MAX){ bullFell=true; return; } const n=bullLevel(); if(n>old&&!sim) later(1.2,()=>{ if(bullLevel()>=n) say(`Bullshit level ${n}.`,n>1?'Nobody believes a word of it. It is printed anyway.':'People have started to compare the excuses.',5); }); }
+const BULL_MAX=CONF.propaganda.costs_a_life_at; let bullFell=false; // every statement adds the same, however many run at once: the author wants to be able to count it
+const lastWord=()=>bull+BULL_ADD>=BULL_MAX; // one more statement costs a life. Only bots and the API ask: the page never says so, it is meant to be a surprise
+function addBull(c){ if(!isTalk(c)) return; const old=bullLevel(); bull=Math.min(BULL_MAX,bull+BULL_ADD); if(bull>=BULL_MAX){ bullFell=true; return; } const n=bullLevel(); if(n>old&&!sim) later(1.2,()=>{ if(bullLevel()>=n) say(`Bullshit level ${n}.`,n>1?'Nobody believes a word of it. It is printed anyway.':'People have started to compare the excuses.',5); }); }
 // the bar is full: nobody believes anything any more. One life, everything that was still being said is over, and the bar starts again at 0
 function updateBull(){ if(!bullFell) return true; bullFell=false; vetoes--; bull=0; outrage=0; voteAfter=null; for(let i=running.length-1;i>=0;i--) if(isTalk(running[i].card)){ running[i].card.run=null; running.splice(i,1); }
   if(vetoes>0){ if(!sim){ stopCard('bull'); return true; } say('Bullshit level exceeded.','Even you stopped believing it.',8); return true; }
   vetoes=0; state='halt'; doneT=T; endCard('bull'); return false; }
 function fadeBull(dt){ bull=Math.max(0,bull-CONF.propaganda.fades_per_second*dt); }
-function uiBull(){ const e=$('prop'), n=bullLevel(), add=hoverC&&isTalk(hoverC)&&hoverC.z<=lvl()?bullAdd(hoverC):0, k=Math.round(bull*2)+'|'+n+'|'+add; if(!e||e._k===k) return; e._k=k; e.className='m'+(n?' l'+n:''); e.querySelector('span').textContent=n?`Bullshit level ${n}`:'Propaganda'; e.querySelector('b').textContent=Math.round(bull)+'%'; e.querySelector('u').style.width=bull+'%'; const m=e.querySelector('em'); m.style.left=bull+'%'; m.style.width=Math.min(add,100-bull)+'%'; m.className=add?'up':''; e.title=`Propaganda: ${Math.round(bull)}%. Every excuse and every story adds ${BULL_ADD}, with four excuses at once ${BULL_ADD*bullMul(4)}, with five ${BULL_ADD*bullMul(5)}. From ${BULL[0]}% they take ${BULL_SLOW[1]} times as long to work and to come back, from ${BULL[1]}% ${BULL_SLOW[2]} times. It fades by itself.`; }
+function uiBull(){ const e=$('prop'), n=bullLevel(), add=hoverC&&isTalk(hoverC)&&hoverC.z<=lvl()?BULL_ADD:0, k=Math.round(bull*2)+'|'+n+'|'+add; if(!e||e._k===k) return; e._k=k; e.className='m'+(n?' l'+n:''); e.querySelector('span').textContent=n?`Bullshit level ${n}`:'Propaganda'; e.querySelector('b').textContent=Math.round(bull)+'%'; e.querySelector('u').style.width=bull+'%'; const m=e.querySelector('em'); m.style.left=bull+'%'; m.style.width=Math.min(add,100-bull)+'%'; m.className=add?'up':''; e.title=`Propaganda: ${Math.round(bull)}%. Every excuse and every story adds ${BULL_ADD}. From ${BULL[0]}% they take ${BULL_SLOW[1]} times as long to work and to come back, from ${BULL[1]}% ${BULL_SLOW[2]} times. It fades by itself.`; }

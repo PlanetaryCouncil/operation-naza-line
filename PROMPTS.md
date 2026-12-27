@@ -2,6 +2,25 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: subdomain, a quieter opening, the line as a transition
+
+With three screenshots: the start page with notes on it ("Add extra line "keep propaganda within acceptable bullshit level"", "Skip that bottom line", arrows that move the small texts at the bottom to the right, above the modes), and the top bars of the drawers Excuses and Money.
+
+> Can you actually do a subdomain to subdomain nasa.workcrimes.planetarycouncil.org? So just some subdomain, my first ever subdomain. nasa.workcrimes.planetarycouncil.org. And actually on the opening screen, I'm just thinking we have too many things competing for attention. So maybe I'll just quickly annotate it.
+>
+> Okay, I've annotated screenshot attached, and yeah, there is the NASA line loading. Initial yellow line is loading. Whoop. Then there should be some nice little transition to the briefing, and then when I press strategy, there should also be some nice little transition. And yeah, skip initially the child froze to death, but yeah, the freezing, the infants frozen to death, this information should be a little bit appearing randomly. And yeah, that should be appearing randomly. That should be occasionally some little baby freezes to death, but not on the opening screen, because on the opening screen we have too much. We have too much info, and actually move the propaganda bar to the a little bit to the right, because the protesters are working on the propaganda bar. So the propaganda bar goes to the right, and yeah, so because there are currently protesters, and yeah, maybe a little bit more outrage overseas for. So the outrage overseas goes. I don't like this. I don't understand. Show the truth. What does it do? And why does it? What does it do? The show the truth. Does it change the insights? I don't like the hide the truth. I don't understand what it's doing. But yeah, we have a subdomain. We have a better loading screen. We need to definitely have a better loading screen. Better loading screen in a way that yeah, there's this Gaza loader, then the briefing, and then from briefing to the refugee camp, and achievements unlocked. Maybe they should go in like on the right hand side, or because when we have too many things going on, too many excuses. Ooh. My level of increased bullshit went quite fast. Now if you do too many excuses, the bullshit goes fast pretty quick. I pressed A so fast, and the bullshit increased quickly. So maybe we should have maybe every excuse is maybe 10%. What do you think? And I've noticed that between the excuses and money, there's a slight discrepancy in what we show.
+> The money doesn't. Oh shit! It actually does. It is there. I've missed it. No, excuses have no option. Less outrage. Sorry, more, less support. So yeah, we have a consistent menu. And actually, the stock pricing. It's yeah. When it is blurred, the green. It's still hoverable. I don't want it to be hoverable when the stock prices are blurred, and the big green icon, even when it's blurred, takes too much thing. So yeah, you have a bunch of fixes to accomplish.
+
+- The address is https://naza.warcrimes.planetarycouncil.org (read as naza and warcrimes: it stands under the War Crimes site).
+- The start page has the new line and not the last one. The small texts stand together on the right.
+- The yellow line moves across the screen, from the loader to the briefing and from the briefing to the camp.
+- A child that freezes to death comes by chance, never in the first 45 seconds. Until now it was the first thing a player saw.
+- The propaganda bar stands beside outrage, the protesters have their place under support. Shooting one costs 2% more outrage overseas.
+- "Show the truth" is called "Names" and keeps its name when it is on. It shows who the people are, what they were doing, and what is behind each statement.
+- Achievements are on the right. Every excuse adds 10% propaganda, no more, however many run at once.
+- Every drawer has the same legend. In Excuses a part of it was cut off.
+- Blurred share prices have no button and no hover.
+
 ## 27 December 2026: the README
 
 > "Expensive, slow to reload, and everybody in the block counts."

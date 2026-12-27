@@ -58,6 +58,7 @@ function recordTick(){
     e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); sfx.win();
   }
   if(award&&told.length) award.left=Math.min(award.left,award.short); if(award&&free){ award.short-=dt; if((award.left-=dt)<=0) award=null; }
+  const side=['tv','offer'].some(id=>{ const s=$(id).style.display; return s&&s!=='none'; }); if(award) e.classList.toggle('side',side); // at the right edge, or beside the television and the offers
   const on=award&&free?'flex':'none'; if(e.style.display!==on) e.style.display=on;
 }
 function recordLine(){ const L=got.map(id=>RECORD.find(r=>r.id===id).n), r=RECORD.find(r=>!got.includes(r.id)); return `<p class="new"><b>Achievements, ${L.length} of ${RECORD.length}:</b> ${L.length?L.join(', '):'nothing yet'}.${r?` <b>Not yet:</b> ${r.h}.`:''}</p>`; }
