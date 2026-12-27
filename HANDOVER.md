@@ -8,7 +8,8 @@ Newest, 27 December, tenth round. Details are in AGENTS.md and PROMPTS.md.
 - **The name** is Operation Naza Line, `title` in `rules.json`. The loader has almost no text any more.
 - **Two donkeys**, so there is never a moment without one. **The time on every card.** The bars are top left in every window.
 - **The Earth in space** is back on the television for the bombs from Iran (`globe` in `g4.js`).
-- `python3 record.py` plays a short game and films it (`gameplay.mp4`, not in Git).
+- **The propaganda bar** stands with the others at the top left. The author filled it without noticing before.
+- `node record.js` plays a short game and films it (`gameplay.mp4`, not in Git).
 
 The round before, 26 December, ninth round. The author likes the balance ("Trzeba kminic"): do not upset it. Details are in AGENTS.md and PROMPTS.md.
 - **BeeBee** (was Eric): any damage to the donkey costs a life, by surprise. There is always one. `src/beebee.js` has all of it, with BeeBee TV and his missions.

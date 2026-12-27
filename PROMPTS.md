@@ -2,6 +2,13 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: the propaganda bar moves up
+
+> I was also thinking that maybe the propaganda button should be towards other health bars, because otherwise it's easy to maximize propaganda and without even noticing. So the propaganda bar should be next to the other health indicators.
+
+- The propaganda bar stands at the top left, right under outrage and support, with its number. From a third on its name changes to "Bullshit level 1", then 2, in orange and red.
+- The drawers are a little closer to their buttons, because the bar no longer stands between them.
+
 ## 27 December 2026: a new name, two donkeys, the time on every card, the Earth in space
 
 (with two pictures: the drawer with excuses, and the loading screen with most of its text crossed out and "Operation Naza Line" written on it)
@@ -24,7 +31,7 @@ The author's messages, word for word, and what each one changed. Newest first. I
 - Too much bullshit: outrage goes back to 0% together with the propaganda.
 - The leftovers from Iran: the Earth in space is back on the television, now with the right way, Iran, Gaza, the sea.
 - Pointing at a card no longer changes the share prices on the left.
-- `record.py` plays the game and films it.
+- `record.js` plays the game and films it.
 
 ## 26 December 2026: BeeBee, achievements at once, and the briefing becomes the start page
 
