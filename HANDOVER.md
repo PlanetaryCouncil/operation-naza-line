@@ -1,15 +1,21 @@
 # Handover to Astra 6.3
 
-State on 25 December 2026. You take over Naza-a-mole, a satirical strategy game in one HTML file. Read `AGENTS.md` first: it has the workflow, the file map and the rules of the satire. Those rules are the author's decisions. This file says where the game stands and what to do next.
+State on 25 December 2026. You take over Operation Naza Line (until 27 December: Naza-a-mole), a satirical strategy game in one HTML file. Read `AGENTS.md` first: it has the workflow, the file map and the rules of the satire. Those rules are the author's decisions. This file says where the game stands and what to do next.
 
 ## Latest checkpoint
 
-Newest, 26 December, ninth round. The author likes the balance ("Trzeba kminic"): do not upset it. Details are in AGENTS.md and PROMPTS.md.
+Newest, 27 December, tenth round. Details are in AGENTS.md and PROMPTS.md.
+- **The name** is Operation Naza Line, `title` in `rules.json`. The loader has almost no text any more.
+- **Two donkeys**, so there is never a moment without one. **The time on every card.** The bars are top left in every window.
+- **The Earth in space** is back on the television for the bombs from Iran (`globe` in `g4.js`).
+- `python3 record.py` plays a short game and films it (`gameplay.mp4`, not in Git).
+
+The round before, 26 December, ninth round. The author likes the balance ("Trzeba kminic"): do not upset it. Details are in AGENTS.md and PROMPTS.md.
 - **BeeBee** (was Eric): any damage to the donkey costs a life, by surprise. There is always one. `src/beebee.js` has all of it, with BeeBee TV and his missions.
 - **Achievements** come the moment they are earned. Nineteen now.
 - **The start page stands on the briefing**: he runs silently behind it, a button plays his voice, one click on a mode starts the game.
 - The number of the weapon you hold buys one more. Three cards of The story lift support at home.
-- Open: the author is preparing a mosaic for the background of the loader, and thinks about the name "Naza Yellow Line". Wait for both.
+- Open: the author is preparing a mosaic for the background of the loader, Wait for it.
 
 The round before, 26 December, eighth round. Details are in AGENTS.md and PROMPTS.md.
 - **The opening**: the author's yellow line loader, then 12 real seconds of President Herzog's press briefing of 12 October 2023, then the start page. `python3 check.py opening` tests it.

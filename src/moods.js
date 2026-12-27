@@ -75,7 +75,7 @@ const bullMul=n=>n>=5?CONF.propaganda.propaganda_from_five:n===4?CONF.propaganda
 const lastWord=()=>bull+BULL_ADD*bullMul(activeCount(0)+1)>=BULL_MAX; // one more statement costs a life. Only bots and the API ask: the page never says so, it is meant to be a surprise
 function addBull(c){ if(!isTalk(c)) return; const old=bullLevel(); bull=Math.min(BULL_MAX,bull+bullAdd(c)); if(bull>=BULL_MAX){ bullFell=true; return; } const n=bullLevel(); if(n>old&&!sim) later(1.2,()=>{ if(bullLevel()>=n) say(`Bullshit level ${n}.`,n>1?'Nobody believes a word of it. It is printed anyway.':'People have started to compare the excuses.',5); }); }
 // the bar is full: nobody believes anything any more. One life, everything that was still being said is over, and the bar starts again at 0
-function updateBull(){ if(!bullFell) return true; bullFell=false; vetoes--; bull=0; for(let i=running.length-1;i>=0;i--) if(isTalk(running[i].card)){ running[i].card.run=null; running.splice(i,1); }
+function updateBull(){ if(!bullFell) return true; bullFell=false; vetoes--; bull=0; outrage=0; voteAfter=null; for(let i=running.length-1;i>=0;i--) if(isTalk(running[i].card)){ running[i].card.run=null; running.splice(i,1); }
   if(vetoes>0){ if(!sim){ stopCard('bull'); return true; } say('Bullshit level exceeded.','Even you stopped believing it.',8); return true; }
   vetoes=0; state='halt'; doneT=T; endCard('bull'); return false; }
 function fadeBull(dt){ bull=Math.max(0,bull-CONF.propaganda.fades_per_second*dt); }

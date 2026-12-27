@@ -1,4 +1,4 @@
-# Naza-a-mole
+# Operation Naza Line
 
 A satirical strategy game about the destruction of Gaza, in one HTML file. You are the machine. You flatten five areas, from tents to towers, one after the other, and you explain it: with excuses, stories, money and diplomacy. The game counts every death and gives it a name and an age.
 

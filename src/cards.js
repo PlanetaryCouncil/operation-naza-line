@@ -20,7 +20,7 @@ const RULE={
   'make-eric-an-influencer':{e:1,need:()=>eric.flown,d:()=>ericF?`${fol()} followers`:'More followers, stronger BeeBee',says:()=>ericU,after:()=>{ ericU=ericF?ericU+1:0; ericF=ericF?ericF*1.6:2.1; }},
   'post-as-eric':{e:1,need:()=>ericF,d:()=>`${fol()} followers`},
   'release-the-eric-documentary':{e:1,need:()=>ericF,after:()=>{ ericF*=2; ericDoc++; }},
-  'beebee-tv':{e:1,fx:'tv',need:()=>!eric.gone,says:n=>(beeSaid-1)%n,truth:n=>(beeSaid-1)%n,after:()=>{ beeSaid++; }},
+  'beebee-tv':{e:1,fx:'tv',says:n=>(beeSaid-1)%n,truth:n=>(beeSaid-1)%n,after:()=>{ beeSaid++; }},
   'sell-scrap-metal':{own:1,m:()=>scrapM(),need:()=>scrapNeed(scrapM()>0),d:()=>`${Math.round(saleTons())} tonnes`,truth:n=>(nSold-1)%n,after:()=>{ sellSalvage(scrapM()); nSold++; scrapTruck(); obey('scrap'); }},
   'ship-the-scrap-to-italy':{own:1,m:()=>Math.round(saleTons()*PRICE*19)/10,need:()=>scrapNeed(saleTons()*PRICE>=.1),d:()=>`${Math.round(saleTons())} tonnes`,after:()=>{ sellSalvage(Math.round(saleTons()*PRICE*19)/10); }},
   'taxpayers':{m:c=>c.pays*mode.inc},
@@ -33,7 +33,7 @@ const RULE={
   'drop-flyers':{fx:'fly'},
   'numbered-map-with-a-qr-code':{fx:'qr'},
   'humanitarian-zone':{fx:'zone'},
-  'airlift-the-donkeys':{e:1,fx:'eric',need:()=>eric.sent||eric.gone?'Already evacuated':true,says:()=>clamp(eric.flown-1,0,2)},
+  'airlift-the-donkeys':{e:1,fx:'eric',need:()=>eric.sent?'Already evacuated':true,says:()=>clamp(eric.flown-1,0,2)},
   'send-in-the-bulldozers':{fx:'doz'},
   'return-the-bodies':{says:n=>(bagN-1)%n,truth:n=>(bagN-1)%n,after:()=>{ bagN++; }},
 };

@@ -1,4 +1,4 @@
-# Naza-a-mole: the rule book
+# Operation Naza Line: the rule book
 Generated from the running game by `python3 rules.py`. Do not edit it by hand. The numbers are in `rules.json`, the cards in `excuses.json`. Change them there and run `python3 check.py`.
 
 ## The goal
@@ -20,8 +20,8 @@ You start with 3 lives. The run ends when they are gone.
 
 - **Outrage overseas** reaches the limit (100%, in Low outrage 60%): one life. Outrage goes back to 0%.
 - **Support at home** reaches 0%: one life. Support goes back to 100%. It falls by itself, faster the calmer it is overseas, but never to 0 by waiting alone. Each person killed lifts it by 0.2%, each building by 0.2%. On air both count double. The poll does not ask who they were.
-- **Propaganda** reaches 100%: one life. It goes back to 0%, and everything that was still being said stops working. The game never says so before: it is meant to be a surprise.
-- **BeeBee the donkey** is hurt: one life. He counts as hurt when he stands less than 1.5 m outside the circle of a strike, or when a tower falls on him. Outrage goes back to 0%. A plane takes him to France, and 25 seconds later the next donkey walks in. He is hurt, never killed. The game never says so before the first time: it is meant to be a surprise.
+- **Propaganda** reaches 100%: one life. It goes back to 0%, outrage goes back to 0% as well, and everything that was still being said stops working. The game never says so before: it is meant to be a surprise.
+- **BeeBee the donkey** is hurt: one life. He counts as hurt when he stands less than 1.5 m outside the circle of a strike, or when a tower falls on him. Outrage goes back to 0%. A plane takes him to France. The other donkey stays, and a new one trots in. He is hurt, never killed. The game never says so before the first time: it is meant to be a surprise.
 
 ## Firing
 1. The first click locks the target. You see the blast circle, every building it will hit, the life it will take from each, and what falls.
@@ -118,7 +118,7 @@ From area 3. 4 trucks stop in front of the houses, the first time after 20 secon
 While a journalist or a crowd is on air, every strike in the whole area causes 2 times the outrage, not only a strike on them. If the hospital is broadcasting, 5 times. **Turn off the internet**, the button on the television, ends it at once, and for 24 seconds nobody can film.
 
 ## BeeBee the donkey
-There is always one in the area. A strike close by makes him run away from it. Airlift the donkeys, once in each area, and for 25 seconds there is none. Then the next one comes, and is called BeeBee, too. The one in France can have followers and post. The more followers, the more outrage he takes away, at most double.
+There are always two in the area, side by side, and both are called BeeBee. A strike close by makes them run away from it. Airlift the donkeys, once in each area: one flies, the other one stays, and a new one trots in. So there is never a moment without a donkey. The one in France can have followers and post. The more followers, the more outrage he takes away, at most double.
 
 **BeeBee TV** shows Gaza as he sees it for 14 seconds. The card lifts support at home. It also comes by itself now and then, and then it changes nothing.
 

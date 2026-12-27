@@ -13,7 +13,7 @@ let nvN=0; // how many are drawn: a test compares it with the people who are the
 function drawHeat(){ nvN=0; if(nvU<.05||state!=='play') return; g.save(); g.globalAlpha=nvU*(CALM?.9:.86+.1*Math.sin(T*2.3)); let i=0;
   for(const b of builds){ if(b.state!=='up') continue; for(const q of b.res){ if(!q.alive||q.ch.st) continue; i++; const s=q.child?q.age<1?.7:lerp(.95,1.6,clamp((q.age-1)/14,0,1)):1.85, low=q.age<1||/asleep|sleeping/.test(q.act); nvN+=warm(q.x+(low||CALM?0:Math.sin(T*.7+i*2.1)*.55),b.tent?.1:q.ch.f*3.2+.2,q.z,s,low); } }
   for(const c of crowd) if(c.go&&T>=c.t0) nvN+=warm(c.x,0,c.z,1.85*c.s,false);
-  if(!eric.gone){ const a=proj(eric.x,1.2,eric.z), r=Math.max(9,(a[1]-proj(eric.x,3.4,eric.z)[1])*1.3); if(a[2]){ const G=g.createRadialGradient(a[0],a[1],1,a[0],a[1],r); G.addColorStop(0,'rgba(217,255,224,.95)'); G.addColorStop(.35,'rgba(110,255,150,.5)'); G.addColorStop(1,'rgba(60,255,110,0)'); g.fillStyle=G; g.fillRect(a[0]-r,a[1]-r,r*2,r*2); } } // a donkey is warm as well
+  for(const e of donkeys){ const a=proj(e.x,1.2,e.z), r=Math.max(9,(a[1]-proj(e.x,3.4,e.z)[1])*1.3); if(a[2]){ const G=g.createRadialGradient(a[0],a[1],1,a[0],a[1],r); G.addColorStop(0,'rgba(217,255,224,.95)'); G.addColorStop(.35,'rgba(110,255,150,.5)'); G.addColorStop(1,'rgba(60,255,110,0)'); g.fillStyle=G; g.fillRect(a[0]-r,a[1]-r,r*2,r*2); } } // a donkey is warm as well
   g.restore(); }
 // how many are inside, beside the life bar of each house
 function heatCount(b,x,y){ if(nvU<.3) return; const n=warmIn(b); g.save(); g.globalAlpha=nvU; g.font='800 15px '+MONO; g.textAlign='left'; g.lineJoin='round'; g.lineWidth=4; g.strokeStyle='rgba(0,14,5,.9)'; g.strokeText(n,x,y+8); g.fillStyle=n?'#8dffa6':'rgba(141,255,166,.55)'; g.fillText(n,x,y+8); g.restore(); }

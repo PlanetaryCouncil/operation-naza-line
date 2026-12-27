@@ -1,5 +1,5 @@
 """Puts src/, rules.json and excuses.json together into one page. check.py uses this; you do not need to run it yourself."""
-import base64, json, pathlib, re, sys
+import base64, html, json, pathlib, re, sys
 R=pathlib.Path(__file__).resolve().parent
 AREAS=5 # as many as LOOK in src/g1.js
 DRAWERS=['excuses','the_story','money','diplomacy','on_the_ground']
@@ -28,7 +28,7 @@ GOALS='lighthouse scrap fire warned topple insider floodlight dominoes debris tw
 NUMBERS={'opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors square_metres_per_person',
  'outrage':'per_death per_strike building_knocked_down_by_another fades_per_second fades_without_water each_new_area at_night on_television hospital_on_television television_seconds',
  'support':'start too_soft_below protest_below level_when_calm level_when_loud falls_per_second rises_per_second per_person_killed building_down row_of_tents_down protester_shot','propaganda':'per_statement fades_per_second costs_a_life_at level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once confusion_from_four confusion_from_five propaganda_from_four propaganda_from_five',
- 'money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','beebee':'beyond_the_blast runs_within next_one_after near television_seconds television_every',
+ 'money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','beebee':'beyond_the_blast runs_within side_by_side spared_after near television_seconds television_every',
  'convoy':'first_after every stays trucks share_of_homes from_outside without_bakery scares_within outrage',
  'points':'ambulance double_tap triple_tap quadruple_tap building_on_ambulance quota_filled wedding domino insider_trading'}
 WORDS={'convoy_says':'comes hungry struck fell_on_the_queue'} # each one is a pair: what is said, and the truth behind it
@@ -54,7 +54,8 @@ def rules(raw=None):
         if t=='shares': counts(w,v,SHARES,'{"LMT": 2}')
         if t=='special': counts(w,v,IDS['special_buildings'].split(),'{"school": 3}')
     for k in d:
-        if k not in ('read_me','start_weapons',*NUMBERS,*SHAPE,*WORDS): bad.append(f'"{k}" is not known here. Is it misspelt?')
+        if k not in ('read_me','title','start_weapons',*NUMBERS,*SHAPE,*WORDS): bad.append(f'"{k}" is not known here. Is it misspelt?')
+    if not isinstance(d.get('title'),str) or not d['title'].strip(): bad.append('"title" must be a text in quotes: the name of the game.')
     for k,names in NUMBERS.items():
         if not isinstance(d.get(k),dict): bad.append(f'"{k}" is missing.'); continue
         for q in names.split():
@@ -141,19 +142,25 @@ def captions():
     L=[b.split('\n') for b in re.split(r'\n\s*\n',(R/'src/briefing.srt').read_text().strip())]
     if any(len(b)<3 or ' --> ' not in b[1] for b in L): sys.exit('src/briefing.srt cannot be read. Each entry needs a number, a line like 00:00:00,150 --> 00:00:05,150, and its words.')
     return [[*map(s,b[1].split(' --> ')),' '.join(x.strip() for x in b[2:])] for b in L]
-def loader():
+def loader(title):
     """Fits src/loader.html into the page. The file itself stays as it is in its own repository, so a new version can simply be copied over it."""
     t=(R/'src/loader.html').read_text(); part=lambda a,b: t[t.index(a)+len(a):t.index(b,t.index(a))]
     try: style,main,code=part('<style>','</style>'),part('<body>','<script>'),part('<script>','</script>')
     except ValueError: sys.exit('src/loader.html has changed its form: build.py finds no <style>, <body> or <script>.')
     find='document.querySelector(s)'
     if code.count(find)!=1 or 'loadGameAssets' not in code or 'yellowline:ready' not in code: sys.exit('src/loader.html has changed: loader() in build.py has to be fitted to it.')
+    # Much less text, the author asked for it: the name, the map, the bar and the number. The credit of the map is in About.
+    lines=[(r'<header>.*?</header>',''),(r'<article>.*?</article>','<article><h1>'+html.escape(title)+'</h1><p id="quote" hidden></p></article>'),(r'<small>[^<]*Google</small>','<span></span>')]
+    for a,b in lines:
+        main,n=re.subn(a,lambda m:b,main,flags=re.S)
+        if n!=1: sys.exit(f'src/loader.html has changed: loader() in build.py does not find {a}')
+    style+='h1{margin:0;color:#f3f1e7;font:400 clamp(44px,7.6vw,132px)/1.02 Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;letter-spacing:.01em;text-transform:uppercase}[hidden]{display:none!important}@media(max-aspect-ratio:1/1){h1{font-size:clamp(40px,13vw,110px)}}'
     style=re.sub(r'(?<![\w-])body\{',':host{',style) # its own little world: its styles do not touch the game, and those of the game do not touch it
     return '<div id="yellowline"></div><template id="yellowlineT"><style>'+style+'</style>'+main+'</template><script>{ const ROOT=document.getElementById("yellowline").attachShadow({mode:"open"}), T_=document.getElementById("yellowlineT"); ROOT.append(T_.content); T_.remove(); const seen=new Promise(r=>{ window.loaderSeen=r; }), made=new Promise(r=>{ window.gameReady=r; }); window.LOADER_SEEN=seen; window.loadGameAssets=()=>{ window.loaderSeen(); return made; };'+code.replace(find,'ROOT.querySelector(s)')+'}</script>'
 def page():
     r=lambda f:(R/'src'/f).read_text(); d=texts(); js=lambda x: json.dumps(x,ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029'); conf=rules(); conf.pop('read_me',None)
     cards=r('cards.js').replace('/*TEXTS*/',js({k:d[k] for k in DRAWERS}))
-    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('bull.js')+r('around.js')+r('day.js')+r('beebee.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
+    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('bull.js')+r('around.js')+r('day.js')+r('beebee.js')+r('earth.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
     poster=base64.b64encode((R/'src/infant-taxidermy.png').read_bytes()).decode('ascii')
     film=base64.b64encode((R/'src/briefing.mp4').read_bytes()).decode('ascii')
-    return r('shell.html').replace('<!--LOADER-->','<!--LOADER-->'+loader()).replace('/*BRIEF*/',film).replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game)
+    return r('shell.html').replace('<!--LOADER-->','<!--LOADER-->'+loader(conf['title'])).replace('{TITLE}',html.escape(conf['title'])).replace('/*BRIEF*/',film).replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game)

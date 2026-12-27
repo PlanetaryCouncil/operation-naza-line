@@ -2,6 +2,30 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: a new name, two donkeys, the time on every card, the Earth in space
+
+(with two pictures: the drawer with excuses, and the loading screen with most of its text crossed out and "Operation Naza Line" written on it)
+
+> With every story and every excuse, I would like to see how quickly I can run them. And I've noticed that on slightly more narrower, I would like to keep my progress bar with outrage, money, supported home, and flattened in the upper left section at all times. And it is the about, pause, achievements, show the truth, sound, that goes to the right hand side. Slightly different change of how it works. And in terms of the bombs from Iran, I enjoyed the previous cheeky version with the Earth in the cosmos. It was silly, but it was a little bit imperfect. But yeah, it's nice. I keep playing. I enjoy the game a lot.
+>
+> But the thing is that the BB should always be on the game, because I'm just worried that it will be very nice error condition when someone that damages the donkey, and I am just worried. We can airlift maybe or maybe just have a few donkeys that one stays. Just I don't know how to ensure that there is a donkey always there. I always want to make a donkey so there is additional error condition, so just someone Also, another issue is that when I lose because of the too much bullshit, then the outrage overseas should be reduced as well. And actually, when you finish, record me a short video, because I would like to see the gameplay, how you play. But it's nice, and also think that with the excuses, when I run an excuse, I see that they are run for 10 seconds. That's kind of cool. But maybe when I run the story or something, I think every single item should have like a little information how much long it takes to reload. And when I'm buying some weapons trade show, don't the stuff on the left, the stocks, should not change the appearance, because it's a little bit confusing. But yeah, bro, it's beautiful. It's perfect. I think it's funny. The loading screen is good. Although I would say loading screen is good, although I'll just tell you what to delete. I don't like it, honestly. Maybe we can just call it Operation Yellow Line. Operation Maybe just use the word Operation naza line, because they're Operation naza line.
+>
+> Much less text on the loading screen...
+>
+> Thansk bro.
+>
+> Record me a video of game play when you finish
+
+- The game is called Operation Naza Line, on the loader, the start page and in the corner. The name is `title` in `rules.json`.
+- The loader shows the name, the map, the bar and the number. Nothing else.
+- Every card shows how long it takes until it can be used again, and counts down from that number.
+- The four bars are top left in every window, the buttons are on the right.
+- Two donkeys. One flies, the other one stays, and a new one trots in.
+- Too much bullshit: outrage goes back to 0% together with the propaganda.
+- The leftovers from Iran: the Earth in space is back on the television, now with the right way, Iran, Gaza, the sea.
+- Pointing at a card no longer changes the share prices on the left.
+- `record.py` plays the game and films it.
+
 ## 26 December 2026: BeeBee, achievements at once, and the briefing becomes the start page
 
 (with a picture of the end card "Bullshit level exceeded.")

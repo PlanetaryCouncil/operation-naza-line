@@ -156,21 +156,23 @@ function planAt(a){
   const hitC=c=>inBlast(c,pt.x,pt.z,w), inQ=c=>hitC(c)||under.has(c), out=crowd.filter(hitC).length, fellOn=crowd.filter(c=>under.has(c)&&!hitC(c)).length, inQueue=crowd.filter(c=>c.kind==='aid'&&inQ(c)).length; { const k=CONF.outrage.building_knocked_down_by_another; heatN+=out+hitT.size*2+fellOn*k; dominoN+=fellOn*(1-k); } if(hitT.size&&!feedOff) extra+=FEED.outrage; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,inQueue,trucks:hitT.size,donkey:donkeyHit(drops,w,target&&push&&target._dm>=target.hp&&set.includes(target)?[target,...falls]:[],push),tons,pk,ambulance:amb_,sup:(sup+(w.clean?0:naza*CONF.support.per_person_killed))*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
 
 // ---------- BeeBee the donkey. The code calls him eric, that was his first name ----------
-const eric={x:0,z:0,y:0,v:1,gone:false,sent:false,flown:0,t:0,sc:-99,ht:-99,hit:null,back:0,m:null}; const mkEric=()=>body(B=>{ const c=[.47,.42,.38],d=[.3,.26,.24],w=[.82,.79,.74]; B.box(2,0,1.35,0,.75,.8,1.75,c); B.box(2,0,1.8,1.05,.36,.85,.5,c,0,0,0); B.box(2,0,2.3,1.45,.36,.4,.85,c); B.box(2,0,2.2,1.86,.3,.3,.2,w); for(const a of [-1,1]){ B.box(2,a*.16,2.75,1.15,.11,.62,.16,d); for(const b of [-.65,.6]){ B.box(2,a*.24,.5,b,.2,1,.22,c); B.box(2,a*.24,.08,b,.22,.16,.26,d); } } B.box(2,0,1.4,-.98,.09,.8,.1,d); B.box(2,0,1.79,-.05,.8,.1,.9,[.6,.13,.1]); });
+const eric={x:0,z:0,v:1,sent:false,flown:0,t:0,sc:-99,ht:-99,hit:null,m:null}, pal={x:0,z:0,v:1,side:1,m:null}, donkeys=[eric,pal], leaving_={x:0,y:0,z:0,up:0,m:null}; const mkEric=()=>body(B=>{ const c=[.47,.42,.38],d=[.3,.26,.24],w=[.82,.79,.74]; B.box(2,0,1.35,0,.75,.8,1.75,c); B.box(2,0,1.8,1.05,.36,.85,.5,c,0,0,0); B.box(2,0,2.3,1.45,.36,.4,.85,c); B.box(2,0,2.2,1.86,.3,.3,.2,w); for(const a of [-1,1]){ B.box(2,a*.16,2.75,1.15,.11,.62,.16,d); for(const b of [-.65,.6]){ B.box(2,a*.24,.5,b,.2,1,.22,c); B.box(2,a*.24,.08,b,.22,.16,.26,d); } } B.box(2,0,1.4,-.98,.09,.8,.1,d); B.box(2,0,1.79,-.05,.8,.1,.9,[.6,.13,.1]); });
 // would this shot cost a life? drops: where it hits, falls: the row that goes over, k: which way
-const donkeyHit=(drops,w,falls,k)=>!eric.gone&&(drops.some(p=>Math.hypot(eric.x-p.x,eric.z-p.z)<ERICR(w.r))||!!k&&falls.some(b=>crushes(b,k,eric)));
-const donkeyRisk=()=>!!aim&&(plan?plan.donkey:!eric.gone&&donkeyHit([aim.pt],WEAP[wi],[],null));
+const donkeyHit=(drops,w,falls,k)=>donkeys.some(e=>drops.some(p=>Math.hypot(e.x-p.x,e.z-p.z)<ERICR(w.r))||!!k&&falls.some(b=>crushes(b,k,e)));
+const donkeyRisk=()=>!!aim&&(plan?plan.donkey:donkeyHit([aim.pt],WEAP[wi],[],null));
 const donkeyName=()=>'BeeBee';
-function ericReset(){ eric.x=rr(-HX*.5,HX*.5); eric.z=HZ-2.4; eric.y=0; eric.up=0; eric.hit=null; eric.back=0; if(sim) return; if(!eric.m) eric.m=take('eric',mkEric); eric.m.visible=!eric.gone; }
+function ericReset(){ eric.x=rr(-HX*.5,HX*.5); eric.z=pal.z=HZ-2.4; eric.hit=null; pal.side=-sideOut(); pal.x=eric.x+pal.side*BEE.side_by_side; pal.v=eric.v; leaving_.up=0; if(sim) return; for(const e of donkeys){ if(!e.m) e.m=take('eric',mkEric); e.m.visible=true; } if(!leaving_.m) leaving_.m=take('eric',mkEric); leaving_.m.visible=false; }
 let beeN=0; const NEXT_BEE=[['Another donkey. This one is called BeeBee, too.','It is easier for the press. The people here have names already. Nobody reads them out.'],['A new BeeBee.','The petition moved over by itself.']];
+const showBee=(e,run)=>{ if(!e.m) return; e.m.visible=true; e.m.position.set(e.x,Math.abs(Math.sin(eric.t*(run>2.5?13:6)+(e===pal)))*.09*(run>0),e.z); e.m.rotation.set(0,e.v*Math.PI/2,0); };
+// Two donkeys, side by side. When one of them flies, the other one stays, and a new one trots in from outside. So there is never a moment without a donkey.
 function updateEric(dt){ const e=eric;
-  if(e.hit!==null&&!e.gone&&T>=e.hit){ ericDown(); return; }
-  if(e.gone&&!e.up){ if(T<e.back) return; const s=sideOut(); e.gone=false; e.x=s*(HX+16); e.v=-s; e.y=0; e.sc=-99; if(beeN<NEXT_BEE.length&&!sim) say(...NEXT_BEE[beeN++],7); }
-  e.t+=dt; if(e.up){ e.y+=dt*(4+e.y*.55); if(e.m) e.m.position.set(e.x,e.y,e.z); if(e.y>95){ e.up=0; if(e.m) e.m.visible=false; } return; }
-  const run=e.hit!==null?0:T-e.sc<3?7:Math.abs(e.x)>HX-6?2.2:.9*(Math.sin(e.t*.4)>-.2); e.x+=e.v*run*dt; if(Math.abs(e.x)>HX-6) e.v=-Math.sign(e.x); if(e.m){ e.m.visible=true; e.m.position.set(e.x,Math.abs(Math.sin(e.t*(run>2.5?13:6)))*.09*(run>0),e.z); e.m.rotation.set(0,e.v*Math.PI/2,0); } }
+  if(e.hit!==null&&T>=e.hit){ ericDown(); return; }
+  { const l=leaving_; if(l.up){ if(T>=l.up) l.y+=dt*(4+l.y*.55); if(l.m){ l.m.visible=l.y<=95; l.m.position.set(l.x,l.y,l.z); } if(l.y>95) l.up=0; } }
+  e.t+=dt; const run=e.hit!==null?0:T-e.sc<3?7:Math.abs(e.x)>HX-6?2.2:.9*(Math.sin(e.t*.4)>-.2); e.x+=e.v*run*dt; if(Math.abs(e.x)>HX-6) e.v=-Math.sign(e.x); showBee(e,run);
+  const far=e.x+pal.side*BEE.side_by_side-pal.x, d=Math.abs(far), trot=e.hit!==null?0:d>.4?Math.min(8,run+1+d*1.5):run; pal.v=d>.4?Math.sign(far):e.v; pal.x+=d>.4?Math.sign(far)*Math.min(d,trot*dt):e.v*run*dt; pal.z=e.z; showBee(pal,trot); }
 // the plane: ordered (once in each area) or because he was hit
 function flyOut(){ eric.sent=true; airlift(); }
-function airlift(){ if(eric.gone) return; eric.flown++; eric.gone=true; eric.back=T+BEE.next_one_after; if(sim) return; const d=V(1,0,0); fly('bomber',V(eric.x,0,eric.z),d,70,26,20,1); later(1.4,()=>{ eric.up=1; }); }
+function airlift(){ eric.flown++; const x=eric.x, z=eric.z; eric.x=pal.x; eric.v=pal.v; eric.sc=T; pal.side=sideOut(); pal.x=pal.side*(HX+16); if(beeN<NEXT_BEE.length&&!sim) later(8,()=>{ if(beeN<NEXT_BEE.length&&state==='play') say(...NEXT_BEE[beeN++],7); }); if(sim) return; Object.assign(leaving_,{x,z,y:0,up:T+1.4}); fly('bomber',V(x,0,z),V(1,0,0),70,26,20,1); }
 
 // ---------- sound (off until asked for) ----------
 let AC=null,snd=false,nbuf=null;
@@ -243,6 +245,8 @@ const cardWait=(C,c)=>Math.max(0,Math.ceil(Math.max(c.r,C.r)-T-1e-8));
 const EXCUSE_TIME=CONF.game.card_seconds, running=[], slotsOf=ci=>ci===0?CONF.game.excuses_at_once:CONF.game.cards_at_once;
 // Four excuses at once confuse people, five even more: then every running excuse takes away more outrage
 const confusionOf=n=>n>=5?CONF.propaganda.confusion_from_five:n===4?CONF.propaganda.confusion_from_four:1, confusion=()=>confusionOf(activeCount(0)), moreText=k=>`+${Math.round((k-1)*100)}%`;
+// how long a card is busy once it is played: until it can be played again, or, when it works only once in an area, until it has done its work
+const busyFor=c=>Math.round(c.once?runTime(c):Math.max(timedExcuse(c)?runTime(c):0,c.cd*(isTalk(c)?bullSlow():1))), leftNow=(C,c)=>Math.max(c.run?c.run.left:0,c.once?0:Math.max(c.r,C.r)-T), leftOf=(C,c)=>Math.ceil(leftNow(C,c)-1e-8);
 const timedExcuse=c=>c.cat===0&&c!==regrets;
 const usesSlot=c=>c.cat<4&&c!==regrets;
 const activeCount=i=>running.filter(q=>q.card.cat===i).length;
@@ -369,7 +373,7 @@ function drawCash(){
   }
 }
 function lineReset(){ cashFlights.length=0; spread=null; lineX=lineT=-HX; lineJob=null; lineN=0; thirst=false;
-  eric.gone=eric.sent=false; eric.ht=eric.sc=-99;
+  eric.sent=false; eric.ht=eric.sc=-99;
   cardAt('airlift-the-donkeys').r=0;
   ericReset(); beeReset(); aidReset(); wedReset(); liveReset(); quotaReset(); missionReset(); if(!sim) lineOn(); }
 const tonsOf=b=>b.tent?1.5:b.fl*b.w*b.d*.02;
@@ -426,8 +430,8 @@ let stopT=0, stopK=''; const STOP={
   soft:()=>['You lost support at home.','Support at home fell to 0%. You were seen as too soft and lost your mandate. The new coalition is the old coalition, with one more general in it.','You do not have to be right. You only have to look harder.',['Support goes up when people die. The poll does not ask who they were.','Go easy on aid, regrets and ceasefires. They cost support.'],'Not too hard, either. Overseas they are watching.',`Go on with ${Math.round(home)}% support`],
   vote:()=>['Ceasefire vetoed.','Fourteen Security Council members voted for a ceasefire. One permanent member vetoed it.','The next vote is already planned.',['Work faster, or order a veto: open Diplomacy (<kbd>F</kbd>).'],'',`Go on. The next vote is in ${Math.ceil(voteT)} seconds`]};
 STOP.bull=()=>['Bullshit level exceeded.','Even you stopped believing it.','Say less. Do the same.',
-  [`Every excuse and every story adds ${BULL_ADD}%, with five excuses at once ${BULL_ADD*bullMul(5)}%. It fades by itself while you say nothing.`,'Diplomacy, money and regrets add nothing.'],'There is a new spokesman. He has the old notes.','Go on with 0% propaganda'];
-STOP.eric=()=>['You hit the donkey.','His name is BeeBee, and the whole world saw it. Fourteen countries voted to stop you. A plane took him to a clinic in France within the hour. He will live.','You can hit anything here. Not him.',['Any damage to BeeBee costs a life. Look where he is before you strike.','The bigger the bomb, the further it reaches. A falling tower counts, too.'],'The children on the waiting list are still on the waiting list.','Go on. Outrage is down to 0%'];
+  [`Every excuse and every story adds ${BULL_ADD}%, with five excuses at once ${BULL_ADD*bullMul(5)}%. It fades by itself while you say nothing.`,'Diplomacy, money and regrets add nothing.'],'There is a new spokesman. He has the old notes.','Go on. Propaganda and outrage are down to 0%'];
+STOP.eric=()=>['You hit the donkey.','His name is BeeBee, and the whole world saw it. Fourteen countries voted to stop you. A plane took him to a clinic in France within the hour. He will live. The other donkey is still here.','You can hit anything here. Not him.',['Any damage to BeeBee costs a life. Look where he is before you strike.','The bigger the bomb, the further it reaches. A falling tower counts, too.'],'The children on the waiting list are still on the waiting list.','Go on. Outrage is down to 0%'];
 function stopCard(k){ stopT=performance.now(); stopK=k; shut(); pendingLock=null; mark=null; down=null; state='stop'; const [h,p,q,L,n,go]=STOP[k](), bar=(id,l,v)=>`<div class="m" id="${id}"><div><span>${l}</span><b>${v}%</b></div><i><u style="width:${v}%"></u></i></div>`; $('black').style.transition='opacity .25s'; $('black').style.opacity=.86; if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); sfx.no();
   card(`<div class="stop"><div class="bars">${k==='vote'||k==='eric'?'':k==='bull'?bar('sB','Propaganda',BULL_MAX):k==='loud'?bar('sO','Outrage overseas',mode.lim)+bar('sH','Support at home',Math.round(home)):bar('sO','Outrage overseas',Math.round(outrage))+bar('sH','Support at home',0)}</div><h2>${h}</h2><div class="lv">${Array.from({length:LIVES},(_,i)=>`<i class="${i<vetoes?'on':''}"></i>`).join('')}<span>${vetoes===1?'You lost a life. This is the last one.':`You lost a life. ${vetoes} left.`}</span></div><p>${p}</p><p><b>${q}</b></p><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>${n?`<p class="fine">${n}</p>`:''}<div class="go">${go}</div></div>`); addPoster(k); stopT=performance.now(); }
 // the click that caused it must not close it
@@ -508,7 +512,7 @@ let state='intro', expose=false, exT=0, doneT=0, coldT=0, cardT=0, hinted=0, ove
 const floatT=(s,x,y,z)=>floats.push({s,x,y,z,t:T});
 const flat=()=>builds.length?builds.reduce((s,b)=>s+(b.state!=='up'?1:1-b.hp/b.hp0),0)/builds.length:0;
 const alive=()=>builds.reduce((s,b)=>s+b.res.filter(p=>p.alive).length+awayN(b)+awayQ(b),0);
-function startGame(){ syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; openAll(!!mode.open); preT=-99; libN=bagN=0; offer=null; offerN=0; offerT=T+30; DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; night=false; nightTold=0; eric.gone=eric.sent=false; eric.hit=null; eric.back=0; eric.ht=-99; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; missionsUp=0; ammo=stock0(); for(const C of [...CATS,{L:AUTO}]){ C.r=0; for(const c of C.L){ c.r=0; c.u=0; c.at=-1; c.run=null; } } confusedAt=1; blameN=0; blameT=-99; vetoes=LIVES; voteT=VOTE; playT=0; bullFell=false; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Click a building twice.','People live here.',8); }
+function startGame(){ syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; openAll(!!mode.open); preT=-99; libN=bagN=0; offer=null; offerN=0; offerT=T+30; DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; night=false; nightTold=0; eric.sent=false; eric.hit=null; eric.ht=-99; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; missionsUp=0; ammo=stock0(); for(const C of [...CATS,{L:AUTO}]){ C.r=0; for(const c of C.L){ c.r=0; c.u=0; c.at=-1; c.run=null; } } confusedAt=1; blameN=0; blameT=-99; vetoes=LIVES; voteT=VOTE; playT=0; bullFell=false; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Click a building twice.','People live here.',8); }
 function clearAir(){ voteAfter=null; for(const s of shots) if(s.m) s.m.visible=false; for(const j of jets) if(j.m) j.m.visible=false; for(const c of crates) c.m.visible=false; if(amb&&amb.m) amb.m.visible=false; if(truck&&truck.m) truck.m.visible=false; truck=null; said=null; saids=[]; brokeT=0; if(!sim) tvQ.length=0; open_=-1; if(!sim) uiTray(); shots=[]; jets=[]; pend=[]; crowd.length=0; for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; if(show){ ST.remove(show.s.G); show=null; } embers=[]; crates=[]; amb=null; P.length=0; DB.length=0; waves=[]; floats=[]; lastHit=null; pendingLock=null; mark=null; }
 function update(dt){
   if(state==='halt') return;
@@ -578,20 +582,20 @@ function trayTick(){
     const b=G.children[i], status=cardStatus(C,c), e=potency(c), wait=cardWait(C,c);
     // the words are for the mouse and for screen readers. On the card there is only what differs from normal
     const label={locked:`Opens in area ${c.z+1}`,used:'Said already in this area',running:'Running',busy:`${slotsOf(open_)} are running`,reload:'Not ready yet',short:`$${Math.max(1,Math.ceil((c.c-money)*1000-1e-8))}K short`,full:'You have all your lives',need:c.need?.(),empty:'Nothing to collect yet',stocked:'Your stock is full'}[status]||'';
-    const key=[status,label,e.away,e.home,e.gain,e.det,cardW].join('|');
+    const long=busyFor(c), key=[status,label,long,e.away,e.home,e.gain,e.det,cardW].join('|');
     if(b._key!==key){
       b._key=key; b.className=status+(['ready','running','locked','used'].includes(status)?'':' off');
       b.setAttribute('aria-disabled',status!=='ready');
-      const pct=(n,v)=>v?`${n} ${v>0?'+':'−'}${Math.abs(v)}%`:'', L=status==='locked'?[label]:[bare(c.n),label,pct('Outrage',e.away),pct('Support',e.home),...e.det.split(' · '),c.always?'Works every time':c.once?'Works once in each area':''].filter(Boolean);
+      const pct=(n,v)=>v?`${n} ${v>0?'+':'−'}${Math.abs(v)}%`:'', L=status==='locked'?[label]:[bare(c.n),label,pct('Outrage',e.away),pct('Support',e.home),timedExcuse(c)?`Works for ${Math.round(runTime(c))} s`:'',c.once?'':long?`Ready again after ${long} s`:'Ready again at once',...e.det.split(' · '),c.always?'Works every time':c.once?'Works once in each area':''].filter(Boolean);
       b.title=L.join('\n'); b.setAttribute('aria-label',L.join(', '));
       const R=rowsOf(e.away,e.home,cardW-20-(c.c||e.gain?48:0)-(c.g||c.v?66:0)-(c.once?16:0)-38); // room for the seconds, also when there are none: nothing moves when a card starts
       b.querySelector('.terms span').innerHTML=dots('away',e.away,R)+(e.away&&e.home?' ':'')+dots('home',e.home,R);
       b.querySelector('.terms small').textContent=c.g?crateText(c.g):c.v?'+1 life':'';
       const m=b.querySelector('.terms b'); m.className=c.once?'once':''; m.innerHTML=c.once?`<i class="${c.at===zi?'':'on'}"></i>`:c.c?usd(c.c):e.gain?'+'+usd(e.gain):''; // the blue square: one use in each area, filled until it is used
     }
-    { const s=b.querySelector('.terms em'), t=status==='running'?Math.max(1,Math.ceil(c.run.left-1e-8))+' s':status==='reload'?Math.max(1,wait)+' s':''; if(s.textContent!==t) s.textContent=t; }
+    { const s=b.querySelector('.terms em'), t=['running','reload'].includes(status)?Math.max(1,leftOf(C,c))+' s':['locked','used'].includes(status)?'':long+' s'; if(s.textContent!==t) s.textContent=t; }
     const bar=b.lastElementChild;
-    bar.style.width=status==='running'?100*(1-c.run.left/c.run.dur)+'%':status==='reload'?100*clamp(1-(Math.max(c.r,C.r)-T)/(c.rt||c.cd||C.gap||1),0,1)+'%':'0';
+    bar.style.width=['running','reload'].includes(status)?100*clamp(1-leftNow(C,c)/Math.max(c.run?c.run.dur:0,c.once?0:c.rt||c.cd||C.gap||0,1),0,1)+'%':'0';
   });
 }
 const regretButton=$('bR');
@@ -630,7 +634,7 @@ function ericShortcut(){
   const detail=flyNow()?`${usd(c.c)} · Outrage −${cut}%`:ericF?`${ericF.toFixed(1)}M · Outrage −${cut}%`:`${usd(c.c)} · Outrage −${cut}%`;
   if(b.querySelector('strong').textContent!==title) b.querySelector('strong').textContent=title;
   if(b.querySelector('small').textContent!==detail) b.querySelector('small').textContent=detail;
-  b.title=[title,`Outrage −${cut}%`,...(flyNow()?[`Then half outrage for ${c.damp} s: the world looks at the donkey`,'After a while the next donkey comes']:[]),`Support at home ${homeOf(c)}%`].join('\n');
+  b.title=[title,`Outrage −${cut}%`,...(flyNow()?[`Then half outrage for ${c.damp} s: the world looks at the donkey`,'One donkey flies, the other one stays']:[]),`Support at home ${homeOf(c)}%`].join('\n');
 }
 function uiTick(){ regretShortcut(); ericShortcut(); cutShortcut(); const o=Math.round(outrage), f=Math.round(flat()*100), set=(id,l,v,w,hot)=>{ const e=$(id), k=l+v+w+hot; if(e._k===k) return; e._k=k; e.children[0].children[0].textContent=l; e.children[0].children[1].textContent=v; e.children[1].children[0].style.width=w+'%'; e.classList.toggle('hot',!!hot); };
   { let go=0,gm=0,gh=0; if(state==='play'){ const c=hoverC; if(c&&c.z<=lvl()){ go=-(c.eff?0:Math.min(o,worth(c)))+(c.h||0); gm=c.m&&!(c.need&&c.need())?gift(c):-c.c; gh=homeOf(c); } else if(plan&&!$('tray').offsetHeight){ go=plan.heat; gh=plan.sup; gm=0; } } const G=(id,v,d,mx)=>{ const e=$(id).children[1].children[1], a=clamp(Math.min(v,v+d)/mx*100,0,100), w=clamp(Math.abs(d)/mx*100,0,100-a), k=a.toFixed(1)+w.toFixed(1)+(d>0); if(e._k!==k){ e._k=k; e.style.left=a+'%'; e.style.width=w+'%'; e.className=d>0?'up':'dn'; } }; G('mO',o,go,mode.lim); G('mM',money,gm,9); G('mH',home,gh,100); }
@@ -655,7 +659,7 @@ function endCard(kind){ if(sim) return; const kids=ledger.filter(l=>l.child).len
   scrollN={t:performance.now()+800,dur:Math.max(16000,ledger.length*85),loop:1}; }
 function tickCard(){ const r=$('roll'); if(!r||!scrollN) return; const k=clamp((performance.now()-scrollN.t)/scrollN.dur,0,1), h=Math.max(0,r.scrollHeight-r.parentElement.clientHeight); r.style.transform=`translateY(${-h*k}px)`; if(state==='between'&&performance.now()-scrollN.t>scrollN.dur+600) nextZone(); }
 function introCard(){ $('black').style.opacity=.62; const was=mode; card(`<div class="start"><div class="film_"></div><i class="shade"></i>
-  <div class="say"><h1>Naza-a-mole</h1><p class="how"><b>The goal: erase Gaza from existence.</b><span>Keep the outrage within the acceptable level.</span><span>Maintain the popular support at home.</span><span>To clear the level you need to clear the level and fulfill the ambulance quota.</span><span>There are no terrorists and no hostages.</span></p></div>
+  <div class="say"><h1>${CONF.title}</h1><p class="how"><b>The goal: erase Gaza from existence.</b><span>Keep the outrage within the acceptable level.</span><span>Maintain the popular support at home.</span><span>To clear the level you need to clear the level and fulfill the ambulance quota.</span><span>There are no terrorists and no hostages.</span></p></div>
   <button class="listen" data-say="Listen to the briefing"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M7 4l13 8-13 8z"/><path class="q" d="M6 5h12v14H6z"/></svg><span>Listen to the briefing</span></button>
   <div class="modes">${MODES.map((m,i)=>{ mode=m; const b=bestGet(); return `<button data-m="${i}"><b>${m.n}</b>${m.d}<small>${b.days?`Best: ${num(b.days,'day')}, ${usd(b.spent)} spent, outrage ${b.peak}%`:''}</small></button>`; }).join('')}</div>
   <footer><p class="fine">This may look like dark satire. Some people would say it is real.${matchMedia('(pointer:coarse)').matches?' Best played on a computer.':''}<br><u id="goAbout">About, the film, and what is real</u></p><p class="fine who">The film is real: Isaac Herzog, President of Israel, 12 October 2023. The words of the game are not his. Footage: i24NEWS</p></footer></div>`); document.body.classList.add('start'); mode=was; for(const b of $('card').querySelectorAll('[data-m]')) b.onclick=e=>{ e.stopPropagation(); mode=MODES[+b.dataset.m]; advance(); }; if($('goAbout')) $('goAbout').onclick=e=>{ e.stopPropagation(); aboutShow(true); }; briefBehind(); }
@@ -817,9 +821,9 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
     if(live&&live.b.state==='up'){ const b=live.b,q=proj(b.x,b.h+4,b.z), on=onAir(); if(q[2]) label([[on?`● Live on TV: ×${b.hosp?CONF.outrage.hospital_on_television:CONF.outrage.on_television} in the whole area`:T<netT?'Journalist, no internet':'Journalist, filming',on?1:0,on?'#ff3b30':undefined]],q[0],q[1]-(b.sym?74:46),'center'); } }
   // where it is going
   for(const s of shots){ g.strokeStyle=col; g.lineWidth=1.6; g.setLineDash([5,6]); g.globalAlpha=.85; g.beginPath(); let n=0; for(let k=0;k<=24;k++){ const u=lerp(s.u||0,1,k/24), p=s.at(u,_cp), q=proj(p.x,p.y,p.z); if(!q[2]) continue; n++?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]); } g.stroke(); g.setLineDash([]); const q=proj(s.tp.x,s.tp.y,s.tp.z), r=6+22*(1-clamp((T-s.t0)/s.dur,0,1)); g.beginPath(); g.arc(q[0],q[1],r,0,7); g.stroke(); g.globalAlpha=1; }
-  if(amb&&state==='play'){ const q=proj(amb.x,4,amb.z), e=proj(eric.x,2.6,eric.z), up=!eric.gone&&Math.abs(e[0]-q[0])<170&&Math.abs(e[1]-q[1])<40; label([[expose?(amb.st==='dig'?'Paramedics, digging':'Ambulance'):quotaLeft()?`Ambulance. Quota: ${quota.n} of ${quota.of}`:'Ambulance. Quota filled',0,!expose&&quotaLeft()?'#f2b90f':undefined]],q[0],up?Math.min(q[1]-44,e[1]-86):q[1]-44,'center'); g.fillStyle=col; g.beginPath(); g.moveTo(q[0]-5,q[1]-9); g.lineTo(q[0]+5,q[1]-9); g.lineTo(q[0],q[1]-2); g.fill(); }
+  if(amb&&state==='play'){ const q=proj(amb.x,4,amb.z), e=proj(eric.x,2.6,eric.z), up=Math.abs(e[0]-q[0])<170&&Math.abs(e[1]-q[1])<40; label([[expose?(amb.st==='dig'?'Paramedics, digging':'Ambulance'):quotaLeft()?`Ambulance. Quota: ${quota.n} of ${quota.of}`:'Ambulance. Quota filled',0,!expose&&quotaLeft()?'#f2b90f':undefined]],q[0],up?Math.min(q[1]-44,e[1]-86):q[1]-44,'center'); g.fillStyle=col; g.beginPath(); g.moveTo(q[0]-5,q[1]-9); g.lineTo(q[0]+5,q[1]-9); g.lineTo(q[0],q[1]-2); g.fill(); }
   if(wed&&!wed.over&&!wed.hit&&state==='play'){ const q=proj(wed.x,5.6,wed.z); label([[expose?`${wed.bride.name} and ${wed.groom.name} are getting married`:'Wedding. Bonus: 500 points',0,'#f2b90f']],q[0],q[1]-30,'center'); }
-  if(!eric.gone&&state==='play'){ const q=proj(eric.x,2.6,eric.z); label([[donkeyName(),0]],q[0],q[1]-46,'center');
+  if(state==='play'){ const q=proj(eric.x,2.6,eric.z); label([[donkeyName(),0]],q[0],q[1]-46,'center');
     if(beeKnown&&donkeyRisk()){
       g.save(); g.globalAlpha=CALM?1:.65+.35*Math.sin(performance.now()*.012);
       g.strokeStyle='#ff3b30'; g.lineWidth=2; g.strokeRect(q[0]-31,q[1]-17,62,13); g.restore();
