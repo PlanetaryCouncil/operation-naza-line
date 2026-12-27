@@ -2,6 +2,101 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: BeeBee and his friends, one bulldozer less
+
+The first part is a text by Astra that the author passed on. The author's own words come after the last line.
+
+> Astra suggested influencer network:
+>
+> ----
+>
+> Bro, I've read your [rules.json](https://github.com/PlanetaryCouncil/operation-naza-line/blob/main/rules.json) and [RULES.md](https://github.com/PlanetaryCouncil/operation-naza-line/blob/main/RULES.md).
+>
+> You already have two donkeys, both called BeeBee, with automatic replacement.
+>
+> **I would make BeeBee a permanent character and the other donkeys his friends.**
+>
+> ## 🫏 BeeBee & Friends
+>
+> | | BeeBee | Other donkeys |
+> |---|---|---|
+> | Identity | Permanent protagonist | Individually named |
+> | Appearance | Golden collar | Different colours |
+> | Evacuation | Final level only | Available throughout |
+> | Injury | Lose one life | Lose one life |
+> | BeeBee TV | Live correspondent | Guest appearances |
+> | Influencer | Owns the account | Creates content from France |
+>
+> ## The gameplay loop
+>
+> 1. BeeBee wanders around with another donkey.
+> 2. You protect both.
+> 3. You evacuate his friend to France.
+> 4. The rescued donkey becomes a content creator.
+> 5. Another donkey joins BeeBee.
+> 6. Your international donkey influencer network grows.
+>
+> **BeeBee remains in Gaza as the field correspondent.**
+>
+> ## The interesting trade-off
+>
+> | Action | Consequence |
+> |---|---|
+> | Keep donkeys together | More animals to protect |
+> | Evacuate a donkey | Immediate reduction in outrage |
+> | Rescue more donkeys | Increased propaganda reach |
+> | Injure a donkey | Lose a life |
+> | Evacuate BeeBee | Unlock the ending |
+>
+> I'd also distinguish emergency medical evacuation from voluntary evacuation. An injured donkey shouldn't generate the same rewards as a successfully rescued one.
+>
+> ## The satire writes itself
+>
+> Each evacuation generates a little news bulletin.
+>
+> > **HUMANITARIAN UPDATE**
+> >
+> > Another donkey has arrived safely in France.
+>
+> And a permanent dashboard counter.
+>
+> **DONKEYS EVACUATED  7**  
+> **HUMANS EVACUATED  0**  
+> **FOLLOWERS  12.4M**
+>
+> ## The grand finale
+>
+> After completing all five areas, you finally unlock BeeBee's evacuation.
+>
+> The plane arrives. BeeBee boards. The camera follows him into the sunset.
+>
+> **MISSION ACCOMPLISHED**
+>
+> *Every donkey has been accounted for.*
+>
+> ---
+>
+> The important thing is emotional continuity. The player spends the entire game developing an attachment to one specific donkey while the surrounding human catastrophe becomes increasingly abstract.
+>
+> **That selective empathy is the actual game mechanic.**
+>
+> I'd build around that. No repository changes made yet.
+>
+> -------
+>
+> Yeah... On the final screen of stage 5 you evacuate the BeeBee himself.
+>
+> BeeBee is fucking hero descuiting other donkeys.
+>
+> Maybe in between the stage 2 or 3, there's a situation with that the CNN reported that the bulldozer operator no longer can eat meat. That's why there's only one bulldozer that moves the yellow line. So it actually takes a little bit longer. Another nice little thing that previously there were 2 bulldozers and now there is only one, and there is like a little warning. Bulldozer operator no longer can eat meat because the blood was squirting and he has nightmares.
+
+- BeeBee is one donkey now, with a golden collar. He stays in Gaza until the end. A friend walks beside him: Olive, Fig, Sesame and so on, each with a colour of its own (`donkeys` in `rules.json`).
+- The friend is the one who flies. The next one trots in. Each rescued friend posts from France and adds 1.2 million followers.
+- A friend who was hurt costs a life and is flown out too, but brings no followers. If BeeBee himself is hurt, a vet is flown in, and he stays.
+- "Donkeys evacuated" is a counter on the left. "People evacuated: 0" comes at the end, beside it.
+- After area 5: "One seat is left on the plane." BeeBee stands on the ramp and flies into the sunset. The last look shows all of them in France.
+- From area 3 on there is one bulldozer. CNN says why, once, and the yellow line takes longer. The blood, the meat and the sleep are from the CNN article. That a bulldozer is missing because of it is invented, and About says so.
+
 ## 27 December 2026: subdomain, a quieter opening, the line as a transition
 
 With three screenshots: the start page with notes on it ("Add extra line "keep propaganda within acceptable bullshit level"", "Skip that bottom line", arrows that move the small texts at the bottom to the right, above the modes), and the top bars of the drawers Excuses and Money.

@@ -15,7 +15,8 @@
   "convoy: the food trucks. share_of_homes: how many of the people at home go and queue. from_outside: how many more come from elsewhere. without_bakery: this much more of both once the bakery is gone. scares_within: a strike closer than this makes the queue run. outrage: for hitting a truck.",
   "cold: small children freeze to death, in the camp at any time and elsewhere at night. The first one comes after first_after to twice that, then one after at_least to at_most seconds. most_in_a_game: never more than this.",
   "title: the name of the game, on the loading screen, on the start page and in the corner.",
-  "beebee: the donkeys. There are always two, and any damage to one of them costs a life. beyond_the_blast: so much further than the circle on the ground a strike still hurts him. runs_within: closer than this to the blast he runs away. side_by_side: how far apart the two walk. spared_after: for so long after one was hit nothing can hurt the other. near: what counts as next to BeeBee in the bonus missions. television: how long BeeBee TV lasts, and how often it comes by itself.",
+  "beebee: the donkeys. There are always two, BeeBee and a friend, and any damage to one of them costs a life. BeeBee stays until the last area is finished, the friends fly out one after the other. donkeys: the friends, in the order in which they come. beebee_says: always two texts, {new} is the friend who has just come. followers_per_friend: millions of followers that each rescued friend adds. beyond_the_blast: so much further than the circle on the ground a strike still hurts him. runs_within: closer than this to the blast he runs away. side_by_side: how far apart the two walk. spared_after: for so long after one was hit nothing can hurt the other. near: what counts as next to BeeBee in the bonus missions. television: how long BeeBee TV lasts, and how often it comes by itself.",
+  "bulldozers: two push the yellow line, from one_from_area on only one is left. one_takes: so much longer it takes.",
   "convoy_says: always two texts, what is said and the truth behind it.",
   "Want to know what a change does? python3 arena.py lets the computer players in agents/ play before and after it."
 ],
@@ -79,7 +80,35 @@
 },
 
 "beebee": {
-  "beyond_the_blast": 1.5, "runs_within": 12, "side_by_side": 2.6, "spared_after": 4, "near": 22, "television_seconds": 14, "television_every": 55
+  "beyond_the_blast": 1.5, "runs_within": 12, "side_by_side": 2.6, "spared_after": 4, "near": 22, "television_seconds": 14, "television_every": 55,
+  "followers_per_friend": 1.2
+},
+
+"donkeys": [
+  { "name": "Olive",  "coat": "#a39c74", "saddle": "#4f7d3a" },
+  { "name": "Fig",    "coat": "#7a6674", "saddle": "#8a45a0" },
+  { "name": "Sesame", "coat": "#d8c394", "saddle": "#2f6fa5" },
+  { "name": "Almond", "coat": "#b98d63", "saddle": "#2f9f98" },
+  { "name": "Lemon",  "coat": "#e6dfb4", "saddle": "#e0b020" },
+  { "name": "Cumin",  "coat": "#8d7650", "saddle": "#d0662a" },
+  { "name": "Thyme",  "coat": "#9aa396", "saddle": "#5a57a8" },
+  { "name": "Pepper", "coat": "#565150", "saddle": "#e4e0d4" }
+],
+
+"beebee_says": {
+  "first_friend": ["BeeBee has found another donkey. This one is called {new}.", "The press asks for the names of the donkeys. The people here have names already. Nobody reads them out."],
+  "next_friend":  ["{new} has joined BeeBee.", "The petition moved over by itself."],
+  "last_seat":    ["One seat is left on the plane.", "BeeBee has brought every other donkey out of Gaza. Now it is his turn."],
+  "accomplished": ["Mission accomplished", "Every donkey has been accounted for."]
+},
+
+"bulldozers": {
+  "one_from_area": 3, "one_takes": 1.6
+},
+
+"bulldozer_says": {
+  "one_left":   ["Warning: one bulldozer less. The operator can no longer eat meat.", "A real driver told CNN about the blood that squirts out, and that he cannot sleep at night. The people under his tracks have no names in the article."],
+  "line_moves": ["One bulldozer. The yellow line takes longer now.", "The other operator needs rest. The people on the wrong side of the line are walking."]
 },
 
 "convoy": {

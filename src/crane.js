@@ -1,9 +1,10 @@
-// ---------- the yellow blocks do not walk. Two D9 push them, one after the other ----------
+// ---------- the yellow blocks do not walk. Two D9 push them, one after the other. From area 3 on only one is left: its operator can no longer eat meat ----------
 // The rules only know lineX: it goes from the old place to the new one in the time the machines need.
 // Which block is where follows from that time alone, so the picture can never disagree with the rules.
 let lineJob=null, lineB=[], loaders=[], driveOff=null;
-const LSTEP=5.6, CREW=2, lineCount=()=>CREW*Math.ceil((2*HZ-3.4)/LSTEP/CREW), blockZ=i=>-HZ+2.4+i*(2*HZ-4.8)/(lineCount()-1); // always an even number: both machines finish together
-const carryTime=d=>Math.min(9,Math.ceil(lineCount()/CREW)*(.75+d/60));
+const LSTEP=5.6, CREW=2, crew=()=>zi+1>=CONF.bulldozers.one_from_area?1:CREW, lineCount=()=>CREW*Math.ceil((2*HZ-3.4)/LSTEP/CREW), blockZ=i=>-HZ+2.4+i*(2*HZ-4.8)/(lineCount()-1); // always an even number: both machines finish together
+const carryTime=d=>Math.min(9,Math.ceil(lineCount()/CREW)*(.75+d/60))*(crew()<CREW?CONF.bulldozers.one_takes:1);
+let dozTold=false; function dozNews(){ if(state!=='play'||dozTold) return; dozTold=true; say(...CONF.bulldozer_says.one_left,9); playSet(1,{id:'syndicate-the-bulldozer-story',n:'CNN: one bulldozer less'}); }
 function stepLine(dt){
   if(!lineJob&&lineX<lineT-1e-6) lineJob={a:lineX,b:lineT,t:0,d:carryTime(lineT-lineX)};
   const J=lineJob; if(!J) return; J.t+=dt; const u=Math.min(1,J.t/J.d); lineX=lerp(J.a,J.b,u); if(u>=1){ lineX=J.b; lineJob=null; }
@@ -13,22 +14,22 @@ const bumpAt=(x,z)=>{ let h=0; for(const b of builds) if(b.state!=='up'&&!b.tent
 function lineOff(){ for(const m of lineB){ root.remove(m); } if(lineB[0]) lineB[0].geometry.dispose(); lineB=[]; for(const m of loaders) m.visible=false; loaders=[]; lineJob=driveOff=null; }
 function lineOn(){ lineOff(); const B=new GB(), y=[1.25,.86,.02]; B.box(1,0,.8,0,2,1.6,3.4,y); const g=B.mesh([FAC[0],CON,PLAIN],0);
   for(let i=0;i<lineCount();i++){ const m=i?new T3.Mesh(g.geometry,g.material):g; m.castShadow=m.receiveShadow=true; m.position.set(lineX+1.2,0,blockZ(i)); m.rotation.y=rr(-.06,.06); root.add(m); lineB.push(m); }
-  for(let c=0;c<CREW;c++) loaders.push(take('dozer',mkDozer)); lineFx(0); }
+  for(let c=0;c<crew();c++) loaders.push(take('dozer',mkDozer)); lineFx(0); }
 // They drive in when the line moves, and drive away when it is done. In between there are only the blocks.
 // one round: back out of the row, swing over to the next block, push it across. BLADE: from the middle of the machine to the middle of its block
 const BLADE=5.4;
 function lineFx(dt){
-  if(!lineB.length) return; const J=lineJob, n=lineB.length, m=Math.ceil(n/CREW);
+  if(!lineB.length) return; const J=lineJob, n=lineB.length, C_=loaders.length, m=Math.ceil(n/C_);
   const X=x=>clamp(x,-HX+1.2,HX-1.2), AWAY=26;
   if(J) driveOff={t:0}; else if(driveOff&&(driveOff.t+=dt)>1.5) driveOff=null;
-  for(let c=0;c<CREW;c++){
-    const L=loaders[c], p=J?Math.min(m-.001,J.t/J.d*m):0, j=p|0, q=p-j, z=i=>blockZ(Math.min(n-1,Math.max(0,i)*CREW+c)), a=J?X(J.a):X(lineX), b=J?X(J.b):a;
+  for(let c=0;c<C_;c++){
+    const L=loaders[c], p=J?Math.min(m-.001,J.t/J.d*m):0, j=p|0, q=p-j, z=i=>blockZ(Math.min(n-1,Math.max(0,i)*C_+c)), a=J?X(J.a):X(lineX), b=J?X(J.b):a;
     let x=a, zz=z(0), turn_=0; // x: where its block is or would be
-    if(J){ for(let i=c,k=0;i<n;i+=CREW,k++){ const x=k<j?b:a; lineB[i].position.set(x,bumpAt(x,blockZ(i)),blockZ(i)); }
+    if(J){ for(let i=c,k=0;i<n;i+=C_,k++){ const x=k<j?b:a; lineB[i].position.set(x,bumpAt(x,blockZ(i)),blockZ(i)); }
       const back=a-8, push=ss(.42,.96,q);
       if(q<.42){ if(!j){ x=lerp(a-AWAY,a,ss(0,.42,q)); } else if(q<.2){ x=lerp(b,back,ss(0,.2,q)); zz=z(j-1); } else { const u=ss(.2,.42,q); x=lerp(back,a,u); zz=lerp(z(j-1),z(j),ss(0,1,u)); turn_=.95*Math.sin(Math.PI*u)*Math.sign(z(j)-z(j-1)); } }
       else { x=lerp(a,b,push); zz=z(j); }
-      const B=lineB[c+j*CREW]; if(B&&q>=.42) B.position.set(x,bumpAt(x,zz),zz);
+      const B=lineB[c+j*C_]; if(B&&q>=.42) B.position.set(x,bumpAt(x,zz),zz);
       if(rnd()<dt*26) puffs(x-BLADE+1.4,4,zz+.4,rr(-1.5,0),rr(2,4),rr(-.5,.5),rr(1,2),.4,rr(1,1.8),[.1,.1,.1],.4,{k:.5}); if(rnd()<dt*26) puffs(x-(q>.42?.8:BLADE+2),.3,zz+rr(-2,2),rr(-3,0),rr(.2,1),rr(-1,1),rr(1,2),.6,rr(1.5,2.6),DUST,.3,{k:1}); }
     else if(!c) lineB.forEach((B,i)=>B.position.set(a,bumpAt(a,blockZ(i)),blockZ(i)));
     if(!J&&driveOff){ x=a-AWAY*ss(0,1.5,driveOff.t); zz=z(m-1); }
@@ -41,7 +42,7 @@ function moveLine(){
   if(state!=='play') return false;
   if(lineJob||lineX<lineT-1e-6){ nope('The yellow line is moving','The machines carry one block after the other.'); return false; }
   if(!lineCan()){ const f=frontier(); nope('The yellow line cannot move',f?`${f.label} is in the way. Bring it down first.`:'It has reached the end of this area.'); return false; }
-  lineT=clearEdge(); lineMoves++; pushAll({CAT:3}); say('The yellow line moved. For security.','Nobody moved except the line. People woke up on the wrong side of it.'); sfx.ok(); return true;
+  lineT=clearEdge(); lineMoves++; pushAll({CAT:3}); if(crew()<CREW&&!lineSlow){ lineSlow=true; say(...CONF.bulldozer_says.line_moves); } else say('The yellow line moved. For security.','Nobody moved except the line. People woke up on the wrong side of it.'); sfx.ok(); return true;
 }
 // where it can be clicked: on the blocks, on the machines, and on the arrow that shows when it can move
 let lineTag=null;
@@ -66,4 +67,4 @@ function drawLineTag(){
   const at=hot?[mx,my]:lineTag&&lineMoves<2?lineTag:null; if(!at) return; const t=availableRubble().reduce((s,b)=>s+tonsOf(b),0), f=frontier();
   label(lineCan()?[['Move the yellow line',1,'#f2b90f'],[`${Math.round(t)} tonnes of scrap, ${usd(t*PRICE)}`,0]]:[['The yellow line',1],[f?`${f.label} is in the way`:'The end of this area',0]],at[0]+28,at[1]+(hot&&at[0]===mx?20:-18));
 }
-let lineHot=false, lineMoves=0;
+let lineHot=false, lineMoves=0, lineSlow=false;

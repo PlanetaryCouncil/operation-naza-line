@@ -4,7 +4,7 @@
   "id: never change it. The code finds a card by its id, so every other text can change freely.",
   "name: what the button says. says: what the spokesperson says (left out when it is the same as the name). truth: the line the game answers with.",
   "A list of texts in [ ] is used one after the other, or depending on what has happened.",
-  "Words in { } are filled in by the game: {dead} {people} {children} {youngest} {journalists} {ambulances} {followers} {tonnes} {earned} {leaving} {post} {post_truth} {name} {truth}",
+  "Words in { } are filled in by the game: {dead} {people} {children} {youngest} {journalists} {ambulances} {followers} {tonnes} {earned} {leaving} {friend} {post} {post_truth} {name} {truth}. {friend} is the donkey that flew last.",
   "area: 1 to 5, where the card opens. calms, angers: how much outrage it takes away or adds. support: change of support at home (left out: worked out by the game).",
   "price, pays: in millions of dollars. wait: seconds until it can be used again. repeat: how much of the effect is left each time you say it again (0.78 = 78%; 0.76 if left out).",
   "always: only for excuses. Each excuse works once in each area and stays in the drawer. The ones with \"always\": true work every time, at full strength. So wait and repeat mean nothing for the others.",
@@ -363,7 +363,7 @@
     "id": "make-eric-an-influencer",
     "name": "Make BeeBee an influencer",
     "says": [
-      "\"Hey guys, it is BeeBee. New field, new me.\"",
+      "\"Hey guys, it is BeeBee. Live from the field.\"",
       "\"So many of you asked about my morning routine.\"",
       "\"This post is sponsored by a hay company.\"",
       "\"I do not do politics. I am a donkey.\""
@@ -374,8 +374,8 @@
   },
   {
     "id": "post-as-eric",
-    "name": "Post as BeeBee",
-    "says": "BeeBee posts “{post}”",
+    "name": "Post from France",
+    "says": "{friend} posts “{post}”",
     "truth": "{post_truth}",
     "posts": [
       {"post": "The grass is excellent.", "truth": "Nobody here has asked him who he left behind."},
@@ -451,7 +451,7 @@
   {
     "id": "release-the-eric-documentary",
     "name": "Release the BeeBee documentary",
-    "says": "\"BEEBEE. One donkey. One journey.\" An eleven-minute standing ovation.",
+    "says": "\"BEEBEE. He leaves no donkey behind.\" An eleven-minute standing ovation.",
     "truth": "The film is 94 minutes long. The family who raised him is in it for eleven seconds, out of focus.",
     "needs": "Make BeeBee an influencer first",
     "area": 2, "calms": 20, "support": -5, "price": 0.7, "wait": 90, "repeat": 0.6
@@ -808,8 +808,8 @@
     "id": "airlift-the-donkeys",
     "name": "Airlift the donkeys",
     "says": [
-      "BeeBee the donkey has been airlifted to a sanctuary in France.",
-      "More donkeys have landed in France.",
+      "{friend} the donkey has been airlifted to a sanctuary in France. BeeBee stays for the others.",
+      "Humanitarian update: {friend} has arrived safely in France, too.",
       "The donkeys are not coming back. Somebody could use them to rebuild."
     ],
     "truth": "Donkeys really were flown from Gaza to France, through a Belgian airport. Fifty of them on 29 July 2025. Thousands of patients in Gaza were waiting for a way out. They were not on the plane.",

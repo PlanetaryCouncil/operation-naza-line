@@ -4,7 +4,12 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 27 December, eleventh round. Details are in AGENTS.md and PROMPTS.md.
+Newest, 27 December, twelfth round. Details are in AGENTS.md and PROMPTS.md.
+- **BeeBee and his friends**: BeeBee stays, his named friends fly out one after the other, and he takes the last seat after area 5. **One bulldozer less** from area 3 on. The donkeys are your idea, the bulldozer is the author's.
+- **The address** is https://naza.warcrimes.planetarycouncil.org. The start page is quieter, and the yellow line moves across the screen between loader, briefing and camp.
+- **Every statement adds 10% propaganda**, however many run at once. The bar stands beside outrage. "Show the truth" is called "Names". Achievements are on the right. A child freezes by chance, never at the start.
+
+The round before, 27 December, eleventh round.
 - **The bull asks** from 67% propaganda if you want to see some brutality of war: two real photographs, each behind a sign and a plain warning. Looking takes 20% off the bar. `src/witness.js`, texts in `rules.json` ("photos").
 - **It is online** (GitHub Pages, see AGENTS.md). Still open: both photographs are sourced (who posted them, where, when), but the photographers are unknown and nobody has asked for permission. The author wants **GitHub Pages**: violent content is allowed there for documentary and creative work with a clear warning, but GitHub decides. A shop must not be the main purpose of a Pages site. The author decided: everything is public, and the name of the folder is the warning.
 - **The Earth in space** looks like the author's screenshot again: the whole planet, one plane that is too big.
@@ -17,7 +22,7 @@ The round before, 27 December, tenth round. Details are in AGENTS.md and PROMPTS
 - `node record.js` plays a short game and films it (`gameplay.mp4`, not in Git).
 
 The round before, 26 December, ninth round. The author likes the balance ("Trzeba kminic"): do not upset it. Details are in AGENTS.md and PROMPTS.md.
-- **BeeBee** (was Eric): any damage to the donkey costs a life, by surprise. There is always one. `src/beebee.js` has all of it, with BeeBee TV and his missions.
+- **BeeBee** (was Eric): any damage to the donkey costs a life, by surprise. There are always two, BeeBee and a friend. `src/beebee.js` has all of it, with BeeBee TV and his missions.
 - **Achievements** come the moment they are earned. Nineteen now.
 - **The start page stands on the briefing**: he runs silently behind it, a button plays his voice, one click on a mode starts the game.
 - The number of the weapon you hold buys one more. Three cards of The story lift support at home.
@@ -30,7 +35,7 @@ The round before, 26 December, eighth round. Details are in AGENTS.md and PROMPT
 The round before, 25 December, seventh round.
 - **The map moves** with Shift and drag. Outrage and support have a line each in the aim. `README.md` explains the eight weapons. The aim of white phosphorus was wrong: it left out the burning.
 - **The bulldozer story** has a new name and opens in area 2. The third donkey plane says that they are not coming back.
-- **A double-edged sword**: many excuses at once work better and fill the propaganda bar faster. **Achievements** have a drawer (H). Two **D9** push the yellow line. The plane from Iran flies level and leaves over the sea.
+- Many excuses at once work better (they no longer fill the propaganda bar faster). **Achievements** have a drawer (H). Two **D9** push the yellow line. The plane from Iran flies level and leaves over the sea.
 - **Fog of war**: the next area is hidden, so the view from that side is free.
 - **The donkey's plane** has its own button from area 1 on: $150K for less outrage, then half outrage for 20 seconds. A new donkey comes in each area.
 - **Support at home** falls faster and rises with each person killed.

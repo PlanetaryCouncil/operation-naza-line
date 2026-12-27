@@ -17,7 +17,7 @@ const RULE={
   'airdrop-aid':{d:()=>zone?.coast?'Two pallets drift out to sea':'Eight pallets over land',fx:'air'},
   'pre-bunk-a-false-flag':{after:()=>{ preT=T; }},
   'stage-a-false-flag':{need:()=>T-preT<60,after:()=>{ preT=-99; }},
-  'make-eric-an-influencer':{e:1,need:()=>eric.flown,d:()=>ericF?`${fol()} followers`:'More followers, stronger BeeBee',says:()=>ericU,after:()=>{ ericU=ericF?ericU+1:0; ericF=ericF?ericF*1.6:2.1; }},
+  'make-eric-an-influencer':{e:1,need:()=>eric.flown,d:()=>ericF?`${fol()} followers`:'More followers, stronger BeeBee',says:()=>ericU,after:()=>{ ericU=ericF?ericU+1:0; ericF=ericF?ericF*1.6:2.1+(eric.flown-1)*BEE.followers_per_friend; }},
   'post-as-eric':{e:1,need:()=>ericF,d:()=>`${fol()} followers`},
   'release-the-eric-documentary':{e:1,need:()=>ericF,after:()=>{ ericF*=2; ericDoc++; }},
   'beebee-tv':{e:1,fx:'tv',says:n=>(beeSaid-1)%n,truth:n=>(beeSaid-1)%n,after:()=>{ beeSaid++; }},
@@ -40,7 +40,7 @@ const RULE={
 // the words in { } inside the texts
 let leaving='';
 const FILL={dead:()=>ledger.length,people:()=>num(ledger.length,'person').replace('persons','people'),children:()=>ledger.filter(l=>l.child).length,youngest:()=>{ const y=youngest(); return y?who(y):''; },journalists:()=>nPress(),ambulances:()=>dtaps,
-  followers:()=>fol(),tonnes:()=>lastTon,earned:()=>usd(micAll),leaving:()=>leaving,post_truth:()=>POST[postN%POST.length][1],post:()=>POST[postN++%POST.length][0]};
+  followers:()=>fol(),tonnes:()=>lastTon,earned:()=>usd(micAll),leaving:()=>leaving,friend:()=>flownLast,post_truth:()=>POST[postN%POST.length][1],post:()=>POST[postN++%POST.length][0]};
 const fill=s=>s.replace(/\{(\w+)\}/g,(all,k)=>FILL[k]?FILL[k]():all);
 // plain texts stay strings. Lists and texts with { } are worked out at the moment they are said
 function words(t,which){ if(Array.isArray(t)) return ()=>fill(t[clamp(which?which(t.length):0,0,t.length-1)]); return /\{\w+\}/.test(t)?()=>fill(t):t; }

@@ -78,7 +78,8 @@ The makers keep 40% of the price of every bomb. It comes back as a donation or a
 **Thermobaric bomb: KAPOOF.** No bodies, so the outrage is 0% and the counter does not count its dead. The list of names does.
 
 ## The yellow line
-- Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same. The two machines come only for that, and drive away again.
+- Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same. The machines come only for that, and drive away again.
+- From area 3 on there is one bulldozer instead of two, and the line takes 1.6 times as long. Its operator can no longer eat meat.
 - What it passes becomes scrap: about $850K for 100 tonnes. Sell it in Money.
 - It never moves by itself. Only when an area is finished it is taken to the edge.
 
@@ -118,7 +119,7 @@ From area 3. 4 trucks stop in front of the houses, the first time after 20 secon
 While a journalist or a crowd is on air, every strike in the whole area causes 2 times the outrage, not only a strike on them. If the hospital is broadcasting, 5 times. **Turn off the internet**, the button on the television, ends it at once, and for 24 seconds nobody can film.
 
 ## BeeBee the donkey
-There are always two in the area, side by side, and both are called BeeBee. A strike close by makes them run away from it. Airlift the donkeys, once in each area: one flies, the other one stays, and a new one trots in. So there is never a moment without a donkey. The one in France can have followers and post. The more followers, the more outrage he takes away, at most double.
+BeeBee has a golden collar and stays in Gaza until the end. A friend walks beside him, each with a name and a colour of its own. A strike close by makes them run away from it. Any damage to either of them costs a life. Airlift the donkeys, once in each area: the friend flies to France, BeeBee stays, and the next friend trots in. Each rescued friend adds 1.2 million followers once BeeBee is an influencer. The more followers, the more outrage he takes away, at most double. A friend who was hurt is flown out too, but that brings no followers. When all five areas are flat, BeeBee takes the last seat.
 
 **BeeBee TV** shows Gaza as he sees it for 14 seconds. The card lifts support at home. It also comes by itself now and then, and then it changes nothing.
 
@@ -272,7 +273,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Pre-bunk a false flag | 2 | $100K | −4 | −2 | half outrage for 20 s, again after 50 s |
 | Hire influencers to debate | 2 | $250K | −10 | −2 | again after 45 s |
 | Make BeeBee an influencer | 2 | $100K | −8 | −2 | again after 50 s |
-| Post as BeeBee | 2 | free | −3 | −2 |  |
+| Post from France | 2 | free | −3 | −2 |  |
 | Dancing soldiers | 2 | free | −3 | +4 | again after 40 s |
 | Send troops for a healing trip to India | 2 | $200K | −3 | +9 | again after 50 s |
 | Stage a false flag | 2 | $400K | −15 | −6 | again after 70 s |
