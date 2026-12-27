@@ -410,6 +410,13 @@
     "area": 3, "price": 0.3, "calms": 4, "support": 12, "wait": 60
   },
   {
+    "id": "scottish-yoga",
+    "name": "Scottish charity: yoga for soldiers with PTSD",
+    "says": "A Scottish charity is funding yoga sessions for soldiers struggling with PTSD. Breathe in. Breathe out.",
+    "truth": "The P in PTSD stands for \"post\". For the people here it is not over yet.",
+    "area": 4, "angers": 2, "support": 6, "wait": 60
+  },
+  {
     "id": "stage-a-false-flag",
     "name": "Stage a false flag",
     "says": "They attacked themselves. Exactly as we warned you.",

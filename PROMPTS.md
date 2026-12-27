@@ -2,6 +2,23 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: yoga, paid for by a Scottish charity
+
+With the front page of the Sunday National of 27 December 2026.
+
+> https://x.com/Tracking_Power/status/2137178165248163951
+>
+> https://x.com/ScotNational/status/2136930637902721322
+>
+> We had trips to Thailand...
+>
+> Now let's go "Scottish charity funding yoga sessions for soldiers struggling with PTSD"
+
+- A new card in The story, open from area 4: "Scottish charity: yoga for soldiers with PTSD". It costs nothing, because the charity pays. Support at home rises by 6%, outrage overseas by 2%, because it is on a front page there. With 10% a careful player won Small budget less often (48 of 60 games, 53 without the card). With 6% it is 53 of 60 again.
+- A scene of its own (`yoga` in `src/g4.js`): soldiers in helmets on tartan mats, a gong, and a horse at the window. The newspaper names yoga, sound healing and horse riding.
+- The test of the careful player now plays nine games in each mode and needs six wins. It was two of three, and that was luck as much as skill.
+- About says what is reported and what is invented, with the newspaper's own post as the source. The name of the charity is not in the game: its answer was not read.
+
 ## 27 December 2026: BeeBee and his friends, one bulldozer less
 
 The first part is a text by Astra that the author passed on. The author's own words come after the last line.
