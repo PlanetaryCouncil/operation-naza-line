@@ -33,7 +33,7 @@ async function play(){
   await card(1,'change-the-headline',1000); await sleep(1500); await shut();
   // area 3: bombs, the bombs from Iran with the Earth in space, shares
   await jump(2,'money=4; ammo[0]=8; ammo[1]=5; outrage=12; home=62;'); await press(`$('mkt').children[8].querySelector('button')`); await sleep(1300); await js(`wi=1`); await strike(); await sleep(3000); await strike(); await sleep(1800);
-  await js(`offer=OFFERS.find(o=>o.id==='left')||OFFERS[0]; outrage=Math.min(outrage,25)`); await sleep(500); await press(`$('offer').querySelector('button')`); await sleep(6400); if(await js(`return state==='stop'`)){ await sleep(3000); await js(`stopGo()`); await sleep(600); }
+  await js(`offer=OFFERS.find(o=>o.id==='left')||OFFERS[0]; outrage=Math.min(outrage,25)`); await sleep(500); await press(`$('offer').querySelector('.free')`); await sleep(6400); if(await js(`return state==='stop'`)){ await sleep(3000); await js(`stopGo()`); await sleep(600); }
   await card(3,'phone-washington',900); await sleep(900); await shut();
   // area 5: towers. One missile at the base, and the row goes over
   await jump(4,'money=6; ammo.fill(3); ammo[0]=8; outrage=10; home=62; wi=0;'); await sleep(900);

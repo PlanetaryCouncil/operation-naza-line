@@ -1,2 +1,4 @@
 /.checkpoints/
 /gameplay.mp4
+# the real photographs are only ever in src/bloody-gore-ultra-sensitive-warning
+/pictures/lookphoto*.png

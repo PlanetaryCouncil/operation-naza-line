@@ -268,29 +268,24 @@ const SETS={
     const G=new T3.Group(), map=mk(1024,512), x=map.getContext('2d'), RAD=1.95, D=Math.PI/180;
     x.fillStyle='#0d3f6e'; x.fillRect(0,0,1024,512); x.beginPath(); for(const r of LAND_RINGS){ x.moveTo(r[0],r[1]); for(let i=2;i<r.length;i+=2) x.lineTo(r[i],r[i+1]); x.closePath(); }
     x.strokeStyle='#3899a9'; x.lineWidth=2.5; x.stroke(); x.save(); x.clip('evenodd'); const land=x.createLinearGradient(0,0,0,512); for(const [lat,c] of [[90,'#eefaff'],[63,'#91a58a'],[46,'#657f48'],[36,'#a59f63'],[24,'#dec48d'],[13,'#b9a368'],[3,'#477952'],[-18,'#769255'],[-30,'#bc995e'],[-55,'#607a64'],[-70,'#edf6fa']]) land.addColorStop((90-lat)/180,c); x.fillStyle=land; x.fillRect(0,0,1024,512); x.restore();
-    { const p=x.getImageData(0,0,1024,512), q=p.data; for(let b=0;b<512;b++) for(let a=0;a<1024;a++){ const i=(b*1024+a)*4, n=nz(a*4,b*4), v=.74+.46*n, near=ss(24,6,Math.hypot((a-617)/1.6,b-165)), cl=.8*ss(.6,.86,nz(a*.85,2*b+10*Math.sin(a*.043)+n*4))*(1-near); for(let k=0;k<3;k++) q[i+k]=lerp(q[i+k]*v,248,cl); } x.putImageData(p,0,0); }
+    { const p=x.getImageData(0,0,1024,512), q=p.data; for(let b=0;b<512;b++) for(let a=0;a<1024;a++){ const i=(b*1024+a)*4, n=nz(a*4,b*4), v=.74+.46*n, near=ss(24,6,Math.hypot((a-617)/1.6,b-165)), cl=.8*ss(.6,.86,nz(a*.85,2*b+10*Math.sin(a*.043)+n*4))*(1-near); for(let k=0;k<3;k++) q[i+k]=lerp(q[i+k]*v,248,cl); } x.putImageData(p,0,0); x.fillStyle='rgba(182,236,255,.22)'; for(let i=0;i<24;i++){ x.fillRect(i*1024/24,0,1,512); x.fillRect(0,i*1024/24,1024,1); } }
     // where a place is on the ball. The picture is wound around it from longitude -180
     const at=(lon,lat,r=RAD)=>{ const f=(lon+180)*D, c=Math.cos(lat*D); return V(-Math.cos(f)*c*r,Math.sin(lat*D)*r,Math.sin(f)*c*r); };
-    const ball=new T3.Group(), tilt=new T3.Group(), zoom=new T3.Group(), earth=new T3.Mesh(new T3.SphereGeometry(RAD,80,48),new T3.MeshStandardMaterial({map:tex(map,1),roughness:.8})); ball.add(earth); tilt.add(ball); zoom.add(tilt); zoom.position.set(0,1.75,0);
+    const ball=new T3.Group(), tilt=new T3.Group(), zoom=new T3.Group(), earth=new T3.Mesh(new T3.SphereGeometry(RAD,80,48),new T3.MeshStandardMaterial({map:tex(map,1),roughness:.8})); ball.add(earth); tilt.add(ball); zoom.add(tilt); zoom.position.set(0,1.86,0); zoom.scale.setScalar(.9);
     const glow=new T3.Mesh(new T3.SphereGeometry(RAD*1.035,64,32),new T3.MeshBasicMaterial({color:new T3.Color(.16,.42,.85),transparent:true,opacity:.28,side:T3.BackSide})); zoom.add(glow);
     const sky=part(B=>{ B.box(2,0,1,-9,40,26,.1,[.002,.005,.014]); for(let i=0;i<260;i++){ const s=.02+(i%7)*.008; B.box(2,Math.sin(i*88)*11,1.7+6.4*Math.cos(i*97),-8.8,s,s,.01,i%5?[.62,.8,1]:[1.6,1.4,1]); } });
-    // over the ground from the east to the west: Iran, Gaza, the sea
-    const WAY=[[66,35.5],[53,33.5],[43,32.3],[34.4,31.45],[26,33],[14,36.5],[2,41]], GAZA=[34.4,31.45], RISE=1.07;
-    const on=(u,r=RISE)=>{ const f=clamp(u,0,.9999)*(WAY.length-1), i=f|0, k=f-i, a=WAY[i], b=WAY[i+1]; return at(lerp(a[0],b[0],k),lerp(a[1],b[1],k),RAD*r); };
-    const jet=part(B=>{ const c=[1.5,1.55,1.65], k=[.8,.84,.92]; B.box(2,0,0,0,.13,.12,1.3,c); B.box(2,0,0,.72,.08,.08,.26,k); for(const s of [-1,1]){ B.box(2,s*.36,0,-.12,.74,.04,.34,c,0,s*.42); B.box(2,s*.2,.03,-.6,.36,.04,.2,[1.2,.2,.08],0,s*.42); } B.box(2,0,.14,-.56,.04,.26,.24,[1.2,.2,.08]); });
-    ball.add(jet); jet.scale.setScalar(.3);
-    const dots=Array.from({length:30},(_,i)=>{ const m=new T3.Mesh(new T3.SphereGeometry(.014,6,4),new T3.MeshBasicMaterial({color:0xffb347})); m.position.copy(on(i/30,1.05)); ball.add(m); return m; });
-    const bombs=Array.from({length:5},(_,i)=>{ const m=new T3.Mesh(new T3.SphereGeometry(.022,8,6),new T3.MeshBasicMaterial({color:0x14161a})), f=new T3.Mesh(new T3.SphereGeometry(.05,12,8),new T3.MeshBasicMaterial({transparent:true})), g=[GAZA[0]+(i%2-.5)*.7,GAZA[1]+(i-2)*.45]; f.position.copy(at(...g,RAD*1.004)); ball.add(m,f); return {m,f,g}; });
-    const sign=(s,p,dx,dy,w)=>{ const c=mk(512,128), q=c.getContext('2d'); q.font=`700 92px ${MONO}`; q.textAlign='center'; q.textBaseline='middle'; q.lineJoin='round'; q.lineWidth=18; q.strokeStyle='rgba(0,0,0,.8)'; q.strokeText(s,256,66); q.fillStyle='#fff'; q.fillText(s,256,66); const m=new T3.Mesh(new T3.PlaneGeometry(w,w/4),new T3.MeshBasicMaterial({map:tex(c,1),transparent:true,depthTest:false})); m.renderOrder=5; zoom.add(m); return {m,p,dx,dy}; };
-    const signs=[sign('IRAN',at(56,31.5),0,.02,.62),sign('GAZA',at(...GAZA),-.03,-.15,.62)];
-    const FACE=at(41,32); G.add(sky,zoom); const drop=.5; // the bombs leave the plane over Gaza, half of the way
+    // The author's picture: the whole Earth, and one plane that is far too big and far too high. It comes in from the right, over Iran, over Gaza, out over the sea.
+    const jet=part(B=>{ B.box(2,0,0,0,.57,.08,.1,[1.3,1.3,1.4]); for(const k of [-1,1]){ B.box(2,.02,k*.115,0,.12,.36,.055,[.98,1.1,1.2],0,0,-k*.55); B.box(2,.23,k*.056,0,.07,.18,.06,[.9,.19,.03],0,0,-k*.4); } });
+    const TILT=22*D, FACE=at(31,0), seen=(lon,lat)=>at(lon,lat).applyAxisAngle(V(0,1,0),-Math.atan2(FACE.x,FACE.z)).applyAxisAngle(V(1,0,0),TILT), IRAN=seen(53,33), GAZA=seen(34.4,31.45), HIGH=.42, FAR=4.1;
+    const way=u=>{ const x=FAR-2*FAR*u, k=(IRAN.y-GAZA.y)/(IRAN.x-GAZA.x); return V(x,GAZA.y+HIGH+k*(x-GAZA.x)-.09*(x-GAZA.x)*(x-IRAN.x),2.13); }, drop=(FAR-GAZA.x)/(2*FAR);
+    ball.rotation.y=-Math.atan2(FACE.x,FACE.z); tilt.rotation.x=TILT; zoom.add(jet);
+    const dots=Array.from({length:34},(_,i)=>{ const m=new T3.Mesh(new T3.SphereGeometry(.03,6,4),new T3.MeshBasicMaterial({color:0xff9d32})); m.position.copy(way(i/34)); zoom.add(m); return m; });
+    const bombs=Array.from({length:5},(_,i)=>{ const m=new T3.Mesh(new T3.SphereGeometry(.035,8,6),new T3.MeshBasicMaterial({color:0x14161a})), f=new T3.Mesh(new T3.SphereGeometry(.085,12,8),new T3.MeshBasicMaterial({transparent:true})), g=GAZA.clone().add(V((i%2-.5)*.07,(i-2)*.045,.03)); f.position.copy(g); zoom.add(m,f); return {m,f,g}; });
+    G.add(sky,zoom);
     return {G,t(t){
-      const z=ss(.7,2.3,t), u=(t-.35)/4.1; zoom.scale.setScalar(lerp(.8,2.15,z)); zoom.position.y=lerp(1.75,1.7,z);
-      ball.rotation.y=-Math.atan2(FACE.x,FACE.z)-(1-ss(0,2,t))*1.5; tilt.rotation.x=lerp(30,23,z)*D; ball.updateMatrix(); tilt.updateMatrix();
-      jet.visible=u>0&&u<1; if(jet.visible){ const p=on(u), n=on(u+.02); jet.position.copy(p); jet.up.copy(p).normalize(); { const w=n.clone().applyMatrix4(new T3.Matrix4().multiplyMatrices(tilt.matrix,ball.matrix)); zoom.updateMatrixWorld(true); jet.lookAt(zoom.localToWorld(w)); } }
-      dots.forEach((m,i)=>m.visible=i/30<u-.02);
-      bombs.forEach(({m,f,g},i)=>{ const q=(u-drop)*4.1-.15-i*.13, k=clamp((q+.55)/.55,0,1), a=on(drop), b=at(...g); m.visible=q>-.55&&q<0; m.position.lerpVectors(a,b,k*k); const h=clamp(1-q*.8,0,1); f.visible=q>0; f.scale.setScalar(.35+.75*Math.min(1,Math.max(0,q)*1.8)); f.material.color.setRGB(lerp(.12,3.4,h),lerp(.06,1.2,h),lerp(.05,.15,h)); f.material.opacity=clamp(1.5-Math.max(0,q)*.45,.55,1); });
-      for(const s of signs){ const p=s.p.clone().applyMatrix4(ball.matrix).applyMatrix4(tilt.matrix); s.m.position.set(p.x+s.dx,p.y+s.dy,RAD*1.12); s.m.material.opacity=ss(1.7,2.3,t); s.m.visible=t>1.7; }
+      const u=(t-.15)/4.6; zoom.rotation.z=.02*Math.sin(t); jet.visible=u>0&&u<1; if(jet.visible){ const p=way(u), n=way(u+.01); jet.position.copy(p); jet.rotation.z=Math.atan2(p.y-n.y,p.x-n.x); }
+      dots.forEach((m,i)=>m.visible=i/34<u-.03);
+      bombs.forEach(({m,f,g},i)=>{ const q=(u-drop)*4.6-.6-i*.13, k=clamp((q+.6)/.6,0,1); m.visible=q>-.6&&q<0; m.position.lerpVectors(way(drop),g,k*k); const h=clamp(1-q*.8,0,1); f.visible=q>0; f.scale.setScalar(.35+.75*Math.min(1,Math.max(0,q)*1.8)); f.material.color.setRGB(lerp(.12,3.4,h),lerp(.06,1.2,h),lerp(.05,.15,h)); f.material.opacity=clamp(1.5-Math.max(0,q)*.45,.55,1); });
     }};
   },
   // the coast from above: the plane comes from the east, crosses Gaza and flies out over the sea. It begins and ends outside the picture.
@@ -378,7 +373,7 @@ function takeOffer(){ if(state!=='play') return false; if(!offer){ nope('No offe
    return false; }
 function noTrace(n){ if(n&&!sim) later(.5,()=>kapoof(n)); }
 function leftSay(){ offer=null; offerT=T+100; playSet(3,{n:'On the way back from Iran'}); say('It would be a shame to waste them.','The Israeli newspaper Maariv reported this in July 2025: pilots coming back from Iran offered their leftover bombs for Gaza.',7); }
-let ofK=''; function uiOffer(){ if(sim) return; const on=offer&&state==='play'&&open_<0, w=on&&offer.warn||'', k=on?offer.id+offer.d+w:''; if(k===ofK) return; ofK=k; const e=$('offer'); e.style.display=on?'block':'none'; if(on) e.innerHTML=`<button><kbd>B</kbd>${offer.n}<small>${offer.d}</small>${w?`<small class="warn">${w}</small>`:''}</button>`; if(on) e.firstChild.onclick=takeOffer; }
+let ofK=''; function uiOffer(){ if(sim) return; const on=offer&&state==='play'&&open_<0, ask=open_<0&&bullAsks(), w=on&&offer.warn||'', k=(on?offer.id+offer.d+w:'')+(ask?'|ask':''); if(k===ofK) return; ofK=k; const e=$('offer'); e.style.display=on||ask?'block':'none'; e.innerHTML=(ask?ASK():'')+(on?`<button class="free"><kbd>B</kbd>${offer.n}<small>${offer.d}</small>${w?`<small class="warn">${w}</small>`:''}</button>`:''); if(ask) e.firstChild.onclick=lookAt; if(on) e.lastChild.onclick=takeOffer; }
 
 // ---------- the trailer: in the page while About is open, gone (and silent) when it closes ----------
 // A plain YouTube embed. It needs a web address: from a double-clicked file YouTube shows "error 153". The Guardian blocks the full film on other pages: that one is a link.

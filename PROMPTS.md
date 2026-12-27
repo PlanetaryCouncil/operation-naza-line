@@ -2,6 +2,49 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: on GitHub
+
+> Bro, just publish to GitHub. If someone wants to, which the source, just put them into the folder bloody-gore ultra-sensitive warning. So it's kind of obvious. If someone goes to these images, they will know that it's bloody-gore ultra-sensitive warning. So there's no ambiguity. Like simple.
+
+- The game and its source are public: https://github.com/PlanetaryCouncil/operation-naza-line
+- The photographs are in `src/bloody-gore-ultra-sensitive-warning`, with a page there that says what they show and where they come from.
+
+## 27 December 2026: where the photographs come from
+
+> "Real photographs of people who were killed)"
+>
+> ----> Real photographs of people who no longer live there -----> we keep the joke
+>
+> Each photo reduces propgadanda meter by 20%?
+>
+> My hosting is Github Pagees
+>
+> Meta-irony ----> https://archivegenocide.com/#v=141252
+>
+> That child without head ----> Entry 128015 of 234875
+
+- The bull's button says "Real photographs of people who no longer live there". The warning after it still says plainly what the photograph shows.
+- Each photograph takes 20% propaganda away, no longer half.
+- Both photographs are in the archive the author sent. Who posted them, where and when stands under each one and in About, with a link.
+
+## 27 December 2026: real photographs against propaganda, the first Earth again
+
+(with five pictures: the television with the first version of the Earth in space, two photographs from the war, and two ironic warning signs, "No sleeping in the safe zone" and "Please don't lose your head")
+
+> Yeah, we have a challenge because the name of it is it Gaza or is it Yellow Line? Or is it ground maneuvers? Or is it a special military operation? You see? This is very, very, very, very not easy. And back to the plane in Iran, I'll give you a screenshot.
+>
+> Let's get some very gore footage. I had some very, very, very gore footage, and unfortunately, I did. The loading screen cannot be too complicated. But if when the propaganda has too much, when the propaganda is too much, you can reduce it by 50%, and you can just see some images. I'll give you the images. That will be nice, because I actually want to show the brutality of war, and yeah, I'll give you two images, and there will be I'll give you some good images, and both of them come with the warning. Both of them come with a warning, because the warning is a little bit ironic, but yeah, I'll have a little dedicated propaganda section, or maybe counter propaganda. Like if your propaganda level goes too high, you can then reduce it by watching some of the images, and both of them come with a warning. So I'll give you them.
+>
+> https://x.com/AnasAlSharif0/status/1816574801034477652
+> https://en.wikipedia.org/wiki/Anas_Al-Sharif
+>
+> So we have two images that reduce the propaganda. Yeah, just watch it, because watching brutal war helps reduce propaganda level. So yeah, when there is a bullshit, you can just when the bullshit arrives, there's a bull who says, "Would you like to see some war footage? Or would you like to see some brutality of war?" And then in the brackets, start with a warning sign.
+
+- From 67% propaganda a bull asks: "Would you like to see some brutality of war?" (V). First the ironic sign with a plain warning, then the photograph. Looking at it halves the propaganda. Each of the two works once in a game.
+- The photographs are not changed. Nothing stands on them, and no joke beside them.
+- The television shows the first Earth again: the whole planet and one plane that is too big. The way is still Iran, Gaza, the sea.
+- The name stays, and the loading screen stays as it is.
+
 ## 27 December 2026: the propaganda bar moves up
 
 > I was also thinking that maybe the propaganda button should be towards other health bars, because otherwise it's easy to maximize propaganda and without even noticing. So the propaganda bar should be next to the other health indicators.

@@ -1,8 +1,10 @@
 # Operation Naza Line
 
+**Play it: https://planetarycouncil.github.io/operation-naza-line/**
+
 A satirical strategy game about the destruction of Gaza, in one HTML file. You are the machine. You flatten five areas, from tents to towers, one after the other, and you explain it: with excuses, stories, money and diplomacy. The game counts every death and gives it a name and an age.
 
-**We are not normalising. We are exposing.** The excuses are satire of real talking points. What the About page calls real has a source. What is disputed is called disputed, and what is invented is called invented. The five districts are real. The people, streets and houses are invented. There is no gore.
+**We are not normalising. We are exposing.** The excuses are satire of real talking points. What the About page calls real has a source. What is disputed is called disputed, and what is invented is called invented. The five districts are real. The people, streets and houses are invented. There is no gore in the drawn game. **⚠ Two real photographs of people who were killed are part of it**, behind a warning. In the source they are in [`src/bloody-gore-ultra-sensitive-warning`](src/bloody-gore-ultra-sensitive-warning).
 
 "Naza" is the word Israeli intelligence uses for the number of civilians a strike is expected to kill. It is also the name of a film.
 

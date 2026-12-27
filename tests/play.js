@@ -234,6 +234,10 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
     bull=BULL_MAX-1; ok(st().oneMoreStatementCostsALife,'no warning'); ok(Game.play('Send regrets').ok&&Game.play('Phone Washington').ok,'free'); Game.wait(1); eq(st().lives,3,'regrets or a phone call cost a life');
     bull=BULL_MAX-1; ok(say_(),'statement'); Game.wait(1); eq(st().lives,2,'lives'); ok(st().propaganda<2,'propaganda '+st().propaganda); ok(st().outrage<1,'the outrage stays: '+st().outrage); eq(activeCount(0)+activeCount(1),0,'still talking');
     Game.wait(60); bull=BULL_MAX-1; say_(); Game.wait(1); eq(st().lives,1,'second'); Game.wait(60); bull=BULL_MAX-1; outrage=0; home=60; say_(); Game.wait(1); eq(st().state,'halt','the end'); });
+  test('too much propaganda: the bull offers a photograph, it lowers the bar, and each one works once in a game',()=>{
+    const P=CONF.propaganda; start(); bull=P.bull_asks_from-1; ok(!st().bullAsks,'too early'); ok(!Game.look().ok,'looked too early');
+    for(let i=0;i<PHOTOS.length;i++){ bull=90; const o=outrage, h=home, m=money, v=vetoes, q=pts; ok(st().bullAsks,'no offer '+i); ok(Game.look().ok,'look '+i); near(bull,90-P.a_photo_takes,'propaganda',.01); eq([outrage,home,money,vetoes,pts].join(),[o,h,m,v,q].join(),'it pays something else'); }
+    bull=90; ok(!st().bullAsks,'a third time'); ok(!Game.look().ok,'looked a third time'); start(); bull=90; ok(st().bullAsks,'a new game'); });
   test('regrets are always there: whatever else is running, at any bullshit level, one after the other. Each one costs support',()=>{
     start(); goTo(5); outrage=90; home=60; bull=100; for(const c of CATS[0].L) if(c!==regrets&&can(CATS[0],c)) play(0,CATS[0].L.indexOf(c)); eq(activeCount(0),slotsOf(0),'all slots full'); const b=bull, h=home, n=activeCount(0); let k=0; for(let i=0;i<5;i++) k+=Game.play('Send regrets').ok; eq(k,5,'refused'); eq(bull,b,'propaganda'); eq(activeCount(0),n,'it took a slot'); ok(home<=h-14.9,'it cost no support: '+home);
     start(); outrage=60; for(let i=0;i<9;i++){ const q=best(0); if(q<0) break; ok(CATS[0].L[q]!==regrets,'A sent regrets'); play(0,q); }

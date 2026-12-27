@@ -20,7 +20,7 @@ You start with 3 lives. The run ends when they are gone.
 
 - **Outrage overseas** reaches the limit (100%, in Low outrage 60%): one life. Outrage goes back to 0%.
 - **Support at home** reaches 0%: one life. Support goes back to 100%. It falls by itself, faster the calmer it is overseas, but never to 0 by waiting alone. Each person killed lifts it by 0.2%, each building by 0.2%. On air both count double. The poll does not ask who they were.
-- **Propaganda** reaches 100%: one life. It goes back to 0%, outrage goes back to 0% as well, and everything that was still being said stops working. The game never says so before: it is meant to be a surprise.
+- **Propaganda** reaches 100%: one life. It goes back to 0%, outrage goes back to 0% as well, and everything that was still being said stops working. The game never says so before: it is meant to be a surprise. From 67% a bull asks if you want to see some brutality of war (V): a real photograph, behind a warning. Looking at it takes 20% propaganda away. There are 2, each works once in a game.
 - **BeeBee the donkey** is hurt: one life. He counts as hurt when he stands less than 1.5 m outside the circle of a strike, or when a tower falls on him. Outrage goes back to 0%. A plane takes him to France. The other donkey stays, and a new one trots in. He is hurt, never killed. The game never says so before the first time: it is meant to be a surprise.
 
 ## Firing

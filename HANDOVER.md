@@ -4,7 +4,12 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 27 December, tenth round. Details are in AGENTS.md and PROMPTS.md.
+Newest, 27 December, eleventh round. Details are in AGENTS.md and PROMPTS.md.
+- **The bull asks** from 67% propaganda if you want to see some brutality of war: two real photographs, each behind a sign and a plain warning. Looking takes 20% off the bar. `src/witness.js`, texts in `rules.json` ("photos").
+- **Open, before it goes online**: both photographs are sourced (who posted them, where, when), but the photographers are unknown and nobody has asked for permission. The author wants **GitHub Pages**: violent content is allowed there for documentary and creative work with a clear warning, but GitHub decides. A shop must not be the main purpose of a Pages site. The author decided: everything is public, and the name of the folder is the warning.
+- **The Earth in space** looks like the author's screenshot again: the whole planet, one plane that is too big.
+
+The round before, 27 December, tenth round. Details are in AGENTS.md and PROMPTS.md.
 - **The name** is Operation Naza Line, `title` in `rules.json`. The loader has almost no text any more.
 - **Two donkeys**, so there is never a moment without one. **The time on every card.** The bars are top left in every window.
 - **The Earth in space** is back on the television for the bombs from Iran (`globe` in `g4.js`).

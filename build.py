@@ -20,14 +20,15 @@ SHAPE={
  'things':{'id':str,'name':str,'does':str,'?reach':float,'?hits':int,'?damage':float,'?fire':bool,'says':str,'truth':str},
  'shares':{'id':str,'name':str,'makes':str},
  'modes':{'id':str,'name':str,'text':str,'money':float,'income':float,'outrage_limit':float,'?start_weapons':float,'?unlimited':bool,'?clock':bool,'?everything_open':bool},
- 'accomplishments':{'id':str,'name':str,'text':str,'how':str,'?times':int}}
+ 'accomplishments':{'id':str,'name':str,'text':str,'how':str,'?times':int},
+ 'photos':{'id':str,'photo':str,'sign':str,'sign_says':str,'warning':str,'?credit':str,'?source':str}}
 # the code finds these by name: they cannot be added or taken away here
 IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church','things':'car tanker gas souk tower light mast boat tree ruin',
  'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap ttap qtap five three sorry two domino warn arms scrap shares plane vote calm tame many'}
 GOALS='lighthouse scrap fire warned topple insider floodlight dominoes debris two_fires water_tower night bee_near bee_tv bee_famous'.split()
 NUMBERS={'opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors square_metres_per_person',
  'outrage':'per_death per_strike building_knocked_down_by_another fades_per_second fades_without_water each_new_area at_night on_television hospital_on_television television_seconds',
- 'support':'start too_soft_below protest_below level_when_calm level_when_loud falls_per_second rises_per_second per_person_killed building_down row_of_tents_down protester_shot','propaganda':'per_statement fades_per_second costs_a_life_at level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once confusion_from_four confusion_from_five propaganda_from_four propaganda_from_five',
+ 'support':'start too_soft_below protest_below level_when_calm level_when_loud falls_per_second rises_per_second per_person_killed building_down row_of_tents_down protester_shot','propaganda':'per_statement fades_per_second costs_a_life_at level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once confusion_from_four confusion_from_five propaganda_from_four propaganda_from_five bull_asks_from a_photo_takes',
  'money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','beebee':'beyond_the_blast runs_within side_by_side spared_after near television_seconds television_every',
  'convoy':'first_after every stays trucks share_of_homes from_outside without_bakery scares_within outrage',
  'points':'ambulance double_tap triple_tap quadruple_tap building_on_ambulance quota_filled wedding domino insider_trading'}
@@ -89,6 +90,9 @@ def rules(raw=None):
             for i in have:
                 if i not in want: bad.append(f'{k}: the code does not know the id "{i}".')
     if isinstance(d.get('areas'),list) and len(d['areas'])!=AREAS: bad.append(f'areas: the map has {AREAS} areas, not more and not fewer.')
+    for c in d.get('photos') or []:
+        for q in ('photo','sign'):
+            if not (isinstance(c,dict) and re.fullmatch(r'[a-z0-9-]+\.(webp|jpg|png)',str(c.get(q))) and (R/'src/bloody-gore-ultra-sensitive-warning'/c[q]).is_file()): bad.append(f'photos: "{q}" must be the name of a file in src/bloody-gore-ultra-sensitive-warning. There is no such file: {c.get(q) if isinstance(c,dict) else c}')
     if bad: sys.exit('rules.json needs a correction:\n'+'\n'.join('  - '+b for b in bad))
     return d
 def texts(raw=None):
@@ -159,8 +163,9 @@ def loader(title):
     return '<div id="yellowline"></div><template id="yellowlineT"><style>'+style+'</style>'+main+'</template><script>{ const ROOT=document.getElementById("yellowline").attachShadow({mode:"open"}), T_=document.getElementById("yellowlineT"); ROOT.append(T_.content); T_.remove(); const seen=new Promise(r=>{ window.loaderSeen=r; }), made=new Promise(r=>{ window.gameReady=r; }); window.LOADER_SEEN=seen; window.loadGameAssets=()=>{ window.loaderSeen(); return made; };'+code.replace(find,'ROOT.querySelector(s)')+'}</script>'
 def page():
     r=lambda f:(R/'src'/f).read_text(); d=texts(); js=lambda x: json.dumps(x,ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029'); conf=rules(); conf.pop('read_me',None)
+    pics={c[q]:f'data:image/{c[q].rsplit(".",1)[1].replace("jpg","jpeg")};base64,'+base64.b64encode((R/'src/bloody-gore-ultra-sensitive-warning'/c[q]).read_bytes()).decode('ascii') for c in conf['photos'] for q in ('photo','sign')}
     cards=r('cards.js').replace('/*TEXTS*/',js({k:d[k] for k in DRAWERS}))
-    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('bull.js')+r('around.js')+r('day.js')+r('beebee.js')+r('earth.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
+    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('bull.js')+r('witness.js').replace('/*PHOTOS*/{}',js(pics))+r('around.js')+r('day.js')+r('beebee.js')+r('earth.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
     poster=base64.b64encode((R/'src/infant-taxidermy.png').read_bytes()).decode('ascii')
     film=base64.b64encode((R/'src/briefing.mp4').read_bytes()).decode('ascii')
     return r('shell.html').replace('<!--LOADER-->','<!--LOADER-->'+loader(conf['title'])).replace('{TITLE}',html.escape(conf['title'])).replace('/*BRIEF*/',film).replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game)
