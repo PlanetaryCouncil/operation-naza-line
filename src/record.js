@@ -50,6 +50,16 @@ function flatNow(){ if(flat_||!allDown()) return; flat_=true; if(Math.max(areaPe
 // Each one gets a banner of its own, with a medal. Bonus missions use it too. At once, also with a drawer open. One after the other, and faster while the next one waits.
 const MEDAL='<svg viewBox="0 0 64 78" aria-hidden="true"><path class="r1" d="M14 0h14l10 34H24z"/><path class="r2" d="M50 0H36L26 34h14z"/><circle cx="32" cy="52" r="24"/><circle class="in" cx="32" cy="52" r="18.5"/><path class="st" d="M32 38.5l4 8.4 9.2 1.2-6.7 6.4 1.7 9.1L32 59.1l-8.2 4.5 1.7-9.1-6.7-6.4 9.2-1.2z"/></svg>';
 const AWARD_TIME=5.5, AWARD_SHORT=2.4; let award=null, awardT=0;
+// Always at the right edge, under the television and the offers, so it never lies on the text in the middle. With little room above a drawer it is one low line
+function placeAward(e){
+  e.classList.remove('slim'); e.style.top=e.style.right=''; if(innerWidth<=760) return;
+  const box=id=>{ const r=$(id).getBoundingClientRect(); return r.width>2&&r.height>2?r:null; }, up=['tv','offer'].map(box).filter(Boolean), top=up.length?Math.max(...up.map(r=>r.bottom)):0;
+  const x=innerWidth-24, down=['tray','moves'].map(box).filter(r=>r&&r.right>x-e.offsetWidth&&r.left<x), floor=Math.min(innerHeight,...down.map(r=>r.top));
+  let y=top?top+10:e.offsetTop; if(y+e.offsetHeight>floor-6){ e.classList.add('slim'); y=top?top+5:e.offsetTop; } const w=e.offsetWidth, h=e.offsetHeight;
+  if(y+h>floor-2){ y=floor-2-h; if(up.length&&!box('tray')){ y=up[up.length-1].top; e.style.right=innerWidth-Math.min(...up.map(r=>r.left))+8+'px'; } } // a very low window: beside the television
+  const c=+$('cap').style.opacity>0&&box('cap'); if(c&&c.right>x-w&&y<c.bottom&&y+h>c.top&&c.bottom+4+h<=floor-2) y=c.bottom+4;
+  e.style.top=y+'px';
+}
 function recordTick(){
   const e=$('award'), dt=clamp(T-awardT,0,.2), free=(state==='play'||state==='clear')&&!medals_&&!brokeT; awardT=T; medalTick();
   if(!award&&told.length&&free){
@@ -58,8 +68,7 @@ function recordTick(){
     e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); sfx.win();
   }
   if(award&&told.length) award.left=Math.min(award.left,award.short); if(award&&free){ award.short-=dt; if((award.left-=dt)<=0) award=null; }
-  const side=['tv','offer'].some(id=>{ const s=$(id).style.display; return s&&s!=='none'; }); if(award) e.classList.toggle('side',side); // at the right edge, or beside the television and the offers
-  const on=award&&free?'flex':'none'; if(e.style.display!==on) e.style.display=on;
+  const on=award&&free?'flex':'none'; if(e.style.display!==on) e.style.display=on; if(on==='flex') placeAward(e);
 }
 function recordLine(){ const L=got.map(id=>RECORD.find(r=>r.id===id).n), r=RECORD.find(r=>!got.includes(r.id)); return `<p class="new"><b>Achievements, ${L.length} of ${RECORD.length}:</b> ${L.length?L.join(', '):'nothing yet'}.${r?` <b>Not yet:</b> ${r.h}.`:''}</p>`; }
 // The drawer with all of them (H, or the small medal at the top). What is missing is blurred, like everything that is not open yet, but it says how to get it.

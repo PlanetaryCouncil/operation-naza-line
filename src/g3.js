@@ -153,22 +153,25 @@ function planAt(a){
   const amb_=ambulanceFate(target,set,drops,w,b=>b===target?push:null);
   for(const o of falls) if(!set.includes(o)){ const L=o.res.filter(p=>p.alive).length*.93, k=CONF.outrage.building_knocked_down_by_another; heatN+=L*k; dominoN+=L*(1-k); } // everybody counts as dead, only part of it as outrage
   const under=new Set(target&&push&&target._dm>=target.hp&&set.includes(target)?[target,...falls].flatMap(b=>underIt(b,push)):[]), hitT=new Set(drops.flatMap(o=>trucksAt(o.x,o.z,w.r)));
-  const hitC=c=>inBlast(c,pt.x,pt.z,w), inQ=c=>hitC(c)||under.has(c), out=crowd.filter(hitC).length, fellOn=crowd.filter(c=>under.has(c)&&!hitC(c)).length, inQueue=crowd.filter(c=>c.kind==='aid'&&inQ(c)).length; { const k=CONF.outrage.building_knocked_down_by_another; heatN+=out+hitT.size*2+fellOn*k; dominoN+=fellOn*(1-k); } if(hitT.size&&!feedOff) extra+=FEED.outrage; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,inQueue,trucks:hitT.size,donkey:donkeyHit(drops,w,target&&push&&target._dm>=target.hp&&set.includes(target)?[target,...falls]:[],push),tons,pk,ambulance:amb_,sup:(sup+(w.clean?0:naza*CONF.support.per_person_killed))*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
+  const hitC=c=>inBlast(c,pt.x,pt.z,w), inQ=c=>hitC(c)||under.has(c), out=crowd.filter(hitC).length, fellOn=crowd.filter(c=>under.has(c)&&!hitC(c)).length, inQueue=crowd.filter(c=>c.kind==='aid'&&inQ(c)).length; { const k=CONF.outrage.building_knocked_down_by_another; heatN+=out+hitT.size*2+fellOn*k; dominoN+=fellOn*(1-k); } if(hitT.size&&!feedOff) extra+=FEED.outrage; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,inQueue,trucks:hitT.size,donkeys:donkeysHit(drops,w,target&&push&&target._dm>=target.hp&&set.includes(target)?[target,...falls]:[],push),get donkey(){ return this.donkeys.length>0; },tons,pk,ambulance:amb_,sup:(sup+(w.clean?0:naza*CONF.support.per_person_killed))*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
 
 // ---------- BeeBee the donkey. The code calls him eric, that was his first name ----------
 const eric={x:0,z:0,v:1,sent:false,flown:0,med:0,home:false,t:0,sc:-99,ht:-99,hit:null,who:null,m:null}, pal={x:0,z:0,v:1,side:1,m:null}, donkeys=[eric,pal], leaving_={x:0,y:0,z:0,up:0,m:null}; const mkEric=(o={})=>body(B=>{ const c=o.coat||[.47,.42,.38],d=[.3,.26,.24],w=[.82,.79,.74]; B.box(2,0,1.35,0,.75,.8,1.75,c); B.box(2,0,1.8,1.05,.36,.85,.5,c,0,0,0); B.box(2,0,2.3,1.45,.36,.4,.85,c); B.box(2,0,2.2,1.86,.3,.3,.2,w); for(const a of [-1,1]){ B.box(2,a*.16,2.75,1.15,.11,.62,.16,d); for(const b of [-.65,.6]){ B.box(2,a*.24,.5,b,.2,1,.22,c); B.box(2,a*.24,.08,b,.22,.16,.26,d); } } B.box(2,0,1.4,-.98,.09,.8,.1,d); B.box(2,0,1.79,-.05,.8,.1,.9,o.saddle||[.6,.13,.1]); if(!o.coat) B.box(2,0,1.72,1.05,.5,.2,.64,[1.5,1.05,.16]); }); // the golden collar is BeeBee's
 // would this shot cost a life? drops: where it hits, falls: the row that goes over, k: which way
-const donkeyHit=(drops,w,falls,k)=>donkeys.some(e=>drops.some(p=>Math.hypot(e.x-p.x,e.z-p.z)<ERICR(w.r))||!!k&&falls.some(b=>crushes(b,k,e)));
+const donkeysHit=(drops,w,falls,k)=>donkeys.filter(e=>drops.some(p=>Math.hypot(e.x-p.x,e.z-p.z)<ERICR(w.r))||!!k&&falls.some(b=>crushes(b,k,e)));
+const donkeyHit=(...a)=>donkeysHit(...a).length>0, tooClose=()=>{ const L=(plan?plan.donkeys:aim?donkeysHit([aim.pt],WEAP[wi],[],null):[]).map(e=>e===pal?friend().name:donkeyName()); return `${L.join(' and ')} ${L.length>1?'are':'is'} too close. That costs a life`; };
 const donkeyRisk=()=>!!aim&&(plan?plan.donkey:donkeyHit([aim.pt],WEAP[wi],[],null));
 const donkeyName=()=>'BeeBee';
-function ericReset(){ eric.x=rr(-HX*.5,HX*.5); eric.z=pal.z=HZ-2.4; eric.hit=null; pal.side=-sideOut(); pal.x=eric.x+pal.side*BEE.side_by_side; pal.v=eric.v; leaving_.up=0; if(sim) return; if(leaving_.m){ leaving_.m.visible=false; leaving_.m=null; } if(!eric.m) eric.m=take('eric',mkEric); eric.m.visible=true; dressPal(); }
+// Clearly apart, so one plane or one strike does not seem to take both. Further apart is harder: 10 cost a careful player 5 wins in 60. How far changes a little all the time. BeeBee turns back early enough for the friend beside him to stay in the area, too
+const beeGap=()=>BEE.side_by_side+BEE.gap_changes_by*Math.sin(eric.t*.31), beeRoom=()=>{ const f=HX-3-BEE.side_by_side-BEE.gap_changes_by; return [pal.side<0?-f:6-HX,pal.side>0?f:HX-6]; };
+function ericReset(){ eric.x=rr(-HX*.5,HX*.5); eric.z=pal.z=HZ-2.4; eric.hit=null; pal.side=-sideOut(); { const [a,b]=beeRoom(); eric.x=clamp(eric.x,a,b); } pal.x=eric.x+pal.side*BEE.side_by_side; pal.v=eric.v; leaving_.up=0; if(sim) return; if(leaving_.m){ leaving_.m.visible=false; leaving_.m=null; } if(!eric.m) eric.m=take('eric',mkEric); eric.m.visible=true; dressPal(); }
 const showBee=(e,run)=>{ if(!e.m) return; e.m.visible=true; e.m.position.set(e.x,Math.abs(Math.sin(eric.t*(run>2.5?13:6)+(e===pal)))*.09*(run>0),e.z); e.m.rotation.set(0,e.v*Math.PI/2,0); };
 // Two donkeys, side by side: BeeBee and a friend. When the friend flies, BeeBee stays, and another friend trots in from outside. So there is never a moment without a donkey.
 function updateEric(dt){ const e=eric;
   if(e.hit!==null&&T>=e.hit){ ericDown(); return; }
   { const l=leaving_; if(l.up){ if(T>=l.up) l.y+=dt*(4+l.y*.55); if(l.m){ l.m.visible=l.y<=95; l.m.position.set(l.x,l.y,l.z); } if(l.y>95) l.up=0; } }
-  e.t+=dt; const run=e.hit!==null?0:T-e.sc<3?7:Math.abs(e.x)>HX-6?2.2:.9*(Math.sin(e.t*.4)>-.2); e.x+=e.v*run*dt; if(Math.abs(e.x)>HX-6) e.v=-Math.sign(e.x); showBee(e,run);
-  const far=e.x+pal.side*BEE.side_by_side-pal.x, d=Math.abs(far), trot=e.hit!==null?0:d>.4?Math.min(8,run+1+d*1.5):run; pal.v=d>.4?Math.sign(far):e.v; pal.x+=d>.4?Math.sign(far)*Math.min(d,trot*dt):e.v*run*dt; pal.z=e.z; showBee(pal,trot); }
+  e.t+=dt; const [lo,hi]=beeRoom(), run=e.hit!==null?0:T-e.sc<3?7:e.x<lo||e.x>hi?2.2:.9*(Math.sin(e.t*.4)>-.2); e.x+=e.v*run*dt; if(e.x>hi) e.v=-1; else if(e.x<lo) e.v=1; showBee(e,run);
+  const far=e.x+pal.side*beeGap()-pal.x, d=Math.abs(far), trot=e.hit!==null?0:d>.4?Math.min(8,run+1+d*1.5):run; pal.v=d>.4?Math.sign(far):e.v; pal.x+=d>.4?Math.sign(far)*Math.min(d,trot*dt):e.v*run*dt; pal.z=e.z; showBee(pal,trot); }
 // the plane: ordered (once in each area) or because he was hit
 function flyOut(){ eric.sent=true; airlift(); }
 function airlift(hurt){ if(hurt) eric.med++; else { eric.flown++; if(ericF) ericF+=BEE.followers_per_friend; } const x=pal.x, z=pal.z, m=pal.m; flownLast=friend().name; friendN++; pal.side=sideOut(); pal.x=pal.side*(HX+16); if(sim) return; later(8,()=>{ if(state==='play') say(...BEE_SAYS[friendN>1?'next_friend':'first_friend'].map(s=>s.replace(/\{new\}/g,friend().name)),7); }); pal.m=null; dressPal(); if(leaving_.m) leaving_.m.visible=false; Object.assign(leaving_,{x,z,y:0,up:T+1.4,m}); fly('bomber',V(x,0,z),V(1,0,0),70,26,20,1); }
@@ -186,7 +189,7 @@ const cashOnHand=m=>m<=0?'$0':m<1?`$${Math.floor(m*1000+1e-8)}K`:`$${Math.floor(
 const demoN=()=>Object.values(DEMO).reduce((a,b)=>a+b,0), demoVal=()=>{ const n=demoN(); return n?Math.min(1.3,Math.round((n*.04+Object.keys(DEMO).length*.2)*10)/10):0; };
 const youngest=()=>ledger.reduce((a,l)=>!a||l.age<a.age?l:a,null), nPress=()=>ledger.filter(l=>l.press).length, nMed=()=>ledger.filter(l=>l.medic).length;
 /*CARDS*/
-for(const C of [...CATS,{L:AUTO}]){ C.r=0; C.L.forEach(c=>{ c.z0=c.z; c.cat=Math.max(0,CATS.indexOf(C)); c.r=0; c.u=0; c.at=-1; c.run=null; c.cd=c.cd??40; c.once=C.key==='excuses'&&!c.always&&!c.auto; c.c=c.c||0; c.k=c.k||0; }); }
+for(const C of [...CATS,{L:AUTO}]){ C.r=0; C.L.forEach(c=>{ c.z0=c.z; c.cat=Math.max(0,CATS.indexOf(C)); c.r=0; c.u=0; c.at=-1; c.run=null; c.cd=c.cd??40; c.once=C.key==='excuses'&&!c.always&&!c.auto; c.uses=c.uses||1; c.hit=0; c.c=c.c||0; c.k=c.k||0; }); }
 // a card opens with its area or with its drawer, whichever comes later
 const netCard=cardAt('turn-off-the-internet'); // not in a drawer: its button is on the television
 const flyCard=cardAt('airlift-the-donkeys'); // not in a drawer either: the donkey has a button of his own, from area 1 on
@@ -196,6 +199,8 @@ openAll(false);
 function byItself(id){ const c=cardAt(id), o0=outrage; cool(worth(c)); c.u++; used.excuse.add(c.n); if(sim) return; playSet(0,c); said={s:$('cap').children[0].textContent,d:Math.round(outrage-o0),t:T}; }
 let open_=-1, flashUI='', lastTruth='', capT=0, played=0, vetoes=LIVES, voteT=60, playT=0, VOTE=CONF.game.seconds_to_the_vote, preT=-99, lastTon=0, warnT=0; const WARN=CONF.game.warning_price;
 let ericF=0, ericU=0, ericDoc=0, postN=0; const pull=()=>1+Math.min(1,ericF*.12), fol=()=>ericF?`${ericF.toFixed(1)} million`:'40,000';
+// an excuse has one use in each area, some have two ("uses" in excuses.json)
+const usesLeft=c=>c.at===zi?Math.max(0,c.uses-c.hit):c.uses, spent=c=>c.once&&!usesLeft(c);
 let libN=0; const kOf=c=>(c.kf?c.kf():c.k)+(mode.clock?0:(c.sec||0)*.2), gift=c=>typeof c.m==='function'?c.m():Math.max(.3,Math.round(c.m*mode.inc*(1-outrage/170)*10)/10), worth=c=>kOf(c)*(c.once?CONF.propaganda.excuse_said_once:1)*(c.cat===3?1.35:1)*(c.e?pull():1)*(c.once||c.always?1:Math.pow(c.wear||CONF.propaganda.same_again,c.u));
 // Card effect and secondary consequences. The price and availability have their own row.
 function potency(c){
@@ -263,7 +268,7 @@ function cardStatus(C,c){
   if(c.z>lvl()) return 'locked';
   if(c.v&&vetoes>=LIVES) return 'full';
   if(c.run) return 'running';
-  if(c.once&&c.at===zi) return 'used';
+  if(spent(c)) return 'used';
   if(cardWait(C,c)) return 'reload';
   if(usesSlot(c)&&activeCount(c.cat)>=slotsOf(c.cat)) return 'busy';
   if(c.need&&c.need()) return 'need';
@@ -274,9 +279,9 @@ function cardStatus(C,c){
 // a statement without its full stop, for "Blame Hamas: ready in 5 s"
 const bare=n=>n.replace(/\.(”?)$/,'$1');
 function cardNo(C,c){
-  switch(cardStatus(C,c)){
+  switch(spent(c)?'used':cardStatus(C,c)){
     case 'locked': return nope('Locked',`It opens in area ${c.z+1}.`);
-    case 'used': return nope('Said already',`${esc(c.n)} It works once in each area.`);
+    case 'used': return nope('Said already',`${esc(bare(c.n))}: used up until the next area.`);
     case 'full': return nope('Not needed',`You have all ${LIVES} lives.`);
     case 'need': return nope('Not possible yet',c.need()+'.');
     case 'stocked': return nope('No room','Your stock is full. Use some of it first.');
@@ -318,7 +323,7 @@ function play(ci,i){ if(state!=='play') return false; const C=CATS[ci], c=C.L[i]
   }
   homeAdd(hm,true); if(c.damp) dampT=Math.max(T,dampT)+c.damp; if(c.sec&&mode.clock) voteT+=c.sec; if(c.v) vetoes++; if(c.dark){ netT=T+c.dark; coverage.left=0; } if(c.fx==='gate'){ feedOff=false; feedT=T; } if(c.fx==='tv') beeShow(); if(c.fx!=='tv'||filmed()) playSet(ci,c);
   if(c.fx==='fly') leaving=flyers(.35); if(c.fx==='qr'||c.fx==='zone') leaving=flyers(.25,1); const t=typeof c.t==='function'?c.t():c.t; if(c.fx==='air') airdrop(); if(c.fx==='mil') militia(); if(c.fx==='eric') flyOut(); if(c.fx==='doz') bulldoze(); if(c.g) deliver(c.g);
-  c.u++; c.at=zi; c.rt=c.cd*(isTalk(c)?bullSlow():1); c.r=T+c.rt; addBull(c); if(ci===0&&c.run) confused(); C.r=T+(c.gap??C.gap??0); played++; say(typeof c.s==='function'?c.s():c.s,c.recycled?'':t);
+  c.u++; c.hit=c.at===zi?c.hit+1:1; c.at=zi; c.rt=c.once?runTime(c):c.cd*(isTalk(c)?bullSlow():1); c.r=T+c.rt; addBull(c); if(ci===0&&c.run) confused(); C.r=T+(c.gap??C.gap??0); played++; say(typeof c.s==='function'?c.s():c.s,c.recycled?'':t);
   if(!sim&&c===regrets){
     const drop=+(o0-outrage).toFixed(1);
     $('cap').children[1].textContent=(drop?'Outrage −'+drop+'%':'Outrage already at 0%')+' · Support −'+(-hm)+'%';
@@ -539,8 +544,8 @@ function uiTools(){ $('bE').innerHTML=`<kbd>T</kbd>Names`; $('bE').title='The na
 function pickWeap(i){ const w=WEAP[i]; if(!w) return; if(w.zone>lvl()){ if(state==='play') nope('Locked',`${w.name}: reach area ${w.zone+1} to unlock it.`); return; } pendingLock=null; wi=i; brokeT=0; if(state==='play'&&empty(i)) noStock(i); uiTick(); }
 function uiWeap(){ if(sim) return; $('weap').innerHTML=''; WEAP.forEach((w,i)=>{ if(w.hide) return; const d=document.createElement('div'), b=document.createElement('button'), L=w.zone>lvl(); d.className='wpn'; b.innerHTML=`<s></s><kbd>${i+1}</kbd>${w.short||w.name}<small><u></u></small><em class="pw" title="Power"><i style="width:${Math.min(100,w.dmg/8*100)}%"></i></em><em class="pw ar" title="Area"><i style="width:${(w.len?1:Math.max(.05,w.r/26))*100}%"></i></em>`; b.onpointerenter=()=>{ hoverW=i; }; b.onpointerleave=()=>{ hoverW=-1; }; b.className=L?'gun lock':'gun'; b.onclick=()=>pickWeap(i); b.dataset.i=i; b.title=L?`Opens in area ${w.zone+1}`:`${w.name}. ${w.how}`; d.append(b);
   if(!L){ const q=document.createElement('button'); q.className='buy'; q.innerHTML=`<b>+</b>${usd(w.cost)}`; q.title=`Buy one: ${w.name}, ${usd(w.cost)} (${i+1} twice, or Shift+${i+1})`; q.setAttribute('aria-label',q.title); q.onclick=()=>buy(i); d.append(q); } $('weap').append(d); }); $('moves').innerHTML=''; $('prop').style.cssText='--a:'+CONF.propaganda.level_1_from+'%;--b:'+CONF.propaganda.level_2_from+'%'; CATS.forEach((C,i)=>{ const b=document.createElement('button'); b.innerHTML=`<s></s><kbd>${C.k}</kbd>${C.n}<small></small>`; b.onclick=()=>open_===i?shut():drawer(i); b.dataset.i=i; b.classList.toggle('lock',drawerShut(C)); b.title=drawerShut(C)?`Opens in area ${CONF.opens_in_area[C.key]}`:C.note; $('moves').append(b); }); }
-function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><span class="key"><q>${dots('away',-1)}less ${dots('away',1)}more outrage</q><q>${dots('home',-1)}less ${dots('home',1)}more support</q>${C.L.some(c=>c.once)?'<q class="once"><i class="on"></i>once in each area</q>':''}</span><em${open_===0?' class="bonus"':''}></em><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
-    b.innerHTML=`<div class="name">${esc(c.n)}</div><div class="terms"><span></span><small></small><em></em><b></b></div><i></i>`;
+function uiTray(){ if(sim) return; const t=$('tray'), C=CATS[open_]; t.style.display=C?'flex':'none'; document.body.classList.toggle('tray',!!C); if(!C) return; if(t._c!==open_) page_=0; t._c=open_; t.innerHTML=`<header><b>${C.n}</b><span class="what"></span><em${open_===0?' class="bonus"':''}></em><nav><button aria-label="Previous page">‹</button><i></i><button aria-label="Next page">›</button></nav><button class="x" aria-label="Close">Close</button></header><div class="grid"></div>`; t.querySelector('.x').onclick=shut; { const N=t.querySelectorAll('nav button'); N[0].onclick=()=>flip(-1); N[1].onclick=()=>flip(1); } const G=t.lastElementChild; C.L.forEach((c,i)=>{ const b=document.createElement('button');
+    b.innerHTML=`<div class="top"><b class="corner"></b><div class="name">${esc(c.n)}</div></div><div class="terms"><span></span><small></small><em></em></div><i></i>`;
     b.onpointerenter=()=>{ hoverC=c; }; b.onpointerleave=()=>{ if(hoverC===c) hoverC=null; };
     b.onclick=()=>play(open_,i); G.append(b);
   }); trayTick(); fitTray();
@@ -566,33 +571,38 @@ function fitTray(){
   all.forEach((b,i)=>{ const k=list.indexOf(i); b.hidden=k<0; if(k>=0){ b.style.gridRow=(k/cols|0)+1; b.style.gridColumn=k%cols+1; } });
   if(pages<2) t.style.height=t.offsetHeight-t.clientHeight+t.firstElementChild.offsetHeight+12+used*(H+CARD_GAP)-CARD_GAP+'px';
   { const q=Math.round((w+CARD_GAP)/cols-CARD_GAP); if(q!==cardW){ cardW=q; trayTick(); } }
+  all.forEach(b=>{ if(!b.hidden){ b.classList.remove('tight'); b.classList.toggle('tight',b._tight=H<60&&b.querySelector('.name').offsetHeight>30); } }); // a name of three lines on a low card is set a little closer
   const nav=t.querySelector('nav'); nav.hidden=pages<2; nav.querySelector('i').textContent=`${page_+1} of ${pages}`;
   const N=nav.querySelectorAll('button'); N[0].disabled=page_===0; N[1].disabled=page_===pages-1;
 }
 function flip(d){ const old=page_; page_+=d; hoverC=null; fitTray(); return page_!==old; }
 let wheelT=0; $('tray').addEventListener('wheel',e=>{ e.preventDefault(); const t=performance.now(); if(Math.abs(e.deltaY)<8||t-wheelT<350) return; wheelT=t; flip(Math.sign(e.deltaY)); },{passive:false});
 addEventListener('resize',()=>{ if(open_>=0&&!sim) fitTray(); });
+// Pointing at a card says in the top bar of the drawer exactly what it does, in the colour of its bar. The bars it moves stay bright, the others step back (uiTick)
+function whatK(G,C){ const e=$('tray').querySelector('.what'), b=hoverC&&G.children[C.L.indexOf(hoverC)], L=b&&b._what||[], k=L.join('|'); if(e._k===k) return; e._k=k; e.innerHTML=L.map(x=>`<q class="${/^Outrage/.test(x)?'away':/^Support/.test(x)?'home':/^Propaganda/.test(x)?'talk':/^(Costs|Pays)/.test(x)?'cash':''}">${esc(x)}</q>`).join(''); }
 function trayTick(){
   const C=CATS[open_]; if(!C) return;
   const G=$('tray').lastElementChild, mix=confusion();
   if($('tray')._places!==undefined&&$('tray')._places!==placesOf(C)) fitTray(); // a new area has opened something
   { const e=$('tray').querySelector('header em'), s=open_===0&&mix>1?`${activeCount(0)} at once: ${moreText(mix)}`:''; if(e.textContent!==s){ e.textContent=s; e.title=s?`${activeCount(0)} excuses at once\nEach one takes away ${moreText(mix).slice(1)} more outrage`:''; } }
+  whatK(G,C);
   C.L.forEach((c,i)=>{
-    const b=G.children[i], status=cardStatus(C,c), e=potency(c), wait=cardWait(C,c);
+    const b=G.children[i], status=spent(c)?'used':cardStatus(C,c), e=potency(c), wait=cardWait(C,c);
     // the words are for the mouse and for screen readers. On the card there is only what differs from normal
-    const label={locked:`Opens in area ${c.z+1}`,used:'Said already in this area',running:'Running',busy:`${slotsOf(open_)} are running`,reload:'Not ready yet',short:`$${Math.max(1,Math.ceil((c.c-money)*1000-1e-8))}K short`,full:'You have all your lives',need:c.need?.(),empty:'Nothing to collect yet',stocked:'Your stock is full'}[status]||'';
-    const long=busyFor(c), key=[status,label,long,e.away,e.home,e.gain,e.det,cardW].join('|');
+    const label={locked:`Opens in area ${c.z+1}`,used:'Used',running:'Running',busy:`${slotsOf(open_)} are running`,reload:'Not ready yet',short:`$${Math.max(1,Math.ceil((c.c-money)*1000-1e-8))}K short`,full:'You have all your lives',need:c.need?.(),empty:'Nothing to collect yet',stocked:'Your stock is full'}[status]||'';
+    const long=busyFor(c), key=[status,label,long,e.away,e.home,e.gain,e.det,cardW,c.once?usesLeft(c):''].join('|');
     if(b._key!==key){
-      b._key=key; b.className=status+(['ready','running','locked','used'].includes(status)?'':' off');
+      b._key=key; b.className=status+(['ready','running','locked','used'].includes(status)?'':' off')+(b._tight?' tight':'');
       b.setAttribute('aria-disabled',status!=='ready');
-      const pct=(n,v)=>v?`${n} ${v>0?'+':'−'}${Math.abs(v)}%`:'', L=status==='locked'?[label]:[bare(c.n),label,pct('Outrage',e.away),pct('Support',e.home),timedExcuse(c)?`Works for ${Math.round(runTime(c))} s`:'',c.once?'':long?`Ready again after ${long} s`:'Ready again at once',...e.det.split(' · '),c.always?'Works every time':c.once?'Works once in each area':''].filter(Boolean);
+      const pct=(n,v)=>v?`${n} ${v>0?'+':'−'}${Math.abs(v)}%`:'', L=status==='locked'?[label]:[bare(c.n),label,pct('Outrage',e.away),pct('Support',e.home),isTalk(c)?`Propaganda +${BULL_ADD}%`:'',c.c?`Costs ${usd(c.c)}`:e.gain?`Pays ${usd(e.gain)}`:'',...e.det.split(' · ')].filter(Boolean); b._what=status==='locked'?L:L.slice(1);
       b.title=L.join('\n'); b.setAttribute('aria-label',L.join(', '));
-      const R=rowsOf(e.away,e.home,cardW-20-(c.c||e.gain?48:0)-(c.g||c.v?66:0)-(c.once?16:0)-38); // room for the seconds, also when there are none: nothing moves when a card starts
+      const R=rowsOf(e.away,e.home,cardW-20-(c.g||c.v?66:0)-34); // room for the seconds, also when there are none: nothing moves when a card starts
       b.querySelector('.terms span').innerHTML=dots('away',e.away,R)+(e.away&&e.home?' ':'')+dots('home',e.home,R);
       b.querySelector('.terms small').textContent=c.g?crateText(c.g):c.v?'+1 life':'';
-      const m=b.querySelector('.terms b'); m.className=c.once?'once':''; m.innerHTML=c.once?`<i class="${c.at===zi?'':'on'}"></i>`:c.c?usd(c.c):e.gain?'+'+usd(e.gain):''; // the blue square: one use in each area, filled until it is used
+      // the upper right corner: how often an excuse can still be said in this area (blue), or the money: with a minus what it costs, without a sign what it brings
+      const m=b.querySelector('.corner'); m.className='corner'+(c.once||c.always?' once':''); m.innerHTML=c.always?'∞':c.once?Array.from({length:c.uses},(_,k)=>`<i class="${k<usesLeft(c)?'on':''}"></i>`).join(''):c.c?'−'+usd(c.c):e.gain?usd(e.gain):'';
     }
-    { const s=b.querySelector('.terms em'), t=['running','reload'].includes(status)?Math.max(1,leftOf(C,c))+' s':['locked','used'].includes(status)?'':long+' s'; if(s.textContent!==t) s.textContent=t; }
+    { const s=b.querySelector('.terms em'), t=['running','reload'].includes(status)?Math.max(1,leftOf(C,c))+'s':['locked','used'].includes(status)||!long?'':long+'s'; if(s.textContent!==t) s.textContent=t; }
     const bar=b.lastElementChild;
     bar.style.width=['running','reload'].includes(status)?100*clamp(1-leftNow(C,c)/Math.max(c.run?c.run.dur:0,c.once?0:c.rt||c.cd||C.gap||0,1),0,1)+'%':'0';
   });
@@ -636,7 +646,8 @@ function ericShortcut(){
   b.title=[title,`Outrage −${cut}%`,...(flyNow()?[`Then half outrage for ${c.damp} s: the world looks at the donkey`,`${friend().name} flies, BeeBee stays`]:[]),`Support at home ${homeOf(c)}%`].join('\n');
 }
 function uiTick(){ regretShortcut(); ericShortcut(); cutShortcut(); const o=Math.round(outrage), f=Math.round(flat()*100), set=(id,l,v,w,hot)=>{ const e=$(id), k=l+v+w+hot; if(e._k===k) return; e._k=k; e.children[0].children[0].textContent=l; e.children[0].children[1].textContent=v; e.children[1].children[0].style.width=w+'%'; e.classList.toggle('hot',!!hot); };
-  { let go=0,gm=0,gh=0; if(state==='play'){ const c=hoverC; if(c&&c.z<=lvl()){ go=-(c.eff?0:Math.min(o,worth(c)))+(c.h||0); gm=c.m&&!(c.need&&c.need())?gift(c):-c.c; gh=homeOf(c); } else if(plan&&!$('tray').offsetHeight){ go=plan.heat; gh=plan.sup; gm=0; } } const G=(id,v,d,mx)=>{ const e=$(id).children[1].children[1], a=clamp(Math.min(v,v+d)/mx*100,0,100), w=clamp(Math.abs(d)/mx*100,0,100-a), k=a.toFixed(1)+w.toFixed(1)+(d>0); if(e._k!==k){ e._k=k; e.style.left=a+'%'; e.style.width=w+'%'; e.className=d>0?'up':'dn'; } }; G('mO',o,go,mode.lim); G('mM',money,gm,9); G('mH',home,gh,100); }
+  { let go=0,gm=0,gh=0; if(state==='play'){ const c=hoverC; if(c&&c.z<=lvl()){ go=-(c.eff?0:Math.min(o,worth(c)))+(c.h||0); gm=c.m&&!(c.need&&c.need())?gift(c):-c.c; gh=homeOf(c); } else if(plan&&!$('tray').offsetHeight){ go=plan.heat; gh=plan.sup; gm=0; } } const G=(id,v,d,mx)=>{ const e=$(id).children[1].children[1], a=clamp(Math.min(v,v+d)/mx*100,0,100), w=clamp(Math.abs(d)/mx*100,0,100-a), k=a.toFixed(1)+w.toFixed(1)+(d>0); if(e._k!==k){ e._k=k; e.style.left=a+'%'; e.style.width=w+'%'; e.className=d>0?'up':'dn'; } }; G('mO',o,go,mode.lim); G('mM',money,gm,9); G('mH',home,gh,100);
+    const on=state==='play'&&hoverC&&hoverC.z<=lvl()&&(go||gm||gh||isTalk(hoverC)); $('meters').classList.toggle('point',!!on); if(on) for(const [id,v] of [['mO',go],['mM',gm],['mH',gh],['prop',isTalk(hoverC)],['mF',0]]) $(id).toggleAttribute('data-hit',!!v); }
   $('cap').classList.toggle('lift',!!aim?.ambulance&&my>H*.66&&open_<0);
   const coverageNote=hospitalLive()?'×5 LIVE':coverage.left?`×2 · ${Math.ceil(coverage.left-1e-8)}s`:onAir()?'×2 LIVE':T<netT?`offline · ${Math.ceil(netT-T)}s`:'';
   if($('coverage').textContent!==coverageNote) $('coverage').textContent=coverageNote;
@@ -743,7 +754,7 @@ function drawBlast(){
 // with the target locked: what this one shot does, in one or two lines
 function lockSays(){
   const p=plan; if(!p||!pendingLock) return []; const n=p.set.length, L=[], F=p.push&&p.one===pendingLock.b?fallsOn(p.one,p.push):[], left=p.one._need-1;
-  if(p.donkey&&beeKnown) L.push([`${bothBees()} ${bothBees()===donkeyName()?'is':'are'} too close. That costs a life`,0,'#ff8f86']);
+  if(p.donkey&&beeKnown) L.push([tooClose(),0,'#ff8f86']);
   if(p.w.id==='demo'||n===1) L.push([left<1?`${p.one.label} falls`:`${p.one.label}: ${left} more ${left===1?'hit':'hits'} after this`,0]); else L.push([`Hits ${n} buildings. ${p.down?`${p.down} ${p.down===1?'falls':'fall'}`:'None falls yet'}`,0]);
   if(p.push) L.push([F.length>2?`Dominoes: ${F.length+1} buildings in a row`:F.length?`It ${left<1?'falls':'will fall'} on ${F.map(b=>low1(b.label)).join(', then ')}`:`It ${left<1?'falls':'will fall'} into the street`,0,F.length?'#f2b90f':undefined]);
   if(F.length&&!CONF.outrage.building_knocked_down_by_another) L.push(['Only the first one costs outrage',0]);
@@ -823,8 +834,8 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
   for(const s of shots){ g.strokeStyle=col; g.lineWidth=1.6; g.setLineDash([5,6]); g.globalAlpha=.85; g.beginPath(); let n=0; for(let k=0;k<=24;k++){ const u=lerp(s.u||0,1,k/24), p=s.at(u,_cp), q=proj(p.x,p.y,p.z); if(!q[2]) continue; n++?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]); } g.stroke(); g.setLineDash([]); const q=proj(s.tp.x,s.tp.y,s.tp.z), r=6+22*(1-clamp((T-s.t0)/s.dur,0,1)); g.beginPath(); g.arc(q[0],q[1],r,0,7); g.stroke(); g.globalAlpha=1; }
   if(amb&&state==='play'){ const q=proj(amb.x,4,amb.z), e=proj(eric.x,2.6,eric.z), up=Math.abs(e[0]-q[0])<170&&Math.abs(e[1]-q[1])<40; label([[expose?(amb.st==='dig'?'Paramedics, digging':'Ambulance'):quotaLeft()?`Ambulance. Quota: ${quota.n} of ${quota.of}`:'Ambulance. Quota filled',0,!expose&&quotaLeft()?'#f2b90f':undefined]],q[0],up?Math.min(q[1]-44,e[1]-86):q[1]-44,'center'); g.fillStyle=col; g.beginPath(); g.moveTo(q[0]-5,q[1]-9); g.lineTo(q[0]+5,q[1]-9); g.lineTo(q[0],q[1]-2); g.fill(); }
   if(wed&&!wed.over&&!wed.hit&&state==='play'){ const q=proj(wed.x,5.6,wed.z); label([[expose?`${wed.bride.name} and ${wed.groom.name} are getting married`:'Wedding. Bonus: 500 points',0,'#f2b90f']],q[0],q[1]-30,'center'); }
-  if(state==='play'){ const q=proj(eric.x,2.6,eric.z); label([[bothBees(),0]],q[0],q[1]-46,'center');
-    if(beeKnown&&donkeyRisk()){
+  if(state==='play'){ const near_=beeKnown&&donkeyRisk()?plan?plan.donkeys:donkeysHit([aim.pt],WEAP[wi],[],null):[];
+    for(const e of donkeys){ if(Math.abs(e.x)>HX) continue; const q=proj(e.x,2.6,e.z); label([[e===pal?friend().name:donkeyName(),0]],q[0],q[1]-46,'center'); if(!near_.includes(e)) continue;
       g.save(); g.globalAlpha=CALM?1:.65+.35*Math.sin(performance.now()*.012);
       g.strokeStyle='#ff3b30'; g.lineWidth=2; g.strokeRect(q[0]-31,q[1]-17,62,13); g.restore();
     } }
@@ -844,7 +855,7 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
       label([[p.n||THING[p.k].n,1],[thingSays(p),0,L.length?'#ffb27a':undefined],...(also.length?[[`The blast also hits ${also.length===1?low1(also[0].label):also.length+' buildings'}`,0]]:[]),...(n?[[`Naza: ${n} expected dead`,0,'#ff8f86']]:[])],mx+26,my+20);
     } else if(aim&&!plan&&!watching()){ const C=crowd.filter(c=>c.go&&Math.hypot(c.x-aim.pt.x,c.z-aim.pt.z)<9); if(C.length) label([[`${num(C.length,'person').replace('persons','people')} here`,1],...(expose?C.slice(0,5).map(c=>[`${who(c.p)} — ${c.p.act}`,0,c.p.child?'#fff':'#ffd9a0']):[[C.some(c=>c.kind==='wed')?'Dancing at a wedding. Bonus: 500 points':C.some(c=>c.kind==='aid')?'Waiting for flour':'Running away',0],...openAim(aim.pt)])],mx+26,my+20); }
     if(aim&&plan&&(!aim.thing||WEAP[wi].len)&&!brokeT){ const p=plan,o=p.one,w=p.w,L=[]; if(expose&&p.set.length===1){ L.push([o.label,1],[p.n===1?'1 person is inside':`${p.n} people are inside`,0]); o.res.filter(p=>p.alive).slice(0,6).forEach(p=>L.push([`${who(p)} — ${p.act}`,0,p.child?'#fff':'#ffd9a0'])); }
-      else { const m1=w.id==='missile'||p.set.length===1; L.push([m1?`${o.label}${o.tent?'':`, ${num(o.fl,'floor')}`}`:`${p.set.length} buildings`,1],[`${p.n} inside, ${p.kids===1?'1 of them a child':p.kids+' of them children'}`,0],[`Naza: ${p.naza} expected dead`,0,'#ff8f86']); { const a=p.set.reduce((n,b)=>n+awayN(b),0); if(a) L.push([`${a} more ${a===1?'is':'are'} sleeping ${nightPlace()}`,0]); } if(p.donkey&&beeKnown) L.push([`${bothBees()} ${bothBees()===donkeyName()?'is':'are'} too close. That costs a life`,0,'#ff8f86']); { const f=m1&&o.res?o.res.filter(q=>q.runs&&q.alive).length:0; if(f) L.push([`${f} of them ran here from another area`,0]); } if(m1&&o.warned) L.push([`${o.out||0} got out`,0]); if(w.id==='carpet') L.push(['One news story for the whole run.',0]); if(p.w.clean) L.push(['No trace. Not added to the count.',0,'#f2b90f']); if(p.tons>=1) L.push([`Scrap: ${Math.round(p.tons)} tonnes, ${usd(p.tons*PRICE)}`,0,'rgba(243,239,233,.7)']); { const q=p.set.reduce((n,b)=>n+awayQ(b),0); if(q) L.push([`${q} more ${q===1?'is':'are'} queueing for food`,0]); } if(p.inQueue||p.trucks) L.push([`It hits the food convoy: ${num(p.inQueue,'person').replace('persons','people')} in the queue`,0,'#ffb27a']); if(p.out>p.inQueue) L.push([`${num(p.out-p.inQueue,'person').replace('persons','people')} outside, in the open`,0]); const nd=o._need; if(m1&&p.set.length>1) L.push([`Damages ${num(p.set.length-1,'neighbour')} too`,0,'rgba(243,239,233,.7)']); if(p.pk>=0) L.push([`${PART[p.pk]}: ${PSAY[p.pk]}`,0]); if(p.falls.length) L.push([p.falls.length>2?`Dominoes: ${p.falls.length+1} buildings in a row`:`It will fall on ${p.falls.map(b=>low1(b.label)).join(', then ')}`,0,'#fff']); if(p.ambulance) L.push([FATE[p.ambulance],0,p.ambulance==='aimed'?'#ffb27a':'#f2b90f']); if(m1&&p.fire) L.push([`${p.one._need<=1?'Debris sets':'When it falls, debris sets'} ${low1(p.fire.label)} on fire`,0,'#ffb27a']); if(p.wed) L.push(['There is a wedding next to it',0,'#fff']); L.push([!m1?`${p.down} of ${p.set.length} come down`:nd<=1?'One hit brings it down':`Needs ${nd} hits, ${usd(nd*w.cost)}`]); L.push(heatSays(p.heat)); if(p.sup>=.5) L.push([`Support at home +${Math.round(p.sup)}%`,0,'#77e3a6']); if(w.len) L.push(['Turn the map to turn the run',0,'rgba(243,239,233,.7)']); else if(!o.warned) L.push([`W warns them, ${usd(WARN)}`,0,'rgba(243,239,233,.7)']); }
+      else { const m1=w.id==='missile'||p.set.length===1; L.push([m1?`${o.label}${o.tent?'':`, ${num(o.fl,'floor')}`}`:`${p.set.length} buildings`,1],[`${p.n} inside, ${p.kids===1?'1 of them a child':p.kids+' of them children'}`,0],[`Naza: ${p.naza} expected dead`,0,'#ff8f86']); { const a=p.set.reduce((n,b)=>n+awayN(b),0); if(a) L.push([`${a} more ${a===1?'is':'are'} sleeping ${nightPlace()}`,0]); } if(p.donkey&&beeKnown) L.push([tooClose(),0,'#ff8f86']); { const f=m1&&o.res?o.res.filter(q=>q.runs&&q.alive).length:0; if(f) L.push([`${f} of them ran here from another area`,0]); } if(m1&&o.warned) L.push([`${o.out||0} got out`,0]); if(w.id==='carpet') L.push(['One news story for the whole run.',0]); if(p.w.clean) L.push(['No trace. Not added to the count.',0,'#f2b90f']); if(p.tons>=1) L.push([`Scrap: ${Math.round(p.tons)} tonnes, ${usd(p.tons*PRICE)}`,0,'rgba(243,239,233,.7)']); { const q=p.set.reduce((n,b)=>n+awayQ(b),0); if(q) L.push([`${q} more ${q===1?'is':'are'} queueing for food`,0]); } if(p.inQueue||p.trucks) L.push([`It hits the food convoy: ${num(p.inQueue,'person').replace('persons','people')} in the queue`,0,'#ffb27a']); if(p.out>p.inQueue) L.push([`${num(p.out-p.inQueue,'person').replace('persons','people')} outside, in the open`,0]); const nd=o._need; if(m1&&p.set.length>1) L.push([`Damages ${num(p.set.length-1,'neighbour')} too`,0,'rgba(243,239,233,.7)']); if(p.pk>=0) L.push([`${PART[p.pk]}: ${PSAY[p.pk]}`,0]); if(p.falls.length) L.push([p.falls.length>2?`Dominoes: ${p.falls.length+1} buildings in a row`:`It will fall on ${p.falls.map(b=>low1(b.label)).join(', then ')}`,0,'#fff']); if(p.ambulance) L.push([FATE[p.ambulance],0,p.ambulance==='aimed'?'#ffb27a':'#f2b90f']); if(m1&&p.fire) L.push([`${p.one._need<=1?'Debris sets':'When it falls, debris sets'} ${low1(p.fire.label)} on fire`,0,'#ffb27a']); if(p.wed) L.push(['There is a wedding next to it',0,'#fff']); L.push([!m1?`${p.down} of ${p.set.length} come down`:nd<=1?'One hit brings it down':`Needs ${nd} hits, ${usd(nd*w.cost)}`]); L.push(heatSays(p.heat)); if(p.sup>=.5) L.push([`Support at home +${Math.round(p.sup)}%`,0,'#77e3a6']); if(w.len) L.push(['Turn the map to turn the run',0,'rgba(243,239,233,.7)']); else if(!o.warned) L.push([`W warns them, ${usd(WARN)}`,0,'rgba(243,239,233,.7)']); }
       label(open_>=0&&!paused&&!expose?L.filter(l=>l[2]!=='rgba(243,239,233,.7)'&&!/^(Base|Middle|Top): /.test(l[0])):L,mx+26,my+20); } }
 }
 

@@ -2,6 +2,20 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: cards that need no explaining
+
+Spoken, with a screenshot of two excuses.
+
+> bro. So I suggest the blue dots should indicate how many things can run, and they should go maybe in the upper right corner. And for the blame Hamas, it is self-defense, just have an infinite symbol. There is like a blue infinite symbol to indicate that this is done. And some of them should have maybe two squares. And yeah, the timer should be in the bottom right. Timer should be in the bottom right. There should be no space between seconds and the number of seconds. And once there is only one per item, it is used, and then it is just grayed out. There is no need to run the timer on an excuse that is running around. Yeah, I mean, it's not just once in each area. This is kind of a wrong text. It should be like, how many times available, or maybe it will be like, it will be obvious. It will be obvious. We don't need to explain. We don't need to explain the obvious. And yeah, maybe as you are hovering, it actually gives exactly what is happening, because this. Maybe we don't need to have this commentary in the top, less outrage, more outrage. Maybe we can have it as when you hover, it actually highlights how it affects to the outrage. And then I've noticed that the achievement goes too much on the text in the central. Maybe as I'm sending excuses and doing the achievements, all of this goes to the right hand side. When I have the short video and the bombs from Iran, it actually goes to this area on the right hand side. And I'm actually wondering, I gave you a very simple task to just add an extra excuse about this Scottish charity to fund yoga, and you are like running 10,000 tokens. It takes like 5 minutes, 10 minutes. It's really intense that you adding one extra diplomacy or excuse gives you so much effort, and it's I'm just trying to. I'm not judging. I'm just trying to understand. And yeah, now when I see money, the amount of money should be in the upper right corner, and maybe not with no plus, because we are. I don't think it's. Or maybe there should be something with the minus, something that to manipulate the market. It actually spends some minus. And it actually moves the stock price. That would be a nice little mechanic, but don't worry about it. I'm just talking little changes to the UI as I'm buying missiles, moving the yellow line. And I think, remember, we had the thing with bulldozer operator can no longer eat meat, and there's only one of them. And actually the two. How do you say, these two bulldozers shouldn't act so together. They should be a little bit randomized movement, so it looks more realistic. Just like the two donkeys should be a little bit more spread apart, so they are not taken together. But yeah, micro improvements, looking better, looking phenomenal. Not just phenomenal, but phenomenal.
+
+- Upper right corner of a card: blue squares for how often it still works, a blue ∞ for always, or the money. A minus for what it costs, no plus for what it pays. Five excuses work twice in an area (`uses` in `excuses.json`).
+- Lower right corner: the time, "14s". A card whose last use is gone is grey at once, without a timer.
+- "Once in each area" and the legend (less, more) are gone. Pointing at a card says exactly what it does in the top bar of the drawer, and only the bars it moves stay bright.
+- The achievement stands at the right edge, under the television and the offers. With a drawer open it is one low line.
+- The two bulldozers work at a pace of their own, another one every time. The two donkeys walk about 7 metres apart instead of 2.6, each with a name above it.
+- Not built: a card that pays to move share prices. The author said not to worry about it.
+- Balance over 480 games in the two hardest modes: a careful player won 84% before and 80% after. The test of the careful player plays 20 games in each mode and needs 12 wins.
+
 ## 27 December 2026: yoga, paid for by a Scottish charity
 
 With the front page of the Sunday National of 27 December 2026.
@@ -16,7 +30,7 @@ With the front page of the Sunday National of 27 December 2026.
 
 - A new card in The story, open from area 4: "Scottish charity: yoga for soldiers with PTSD". It costs nothing, because the charity pays. Support at home rises by 6%, outrage overseas by 2%, because it is on a front page there. With 10% a careful player won Small budget less often (48 of 60 games, 53 without the card). With 6% it is 53 of 60 again.
 - A scene of its own (`yoga` in `src/g4.js`): soldiers in helmets on tartan mats, a gong, and a horse at the window. The newspaper names yoga, sound healing and horse riding.
-- The test of the careful player now plays nine games in each mode and needs six wins. It was two of three, and that was luck as much as skill.
+- The test of the careful player played three games and needed two wins. That was luck as much as skill: it plays more now.
 - About says what is reported and what is invented, with the newspaper's own post as the source. The name of the charity is not in the game: its answer was not read.
 
 ## 27 December 2026: BeeBee and his friends, one bulldozer less

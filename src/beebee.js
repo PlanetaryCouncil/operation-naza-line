@@ -3,7 +3,7 @@
 // The friend is the one who flies, and then the next one trots in. Each rescued friend posts from France and adds followers. A friend who was hurt flies too, but that brings nothing.
 // BeeBee himself flies last, when all five areas are finished.
 const BEE_SAYS=CONF.beebee_says, HERD=CONF.donkeys, hexCol=s=>[1,3,5].map(i=>(parseInt(s.slice(i,i+2),16)/255)**2.2); let friendN=0, flownLast='';
-const outOf=()=>eric.flown+eric.med, friend=()=>HERD[friendN%HERD.length], coatOf=f=>({coat:hexCol(f.coat),saddle:hexCol(f.saddle)}), bothBees=()=>Math.abs(pal.x-eric.x)<7?`${donkeyName()} and ${friend().name}`:donkeyName();
+const outOf=()=>eric.flown+eric.med, friend=()=>HERD[friendN%HERD.length], coatOf=f=>({coat:hexCol(f.coat),saddle:hexCol(f.saddle)});
 function dressPal(){ const k='pal'+friendN%HERD.length; if(pal.m&&pal.k!==k){ pal.m.visible=false; pal.m=null; } if(!pal.m){ pal.k=k; pal.m=take(k,()=>mkEric(coatOf(friend()))); } pal.m.visible=true; }
 const BEE=CONF.beebee, ERICR=r=>r*.62+BEE.beyond_the_blast; let beeKnown=false; // it stays a surprise only once, not once in every game
 const beeWithin=(e,pt,w)=>{ const a=e.x-pt.x,b=e.z-pt.z; if(!w.len) return Math.hypot(a,b)<ERICR(w.r); const d=stripDir(); return Math.abs(a*d.x+b*d.z)<w.len+ERICR(w.r)&&Math.abs(-a*d.z+b*d.x)<w.wid*.7+ERICR(w.r); }, ericNear=(pt,w)=>!!pt&&donkeys.some(e=>beeWithin(e,pt,w));

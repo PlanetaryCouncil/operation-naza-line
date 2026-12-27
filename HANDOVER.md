@@ -4,12 +4,17 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 27 December, twelfth round. Details are in AGENTS.md and PROMPTS.md.
+Newest, 27 December, thirteenth round. Details are in AGENTS.md and PROMPTS.md.
+- **Cards that need no explaining**: blue squares or a blue ∞ in the upper right corner, or the money. The time is in the lower right corner. The legend is gone: pointing at a card says what it does and lights up the bars it moves. Five excuses work twice in an area.
+- **Yoga** for soldiers, paid for by a Scottish charity (The story, area 4). Achievements stand at the right edge. Bulldozers and donkeys are less in step.
+- An idea of the author, not built: a card that pays to move share prices.
+
+The round before, 27 December, twelfth round.
 - **BeeBee and his friends**: BeeBee stays, his named friends fly out one after the other, and he takes the last seat after area 5. **One bulldozer less** from area 3 on. The donkeys are your idea, the bulldozer is the author's.
 - **The address** is https://naza.warcrimes.planetarycouncil.org. The start page is quieter, and the yellow line moves across the screen between loader, briefing and camp.
 - **Every statement adds 10% propaganda**, however many run at once. The bar stands beside outrage. "Show the truth" is called "Names". Achievements are on the right. A child freezes by chance, never at the start.
 
-The round before, 27 December, eleventh round.
+Before that, 27 December, eleventh round.
 - **The bull asks** from 67% propaganda if you want to see some brutality of war: two real photographs, each behind a sign and a plain warning. Looking takes 20% off the bar. `src/witness.js`, texts in `rules.json` ("photos").
 - **It is online** (GitHub Pages, see AGENTS.md). Still open: both photographs are sourced (who posted them, where, when), but the photographers are unknown and nobody has asked for permission. The author wants **GitHub Pages**: violent content is allowed there for documentary and creative work with a clear warning, but GitHub decides. A shop must not be the main purpose of a Pages site. The author decided: everything is public, and the name of the folder is the warning.
 - **The Earth in space** looks like the author's screenshot again: the whole planet, one plane that is too big.

@@ -87,7 +87,7 @@ The makers keep 40% of the price of every bomb. It comes back as a donation or a
 No money comes by itself. It comes from the Money drawer, scrap and shares.
 
 ## Excuses, the story, money, diplomacy
-Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 seconds. An excuse works once in each area and keeps its place in the drawer. The blue square is filled until it is used. A few have no blue square: they always work.
+Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 seconds. An excuse works once in each area, a few work twice, and it keeps its place in the drawer. The blue squares in the corner show how often it still works. A blue ∞ means always.
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
@@ -213,7 +213,7 @@ They pay nothing, and none of them counts the dead.
 | Animal lover | finish an area without hurting the donkey |
 
 ## Every card
-Outrage and support in percent points, as measured at the start of a game with 50% outrage. 112 cards.
+Outrage and support in percent points, as measured at the start of a game with 50% outrage. 113 cards.
 
 ### Excuses
 
@@ -288,6 +288,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Win the song contest | 3 | $400K | −6 | +7 | half outrage for 16 s, again after 40 s |
 | Rename the famine | 3 | free | −4 | −2 | again after 40 s |
 | Ban foreign reporters | 3 | free | −3 | +3 | half outrage for 14 s, again after 60 s |
+| Scottish charity: yoga for soldiers with PTSD | 4 | free | +2 | +6 | again after 60 s |
 | Show the beach resort | 4 | $50K | −6 | +3 | again after 40 s, moves share prices |
 | Deplatform critics | 4 | free | −4 | +2 | again after 40 s |
 | Publish a report | 4 | $100K | −8 | −3 | again after 40 s |
