@@ -4,12 +4,15 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 27 December, thirteenth round. Details are in AGENTS.md and PROMPTS.md.
+Newest, 27 December, fourteenth round. Details are in AGENTS.md and PROMPTS.md.
+- **The first impression**: the bar of the loader is a row of real-looking yellow concrete blocks. The start page is simpler: the film whole on top, Herzog's words appear one by one as he says them, the button right under them, the modes one under the other, Strategy in green. After a mode was chosen the blocks come once more for two seconds.
+
+The round before, 27 December, thirteenth round.
 - **Cards that need no explaining**: blue squares or a blue ∞ in the upper right corner, or the money. The time is in the lower right corner. The legend is gone: pointing at a card says what it does and lights up the bars it moves. Five excuses work twice in an area.
 - **Yoga** for soldiers, paid for by a Scottish charity (The story, area 4). Achievements stand at the right edge. Bulldozers and donkeys are less in step.
 - An idea of the author, not built: a card that pays to move share prices.
 
-The round before, 27 December, twelfth round.
+Before that, 27 December, twelfth round.
 - **BeeBee and his friends**: BeeBee stays, his named friends fly out one after the other, and he takes the last seat after area 5. **One bulldozer less** from area 3 on. The donkeys are your idea, the bulldozer is the author's.
 - **The address** is https://naza.warcrimes.planetarycouncil.org. The start page is quieter, and the yellow line moves across the screen between loader, briefing and camp.
 - **Every statement adds 10% propaganda**, however many run at once. The bar stands beside outrage. "Show the truth" is called "Names". Achievements are on the right. A child freezes by chance, never at the start.
@@ -35,7 +38,7 @@ The round before, 26 December, ninth round. The author likes the balance ("Trzeb
 
 The round before, 26 December, eighth round. Details are in AGENTS.md and PROMPTS.md.
 - **The opening**: the author's yellow line loader, then 12 real seconds of President Herzog's press briefing of 12 October 2023, then the start page. `python3 check.py opening` tests it.
-- Before it goes online, the author should know: the film belongs to i24NEWS and the map in the loader to Google. Both are credited on the screen. Nobody has asked for permission yet.
+- Before it goes online, the author should know: the film belongs to i24NEWS and the map in the loader to Google. Both are credited in About. Nobody has asked for permission yet.
 
 The round before, 25 December, seventh round.
 - **The map moves** with Shift and drag. Outrage and support have a line each in the aim. `README.md` explains the eight weapons. The aim of white phosphorus was wrong: it left out the burning.

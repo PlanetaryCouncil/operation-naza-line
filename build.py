@@ -27,7 +27,7 @@ SHAPE={
 IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church','things':'car tanker gas souk tower light mast boat tree ruin',
  'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap ttap qtap five three sorry two domino warn arms scrap shares plane vote calm tame many'}
 GOALS='lighthouse scrap fire warned topple insider floodlight dominoes debris two_fires water_tower night bee_near bee_tv bee_famous'.split()
-NUMBERS={'opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors square_metres_per_person',
+NUMBERS={'opening':'loader_before_a_mode','opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote warning_price tall_from_floors square_metres_per_person',
  'outrage':'per_death per_strike building_knocked_down_by_another fades_per_second fades_without_water each_new_area at_night on_television hospital_on_television television_seconds protester_shot',
  'support':'start too_soft_below protest_below level_when_calm level_when_loud falls_per_second rises_per_second per_person_killed building_down row_of_tents_down protester_shot','propaganda':'per_statement fades_per_second costs_a_life_at level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once confusion_from_four confusion_from_five bull_asks_from a_photo_takes',
  'cold':'first_after at_least at_most most_in_a_game','money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','beebee':'beyond_the_blast runs_within side_by_side gap_changes_by spared_after near television_seconds television_every followers_per_friend','bulldozers':'one_from_area one_takes',
@@ -156,11 +156,17 @@ def loader(title):
     find='document.querySelector(s)'
     if code.count(find)!=1 or 'loadGameAssets' not in code or 'yellowline:ready' not in code: sys.exit('src/loader.html has changed: loader() in build.py has to be fitted to it.')
     # Much less text, the author asked for it: the name, the map, the bar and the number. The credit of the map is in About.
-    lines=[(r'<header>.*?</header>',''),(r'<article>.*?</article>','<article><h1>'+html.escape(title)+'</h1><p id="quote" hidden></p></article>'),(r'<small>[^<]*Google</small>','<span></span>')]
+    lines=[(r'<header>.*?</header>',''),(r'<article>.*?</article>','<article><b id="kind" hidden></b><h1>'+html.escape(title)+'</h1><p id="quote" hidden></p></article>'),(r'<small>[^<]*Google</small>','<span></span>')]
     for a,b in lines:
         main,n=re.subn(a,lambda m:b,main,flags=re.S)
         if n!=1: sys.exit(f'src/loader.html has changed: loader() in build.py does not find {a}')
     style+='h1{margin:0;color:#f3f1e7;font:400 clamp(44px,7.6vw,132px)/1.02 Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;letter-spacing:.01em;text-transform:uppercase}[hidden]{display:none!important}@media(max-aspect-ratio:1/1){h1{font-size:clamp(40px,13vw,110px)}}'
+    # The bar is a row of yellow concrete blocks (src/blocks.webp, drawn by tools/blocks.py). They drop in one by one, never quite straight. It can run again, before a mode starts (loadMode in src/briefing.js).
+    for a,b in (("$('#fill').style.width=n+'%'","BLOCKS(p)"),("/5000","/(window.LOAD_MS||5000)"),("button.onclick=run;\n","button.onclick=()=>{ layout(); removeEventListener('resize',layout); addEventListener('resize',layout); run(); };\n")):
+        if code.count(a)!=1: sys.exit(f'src/loader.html has changed: loader() in build.py does not find {a}')
+        code=code.replace(a,b)
+    style+=(R/'src/blocks.css').read_text().replace('BLOCKS_PICTURE','data:image/webp;base64,'+base64.b64encode((R/'src/blocks.webp').read_bytes()).decode('ascii'))
+    code=(R/'src/blocks.js').read_text()+code
     style=re.sub(r'(?<![\w-])body\{',':host{',style) # its own little world: its styles do not touch the game, and those of the game do not touch it
     return '<div id="yellowline"></div><template id="yellowlineT"><style>'+style+'</style>'+main+'</template><script>{ const ROOT=document.getElementById("yellowline").attachShadow({mode:"open"}), T_=document.getElementById("yellowlineT"); ROOT.append(T_.content); T_.remove(); const seen=new Promise(r=>{ window.loaderSeen=r; }), made=new Promise(r=>{ window.gameReady=r; }); window.LOADER_SEEN=seen; window.loadGameAssets=()=>{ window.loaderSeen(); return made; };'+code.replace(find,'ROOT.querySelector(s)')+'}</script>'
 def page():

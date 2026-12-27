@@ -2,24 +2,29 @@
 // The loader is src/loader.html, an unchanged copy of github.com/PlanetaryCouncil/nasa-yellow-line-loader.
 // build.py puts it into a shadow root at the top of the page, so that it shows while the rest still arrives.
 // The film is src/briefing.mp4, uncut from the first word to the last, its words are src/briefing.srt.
-// On the start page it runs silently, again and again, without words. "Listen to the briefing" plays it once from the first word, with his voice and the words under it.
-const BRIEF_SAYS=/*BRIEF_SAYS*/, briefV=$('briefV'), briefT=$('briefT'); let briefOn=false, briefTold='', briefEnd=0;
+// On the start page it runs silently, again and again, and his words appear one by one, each at the moment he says it. "Listen to the briefing with audio" plays it once from the first word, with his voice.
+// When each word of briefing.srt begins, in seconds, measured in the sound of the film. If the words in the file change, the time of a line is divided evenly
+const SPOKEN=[[.35,.56,.66,1.2,1.9,2.53,4,4.16,4.34],[5.55,5.69,5.85,6.23,6.37,6.76,7.9,8.5,8.88],[10.2,10.52,11.15,11.34,11.78,12.05]];
+const BRIEF_SAYS=/*BRIEF_SAYS*/, briefV=$('briefV'), briefT=$('briefT'); let briefOn=false, briefTold=-1, briefEnd=0, ticking=false;
+const LINES=BRIEF_SAYS.map(([a,b,t],i)=>{ const L=t.split(' '), S=SPOKEN[i]?.length===L.length?SPOKEN[i]:L.map((_,k)=>a+(b-a)*k/L.length); return L.map((w,k)=>[S[k],(k||i&&!/[.!?]$/.test(BRIEF_SAYS[i-1][2])?'':'“')+w+(k<L.length-1||!/[.!?]$/.test(w)?'':'”')]); });
 const briefReady=()=>new Promise(done=>{ if(briefV.src) return done(); const raw=atob($('briefMp4').textContent.trim()), a=new Uint8Array(raw.length); for(let i=0;i<a.length;i++) a[i]=raw.charCodeAt(i); $('briefMp4').remove();
   for(const e of ['canplaythrough','error']) briefV.addEventListener(e,()=>done(),{once:true}); setTimeout(done,3000); briefV.src=URL.createObjectURL(new Blob([a],{type:'video/mp4'})); briefV.load(); }); // a film that does not load never keeps anybody out
 // a film that has just been moved in the page is stopped once by the browser: then try again
 function briefPlay(no,again=2){ briefV.play().catch(e=>{ if(e.name==='AbortError'&&again) setTimeout(()=>{ if(briefV.paused&&(briefOn||startOpen())) briefPlay(no,again-1); },60); else if(no) no(); }); }
 // silent, without words, from the start. Whoever asked their computer for less movement gets a still picture
-function briefLoop(){ briefOn=false; clearTimeout(briefEnd); briefSay(''); briefV.muted=true; briefV.loop=true; briefV.currentTime=0; if(CALM) briefV.pause(); else briefPlay(); briefLook(); }
+function briefLoop(){ briefOn=false; clearTimeout(briefEnd); briefV.muted=true; briefV.loop=true; briefV.currentTime=0; if(CALM){ briefV.pause(); briefSay(5); } else briefPlay(); briefLook(); briefTick(); }
 function briefListen(){ briefOn=true; clearTimeout(briefEnd); briefV.loop=false; briefV.muted=false; briefV.currentTime=0; briefPlay(briefStop); briefLook(); briefTick(); }
-function briefStop(){ if(startOpen()) briefLoop(); else { briefOn=false; clearTimeout(briefEnd); briefV.pause(); briefSay(''); briefLook(); } }
+function briefStop(){ if(startOpen()) briefLoop(); else { briefOn=false; clearTimeout(briefEnd); briefV.pause(); briefSay(-1); briefLook(); } }
 const briefToggle=()=>briefOn?briefStop():briefListen(), startOpen=()=>!!$('card').querySelector('.start')&&!about_;
-function briefSay(s){ if(briefTold!==s) briefT.textContent=briefTold=s; }
+// The whole line is there from its first word on, the words still to come are only invisible: nothing moves while he speaks
+function briefSay(t){ const i=LINES.findLastIndex(L=>t>=L[0][0]); if(i!==briefTold){ briefTold=i; briefT.innerHTML=i<0?'':`<span>${LINES[i].map(w=>`<i>${w[1]}</i>`).join(' ')}</span>`; } if(i>=0) briefT.querySelectorAll('i').forEach((e,k)=>e.classList.toggle('on',t>=LINES[i][k][0])); }
 function briefLook(){ $('card').querySelector('.start')?.classList.toggle('on',briefOn); for(const b of document.querySelectorAll('[data-say]')) b.lastChild.textContent=briefOn?'Stop':b.dataset.say; }
-function briefTick(){ if(!briefOn) return; const t=briefV.currentTime; briefSay(BRIEF_SAYS.find(q=>t>=q[0]&&t<q[1])?.[2]||briefTold); requestAnimationFrame(briefTick); }
+function briefTick(){ if(ticking) return; ticking=true; const go=()=>{ if(!briefOn&&(CALM||!startOpen())){ ticking=false; return; } briefSay(briefV.currentTime); const g=$('card').querySelector('.glow'); if(g&&!(++glowN%6)&&briefV.readyState>1) g.getContext('2d').drawImage(briefV,0,0,32,18); requestAnimationFrame(go); }; go(); }
+let glowN=0;
 briefV.addEventListener('ended',()=>{ if(briefOn) briefEnd=setTimeout(briefStop,900); });
 // There is one film. It moves to where it is needed: behind the start page, or into its entry in About.
-function briefTo(e){ clearTimeout(briefEnd); briefOn=false; briefV.pause(); e.prepend(briefV,briefT); }
-function briefBehind(){ const s=$('card').querySelector('.start'); if(!s) return; briefTo(s.querySelector('.film_')); s.querySelector('.listen').onclick=e=>{ e.stopPropagation(); briefToggle(); }; briefLoop(); }
+function briefTo(e,words){ clearTimeout(briefEnd); briefOn=false; briefV.pause(); briefSay(-1); if(words){ e.prepend(briefV); words.prepend(briefT); } else e.prepend(briefV,briefT); }
+function briefBehind(){ const s=$('card').querySelector('.start'); if(!s) return; briefTo(s.querySelector('.film_'),s.querySelector('.said_')); s.querySelector('.listen').onclick=e=>{ e.stopPropagation(); briefToggle(); }; briefLoop(); }
 $('briefAgain').onclick=()=>briefReady().then(()=>{ if(!about_) return; $('briefHere').hidden=false; if(briefV.parentNode!==$('briefHere')) briefTo($('briefHere')); briefToggle(); });
 function briefAbout(open){ if(open){ if(briefOn) briefStop(); briefV.pause(); return; } briefOn=false; briefV.pause(); $('briefHere').hidden=true; if($('card').querySelector('.start')) briefBehind(); else briefLook(); }
 // while the loader is there, no key reaches the game behind it. On the start page M is his voice
@@ -28,4 +33,7 @@ let loading_=false; addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.a
 // From the loader to the briefing, and from the briefing to the camp, the yellow line moves across the screen (the styles are in shell.html). Browsers that cannot do it, and people who asked for less movement, get a plain cut.
 let begun=false, wiping=false; function wipe(f){ if(!document.startViewTransition||document.hidden||CALM) return f(); wiping=true; const v=document.startViewTransition(f), end=()=>{ wiping=false; }; v.ready.catch(()=>{}); v.finished.then(end,end); }
 function opening(){ loading_=true; $('card').inert=true;
- addEventListener('yellowline:ready',()=>{ $('yellowline').shadowRoot.querySelector('#loader').hidden=false; wipe(()=>{ loading_=false; begun=true; $('card').inert=false; $('yellowline').remove(); if(startOpen()) briefLoop(); requestAnimationFrame(frame); }); },{once:true}); window.LOADER_SEEN.then(()=>requestAnimationFrame(()=>setTimeout(()=>{ setUp(); view(0); render(); briefReady().then(()=>window.gameReady()); }))); }
+ addEventListener('yellowline:ready',()=>{ $('yellowline').shadowRoot.querySelector('#loader').hidden=false; wipe(()=>{ loading_=false; begun=true; $('card').inert=false; $('yellowline').hidden=true; if(startOpen()) briefLoop(); requestAnimationFrame(frame); }); },{once:true}); window.LOADER_SEEN.then(()=>requestAnimationFrame(()=>setTimeout(()=>{ setUp(); view(0); render(); briefReady().then(()=>window.gameReady()); }))); }
+// Whoever chooses a mode sees the loader once more, for about two seconds: the mode, the area it begins in, and the yellow blocks. Then the line moves across, into the game
+function loadMode(go){ const q=s=>$('yellowline').shadowRoot.querySelector(s); loading_=true; $('card').inert=true; clearTimeout(briefEnd); briefOn=false; briefV.pause(); window.LOAD_MS=CONF.opening.loader_before_a_mode*1000; q('#kind').hidden=false; q('#kind').textContent=mode.n; q('h1').textContent=ZONES[0].name; $('yellowline').hidden=q('#loader').hidden=false;
+ addEventListener('yellowline:ready',()=>{ q('#loader').hidden=false; wipe(()=>{ loading_=false; $('card').inert=false; $('yellowline').hidden=true; go(); }); },{once:true}); q('button').onclick(); }

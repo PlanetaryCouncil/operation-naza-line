@@ -2,6 +2,20 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 27 December 2026: the first impression
+
+With five photographs of the yellow blocks and a screenshot of the start page.
+
+> Loading screenshot should use the actual-ish yellow blocks
+>
+> Yeah, the opening screen should definitely be improved. Should be simpler. Like first of all, we can remove the irrelevant information to the about page. The film is real. Yeah, we can move it to the about page because I don't want to confuse it. The button listen to the briefing should be exactly close to like in the middle of his speech, maybe, but in the middle it will be obstruct his face. So it should be between the lower third and his face. So it should be listen to the briefing with audio. That should be listen to the briefing with audio. It's an entire nation out there that is responsible. It's not true. This rhetoric about and actually maybe there should be a text happening. Yeah, because normally we don't play audio, but there should be a text appearing, maybe one word by word, and right after it should be listen to the briefing with audio. Then maybe game modes should be one underneath another, and the strategy maybe should have a green button. Yeah, because the first impression are the most essential. And yeah, when you press the strategy button, it should not appear instantly. It also should maybe give this loader screen for about 2 seconds. So it actually says, yeah. Yeah, we'll make a very, very good first impression. Very good, don't worry. Loader screen, when there's this big progress bar with yellow, it should be the actual yellow blocks, yellow cubes that are just appearing. So we can generate a 3D. They can be a little bit messy. Yeah, like imperfect, but yeah, generally the yellow squares.
+
+- The bar of the loader is a row of yellow concrete blocks, drawn in 3D after the photographs: cut corners, lifting loops, chips and dirt. They drop in one by one, a little crooked. The mark on them cannot be read.
+- The film stands on top of the start page, whole. His words appear one by one, each at the moment he says it, also without sound. Right under them, between his face and the lower third: "Listen to the briefing with audio".
+- The modes stand one under the other. Strategy is big and green.
+- "The film is real", the footage and "The words of the game are not his" moved to About. His words stand in quotation marks instead.
+- After a mode was chosen the yellow blocks cross the screen once more, for about two seconds, with the mode and the name of the first area.
+
 ## 27 December 2026: cards that need no explaining
 
 Spoken, with a screenshot of two excuses.

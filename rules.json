@@ -15,6 +15,7 @@
   "convoy: the food trucks. share_of_homes: how many of the people at home go and queue. from_outside: how many more come from elsewhere. without_bakery: this much more of both once the bakery is gone. scares_within: a strike closer than this makes the queue run. outrage: for hitting a truck.",
   "cold: small children freeze to death, in the camp at any time and elsewhere at night. The first one comes after first_after to twice that, then one after at_least to at_most seconds. most_in_a_game: never more than this.",
   "title: the name of the game, on the loading screen, on the start page and in the corner.",
+  "opening, loader_before_a_mode: how long the yellow blocks take to cross the screen after a mode was chosen. It stands still for a third of a second more.",
   "beebee: the donkeys. There are always two, BeeBee and a friend, and any damage to one of them costs a life. BeeBee stays until the last area is finished, the friends fly out one after the other. donkeys: the friends, in the order in which they come. beebee_says: always two texts, {new} is the friend who has just come. followers_per_friend: millions of followers that each rescued friend adds. beyond_the_blast: so much further than the circle on the ground a strike still hurts him. runs_within: closer than this to the blast he runs away. side_by_side: how far apart the two walk. spared_after: for so long after one was hit nothing can hurt the other. near: what counts as next to BeeBee in the bonus missions. television: how long BeeBee TV lasts, and how often it comes by itself.",
   "bulldozers: two push the yellow line, from one_from_area on only one is left. one_takes: so much longer it takes.",
   "convoy_says: always two texts, what is said and the truth behind it.",
@@ -22,6 +23,8 @@
 ],
 
 "title": "Operation Naza Line",
+
+"opening": { "loader_before_a_mode": 1.7 },
 
 "opens_in_area": {
   "excuses": 1, "money": 1, "the_story": 2, "diplomacy": 3, "on_the_ground": 4,
