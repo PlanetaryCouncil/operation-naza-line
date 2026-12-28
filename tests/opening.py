@@ -19,7 +19,11 @@ try{ const W=location.pathname; const Y=q=>$('yellowline').shadowRoot.querySelec
     const lives=vetoes; beeHit(eric,0);
     await wait(()=>$('watchSong'),3); $('watchSong').click();
     const v=$('songPlayer'); v.muted=true;
-    await wait(()=>v.currentTime>.1||v.error,6);
+    await wait(()=>v.currentTime>1.3||v.error,6);
+    ok($('songTime').textContent.includes('0 /')&&$('songTime').classList.contains('silent'),'muted playback credited');
+    v.muted=false; await wait(()=>$('songTime').textContent.includes('1 /'),4);
+    ok($('songTime').textContent.includes('1 /'),'listening time did not start');
+    v.muted=true;
     ok(v.currentTime>0&&Math.abs(v.duration-319)<.2,'Marsita file missing or unplayable');
     v.currentTime=v.duration-.25; await wait(()=>v.ended,3);
     ok(v.ended&&vetoes===lives-1&&state==='stop','seeking to the end restored a life');
@@ -27,7 +31,10 @@ try{ const W=location.pathname; const Y=q=>$('yellowline').shadowRoot.querySelec
   }
 }catch(e){ bad.push(String(e.stack)); } await fetch('/result',{method:'POST',body:JSON.stringify([location.pathname,bad,took])}); })();</script>'''
 def check(new=None):
-    raw=((new or page()).replace('</body></html>',PROBE+'</body></html>')).encode(); answers=queue.Queue()
+    # Start measuring the loader as soon as the game script runs. Waiting for
+    # the embedded music video to be parsed misses the first few blocks.
+    marker='<script type="text/plain" id="songMp4">'
+    raw=(new or page()).replace(marker,PROBE+marker,1).encode(); answers=queue.Queue()
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self,*a): pass
         def send(self,b,code=200): self.send_response(code); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -36,7 +43,7 @@ def check(new=None):
     s=http.server.ThreadingHTTPServer(('127.0.0.1',0),H); s.daemon_threads=True; threading.Thread(target=s.serve_forever,daemon=True).start(); d=pathlib.Path(tempfile.mkdtemp(prefix='naza-opening-')); P=[]; got={}
     try:
         for i,(w,size) in enumerate({'skip':'1440,900','end':'1024,768','link?gameMode=small-budget':'1280,800'}.items()):
-            P.append(subprocess.Popen([run.chrome(),'--headless=new','--use-angle='+('metal' if sys.platform=='darwin' else 'swiftshader'),'--enable-gpu','--ignore-gpu-blocklist','--hide-scrollbars','--autoplay-policy=no-user-gesture-required','--no-first-run',f'--user-data-dir={d}/{i}','--window-size='+size,f'http://127.0.0.1:{s.server_port}/{w}'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+            P.append(subprocess.Popen([run.chrome(),'--headless=new','--mute-audio','--use-angle='+('metal' if sys.platform=='darwin' else 'swiftshader'),'--enable-gpu','--ignore-gpu-blocklist','--hide-scrollbars','--autoplay-policy=no-user-gesture-required','--no-first-run',f'--user-data-dir={d}/{i}','--window-size='+size,f'http://127.0.0.1:{s.server_port}/{w}'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
         try:
             while len(got)<3: w,bad,took=answers.get(timeout=45); got[w[1:]]=bad; print(f'        {w[1:]}: {took}')
         except queue.Empty: pass

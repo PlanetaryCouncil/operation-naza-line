@@ -18,6 +18,19 @@ const shoot=(id,b)=>{ wi=weapon(id); const n=fire(V(b.x,b.h,b.z)); run(6); retur
 const key=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
 
 const UNIT=()=>{
+  test('Marsita counts real listening time, excluding silence, buffering, pauses, seeks and hidden tabs',()=>{
+    const v={currentTime:0,volume:1,muted:false,paused:false,seeking:false,playbackRate:1};
+    const sample=songClock(v); let now=0;
+    const tick=(seconds,media=seconds,hidden=false)=>{ v.currentTime+=media; now+=seconds*1000; return sample(now,hidden); };
+    tick(0); eq(tick(5),5,'normal playback');
+    v.muted=true; tick(0); eq(tick(10),5,'mute');
+    v.muted=false; v.volume=0; tick(0); eq(tick(10),5,'volume zero');
+    v.volume=.5; tick(0); eq(tick(2,0),5,'buffering');
+    v.seeking=true; eq(tick(1,100),5,'seek'); v.seeking=false; tick(0);
+    v.paused=true; tick(0); eq(tick(4),5,'pause');
+    v.paused=false; tick(0,0,true); eq(tick(10,10,true),5,'hidden');
+    v.playbackRate=2; tick(0); eq(tick(3,6),8,'fast playback');
+  });
   test('the same report has diminishing impact, a new report starts fresh',()=>{
     fresh(); live=null;
     const a={count:0}, b={count:0};
@@ -575,7 +588,7 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
     start(); vetoes=1; hit(eric); eq(state,'stop','appeal before game over'); ok($('watchSong'),'missing appeal');
     stopGo(); eq(state,'halt','declined last life'); eq(vetoes,0,'declined refund');
   });
-  test('the song returns exactly the lost life after full playback, never on seek, close or replay',()=>{
+  test('the song requires full playback and real listening before returning one life',()=>{
     Game.start('strategy',{headless:false,seed:7}); vetoes=1; beeHit(eric,0); frames(.1); stopT=-9999;
     const play=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=()=>Promise.resolve();
     try{
@@ -586,8 +599,18 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
       ended(); eq(vetoes,0,'skipping a section'); $('closeSong').click(); eq(vetoes,0,'close');
       ranges.splice(0,2,[0,10]); ended(); eq(vetoes,0,'stale player');
       $('watchSong').click(); const current=$('songPlayer');
-      Object.defineProperties(current,{duration:{value:10},played:{value:video.played}});
-      const finish=current.onended; finish(); finish(); eq(vetoes,1,'one refund'); ok(!$('songPlayer')&&!$('watchSong'),'player still open');
+      let at=0;
+      Object.defineProperties(current,{duration:{value:10},played:{value:video.played},paused:{value:false},currentTime:{get:()=>at}});
+      current.muted=true;
+      const finish=current.onended; finish(); eq(vetoes,0,'full muted playback');
+      const now=performance.now();
+      try{
+        performance.now=()=>now+at*1000;
+        const sample=t=>{ at=t; current.dispatchEvent(new Event('timeupdate')); };
+        current.muted=false; sample(0); sample(listeningGoal-.1); eq(vetoes,0,'too early');
+        sample(listeningGoal);
+      } finally { delete performance.now; }
+      finish(); eq(vetoes,1,'one refund'); ok(!$('songPlayer')&&!$('watchSong'),'player still open');
       stopGo(); eq(state,'play','resumed'); beeHit(eric,0); frames(.1); eq(state,'halt','no repeat');
     } finally { HTMLMediaElement.prototype.play=play; }
   });

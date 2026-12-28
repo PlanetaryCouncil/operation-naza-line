@@ -2,6 +2,12 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: listening to Marsita
+
+> Ale to może zróbmy tak, że piosenka Marsyty, ale piosenka Marsyty musi być, musi być w głośności, że nie możesz jej po prostu zobaczyć, musisz ją zobaczyć, musisz jej wysłuchać. I to co najmniej przez 30 sekund
+
+BeeBee's appeal checks the full video and counts 30 seconds of actual playback with the player unmuted and the tab visible. The player shows the listening time and allows a replay to make up missing seconds.
+
 ## 28 December 2026: BeeBee's appeal
 
 > Jak tam? Co się podobało? Co się podobało, szefie? Bezmyślne klikanie 0:20. No domino. Co to jest domino? Sama gra jakieś dodatkowe propagandy? Nie no, zabijanie osła jest, jest, nie no, bo chodzi o maksymalny poziom absurdu, maksymalny poziom szydery. Czy jest maksymalny poziom absurdu i maksymalny poziom szydery? O to jest pytanie. Czy jest maksymalny poziom szydery? Czy jest maksymalny poziom absurdu? Czy można to jeszcze jakoś lepiej, lepiej ten? Faktycznie, bo jeżeli osły, może, może niech będzie, że po prostu poziom osła. Ale ja w ogóle, ja bym to jeszcze włożył z twoją, swoją piosenkę. Swoją piosenkę Marcin bym dołożył
