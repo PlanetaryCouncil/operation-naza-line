@@ -2,6 +2,19 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: real footage from a morgue
+
+> https://archivegenocide.com/#v=25747
+>
+> https://www.instagram.com/reel/DORfNTTDcAu/
+>
+> Yeah, I have more footage, more photos. Here is actually a footage from the morgue by the Anas al-Sharif, the guy who was airstriked. But yeah, that's good. That's a very, very great method. I already forgot about it. When the propaganda reaches too much, you can just watch some real photos and real footage. And yeah, please push to main because I don't see a Pink Flamingo mariachi band, and it is a little bit annoying because there's so many things on a screen that there is to have a Pink Flamingo mariachi band.
+
+- Pushed: the flamingos, the full new start and the general sign are online.
+- The film from the morgue comes first when the bull asks, behind the general sign. It starts without sound.
+- It was posted on Anas Al-Sharif's account on 6 September 2025, after he was killed on 10 August. The name on the film is Nahed Hajjaj. The credit says both.
+- `rules.json` takes films now, not only photographs.
+
 ## 28 December 2026: a general warning before the real photographs
 
 (with the picture of a sign: "Warning. Seeing authentic photographs from Gaza may reduce support for war.")

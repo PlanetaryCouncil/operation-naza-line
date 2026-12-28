@@ -38,7 +38,7 @@ try{ const W=location.pathname; const Y=q=>$('yellowline').shadowRoot.querySelec
 def check(new=None):
     # Start measuring the loader as soon as the game script runs. Waiting for
     # the embedded music video to be parsed misses the first few blocks.
-    marker='<script type="text/plain" id="songMp4">'
+    marker='<script type="text/plain" class="filmMp4"'
     raw=(new or page()).replace(marker,PROBE+marker,1).encode(); answers=queue.Queue()
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self,*a): pass

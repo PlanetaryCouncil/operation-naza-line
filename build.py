@@ -22,7 +22,7 @@ SHAPE={
  'modes':{'id':str,'name':str,'text':str,'money':float,'income':float,'outrage_limit':float,'?start_weapons':float,'?unlimited':bool,'?clock':bool,'?everything_open':bool},
  'accomplishments':{'id':str,'name':str,'text':str,'how':str,'?times':int},
  'donkeys':{'name':str,'coat':str,'saddle':str},
- 'photos':{'id':str,'photo':str,'?sign':str,'?sign_says':str,'warning':str,'?credit':str,'?source':str}}
+ 'photos':{'id':str,'?photo':str,'?film':str,'?sign':str,'?sign_says':str,'warning':str,'?credit':str,'?source':str}}
 # the code finds these by name: they cannot be added or taken away here
 IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church','things':'car tanker gas souk tower light mast boat tree ruin',
  'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap ttap qtap five three sorry two domino warn arms scrap shares plane vote calm tame many'}
@@ -97,9 +97,10 @@ def rules(raw=None):
     G=d.get('photos_in_general')
     if not isinstance(G,dict) or set(G)!={'sign','sign_says','button'} or not all(isinstance(v,str) and v.strip() for v in G.values()): bad.append('photos_in_general needs three texts in quotes: "sign", "sign_says" and "button".'); G={}
     for c in [G,*(d.get('photos') or [])]:
-        for q in ('photo','sign'):
-            if isinstance(c,dict) and q not in c and (q=='sign' or c is G): continue
-            if not (isinstance(c,dict) and re.fullmatch(r'[a-z0-9-]+\.(webp|jpg|png)',str(c.get(q))) and (R/'src/bloody-gore-ultra-sensitive-warning'/c[q]).is_file()): bad.append(f'photos: "{q}" must be the name of a file in src/bloody-gore-ultra-sensitive-warning. There is no such file: {c.get(q) if isinstance(c,dict) else c}')
+        if isinstance(c,dict) and c is not G and ('photo' in c)==('film' in c): bad.append(f'photos: "{c.get("id")}" needs either a "photo" or a "film".')
+        for q in ('photo','sign','film'):
+            if isinstance(c,dict) and q not in c: continue
+            if not (isinstance(c,dict) and re.fullmatch(r'[a-z0-9-]+\.mp4' if q=='film' else r'[a-z0-9-]+\.(webp|jpg|png)',str(c.get(q))) and (R/'src/bloody-gore-ultra-sensitive-warning'/c[q]).is_file()): bad.append(f'photos: "{q}" must be the name of a file in src/bloody-gore-ultra-sensitive-warning. There is no such file: {c.get(q) if isinstance(c,dict) else c}')
     if bad: sys.exit('rules.json needs a correction:\n'+'\n'.join('  - '+b for b in bad))
     return d
 def texts(raw=None):
@@ -183,5 +184,6 @@ def page():
     game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('bull.js')+r('band.js')+r('witness.js').replace('/*PHOTOS*/{}',js(pics))+r('around.js')+r('day.js')+r('beebee.js')+r('song.js')+r('earth.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
     poster=base64.b64encode((R/'src/infant-taxidermy.png').read_bytes()).decode('ascii')
     film=base64.b64encode((R/'src/briefing.mp4').read_bytes()).decode('ascii')
+    films=''.join(f'<script type="text/plain" class="filmMp4" id="film-{c["id"]}">'+base64.b64encode((R/'src/bloody-gore-ultra-sensitive-warning'/c['film']).read_bytes()).decode('ascii')+'</script>' for c in conf['photos'] if 'film' in c)
     song=base64.b64encode((R/'src/selfdefence.mp4').read_bytes()).decode('ascii')
-    return r('shell.html').replace('<!--LOADER-->','<!--LOADER-->'+loader(conf['title'])).replace('{TITLE}',html.escape(conf['title'])).replace('/*BRIEF*/',film).replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game).replace('/*SONG*/',song)
+    return r('shell.html').replace('<!--LOADER-->','<!--LOADER-->'+loader(conf['title'])).replace('{TITLE}',html.escape(conf['title'])).replace('/*BRIEF*/',film).replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game).replace('<!--FILMS-->',films).replace('/*SONG*/',song)

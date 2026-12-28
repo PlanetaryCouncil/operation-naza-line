@@ -4,7 +4,7 @@
 
 A satirical strategy game about the destruction of Gaza, in one HTML file. You are the machine. You flatten five areas, from tents to towers, one after the other, and you explain it: with excuses, stories, money and diplomacy. The game counts every death and gives it a name and an age.
 
-**We are not normalising. We are exposing.** The excuses are satire of real talking points. What the About page calls real has a source. What is disputed is called disputed, and what is invented is called invented. The five districts are real. The people, streets and houses are invented. There is no gore in the drawing. The game also has two real photographs of people who were killed. It asks before it shows them.
+**We are not normalising. We are exposing.** The excuses are satire of real talking points. What the About page calls real has a source. What is disputed is called disputed, and what is invented is called invented. The five districts are real. The people, streets and houses are invented. There is no gore in the drawing. The game also has two real photographs and a real film of people who were killed. It asks before it shows them.
 
 "Naza" is the word Israeli intelligence uses for the number of civilians a strike is expected to kill. It is also the name of a film.
 

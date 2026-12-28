@@ -12,7 +12,7 @@
   "propaganda: per_statement is what an excuse or a story adds to the bar, unless it has a \"propaganda\" of its own in excuses.json. costs_a_life_at: a full bar costs a life. After every lost life all bars start again: outrage 0, support 100, propaganda 0.",
   "propaganda, bull_asks_from: from here on the bull offers a photograph. a_photo_takes: how much of the bar is gone after looking at one.",
   "photos_in_general: the sign on the page \"Bullshit level exceeded\", with a button that shows one of the photographs. It pays nothing there and uses nothing up. The same sign stands before a photograph that has none of its own.",
-  "photos: real photographs, shown once in a game each, in this order. The files are in src/bloody-gore-ultra-sensitive-warning. sign: the ironic sign before it, can be left out. sign_says: the words on the sign, for people who cannot see it. warning: says plainly what the photograph shows. Keep it honest, people decide by it. credit: who posted it, where and when. It stands under the photograph and in About. source: the page where that can be checked, linked in About.",
+  "photos: real photographs and films, shown once in a game each, in this order. Each one has either a photo or a film (mp4). A film makes the game bigger by a third more than its own size: keep it short, the whole game must stay under 100 MB. The files are in src/bloody-gore-ultra-sensitive-warning. sign: the ironic sign before it, can be left out. sign_says: the words on the sign, for people who cannot see it. warning: says plainly what the photograph shows. Keep it honest, people decide by it. credit: who posted it, where and when. It stands under the photograph and in About. source: the page where that can be checked, linked in About.",
   "support: at home. It falls by itself towards a level between level_when_calm and level_when_loud, depending on the outrage overseas. per_person_killed and building_down lift it at once. Below protest_below people protest under the poll. Below too_soft_below they walk all over the picture, up to protesters_everywhere of them.",
   "outrage, button_pulses_from: from so many percent of the limit the button that helps pulses. The other bars have their own limits: too_soft_below, level_2_from.",
   "convoy: the food trucks. share_of_homes: how many of the people at home go and queue. from_outside: how many more come from elsewhere. without_bakery: this much more of both once the bakery is gone. scares_within: a strike closer than this makes the queue run. outrage: for hitting a truck.",
@@ -65,9 +65,13 @@
   "first_after": 45, "at_least": 60, "at_most": 150, "most_in_a_game": 5
 },
 
-"photos_in_general": { "sign": "sign-real-photographs.webp", "sign_says": "Warning: seeing authentic photographs from Gaza may reduce support for war.", "button": "Show me a real photograph" },
+"photos_in_general": { "sign": "sign-real-photographs.webp", "sign_says": "Warning: seeing authentic photographs from Gaza may reduce support for war.", "button": "Show me real photos and footage" },
 
 "photos": [
+  { "id": "morgue", "film": "morgue.mp4",
+    "warning": "It shows a morgue, for 22 seconds. The bodies of people who were killed lie side by side on the floor, most of them wrapped in white sheets. There is blood, and some of the bodies are partly uncovered. It is very hard to look at.",
+    "credit": "The name on the film is Nahed Hajjaj. Posted on 6 September 2025 on the account of the journalist Anas Al-Sharif, almost four weeks after an Israeli airstrike killed him. The post says: 20 people killed by Israeli gunfire near the Zikim crossing in northern Gaza, while waiting for aid.",
+    "source": "https://archivegenocide.com/v/25747.html" },
   { "id": "bodies-in-the-street", "photo": "bodies-in-the-street.webp", "sign": "sign-no-sleeping.webp",
     "sign_says": "For your own safety: no sleeping in the safe zone. Non-compliance may lead to consequences.",
     "warning": "It shows the bodies of people who were killed, lying in a street. There is blood. It is very hard to look at.",
