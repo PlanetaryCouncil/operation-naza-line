@@ -617,17 +617,17 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
   test('the About page opens and closes',()=>{ aboutShow(true); eq(getComputedStyle($('about')).display!=='none',true,'open'); ok($('trailer').src,'no trailer'); key('escape'); ok(!about_,'still open'); ok(!$('trailer').getAttribute('src'),'the trailer still plays'); });
   test('only the first BeeBee incident offers a screening, including on the last life',()=>{
     const start=()=>Game.start('strategy',{headless:false,seed:7}), hit=e=>{ beeHit(e,0); frames(.1); stopT=-9999; };
-    start(); hit(pal); ok(!$('watchSong'),'friend used the offer'); stopGo();
-    hit(eric); ok($('watchSong')&&!$('songPlayer'),'optional until clicked'); const left=vetoes;
-    stopGo(); eq(vetoes,left,'skip'); hit(eric); ok(!$('watchSong'),'second offer');
-    start(); vetoes=1; hit(eric); eq(state,'stop','appeal before game over'); ok($('watchSong'),'missing appeal');
+    start(); hit(pal); ok(!$('songPlayer'),'friend used the offer'); stopGo();
+    hit(eric); ok($('card').querySelector('.stop video[controls]')?.paused,'missing inline player or autoplay'); const left=vetoes;
+    stopGo(); eq(vetoes,left,'skip'); hit(eric); ok(!$('songPlayer'),'second offer');
+    start(); vetoes=1; hit(eric); eq(state,'stop','appeal before game over'); ok($('songPlayer'),'missing appeal');
     stopGo(); eq(state,'halt','declined last life'); eq(vetoes,0,'declined refund');
   });
   test('Marsita grants lives on the golden spiral and keeps playing until the player leaves',()=>{
     Game.start('strategy',{headless:false,seed:7}); beeHit(eric,0); frames(.1); stopT=-9999;
     const left=vetoes, time=T;
-    $('watchSong').click(); const video=$('songPlayer');
-    frames(.2); eq(T,time,'game clock running'); stopGo(); eq(state,'stop','click through player');
+    const video=$('songPlayer'); ok(video&&!video.closest('dialog'),'player must be inline'); video.click();
+    frames(.2); eq(T,time,'game clock running'); eq(state,'stop','click through player');
     let now=performance.now(), at=0;
     Object.defineProperties(video,{paused:{value:false},currentTime:{get:()=>at}});
     const step=(seconds,skip=0)=>{ now+=seconds*1000; at+=seconds+skip; video.dispatchEvent(new Event('timeupdate')); };
@@ -641,11 +641,11 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
       step(103); eq(vetoes,left+5,'fifth life');
       eq(document.querySelectorAll('.spiral .earned').length,5,'mosaic stages');
       step(600); eq(vetoes,left+5,'no farming on replay');
-      $('closeSong').click(); eq(state,'play','resumed'); ok(!$('songPlayer'),'player still open');
+      $('card').querySelector('.stop .go').click(); eq(state,'play','resumed'); ok(!$('songPlayer'),'player still open');
       step(60); eq(vetoes,left+5,'stale player');
     } finally { delete performance.now; }
     frames(.1); eq($('lv').querySelectorAll('i.on').length,vetoes,'extra lives missing in HUD');
-    beeHit(eric,0); frames(.1); ok(!$('watchSong'),'offer repeated'); eq(vetoes,left+4,'lost one');
+    beeHit(eric,0); frames(.1); ok(!$('songPlayer'),'offer repeated'); eq(vetoes,left+4,'lost one');
     eq($('card').querySelectorAll('.lv i.on').length,vetoes,'extra life missing from warning');
     Game.start('strategy',{headless:false,seed:7}); frames(.1); eq($('lv').children.length,LIVES,'bonus carried into next game');
   });
@@ -756,6 +756,7 @@ const PIC=n=>{ sim=false; const st=document.createElement('style'); st.textConte
   if(n==='wall'){ for(const e of document.querySelectorAll('.hud')) e.style.visibility='hidden';  } if(n==='beetv'||n==='beetv2'){ offer=null; live=null; coverage.left=0; if(n==='beetv2') for(const b of builds.filter((b,i)=>i%3===0)) flatten(b); go(5); outrage=20; eric.x=-6; eric.v=n==='beetv'?1:-1; T+=n==='beetv'?0:4; go(.1); beeShow(); for(let i=0;i<9;i++) tvRender(); } if(n==='beenear'||n==='beeaim'){ beeKnown=true; wi=0; const b=builds.filter(b=>b.state==='up').sort((p,q)=>q.z-p.z)[0]; eric.x=b.x+3; pendingLock={b,pt:V(b.x,b.tent?b.h:b.h/2,b.z+b.d/2),weapon:0}; go(.05); } if(n==='awards'){ done('many'); drawer(1); go(.7); } if(n==='cardhover'){ outrage=45; money=2; drawer(1); hoverC=cardAt('healing-trip-to-india'); go(.3); }
   if(n==='ericlow'){ hurtEric(eric.x,eric.z,8); go(1); }
   if(n==='quota'){ for(const b of builds) flatten(b); outrage=20; go(6); for(let i=0;i<30&&!(amb&&amb.st==='dig');i++){ outrage=20; go(.5); } if(amb){ const q=proj(amb.x,1,amb.z); mx=q[0]; my=q[1]; U.cyb.value=1; } }
+  if(n==='marsita'){ vetoes=2; stopCard('eric'); offerSong(); }
   if(n==='soft'){ homeAdd(-99); vetoes=1; updateHome(.01); } if(n==='famous'){ airlift(); outrage=48; ericF=5.4; drawer(1); }
   if(['eric','film','field','dinner','tour','bags','yoga'].includes(n)){ playSet(1,{n:{bags:'Return the bodies',yoga:'scottish-yoga',eric:'make-eric-an-influencer',film:'release-the-eric-documentary',field:'in-france',dinner:'Syndicate the bulldozer story',tour:'Invite journalists on a press tour'}[n]}); show.t0-=3600; if(n==='yoga') netT=9e9; } if(n==='seat'){ zi=ZONES.length-1; lastSeat(); } if(n.startsWith('sunset')){ eric.flown=6; ericF=12.4; zi=ZONES.length-1; lastSeat(); flyAway(); last-={sunset:1500,sunset2:6500,sunset3:10500}[n]; } if(n==='friend'){ eric.x=-3; pal.x=.5; go(.1); updateCam=()=>{ cam.position.set(-1,5,eric.z+11); cam.lookAt(-1,1.4,eric.z); cam.updateMatrixWorld(); }; } if(n==='oneleft'){ goArea(2); offer=null; dozNews(); go(.5); show.t0-=1500; tvRender(); } if(n==='last'){ state='end'; eric.flown=1; lastLook(); last-=9000; }
   if(n==='post'){ airlift(); outrage=45; Game.play('make-eric-an-influencer'); $('ericPost').click(); show.t0-=3000; tvRender(); show.t0-=1600; }

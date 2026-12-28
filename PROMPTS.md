@@ -2,6 +2,16 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: the player, the counters, the signal and the ground
+
+> Hello, bonding weddings gave me extra point, but then the UI shifted, and I didn't like the shifting UI, to be fair. So maybe keep it, keep it, keep it, yes, stable. Okay, we glitchy, glitchy screen panel. This is such a crazy game. I'm just wondering, how\... This is such a sick game. Sick. It's absolutely sickening, bro. This someone, someone, someone will not like it. Someone will not like it, this one.
+>
+> Glitchy should be a little bit less, less, less glitchy and maybe just have a little info box next to the bullshit level, like why, why is it glitching? And actually we should, we should, we should have something to reduce the glitchiness. How do we do it? Ah, we have a bullshit level three. So maybe we should have a button right next to it, this release, release historical Hamas, release, yeah, release Hamas documents from 10 years ago. That would be, maybe just release, yeah, release new Hamas documents from 10 years ago. That actually matches. Release new Hamas documents from 10 years ago. So it indicates the what's going on. And maybe the DDEV should actually go to the blog and lift it and then drive, not just pull it, but go put it up and then lower it down. That would be more appropriate. And when the stuff is flattened, it should, I would say, be more rubble because it's sometimes it's difficult to figure out if something is flattened or, you know, the rubble part should be more rubbly
+>
+> Skip the, skip the, put the video right there. And I don't like too much text. Put, embed the video right there. It should be, you don't know extra clicks. Everything is right there, I would say. And skip the, skip the excess text. Player is right there. Just one play, no extra clicks. Just play Is this real self defense force? Have some Bible in case you wonder. It says do not murder. But this is right for killing. This is the God with no electricity in the Gaza City, no water, no food, that's good. Oh my goodness, this is, yeah, just, just, just have the player right there. Play Marsita the Ultra for extra lives in the game, yeah
+
+Marsita plays directly on the first BeeBee warning. One player, one play button, the same spiral and rewards.
+
 ## 28 December 2026: D9 routes
 
 > D9 bulldozers should take the closest available blocks.

@@ -15,10 +15,10 @@ def chrome():
     for c in [os.environ.get('CHROME'),'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',shutil.which('google-chrome'),shutil.which('chromium')]:
         if c and os.path.exists(c): return c
     sys.exit('Chrome not found. Set CHROME to its path.')
-def prepare(page,script=''):
+def prepare(page,script='',*,song=False):
     boot='/*BOOT*/opening();'; page=re.sub('<!--LOADER-->.*?<!--/LOADER-->','',page,count=1,flags=re.S) # the opening has its own test, tests/opening.py
     # Skip the large video in DOM dumps. tests/opening.py gets the real release.
-    page=re.sub(r'(<script type="text/plain" id="songMp4">)[^<]*',r'\1',page,count=1)
+    if not song: page=re.sub(r'(<script type="text/plain" id="songMp4">)[^<]*',r'\1',page,count=1)
     if page.count(boot)!=1: sys.exit('The line that starts the game is missing.')
     i=page.rindex('<script>'); d=pathlib.Path(tempfile.mkdtemp(prefix='naza-test-'))
     (d/'t.html').write_text((page[:i]+SEED+page[i:]).replace(boot,'setUp(); '+(T/'tests.js').read_text().replace('/*PLAY*/',(T/'play.js').read_text()+script))); return d
@@ -39,7 +39,7 @@ def tests(page,groups):
         for g,(txt,f),s in ex.map(go,groups): print(f'\n{g}  ({s:.0f}s)\n{txt}',flush=True); bad+=f; n+=len(re.findall(r'^(?:ok|FAIL) ',txt,re.M))
     shutil.rmtree(d,ignore_errors=True); print(f'\n{n-bad} of {n} passed in {time.time()-t0:.0f}s'); return bad
 def pictures(page,to,only=None):
-    d=prepare(page); to.mkdir(exist_ok=True)
+    d=prepare(page,song='marsita' in (only or PICS)); to.mkdir(exist_ok=True)
     def go(g):
         f=to/f'{g}.png'; f.unlink(missing_ok=True); t=time.time(); e=d/f'{g}.err'
         with open(e,'w') as x: p=launch(d,'pic-'+g,'1440x900',f'--screenshot={f}',subprocess.DEVNULL,x)

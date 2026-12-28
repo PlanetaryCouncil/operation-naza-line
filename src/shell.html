@@ -295,28 +295,25 @@ body.glitch #weap,body.glitch #moves,body.glitch #stat,body.glitch #meters{anima
 #weap .gun{position:relative}.pwn{position:absolute;right:7px;bottom:3px;display:flex;flex-direction:column;font-size:8px;line-height:7px;text-align:right;opacity:0;letter-spacing:.02em}.pwn i{font-style:normal;color:#ff8f86}.pwn i+i{color:rgba(243,239,233,.8)}#weap .gun:not(.lock):hover .pwn,#weap .gun.on .pwn{opacity:1}#weap .gun .pw{margin-right:30px}
 /* text on a card and on the start page can be copied */
 #card,#card *{user-select:text;-webkit-user-select:text}#card button,#card button *,#card .go{user-select:none;-webkit-user-select:none}
-#card .appeal{margin:14px auto 0;padding:12px;border:1px solid #9e8041;background:#231e12;color:#ffdc87;font-size:14px}
-#card .appeal small{display:block;color:#e2dcca;font-size:12px;line-height:1.4}
-#watchSong{display:block;margin:9px auto;padding:10px 15px;background:#ffda79;color:#241a0b;font-weight:700;text-align:center}
-#watchSong:hover{background:#ffe6ab}
-dialog.screening{margin:auto;padding:0;width:min(94vw,920px);border:1px solid #806933;background:#0e0e0e;color:var(--ink);font-size:14px}
-.screening::backdrop{background:rgba(0,0,0,.95)}
-.screening header,.screening footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
-.screening button{padding:7px 12px}
-.screening video{display:block;background:#000;width:100%;aspect-ratio:16/9;max-height:max(32vh,calc(95dvh - 180px))}
-.screening footer{font-size:13px;color:#ffda79;text-align:left;gap:20px;border-top:1px solid #554528;background:linear-gradient(115deg,#272014,#13120f 60%)}
+#card .stop.appeal{width:min(94vw,640px,calc((100dvh - 354px)*16/9));min-width:min(86vw,320px)}
+#card .appeal h2{font-size:clamp(22px,4.3vh,38px)}
+#card .appeal .lv{margin:8px auto 14px}
+#card .appeal .go{margin-top:12px;padding:9px 16px}
+.screening{background:#12100d;border:1px solid #806933;color:#ffda79;font-size:14px;cursor:default}
+.screening header{padding:8px 4px;font-weight:700}
+.screening video{display:block;background:#000;width:100%;aspect-ratio:16/9}
+.screening footer{display:flex;align-items:center;text-align:left;gap:12px;padding:9px 12px;font-size:12px;border-top:1px solid #554528;background:linear-gradient(115deg,#272014,#13120f 60%)}
 .screening footer section{flex:1}
-.screening button{flex:none}
-.spiral{width:min(24vw,140px);fill:none;stroke:#625237;stroke-width:1}
+.spiral{width:min(14vw,82px);fill:none;stroke:#625237;stroke-width:1}
 .spiral g g{stroke:#998055;opacity:.45}
 .spiral .arc{stroke:#ffda79;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:var(--offset,1);vector-effect:non-scaling-stroke}
 .spiral .earned rect{fill:#745019}
 .spiral .earned g{stroke:#ffdf8f;opacity:1}
-#songTrack{display:flex;gap:5px;margin:10px 0}
+#songTrack{display:flex;gap:5px;margin:6px 0}
 #songTrack i{height:5px;flex:1;background:linear-gradient(to right,#ffda79 var(--progress),#453c2a var(--progress))}
 #songTime{font-variant-numeric:tabular-nums;color:var(--ink)}
 #lv i.on.bonus,#card .stop .lv i.on.bonus{background:#ffda79;border-color:#ffda79}
-@media(max-width:520px){.screening footer,.screening header{font-size:12px;gap:8px;padding:10px}.screening button{padding:6px}#card .stop .lv{flex-wrap:wrap}}
+@media(max-width:520px){.screening footer,.screening header{font-size:12px;gap:8px;padding:10px}#card .stop .lv{flex-wrap:wrap}}
 </style></head><body>
 <!--LOADER--><!--/LOADER-->
 <canvas id="gl"></canvas><canvas id="ov"></canvas>

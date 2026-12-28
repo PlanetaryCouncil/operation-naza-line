@@ -17,8 +17,8 @@ try{ const W=location.pathname; const Y=q=>$('yellowline').shadowRoot.querySelec
     const t0=performance.now(); $('card').querySelector('[data-m]').click(); ok(loading_&&!$('yellowline').hidden&&state==='intro','no yellow blocks after a mode was chosen'); ok(briefV.paused,'he goes on speaking behind the loader'); ok(Y('#kind')[0].textContent===MODES[0].n&&Y('h1')[0].textContent===ZONES[0].name,'where does it go? '+Y('article')[0].textContent); $('card').querySelector('[data-m]')?.click(); press(' '); await wait(()=>state==='play',6); took.mode=Math.round(performance.now()-t0); ok(took.mode>1700&&took.mode<3400,'the blocks took '+took.mode); ok(all_===1,'not all the blocks came'); clearInterval(look_); ok(!!document.startViewTransition===wiping,'no way from the blocks to the camp'); await wait(()=>!wiping,4); ok(!paused&&!loading_&&$('yellowline').hidden,'the loader stays'); ok(state==='play'&&T>0,'one click does not start the game: '+state); ok(briefV.paused&&!briefV.closest('#card'),'he goes on speaking behind the game'); }
   if(W==='/link'){
     const lives=vetoes; beeHit(eric,0);
-    await wait(()=>$('watchSong'),3); $('watchSong').click();
-    const v=$('songPlayer'); v.muted=true;
+    await wait(()=>$('songPlayer'),3);
+    const v=$('songPlayer'); ok(v.controls&&v.paused&&v.closest('.stop'),'missing inline player'); v.muted=true; await v.play();
     await wait(()=>v.currentTime>1.3||v.error,6);
     ok($('songTime').textContent.includes('Muted ×1'),'missing muted rate');
     v.muted=false; await wait(()=>$('songTime').textContent.includes('Sound ×'),4);
@@ -31,7 +31,7 @@ try{ const W=location.pathname; const Y=q=>$('yellowline').shadowRoot.querySelec
     await wait(()=>vetoes===lives,songSteps[0]+4);
     ok(vetoes===lives&&!v.paused&&state==='stop','first life did not arrive during playback');
     ok(document.querySelectorAll('.spiral .earned').length===1,'first mosaic tile missing');
-    $('closeSong').click();
+    $('card').querySelector('.stop .go').click();
     ok(state==='play'&&vetoes===lives&&!$('songPlayer'),'the player did not keep the life on return');
   }
 }catch(e){ bad.push(String(e.stack)); } await fetch('/result',{method:'POST',body:JSON.stringify([location.pathname,bad,took])}); })();</script>'''
