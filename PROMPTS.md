@@ -11,6 +11,7 @@ The author's messages, word for word, and what each one changed. Newest first. I
 > After 1st BeeBee kill you can watch MArsita song and you'll get extra life?
 
 Prepared the author's local selfdefence.mp4 for the game. The full picture runs for 5:19, with the original AAC track.
+The first time BeeBee himself costs a life in a run, the Department of Second Chances offers a screening. Watching the full video returns that life, even the last one. His friends do not use the offer. Skipping it leaves the loss in place.
 
 ## 27 December 2026: a bad signal, bombs on ambulances, no bulldozers on the water
 

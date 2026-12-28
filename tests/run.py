@@ -17,6 +17,8 @@ def chrome():
     sys.exit('Chrome not found. Set CHROME to its path.')
 def prepare(page,script=''):
     boot='/*BOOT*/opening();'; page=re.sub('<!--LOADER-->.*?<!--/LOADER-->','',page,count=1,flags=re.S) # the opening has its own test, tests/opening.py
+    # Skip the large video in DOM dumps. tests/opening.py gets the real release.
+    page=re.sub(r'(<script type="text/plain" id="songMp4">)[^<]*',r'\1',page,count=1)
     if page.count(boot)!=1: sys.exit('The line that starts the game is missing.')
     i=page.rindex('<script>'); d=pathlib.Path(tempfile.mkdtemp(prefix='naza-test-'))
     (d/'t.html').write_text((page[:i]+SEED+page[i:]).replace(boot,'setUp(); '+(T/'tests.js').read_text().replace('/*PLAY*/',(T/'play.js').read_text()+script))); return d

@@ -3,6 +3,13 @@ const weap_=id=>WEAP.findIndex(w=>w.id===id);
 const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.start(m,{seed}); coldT=Infinity; /* no child freezes in between: only the test about that wants it */ goTo(2); if(m==='strategy') money=2; return st(); }, /* the game starts poorer: only the test about that needs it */ // most rules need houses: the tests begin at the Harbour
     camp=(m='strategy',seed=7)=>{ Game.start(m,{seed}); offerT=T+9e9; return st(); }, goTo=a=>{ goArea(a-1); offerT=T+9e9; }, names=()=>Game.cards();
   const until=(f,s=60)=>{ for(let i=0;i<s;i++){ if(f()) return true; Game.wait(1); } return !!f(); };
+  test('a simulation cannot watch a music video for an extra life',()=>{
+    start(); const before=st().lives;
+    beeHit(eric,0); Game.wait(.2);
+    eq(st().lives,before-1,'no automatic refund'); eq(st().state,'play','still playing');
+    vetoes=1; beeHit(eric,0); Game.wait(.2);
+    eq(st().state,'halt','last life'); eq(st().lives,0,'no refund');
+  });
   test('excuses run five at a time, the other three drawers three, all independently',()=>{
     start(); goTo(5); money=50; outrage=50;
     for(let i=0;i<4;i++){

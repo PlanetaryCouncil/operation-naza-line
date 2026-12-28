@@ -15,6 +15,16 @@ try{ const W=location.pathname; const Y=q=>$('yellowline').shadowRoot.querySelec
       press('m'); ok(briefOn,'M does not play his voice'); press('Escape'); ok(!briefOn&&startOpen(),'Escape does not stop it');
       aboutShow(true); ok(briefV.paused,'it goes on behind About'); $('briefAgain').click(); await wait(()=>briefOn&&briefV.currentTime>.2,3); ok(briefOn&&briefV.closest('#about')&&!briefV.muted,'no film in About: '+[briefOn,about_,briefV.parentNode.id,briefV.muted,briefV.paused,briefV.currentTime,briefV.error&&briefV.error.message]); aboutShow(false); await wait(()=>!briefV.paused,2); ok(briefV.closest('.start')&&briefV.muted&&!briefV.paused,'it does not come back from About'); }
     const t0=performance.now(); $('card').querySelector('[data-m]').click(); ok(loading_&&!$('yellowline').hidden&&state==='intro','no yellow blocks after a mode was chosen'); ok(briefV.paused,'he goes on speaking behind the loader'); ok(Y('#kind')[0].textContent===MODES[0].n&&Y('h1')[0].textContent===ZONES[0].name,'where does it go? '+Y('article')[0].textContent); $('card').querySelector('[data-m]')?.click(); press(' '); await wait(()=>state==='play',6); took.mode=Math.round(performance.now()-t0); ok(took.mode>1700&&took.mode<3400,'the blocks took '+took.mode); ok(all_===1,'not all the blocks came'); clearInterval(look_); ok(!!document.startViewTransition===wiping,'no way from the blocks to the camp'); await wait(()=>!wiping,4); ok(!paused&&!loading_&&$('yellowline').hidden,'the loader stays'); ok(state==='play'&&T>0,'one click does not start the game: '+state); ok(briefV.paused&&!briefV.closest('#card'),'he goes on speaking behind the game'); }
+  if(W==='/link'){
+    const lives=vetoes; beeHit(eric,0);
+    await wait(()=>$('watchSong'),3); $('watchSong').click();
+    const v=$('songPlayer'); v.muted=true;
+    await wait(()=>v.currentTime>.1||v.error,6);
+    ok(v.currentTime>0&&Math.abs(v.duration-319)<.2,'Marsita file missing or unplayable');
+    v.currentTime=v.duration-.25; await wait(()=>v.ended,3);
+    ok(v.ended&&vetoes===lives-1&&state==='stop','seeking to the end restored a life');
+    $('closeSong').click();
+  }
 }catch(e){ bad.push(String(e.stack)); } await fetch('/result',{method:'POST',body:JSON.stringify([location.pathname,bad,took])}); })();</script>'''
 def check(new=None):
     raw=((new or page()).replace('</body></html>',PROBE+'</body></html>')).encode(); answers=queue.Queue()

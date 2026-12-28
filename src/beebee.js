@@ -14,6 +14,12 @@ function hurtEric(x,z,r){ if(beeSafe()) return; const D=donkeys.map(e=>Math.hypo
 function fallOnEric(b,k){ if(!k||beeSafe()) return; const e=donkeys.find(e=>crushes(b,k,e)); if(e) beeHit(e,1.9); }
 function ericDown(){
   eric.hit=null; eric.ht=T; voteAfter=null; outrage=0; beeKnown=true; if(eric.who===pal) airlift(true); else eric.sc=T; vetoes--;
+  if(!sim&&eric.who===eric&&!songOffered){
+    songOffered=true;
+    stopCard('eric');
+    offerSong();
+    return;
+  }
   if(vetoes<=0){ vetoes=0; state='halt'; doneT=T; endCard('eric'); return; }
   if(sim) say('You hit the donkey.',eric.who===pal?'A plane was found.':'A vet was flown in.'); else stopCard('eric');
 }

@@ -567,6 +567,30 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
   test('carpet bombing over the market is about the whole strip, not about one roof',()=>{ Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; goArea(2); unlocked=true; wi=WEAP.findIndex(w=>w.id==='carpet'); ammo[wi]=2; updateCam(9); frames(.2); const p=things.find(p=>{ if(p.k!=='souk') return false; const q=proj(p.x,p.h*.8,p.z); return document.elementFromPoint(q[0],q[1])===cv&&castAt(q[0],q[1])?.thing===p; }); ok(p,'no market roof in sight'); [mx,my]=proj(p.x,p.h*.8,p.z); mark=null; brokeT=0; frames(.1); ok(aim?.thing===p,'not aimed at'); ok(labs.some(l=>/^\d+ buildings/.test(l.s))&&!labs.some(l=>/Market roofs/.test(l.s)),'labels: '+labs.map(l=>l.s)); wi=0; unlocked=false; mx=my=-999; Game.start('rich',{headless:false,seed:7}); offerT=T+9e9; frames(1); });
   test('a click on the next area says which one comes next',()=>{ const n=fired, L=[]; for(let k=0;k<30&&!L.length;k++){ const q=proj(HX+GAP/2+4+k*3,0,-10+k%5*6); if(q[0]<innerWidth-4&&q[1]>4&&document.elementFromPoint(q[0],q[1])===cv) L.push(q); } ok(L.length,'the next area is not on the screen'); mark=null; brokeT=0; for(const t of ['pointerdown','pointerup']) cv.dispatchEvent(new PointerEvent(t,{clientX:L[0][0],clientY:L[0][1],bubbles:true,pointerId:1})); ok($('broke').textContent.includes(ZONES[zi+1].name+' is next'),$('broke').textContent); eq(fired,n,'fired'); });
   test('the About page opens and closes',()=>{ aboutShow(true); eq(getComputedStyle($('about')).display!=='none',true,'open'); ok($('trailer').src,'no trailer'); key('escape'); ok(!about_,'still open'); ok(!$('trailer').getAttribute('src'),'the trailer still plays'); });
+  test('only the first BeeBee incident offers a screening, including on the last life',()=>{
+    const start=()=>Game.start('strategy',{headless:false,seed:7}), hit=e=>{ beeHit(e,0); frames(.1); stopT=-9999; };
+    start(); hit(pal); ok(!$('watchSong'),'friend used the offer'); stopGo();
+    hit(eric); ok($('watchSong')&&!$('songPlayer'),'optional until clicked'); const left=vetoes;
+    stopGo(); eq(vetoes,left,'skip'); hit(eric); ok(!$('watchSong'),'second offer');
+    start(); vetoes=1; hit(eric); eq(state,'stop','appeal before game over'); ok($('watchSong'),'missing appeal');
+    stopGo(); eq(state,'halt','declined last life'); eq(vetoes,0,'declined refund');
+  });
+  test('the song returns exactly the lost life after full playback, never on seek, close or replay',()=>{
+    Game.start('strategy',{headless:false,seed:7}); vetoes=1; beeHit(eric,0); frames(.1); stopT=-9999;
+    const play=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=()=>Promise.resolve();
+    try{
+      $('watchSong').click(); const video=$('songPlayer'), time=T;
+      frames(.2); eq(T,time,'game clock running'); stopGo(); eq(state,'stop','click through player');
+      const ended=video.onended, ranges=[[0,3],[9,10]];
+      Object.defineProperties(video,{duration:{value:10},played:{value:{get length(){return ranges.length;},start:i=>ranges[i][0],end:i=>ranges[i][1]}}});
+      ended(); eq(vetoes,0,'skipping a section'); $('closeSong').click(); eq(vetoes,0,'close');
+      ranges.splice(0,2,[0,10]); ended(); eq(vetoes,0,'stale player');
+      $('watchSong').click(); const current=$('songPlayer');
+      Object.defineProperties(current,{duration:{value:10},played:{value:video.played}});
+      const finish=current.onended; finish(); finish(); eq(vetoes,1,'one refund'); ok(!$('songPlayer')&&!$('watchSong'),'player still open');
+      stopGo(); eq(state,'play','resumed'); beeHit(eric,0); frames(.1); eq(state,'halt','no repeat');
+    } finally { HTMLMediaElement.prototype.play=play; }
+  });
   half=HALF;
   test('nothing was written to the error console',()=>eq(ERRS.join(' | '),'','errors'));
 };
@@ -623,7 +647,7 @@ const LAYOUT=()=>{ let ts=1000; window.requestAnimationFrame=()=>0; quality=.55;
   });
   test('the bull’s question covers nothing, and the warning and the photograph fit',()=>{ if(open_>=0) shut(); live=null; coverage.left=0; bull=80; looked=0; offer=OFFERS[0]; frames(.2); const a=$('offer').getBoundingClientRect(); eq($('offer').children.length,2,'both offers'); ok(a.top>=0&&a.left>=0&&a.right<=innerWidth&&a.bottom<=innerHeight,'outside'); for(const id of ['meters','tools','weap','moves','stat','ericPost']){ const r=$(id).getBoundingClientRect(); ok(!r.width||!(a.left<r.right-1&&a.right>r.left+1&&a.top<r.bottom-1&&a.bottom>r.top+1),'on top of #'+id); }
     for(let i=0;i<PHOTOS.length;i++){ bull=80; lookAt(); for(const s of ['warn','photo']){ if(s==='photo') $('look').querySelector('.see').click(); for(const e of $('look').querySelectorAll('img,button,p,h2')){ const r=e.getBoundingClientRect(); ok(r.width>20&&r.height>10&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth,`${s} ${i}: ${e.tagName} ${r.top|0} to ${r.bottom|0} of ${innerHeight}`); } } lookAway(); } offer=null; bull=0; looked=0; frames(.1); });
-  for(const k of ['loud','soft','vote','eric','bull']) test('the warning fits: '+k,()=>{ vetoes=1; stopCard(k); frames(.1); { const B=[...$('card').querySelectorAll('.endPoster button')].filter(b=>!b.hidden); eq(B.map(b=>b.textContent).join(),'Print,Save','buttons'); for(const b of B){ const r=b.getBoundingClientRect(); ok(r.width>20&&r.bottom<=innerHeight&&r.right<=innerWidth,'button outside'); } } const b=$('card').firstChild.getBoundingClientRect(), t=$('tools').getBoundingClientRect(); ok(b.top>=t.bottom-2&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth,`${b.top.toFixed(0)} to ${b.bottom.toFixed(0)} of ${innerHeight}`); stopT=-9999; stopGo(); if(show){ ST.remove(show.s.G); show=null; } vetoes=3; });
+  for(const k of ['loud','soft','vote','eric','bull']) test('the warning fits: '+k,()=>{ vetoes=1; stopCard(k); if(k==='eric') offerSong(); frames(.1); { const B=[...$('card').querySelectorAll('.endPoster button')].filter(b=>!b.hidden); eq(B.map(b=>b.textContent).join(),'Print,Save','buttons'); for(const b of B){ const r=b.getBoundingClientRect(); ok(r.width>20&&r.bottom<=innerHeight&&r.right<=innerWidth,'button outside'); } } const b=$('card').firstChild.getBoundingClientRect(), t=$('tools').getBoundingClientRect(); ok(b.top>=t.bottom-2&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth,`${b.top.toFixed(0)} to ${b.bottom.toFixed(0)} of ${innerHeight}`); stopT=-9999; stopGo(); if(show){ ST.remove(show.s.G); show=null; } vetoes=3; });
   test('no label in the scene hides under a panel',()=>{ const seen=new Set(); const look=(x,y)=>{ mx=x; my=y; mark=null; brokeT=0; frames(.07); const P=['meters','tools','weap','moves'].map(id=>[id,$(id).getBoundingClientRect()]); for(const l of labs){ seen.add(l.s); for(const [id,r] of P) ok(!(l.x<r.right-1&&l.x+l.w>r.left+1&&l.y<r.bottom-1&&l.y+l.h>r.top+1),`"${l.s}" is under #${id}, mouse at ${x|0},${y|0}`); } }; for(const b of builds.filter(b=>b.state==='up')) for(const k of [.15,.85]){ const q=proj(b.x,b.h*k,b.z+b.d*.45); if(q[0]>0&&q[0]<innerWidth&&q[1]>0&&q[1]<innerHeight) look(q[0],q[1]); } ok(seen.size>5,'labels were drawn: '+seen.size); mx=my=-999; });
   const fits=()=>{ const b=$('card').firstChild.getBoundingClientRect(); ok(b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth,`${b.top.toFixed(0)} to ${b.bottom.toFixed(0)} of ${innerHeight}`); };
   test('no label crosses the caption, with a drawer open or closed',()=>{ let seen=0; for(const d of [-1,0]){ if(d>=0) drawer(d); say('Erase Gaza from existence. Use Money to move the yellow line and sell scrap.','',99); live&&(live.on=true); mx=my=-999; for(let i=0;i<6;i++) frames(.1); const r=$('cap').getBoundingClientRect(); for(const l of labs){ seen++; ok(!(l.x<r.right-1&&l.x+l.w>r.left+1&&l.y<r.bottom-1&&l.y+l.h>r.top+1),`"${l.s}" crosses the caption, drawer ${d}`); } } ok(seen>0,'labels '+seen); shut(); capT=0; });
