@@ -9,11 +9,11 @@ const BEE=CONF.beebee, ERICR=r=>r*.62+BEE.beyond_the_blast; let beeKnown=false; 
 const beeWithin=(e,pt,w)=>{ const a=e.x-pt.x,b=e.z-pt.z; if(!w.len) return Math.hypot(a,b)<ERICR(w.r); const d=stripDir(); return Math.abs(a*d.x+b*d.z)<w.len+ERICR(w.r)&&Math.abs(-a*d.z+b*d.x)<w.wid*.7+ERICR(w.r); }, ericNear=(pt,w)=>!!pt&&donkeys.some(e=>beeWithin(e,pt,w));
 // What was already in the air when it happened cannot take a second life
 const beeSafe=()=>eric.hit!==null||pal.fly>0||T<eric.ht+BEE.spared_after, beeHit=(e,t)=>{ eric.who=e; eric.hit=T+t; };
-// close by: he runs. In reach: the life is lost a moment later, so that the player sees what happened
-function hurtEric(x,z,r){ if(beeSafe()) return; const D=donkeys.map(e=>Math.hypot(e.x-x,e.z-z)), k=D[1]<D[0]?1:0, d=D[k], e=donkeys[k]; if(d<ERICR(r)){ beeHit(e,.7); return; } if(d<ERICR(r)+BEE.runs_within){ eric.v=Math.sign(e.x-x)||-eric.v; eric.sc=T; } }
+// close by: he runs. In reach: the life is lost a moment later, so that the player sees what happened. The leftover bombs fall at random, so they have a much shorter reach of their own (donkey_within): nobody shall lose a life after one click
+function hurtEric(x,z,r,reach=ERICR(r)){ if(beeSafe()) return; const D=donkeys.map(e=>Math.hypot(e.x-x,e.z-z)), k=D[1]<D[0]?1:0, d=D[k], e=donkeys[k]; if(d<reach){ beeHit(e,.7); return; } if(d<ERICR(r)+BEE.runs_within){ eric.v=Math.sign(e.x-x)||-eric.v; eric.sc=T; } }
 function fallOnEric(b,k){ if(!k||beeSafe()) return; const e=donkeys.find(e=>crushes(b,k,e)); if(e) beeHit(e,1.9); }
 function ericDown(){
-  eric.hit=null; eric.ht=T; voteAfter=null; outrage=0; beeKnown=true; if(eric.who===pal){ eric.med++; pal.fly=T+BEE.plane_after_a_hit; } eric.sc=T; vetoes--;
+  eric.hit=null; eric.ht=T; voteAfter=null; beeKnown=true; if(eric.who===pal){ eric.med++; pal.fly=T+BEE.plane_after_a_hit; } eric.sc=T; vetoes--; if(vetoes>0||!sim&&eric.who===eric&&!songOffered) freshLife();
   if(!sim&&eric.who===eric&&!songOffered){
     songOffered=true;
     stopCard('eric');

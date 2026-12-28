@@ -6,7 +6,7 @@ const homeTo=()=>lerp(CONF.support.level_when_calm,CONF.support.level_when_loud,
 // any other story or diplomacy card costs a little support for the calm it buys
 const homeOf=c=>pollMul()*(c.hm??(c.cat===1||c.cat===3?-Math.round(Math.min(worth(c),outrage)*.4):0));
 function updateHome(dt){ home+=clamp((homeTo()-home)*.05,-CONF.support.falls_per_second,CONF.support.rises_per_second)*dt; if(home<SOFT&&!softTold){ softTold=true; say('At home they say you are too soft.','Many thousands of Israelis have marched for a ceasefire. This poll did not ask them.',7); } if(home>SOFT+12) softTold=false; if(home>0&&!homeFell) return true; homeFell=false; return mandate(); }
-function mandate(){ vetoes--; homeLost++; if(vetoes>0){ home=100; softTold=false; if(!sim){ stopCard('soft'); return true; } say('You are seen as too soft. You have lost your mandate.','The new coalition is the old coalition, with one more general in it.',8); return true; } vetoes=0; state='halt'; doneT=T; endCard('soft'); return false; }
+function mandate(){ vetoes--; homeLost++; if(vetoes>0){ freshLife(); if(!sim){ stopCard('soft'); return true; } say('You are seen as too soft. You have lost your mandate.','The new coalition is the old coalition, with one more general in it.',8); return true; } vetoes=0; state='halt'; doneT=T; endCard('soft'); return false; }
 
 // ---------- points: the machine hands them out. They cannot be used for anything ----------
 let pts=0, quota={n:0,of:2,up:0}; const TAPS=['','','Double','Triple','Quadruple','Quintuple'], NOUSE='Points cannot be used for anything.';

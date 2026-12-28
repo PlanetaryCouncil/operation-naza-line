@@ -108,12 +108,12 @@ function blast(x,y,z,k,o={}){ if(sim) return;
 const blastDistance=(b,x,z)=>Math.hypot(Math.max(Math.abs(x-b.x)-b.w/2,0),Math.max(Math.abs(z-b.z)-b.d/2,0));
 // a missile hits the one building it was aimed at (tg). Everything that falls from above hits whatever stands in its circle
 function strikeAt(x,y,z,r,dmg,kind,tg,plus=0,report,push){ let any=0, n=0; for(const b of builds){ if(b.state!=='up'||kind==='missile'&&b!==tg) continue; const d=blastDistance(b,x,z); if(d<r*.62){ any=1; if(++n===MANY) done('many'); hit(b,Math.max(1,(d<.6?dmg:Math.max(1,dmg-1))+(b===tg?plus:0)),clamp(x,b.x-b.w/2,b.x+b.w/2),Math.min(y,b.h),clamp(z,b.z-b.d/2,b.z+b.d/2),r,kind,report,b===tg?push:null); } }
-  if(y<14){ crowdHit(x,z,r,report); convoyHit(x,z,r,report); } if(amb&&!amb.under&&Math.hypot(amb.x-x,amb.z-z)<r) hitAmb(); hurtEric(x,z,r); around(x,z,r,kind); return any; }
+  if(y<14){ crowdHit(x,z,r,report); convoyHit(x,z,r,report); } if(amb&&!amb.under&&Math.hypot(amb.x-x,amb.z-z)<r) hitAmb(); hurtEric(x,z,r,kind==='left'?CONF.leftover_bombs.donkey_within:undefined); around(x,z,r,kind); return any; }
 
 // ---------- weapons: what flies, and how ----------
 // prices, damage and the rest are in rules.json. Its blast is what you see on the ground; r is a little wider, for soot and people outside
 const WEAP=[...CONF.weapons.map(w=>({id:w.id,name:w.name,how:w.how,short:w.short,cost:w.price,max:w.room,rl:w.reload,r:w.blast/.62,dmg:w.damage,zone:w.area-1,clean:w.outrage!==undefined,burn:w.burns_times?{n:w.burns_times,share:w.burns_share,reach:w.burns_within}:null,...(w.length?{len:w.length/2,wid:w.width/2}:{})})),
-  {id:'left',name:'Leftover bombs',cost:0,max:0,rl:1,r:7,dmg:1,len:30,wid:10,zone:0,hide:1}];
+  {id:'left',name:'Leftover bombs',cost:0,max:0,rl:1,r:CONF.leftover_bombs.blast/.62,dmg:CONF.leftover_bombs.damage,len:30,wid:10,zone:0,hide:1}];
 let mic=0, micAll=0; const MIC=CONF.money.makers_keep; // what the arms makers keep of every bomb
 // the stock. What you buy or get is there at once. Nothing is bought by itself (only with unlimited money).
 // loadT: after a shot the same weapon needs w.rl seconds before the next one. The other weapons do not wait.
@@ -210,7 +210,7 @@ const COMES=2.8; let iranJet=null;
 function fromIran(w){
   const d=V(-.12,0,-1).normalize(), v=40, h=Math.max(...builds.map(b=>b.state==='up'?b.h:0),16)+11, l=HX+HZ, c0=V(-d.x*l*.4,0,-d.z*l*.4), b0=ballistic(c0,d,h-2,v,.85,24), report={count:0};
   const jet=fly('bomber',c0,d,h,v,b0.X,COMES); jet.level=true; iranJet=jet; jet.dur=COMES+(l*2+260)/v; jet.release=COMES;
-  randomDrops().forEach(({x,z},i)=>{ const tp=V(x,topAt(x,z),z); dropBomb(tp,jet,COMES+i*l*.8/5/v,()=>{ blast(x,Math.max(.6,tp.y),z,1.4,{lumps:12}); strikeAt(x,tp.y,z,w.r,w.dmg,w.id,null,0,report); },1); });
+  randomDrops().forEach(({x,z},i)=>{ const tp=V(x,topAt(x,z),z); dropBomb(tp,jet,COMES+i*l*.8/5/v,()=>{ blast(x,Math.max(.6,tp.y),z,1.1,{lumps:10}); strikeAt(x,tp.y,z,w.r,w.dmg,w.id,null,0,report); },1); });
 }
 const levelPos=(j,t,o)=>o.set(j.x+j.d.x*j.v*t,j.h,j.z+j.d.z*j.v*t);
 function dropBomb(tp,jet,delay,done,s=1){

@@ -23,7 +23,7 @@ function lossPoster(kind){
   z=74; do{ z-=2; x.font=`600 ${z}px ${mono}`; }while(x.measureText(line).width>w-2*P); put(line,1930,z,'#f3efe9');
   put(`${zone.name}. ${num(ledger.length,'person').replace('persons','people')} killed, ${kids} of them children.`,2060,46,'#f3efe9');
   x.font=`500 32px ${mono}`; L.forEach((l,i)=>{ x.fillStyle=l.child?'#f3efe9':'rgba(243,239,233,.6)'; x.fillText(`${l.name}, ${l.ageStr}`.slice(0,33),P+(i%3)*720,2170+(i/3|0)*46); });
-  put('NAZA-A-MOLE',h-P,46,'#ff3b30',800); x.font=`500 32px ${mono}`; x.textAlign='right'; x.fillStyle='rgba(243,239,233,.6)'; x.fillText('A satire. The people are invented. The district is real.',w-P,h-P);
+  put(CONF.title.toUpperCase(),h-P,46,'#ff3b30',800); x.font=`500 32px ${mono}`; x.textAlign='right'; x.fillStyle='rgba(243,239,233,.6)'; x.fillText('A satire. The people are invented. The district is real.',w-P,h-P);
   return c;
 }
 const saveAs=(url,name)=>{ const a=document.createElement('a'); a.href=url; a.download=name; a.click(); };
@@ -39,6 +39,6 @@ function addPoster(kind){
   if(kind){ const put=()=>{ img.src=lossPoster(kind).toDataURL('image/jpeg',.9); }; put(); if(kind==='bull'&&!bullImg.complete) bullImg.addEventListener('load',put,{once:true}); img.alt='Poster: '+POSTER[kind]()[0]; }
   if(kind==='bull'){ f.classList.add('bullish'); f.prepend(bullShow()); } // on the page the bull moves, the poster is what you print or save
   order.hidden=!PRINT_SHOP;
-  order.onclick=()=>orderPrint(img,order); print.onclick=()=>window.print(); save.onclick=()=>saveAs(img.src,`naza-a-mole-${kind||'ending'}.${kind?'jpg':'png'}`);
+  order.onclick=()=>orderPrint(img,order); print.onclick=()=>window.print(); save.onclick=()=>saveAs(img.src,`${CONF.title.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${kind||'ending'}.${kind?'jpg':'png'}`);
   f.onclick=f.onkeydown=e=>e.stopPropagation(); $('card').append(f);
 }

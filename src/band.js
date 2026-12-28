@@ -1,0 +1,15 @@
+// ---------- the flamingo mariachi band on the button "Listen to the briefing with audio" ----------
+// The author's idea: everything in the film is red and big, nobody saw the button. Five of them dance on its upper edge, never on his face or his words.
+// They make no sound. While he speaks aloud they are gone (.start.on), and come back when he is silent again. With less movement asked for they stand still.
+const FLAMINGO=(play,wing='M34 60Q46 50 62 60Q54 74 38 70Z')=>`<svg viewBox="0 0 100 112" aria-hidden="true"><g class="dance" stroke="#3b0a22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M42 74L40 92 43 109H53" fill="none" stroke-width="7"/><path d="M42 74L40 92 43 109H53" fill="none" stroke="#ff9cc8" stroke-width="3"/><g class="kick"><path d="M52 74L65 85 54 97 62 101" fill="none" stroke-width="7"/><path d="M52 74L65 85 54 97 62 101" fill="none" stroke="#ff9cc8" stroke-width="3"/></g>
+<path d="M24 56Q12 50 8 58Q12 66 24 68Z" fill="#ff4f9a"/><path d="M58 60C82 52 50 38 64 25" fill="none" stroke-width="14"/><ellipse cx="44" cy="63" rx="23" ry="15" fill="#ff7db6"/><path d="M58 60C82 52 50 38 64 25" fill="none" stroke="#ff7db6" stroke-width="8.5"/>
+<g class="nod"><path d="M73 20Q88 19 88 35L82 38Q79 29 71 30Z" fill="#fff3e4"/><path d="M87 28Q89 32 88 35L82 38Q81 34 80 32Z" fill="#17100c"/><circle cx="67" cy="24" r="9" fill="#ff7db6"/><circle cx="70" cy="23" r="2.6" fill="#17100c" stroke="none"/>
+<ellipse cx="65" cy="15" rx="26" ry="6" fill="#1d1a33"/><path d="M41 15Q65 23 89 15" fill="none" stroke="#ffd23a" stroke-width="2.4"/><path d="M54 14Q58 1 65 1Q72 1 76 14Q65 18 54 14Z" fill="#1d1a33"/><path d="M55 11Q65 15 75 11" fill="none" stroke="#ffd23a" stroke-width="3"/></g>
+${play}<path d="${wing}" fill="#ff4f9a"/></g></svg>`;
+const GUITAR=k=>`<g transform="translate(50 64) rotate(-24) scale(${k})"><path d="M10 -3H40V3H10Z" fill="#5b2c12"/><path d="M38 -5H47V5H38Z" fill="#17100c"/><path d="M-20 0C-20 -15 -4 -15 0 -9C5 -13 14 -10 14 0C14 10 5 13 0 9C-4 15 -20 15 -20 0Z" fill="#f0a030"/><circle cx="0" cy="0" r="4" fill="#3b1a08"/></g>`;
+const BAND=[ // from left to right: trumpet, guitar, the singer with maracas, the big guitarrón, violin. The last two look the other way, so all of them look at the singer
+ FLAMINGO('<path d="M83 37L58 50 61 56 86 43 98 47 90 27Z" fill="#ffd23a"/>','M36 60Q50 46 68 52Q58 72 40 70Z'), FLAMINGO(GUITAR(.85),'M30 58Q38 52 48 60Q44 70 34 68Z'),
+ FLAMINGO('<g class="shake"><path d="M24 58L14 40M66 62L84 50" fill="none" stroke-width="4"/><ellipse cx="11" cy="33" rx="8" ry="10" fill="#2fd675"/><ellipse cx="89" cy="47" rx="8" ry="9" fill="#ffd23a"/></g>'),
+ FLAMINGO(GUITAR(1.05),'M30 58Q38 52 48 60Q44 70 34 68Z'), FLAMINGO('<g transform="translate(66 48) rotate(-14)"><path d="M-14 0C-14 -9 -4 -9 -1 -5C3 -9 11 -7 11 0C11 7 3 9 -1 5C-4 9 -14 9 -14 0Z" fill="#a8481c"/><path d="M10 0H27" stroke-width="5"/></g><path class="bow" d="M56 68L78 34" stroke="#fff3e4" stroke-width="3"/>')];
+const bandOn=()=>`<span class="band" aria-hidden="true">${BAND.join('')}</span>`;

@@ -2,6 +2,17 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: a flamingo mariachi band, a full new life, gentler free bombs
+
+> (with a screenshot of the start page) we have a problem. Everything is red, everything is big. This red button, listen to the briefing with audio, is hardly noticeable. Maybe you can actually bring the I would say pink flamingo mariachi band dancing on it, so it's more noticeable.
+
+> (with a screenshot of "You hit the donkey") I think I have an old screenshot, but my point is that when there is a whenever you have a go on, you have the outreach to 0, support to 100%, propaganda also to 0. Like it's like a full reset, like it's like a full new life, and you can you can start fresh. But yeah, the risk of hitting the donkey is high. Yeah, how many bombs are dropping, and maybe make it like a special rule that the bombs dropped by the airplane have a slightly lower radius, because no one wants to be losing after clicking one button.
+
+- The button is pink and grows with the film. Five flamingos with trumpet, guitar, maracas, guitarrón and violin dance on it. They leave while the briefing plays with sound.
+- Every lost life, whatever cost it, sets outrage to 0%, support to 100% and propaganda to 0%.
+- The bombs from the plane reach 3.1 m instead of 4.3 m, and hurt a donkey only within 1.5 m.
+- Noticed on the way: the posters still said Naza-a-mole. They take the name from `rules.json` now.
+
 ## 28 December 2026: bars in danger, the beach, the donkey
 
 > Anyway, Flamingo had the Flamingo. No Flamingo band. But on the when you lose life, is it when you lose any life or when you use Flamingo? When you do use a donkey life? When you, I think that the pink flamingos only play when you have a donkey or any life. And actually, whenever any of the bars, propaganda or supported home, when there's low supported home, you just have maybe people walking all over the place, and then there's more people to obstruct you, and maybe when you are close, but the button is just pulsating to attract the attention, because you need to manage different bars at the same time. And this release new Hamas document from 10 years ago, something said that something is only in the level 2. Like, look, we are making such a bizarre game. This game is bizarre. Objectively, this game is sickening, bizarre. Oh, there's a little issue that the donkey is turning head too fast, too soon. After killing a donkey, an airplane just came to help with it. It was strange. Yeah, and the propaganda. I should be able to do the propaganda distorts TV in a level 1 as well.

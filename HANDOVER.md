@@ -4,7 +4,12 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 28 December, seventeenth round. Details are in AGENTS.md and PROMPTS.md.
+Newest, 28 December, eighteenth round. Details are in AGENTS.md and PROMPTS.md.
+- **A flamingo mariachi band** dances on "Listen to the briefing with audio". The button is pink and grows with the film.
+- **Every lost life is a full new start**: outrage 0, support 100, propaganda 0.
+- **The free bombs from Iran** reach less far and hurt a donkey only when they fall almost on it.
+
+The round before, 28 December, seventeenth round.
 - **Bars in danger**: the button that helps pulses. With very low support the protesters walk all over the picture.
 - **BeeBee TV** is always on, with a button for night vision after dark. The donkeys turn slowly, and after a hit the plane and the next friend take their time.
 - **A new area** brings two of every weapon, the new ones too. The old Hamas documents work from area 1 on.
