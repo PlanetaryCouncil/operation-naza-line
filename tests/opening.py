@@ -20,14 +20,19 @@ try{ const W=location.pathname; const Y=q=>$('yellowline').shadowRoot.querySelec
     await wait(()=>$('watchSong'),3); $('watchSong').click();
     const v=$('songPlayer'); v.muted=true;
     await wait(()=>v.currentTime>1.3||v.error,6);
-    ok($('songTime').textContent.includes('0 /')&&$('songTime').classList.contains('silent'),'muted playback credited');
-    v.muted=false; await wait(()=>$('songTime').textContent.includes('1 /'),4);
-    ok($('songTime').textContent.includes('1 /'),'listening time did not start');
+    ok($('songTime').textContent.includes('Muted ×1'),'missing muted rate');
+    v.muted=false; await wait(()=>$('songTime').textContent.includes('Sound ×'),4);
+    ok($('songTime').textContent.includes('Sound ×'+BEE.song_sound_multiplier),'no audio multiplier');
     v.muted=true;
     ok(v.currentTime>0&&Math.abs(v.duration-319)<.2,'Marsita file missing or unplayable');
     v.currentTime=v.duration-.25; await wait(()=>v.ended,3);
     ok(v.ended&&vetoes===lives-1&&state==='stop','seeking to the end restored a life');
+    v.muted=false; await v.play();
+    await wait(()=>vetoes===lives,songSteps[0]+4);
+    ok(vetoes===lives&&!v.paused&&state==='stop','first life did not arrive during playback');
+    ok(document.querySelectorAll('.spiral .earned').length===1,'first mosaic tile missing');
     $('closeSong').click();
+    ok(state==='play'&&vetoes===lives&&!$('songPlayer'),'the player did not keep the life on return');
   }
 }catch(e){ bad.push(String(e.stack)); } await fetch('/result',{method:'POST',body:JSON.stringify([location.pathname,bad,took])}); })();</script>'''
 def check(new=None):

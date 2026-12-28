@@ -1,47 +1,53 @@
-// BeeBee's appeal belongs to the run. The discovery that a donkey costs a life
-// (beeKnown) lasts across runs, and his friends never use up this offer.
+// The first time BeeBee himself costs a life in a run. Each successive
+// square takes phi times as long. Round each interval from the original.
 let songOffered=false;
-const listeningGoal=BEE.song_listening_seconds;
+const goldenRatio=(1+Math.sqrt(5))/2;
+const songSteps=Array.from({length:BEE.song_max_lives},(_,i)=>Math.round(BEE.song_listening_seconds*goldenRatio**i));
+const soundOn=v=>!v.muted&&v.volume>0;
 
-// A sample closes the previous interval. Only credit time the media advanced,
-// capped at elapsed wall time so neither buffering nor speed-up earns time.
+// Count in seconds at full credit. Cap each sample by both the clock and
+// the actual playback time so neither buffering nor fast playback pays.
 function songClock(video){
   let last, heard=0;
   return (now=performance.now(),hidden=document.hidden)=>{
     const at=video.currentTime;
-    if(last?.audible&&!video.seeking){
+    if(last?.playing&&!video.seeking){
       const elapsed=(now-last.now)/1000, played=(at-last.at)/last.rate;
-      heard+=Math.max(0,Math.min(elapsed,played));
+      heard+=Math.max(0,Math.min(elapsed,played))/last.divisor;
     }
-    last={now,at,rate:video.playbackRate,audible:!hidden&&!video.muted&&video.volume>0&&
-      !video.paused&&!video.seeking&&!video.ended&&video.playbackRate>0};
+    last={now,at,rate:video.playbackRate,divisor:soundOn(video)?1:BEE.song_sound_multiplier,
+      playing:!hidden&&!video.paused&&!video.seeking&&!video.ended&&video.playbackRate>0};
     return heard;
   };
 }
+
+// Each quarter turn leaves another golden rectangle. The inner tiles
+// light up first, then the spiral traces its way outwards.
+function songSpiral(){
+  const w=100*goldenRatio;
+  const petals=Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45} 50 50)" d="M50 50 Q18 21 50 3 Q82 21 50 50"/>`).join('');
+  const tiles=songSteps.map((_,i)=>`<g transform="${`translate(${w} 0) rotate(90) scale(${1/goldenRatio}) `.repeat(songSteps.length-i-1)}">
+    <rect width="100" height="100"/><g>${petals}<circle cx="50" cy="50" r="31"/></g>
+    <path class="arc" pathLength="1" d="M100 0 A100 100 0 0 0 0 100"/></g>`);
+  return `<svg class="spiral" viewBox="-2 -2 ${w+4} 104" aria-hidden="true">${tiles.join('')}</svg>`;
+}
+
 function offerSong(){
   const panel=$('card').querySelector('.stop'), go=panel.querySelector('.go');
   if(!vetoes) panel.querySelector('.lv span').textContent='You lost your last life.';
   const notice=document.createElement('section');
   notice.className='appeal';
   notice.innerHTML=`<strong>Department of Second Chances</strong>
-    <button id="watchSong">▶ Watch Marsita · Get your life back</button>
-    <small>Watch the full video with sound on for at least ${listeningGoal} seconds.</small>
+    <button id="watchSong">▶ Watch Marsita · Earn up to ${songSteps.length} lives</button>
+    <small>First life in ${songSteps[0]}s with sound · ${songSteps[0]*BEE.song_sound_multiplier}s muted. Each takes longer.</small>
     <small>Is It Real Self Defence Force · 5:19 · Real war footage, may be distressing</small>`;
   panel.querySelector('ul').replaceWith(notice);
   go.textContent=vetoes?'Skip and go on':'Skip and end the game';
   notice.onclick=e=>e.stopPropagation();
-  $('watchSong').onclick=()=>screenSong(panel,notice,go);
+  $('watchSong').onclick=()=>screenSong(notice);
 }
 
-// A seek to the last frame also fires "ended". Check the actual played ranges,
-// allowing for the small gap between the last decoded frame and the container end.
-function playedThrough(video){
-  const r=video.played;
-  return Number.isFinite(video.duration)&&video.duration>0&&r.length===1&&
-    r.start(0)<.15&&r.end(0)>=video.duration-.15;
-}
-
-function screenSong(panel,notice,go){
+function screenSong(notice){
   if($('songPlayer')||!notice.isConnected) return;
   const box=document.createElement('dialog');
   box.className='screening';
@@ -49,60 +55,63 @@ function screenSong(panel,notice,go){
   box.innerHTML=`<header>Marsita the Ultra · Is It Real Self Defence Force
     <button id="closeSong">Back</button></header>
     <video id="songPlayer" controls playsinline></video>
-    <footer><span role="status">Watch the full video. The game is paused.</span>
-      <b id="songTime"></b></footer>`;
+    <footer>${songSpiral()}<section><strong role="status"></strong>
+      <div id="songTrack">${songSteps.map(()=>'<i></i>').join('')}</div>
+      <div id="songTime"></div></section></footer>`;
   document.body.append(box);
-  const video=$('songPlayer'), status=box.querySelector('[role="status"]'), counter=$('songTime');
+  const video=$('songPlayer'), status=box.querySelector('[role="status"]'), counter=$('songTime'), back=$('closeSong');
+  const tiles=box.querySelectorAll('.spiral>g'), bars=$('songTrack').children;
   const sample=songClock(video), events=new AbortController();
-  let watched=false;
+  let earned=0, spent=0;
   function progress(){
-    if(!box.open||!notice.isConnected||state!=='stop'||stopK!=='eric') return;
-    const heard=sample(), complete=heard>=listeningGoal, silent=video.muted||!video.volume;
-    const label=complete?'✓ Sound requirement met':`${silent?'Turn sound on':'Sound'} · ${Math.floor(heard)} / ${listeningGoal}s`;
+    if(!box.open||!notice.isConnected||state!=='stop'||stopK!=='eric'||video.error) return;
+    const heard=sample();
+    while(earned<songSteps.length&&heard-spent>=songSteps[earned]){
+      spent+=songSteps[earned];
+      tiles[earned].classList.add('earned');
+      earned++; vetoes++;
+      back.textContent='Back to game';
+      status.textContent=`+${earned} ${earned===1?'life':'lives'} unlocked · ${vetoes} in the game`;
+    }
+    const left=songSteps[earned]-(heard-spent), loud=soundOn(video);
+    for(let i=0;i<tiles.length;i++){
+      const part=i<earned?1:i>earned?0:1-left/songSteps[i];
+      tiles[i].style.setProperty('--offset',1-part);
+      bars[i].style.setProperty('--progress',part*100+'%');
+    }
+    const rate=loud?`Sound ×${BEE.song_sound_multiplier}`:'Muted ×1';
+    const next=mmss(left*(loud?1:BEE.song_sound_multiplier));
+    const label=earned===songSteps.length?'All lives granted. No further appeals.':
+      `${rate} · ${earned?'Next':'First'} life in ${next}${video.ended?' · Replay to keep earning':''}`;
     if(counter.textContent!==label) counter.textContent=label;
-    counter.classList.toggle('silent',silent&&!complete);
-    if(watched&&complete) grant();
   }
-  for(const name of ['playing','timeupdate','pause','seeking','seeked','ratechange','volumechange'])
+  for(const name of ['playing','timeupdate','pause','seeking','seeked','ratechange','volumechange','ended'])
     video.addEventListener(name,progress,{signal:events.signal});
   document.addEventListener('visibilitychange',progress,{signal:events.signal});
   function close(){
+    progress();
     events.abort();
-    video.onerror=video.onended=null;
+    video.onerror=null;
     video.pause();
     video.removeAttribute('src');
     video.load();
     box.close();
     box.remove();
+    if(earned) stopGo();
   }
   box.onkeydown=e=>e.stopPropagation();
   box.oncancel=e=>{ e.preventDefault(); close(); };
-  $('closeSong').onclick=close;
-  video.onended=()=>{
-    if(!box.open||!notice.isConnected||state!=='stop'||stopK!=='eric') return;
-    watched=watched||playedThrough(video);
-    status.textContent=watched?'Replay with sound to finish the listening requirement.':'Part of the video was skipped. Replay it in full to recover your life.';
-    progress();
-  };
-  function grant(){
-    close();
-    vetoes++;
-    panel.querySelector('.lv i:not(.on)')?.classList.add('on');
-    panel.querySelector('.lv span').textContent=`Life restored. ${vetoes} left.`;
-    notice.textContent='Appeal granted. Yours was the only life on the agenda.';
-    go.textContent='Go on';
-  }
-  video.onerror=()=>{ status.textContent='Video unavailable. Go back to continue without the refund.'; };
+  back.onclick=close;
+  video.onerror=()=>{ status.textContent='Video unavailable. Go back to continue.'; };
   box.showModal();
   progress();
-  // The game can already be running while the last part of the HTML downloads.
   function play(){
-    if(!box.open) return;
+    status.textContent='The game is paused. Keep listening for extra lives.';
     video.src='data:video/mp4;base64,'+$('songMp4').textContent;
     video.play().catch(()=>{ if(box.open&&!video.error) status.textContent='Press play to start the video.'; });
   }
   if(document.readyState==='loading'){
     status.textContent='Loading the video. The game is paused.';
-    document.addEventListener('DOMContentLoaded',()=>{ status.textContent='Watch the whole video to recover your life.'; play(); },{once:true});
+    document.addEventListener('DOMContentLoaded',play,{once:true,signal:events.signal});
   } else play();
 }

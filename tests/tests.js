@@ -18,18 +18,19 @@ const shoot=(id,b)=>{ wi=weapon(id); const n=fire(V(b.x,b.h,b.z)); run(6); retur
 const key=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
 
 const UNIT=()=>{
-  test('Marsita counts real listening time, excluding silence, buffering, pauses, seeks and hidden tabs',()=>{
+  test('Marsita gives sound double credit and ignores buffering, pauses, seeks and hidden tabs',()=>{
     const v={currentTime:0,volume:1,muted:false,paused:false,seeking:false,playbackRate:1};
     const sample=songClock(v); let now=0;
     const tick=(seconds,media=seconds,hidden=false)=>{ v.currentTime+=media; now+=seconds*1000; return sample(now,hidden); };
     tick(0); eq(tick(5),5,'normal playback');
-    v.muted=true; tick(0); eq(tick(10),5,'mute');
-    v.muted=false; v.volume=0; tick(0); eq(tick(10),5,'volume zero');
-    v.volume=.5; tick(0); eq(tick(2,0),5,'buffering');
-    v.seeking=true; eq(tick(1,100),5,'seek'); v.seeking=false; tick(0);
-    v.paused=true; tick(0); eq(tick(4),5,'pause');
-    v.paused=false; tick(0,0,true); eq(tick(10,10,true),5,'hidden');
-    v.playbackRate=2; tick(0); eq(tick(3,6),8,'fast playback');
+    v.muted=true; tick(0); eq(tick(10),10,'mute');
+    v.muted=false; v.volume=0; tick(0); eq(tick(10),15,'volume zero');
+    v.volume=.5; tick(0); eq(tick(2,0),15,'buffering');
+    v.seeking=true; eq(tick(1,100),15,'seek'); v.seeking=false; tick(0);
+    v.paused=true; tick(0); eq(tick(4),15,'pause');
+    v.paused=false; tick(0,0,true); eq(tick(10,10,true),15,'hidden');
+    v.playbackRate=2; tick(0); eq(tick(3,6),18,'fast playback');
+    eq(songSteps.join(','),'15,24,39,64,103','golden intervals');
   });
   test('the same report has diminishing impact, a new report starts fresh',()=>{
     fresh(); live=null;
@@ -588,31 +589,31 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
     start(); vetoes=1; hit(eric); eq(state,'stop','appeal before game over'); ok($('watchSong'),'missing appeal');
     stopGo(); eq(state,'halt','declined last life'); eq(vetoes,0,'declined refund');
   });
-  test('the song requires full playback and real listening before returning one life',()=>{
-    Game.start('strategy',{headless:false,seed:7}); vetoes=1; beeHit(eric,0); frames(.1); stopT=-9999;
-    const play=HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play=()=>Promise.resolve();
+  test('Marsita grants lives on the golden spiral and keeps playing until the player leaves',()=>{
+    Game.start('strategy',{headless:false,seed:7}); beeHit(eric,0); frames(.1); stopT=-9999;
+    const left=vetoes, time=T;
+    $('watchSong').click(); const video=$('songPlayer');
+    frames(.2); eq(T,time,'game clock running'); stopGo(); eq(state,'stop','click through player');
+    let now=performance.now(), at=0;
+    Object.defineProperties(video,{paused:{value:false},currentTime:{get:()=>at}});
+    const step=(seconds,skip=0)=>{ now+=seconds*1000; at+=seconds+skip; video.dispatchEvent(new Event('timeupdate')); };
     try{
-      $('watchSong').click(); const video=$('songPlayer'), time=T;
-      frames(.2); eq(T,time,'game clock running'); stopGo(); eq(state,'stop','click through player');
-      const ended=video.onended, ranges=[[0,3],[9,10]];
-      Object.defineProperties(video,{duration:{value:10},played:{value:{get length(){return ranges.length;},start:i=>ranges[i][0],end:i=>ranges[i][1]}}});
-      ended(); eq(vetoes,0,'skipping a section'); $('closeSong').click(); eq(vetoes,0,'close');
-      ranges.splice(0,2,[0,10]); ended(); eq(vetoes,0,'stale player');
-      $('watchSong').click(); const current=$('songPlayer');
-      let at=0;
-      Object.defineProperties(current,{duration:{value:10},played:{value:video.played},paused:{value:false},currentTime:{get:()=>at}});
-      current.muted=true;
-      const finish=current.onended; finish(); eq(vetoes,0,'full muted playback');
-      const now=performance.now();
-      try{
-        performance.now=()=>now+at*1000;
-        const sample=t=>{ at=t; current.dispatchEvent(new Event('timeupdate')); };
-        current.muted=false; sample(0); sample(listeningGoal-.1); eq(vetoes,0,'too early');
-        sample(listeningGoal);
-      } finally { delete performance.now; }
-      finish(); eq(vetoes,1,'one refund'); ok(!$('songPlayer')&&!$('watchSong'),'player still open');
-      stopGo(); eq(state,'play','resumed'); beeHit(eric,0); frames(.1); eq(state,'halt','no repeat');
-    } finally { HTMLMediaElement.prototype.play=play; }
+      performance.now=()=>now; video.muted=true; step(0); step(10); eq(vetoes,left,'muted');
+      video.muted=false; step(0); step(0,100); step(9.9); eq(vetoes,left,'too early');
+      step(.2); eq(vetoes,left+1,'first life'); ok(video.isConnected,'closed at first reward');
+      step(23); eq(vetoes,left+1,'too early for second'); step(1); eq(vetoes,left+2,'second life');
+      step(38); eq(vetoes,left+2,'too early for third'); step(1); eq(vetoes,left+3,'third life');
+      step(64); eq(vetoes,left+4,'fourth life');
+      step(103); eq(vetoes,left+5,'fifth life');
+      eq(document.querySelectorAll('.spiral .earned').length,5,'mosaic stages');
+      step(600); eq(vetoes,left+5,'no farming on replay');
+      $('closeSong').click(); eq(state,'play','resumed'); ok(!$('songPlayer'),'player still open');
+      step(60); eq(vetoes,left+5,'stale player');
+    } finally { delete performance.now; }
+    frames(.1); eq($('lv').querySelectorAll('i.on').length,vetoes,'extra lives missing in HUD');
+    beeHit(eric,0); frames(.1); ok(!$('watchSong'),'offer repeated'); eq(vetoes,left+4,'lost one');
+    eq($('card').querySelectorAll('.lv i.on').length,vetoes,'extra life missing from warning');
+    Game.start('strategy',{headless:false,seed:7}); frames(.1); eq($('lv').children.length,LIVES,'bonus carried into next game');
   });
   half=HALF;
   test('nothing was written to the error console',()=>eq(ERRS.join(' | '),'','errors'));

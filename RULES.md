@@ -121,7 +121,7 @@ While a journalist or a crowd is on air, every strike in the whole area causes 2
 ## BeeBee the donkey
 BeeBee has a golden collar and stays in Gaza until the end. A friend walks beside him, each with a name and a colour of its own. A strike close by makes them run away from it. Any damage to either of them costs a life. Airlift the donkeys, once in each area: the friend flies to France, BeeBee stays, and the next friend trots in. Each rescued friend adds 1.2 million followers once BeeBee is an influencer. The more followers, the more outrage he takes away, at most double. A friend who was hurt is flown out too, but that brings no followers. When all five areas are flat, BeeBee takes the last seat.
 
-**Department of Second Chances.** The first time BeeBee himself costs you a life in a run, you can watch Marsita the Ultra’s *Is It Real Self Defence Force* to get that life back, even your last one. The game pauses. Skipping the film gives nothing. His friends do not get this appeal.
+**Department of Second Chances.** The first time BeeBee himself costs you a life in a run, you can watch Marsita the Ultra’s *Is It Real Self Defence Force*. The game pauses. Earn up to 5 lives, even if you just lost your last one. Each interval grows by the golden ratio. With sound (×2), the intervals in seconds are 15, 24, 39, 64, 103. Muted playback takes 2 times as long. Pausing, seeking and hidden tabs earn nothing. You can keep listening or return to play with the lives already earned. Extra lives above the starting limit are gold. His friends do not get this appeal.
 
 **BeeBee TV** shows Gaza as he sees it for 14 seconds. The card lifts support at home. It also comes by itself now and then, and then it changes nothing.
 

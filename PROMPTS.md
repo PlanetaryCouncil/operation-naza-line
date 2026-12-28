@@ -2,6 +2,18 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: the golden spiral
+
+> Yeah, it's like a exponential backoff or maybe there's a fee ratio, maybe just do like a Fibonacci spiral that the first is 15 seconds and then it's like a golden ratio, like a sacred geometry mosaic unfolding, you know. I do not know exactly, but with the sound it's just like maybe it's extra bonus, more lives. So this is basically like a sacred geometry, sacred geometry phi ratio, Fibonacci ratio that every new life requires more, more, more listening and audio gives you extra, extra multiplier
+
+The spiral unfolds while the song keeps playing. With sound the five lives take another 15, 24, 39, 64 and 103 seconds. Muting halves the rate. Lives above the starting number show in gold.
+
+## 28 December 2026: a life while the film keeps playing
+
+> Ja się bardzo zastanawiam, bo mój teledysk ma pięć minut i może zrobimy, że jest takie exponential back off, że się zaczyna i powiedzmy, że już po piętnastu, po pół minucie jest jedno życie, ale można słuchać dalej. Że może być, okej, 30 seconds unlocked. You have an extra life in the game. I to będzie w ogóle moja strategia dystrybucji mojej muzyki
+
+Award each life during playback. The player can keep watching or return to the game with the lives already earned.
+
 ## 28 December 2026: listening to Marsita
 
 > Ale to może zróbmy tak, że piosenka Marsyty, ale piosenka Marsyty musi być, musi być w głośności, że nie możesz jej po prostu zobaczyć, musisz ją zobaczyć, musisz jej wysłuchać. I to co najmniej przez 30 sekund

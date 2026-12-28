@@ -86,7 +86,7 @@
 "beebee": {
   "beyond_the_blast": 1.5, "runs_within": 12, "side_by_side": 7, "gap_changes_by": 1.5, "spared_after": 4, "television_seconds": 14, "television_every": 55,
   "followers_per_friend": 1.2,
-  "song_listening_seconds": 30
+  "song_listening_seconds": 15, "song_sound_multiplier": 2, "song_max_lives": 5
 },
 
 "donkeys": [
