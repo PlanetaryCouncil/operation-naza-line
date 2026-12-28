@@ -344,6 +344,40 @@ const PAGE=()=>{ let ts=1000; half=1; const real=requestAnimationFrame; window.r
     { const b=builds.find(b=>{ const q=proj(b.x,b.h*.8,b.z+b.d/2); if(q[0]<350||q[0]>W-300||document.elementFromPoint(q[0],q[1])!==cv) return false; [mx,my]=q; frames(.1); return aim?.b===b; }); ok(b,'no house to point at'); for(const p of b.res) Object.assign(p,{child:true,age:0,act:'asleep in a cot'}); let k=0; const c=drawCot; drawCot=(...a)=>{ k++; return c(...a); }; try{ frames(.03); }finally{ drawCot=c; } ok(k>0,'no cot'); }
     ok(n>2,'buildings '+n); ok(seen>n/2,`people drawn in ${seen} of ${n}`); eq(num(1,'floor'),'1 floor','one'); mx=my=-999; frames(1/30); });
   test('the two machines are there only while the line moves, and they finish together',()=>{ for(let a=0;a<ZONES.length;a++){ goArea(a); eq(lineCount()%2,0,'blocks in area '+(a+1)); } goArea(1); offerT=T+9e9; frames(.2); live=null; const on=()=>loaders.filter(m=>m.visible).length; eq(on(),0,'before'); for(const b of byX().slice(0,4)) flatten(b); frames(1); eq(on(),0,'only when it moves'); ok(Game.moveLine().ok,'line'); frames(.3); eq(on(),2,'while it moves'); eq(lineTag,null,'an arrow while it moves'); let apart_=0; for(let i=0;i<200&&lineJob;i++){ frames(.1); if(lineJob) apart_=Math.max(apart_,Math.abs(loaders[0].position.x-loaders[1].position.x)); } ok(!lineJob,'it never arrives'); ok(apart_>1.5,'both do the same at the same time: '+apart_.toFixed(1)); frames(2.6); eq(on(),0,'after'); ok(lineB.every(m=>Math.abs(m.position.x-ashore(clamp(lineX,-HX+1.2,HX-1.2),m.position.z))<.01),'blocks left behind'); });
+  test('D9s take neighbouring blocks and leave parked harbour blocks alone',()=>{
+    for(const area of [0,1,2]){
+      goArea(area);
+      const a=area===1?YARD.x:-HX+3, b=a+9, p=loaders.map(()=>({a:0,b:0,c:0,z:0,late:.5}));
+      const todo=lineB.map((_,i)=>i).filter(i=>ashore(a,blockZ(i))!==ashore(b,blockZ(i)));
+      const seen=new Set(), last=[];
+      lineJob={a,b,d:1,p};
+      for(let k=0;k<1200;k++){
+        lineJob.t=k/1200; lineFx(0);
+        loaders.forEach((L,c)=>{
+          const i=lineB.findIndex(B=>Math.abs(B.position.z-L.position.z)<.01&&Math.abs(B.position.x-L.position.x-BLADE)<.01&&B.position.x>a+.1&&B.position.x<b-.1);
+          if(i<0||last[c]===i) return;
+          ok(!seen.has(i),'both drivers took '+i);
+          if(last[c]!==undefined) eq(Math.abs(last[c]-i),1,'skipped a neighbour after '+last[c]);
+          seen.add(i); last[c]=i;
+        });
+      }
+      eq(seen.size,todo.length,'blocks moved in area '+(area+1)); lineReset();
+    }
+  });
+  test('D9 bodies and blades stay apart at different speeds, including turns and departure',()=>{
+    for(const area of [0,1]){
+      goArea(area);
+      const clear=k=>{ const [l,r]=loaders.map(m=>new T3.Box3().setFromObject(m)); ok(!l.intersectsBox(r),'D9 overlap in area '+(area+1)+' at '+k); };
+      for(const sign of [-1,0,1]){
+        const p=loaders.map((_,c)=>({a:(c?-.1:.1)*sign,b:.024*sign,c:Math.PI*c,z:c,late:.75}));
+        lineJob={a:-HX,b:HX,t:0,d:1,p};
+        for(let k=0;k<600;k++){ lineJob.t=k/600; lineFx(0); clear(k); }
+        lineX=HX; lineJob=null;
+        for(let k=0;k<45;k++){ lineFx(.05); clear('exit '+k); }
+      }
+      lineReset();
+    }
+  });
   test('nothing yellow stands or drives on the water of the harbour, wherever the line is and wherever it goes',()=>{ goArea(1); offerT=T+9e9; frames(.2); live=null; const w=YARD.w-3.4, z1=YARD.z+(YARD.d-3.4)/2, wet=m=>Math.abs(m.position.x-YARD.x)<w/2+.8&&m.position.z<z1+.8; ok(basin(),'no harbour here'); const rows=lineB.filter(m=>m.position.z<z1).length; ok(rows>0,'no block in line with the water');
     const inside=YARD.x, past=YARD.x+YARD.w/2+9; for(const [a,b] of [[-HX,inside],[inside,past],[-HX,past],[-HX,HX]]){ let moved_=0; for(let k=0;k<=160;k++){ lineX=lerp(a,b,k/160); lineJob={a,b,t:k/20,d:8}; lineFx(.05); for(const m of lineB) ok(!wet(m),`a block on the water at ${m.position.x.toFixed(1)}, ${m.position.z.toFixed(1)}`); for(const m of loaders) if(m.visible){ moved_++; ok(!wet(m),`a machine on the water at ${m.position.x.toFixed(1)}, ${m.position.z.toFixed(1)}`); } } ok(moved_>100,'no machine'); lineJob=null; lineX=b; for(let k=0;k<50;k++){ lineFx(.05); ok(!lineB.some(wet)&&!loaders.some(m=>m.visible&&wet(m)),'on the water on the way home'); } } lineReset(); });
   test('high propaganda: the picture is a bad signal, not blood. It goes away with the propaganda',()=>{ goArea(1); outrage=0; bull=0; for(let i=0;i<60;i++) glitchView(.1); ok(U.gli.value.x<.01,'at 0'); bull=90; for(let i=0;i<60;i++) glitchView(.1); ok(U.gli.value.x>.8,'at 90: '+U.gli.value.x); ok(document.body.classList.contains('glitch')!==CALM,'the panels'); ok(U.rage.value.x<.1,'red as well'); bull=0; for(let i=0;i<80;i++) glitchView(.1); ok(U.gli.value.x<.02&&!document.body.classList.contains('glitch'),'it stays'); });
@@ -751,7 +785,14 @@ const PIC=n=>{ sim=false; const st=document.createElement('style'); st.textConte
   if(n==='market2'||n==='people2'){ goArea(n==='market2'?2:3); offerT=T+9e9; go(3); capT=0; if(n==='market2'){ const L=builds.filter(b=>Math.abs(b.z-MAIN)<16).sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)); for(const b of L.filter(b=>b.z>MAIN).slice(0,3)) flatten(b); go(1); for(const p of things.filter(p=>p.k==='souk'&&p.st==='up').slice(1,3)) thingGoes(p); go(7); } camP=camPt=.7; camZ=camZt=2.1; updateCam(9); capT=0; if(n==='people2'){ const small=b=>b.res.filter(p=>p.age<1).length, zz=Math.max(...builds.map(b=>b.z)), b=builds.filter(b=>b.z>zz-4).sort((a,b)=>small(b)-small(a))[0]; updateCam=()=>{ cam.position.set(b.x+13,b.h*.6+13,b.z+b.d/2+22); cam.lookAt(b.x+2,b.h*.5,b.z); cam.updateMatrixWorld(); }; updateCam(); look(b); const q=proj(b.x+b.w*.45,b.h*.45,b.z+b.d/2); mx=q[0]; my=q[1]; U.cyb.value=1; } else mx=my=-999; }
   if(n==='d9'){ goArea(3); offerT=T+9e9; go(3); capT=0; saids=[]; scrapTruck(); truck.x=-24; for(let i=0;i<60;i++) moveTruck(truck,1/30); go(.6); updateCam=()=>{ cam.position.set(truck.x+17,19,truck.z+15); cam.lookAt(truck.x+1,1,truck.z-3); cam.updateMatrixWorld(); }; }
   if(n==='blast'){ goArea(2); offerT=T+9e9; go(3); capT=0; updateCam(9); unlocked=true; wi=weapon('bomb'); ammo[wi]=2; const F=builds.filter(b=>!b.tent&&b.z<20).map(b=>({b,p:V(b.x+b.w*.3,b.h,b.z+b.d*.3)})), best=F.map(q=>({...q,n:(planAt({pt:q.p,b:q.b})||{set:[]}).set.length})).filter(q=>{ const s=proj(q.p.x,q.p.y,q.p.z); return s[0]>420&&s[0]<W-300&&s[1]>200&&s[1]<H-250; }).sort((x,y)=>y.n-x.n)[0]; pendingLock={pt:best.p,b:best.b,weapon:wi}; const c=proj(best.p.x,best.p.y,best.p.z); mx=c[0]; my=c[1]; U.cyb.value=1; }
-  if(['loader','loader2'].includes(n)){ for(const b of byX().slice(0,4)) flatten(b); go(5); capT=0; Game.moveLine(); go(n==='loader'?3.3:4.4); if(n==='loader2'){ updateCam=()=>{ const p=loaders[0].position; cam.position.set(p.x-9,10,p.z+15); cam.lookAt(p.x+2,1,p.z); cam.updateMatrixWorld(); }; } updateCam(9); mx=my=-999; }
+  if(n==='loader'){
+    goArea(0); offerT=T+9e9; for(const b of byX().slice(0,3)) flatten(b);
+    go(5); Game.moveLine(); go(.1);
+    if(lineJob) go(lineJob.d*.12-lineJob.t);
+    capT=0; saids=[]; mx=my=-999;
+    updateCam=()=>{ cam.position.set(-72,49,-1); cam.lookAt(-24,1,-13); cam.updateMatrixWorld(); }; updateCam();
+  }
+  if(n==='loader2'){ for(const b of byX().slice(0,4)) flatten(b); go(5); capT=0; Game.moveLine(); go(4.4); updateCam=()=>{ const p=loaders[0].position; cam.position.set(p.x-9,10,p.z+15); cam.lookAt(p.x+2,1,p.z); cam.updateMatrixWorld(); }; updateCam(9); mx=my=-999; }
   if(['space1','space2','space3','space4','space5'].includes(n)){ offer=OFFERS[0]; if(n==='space4') goArea(4); offer=OFFERS[0]; takeOffer(); updateCam(0); for(let i=0;i<30*{space1:1.4,space2:2,space3:2.7,space4:3.7,space5:5}[n];i++){ update(1/30); updateCam(1/30); } mx=my=-999; }
   if(n==='bullposter'){ const c=lossPoster('bull'); const m=new Image(), d=document.createElement('div'); m.src=c.toDataURL('image/jpeg',.9); m.style.cssText='height:100vh;display:block;margin:auto'; d.style.cssText='position:fixed;inset:0;z-index:99;background:#444'; d.append(m); document.body.append(d); return; }
   if(n==='bullend'){ for(const p of builds.flatMap(b=>b.res).slice(0,30)) ledger.push({...p,ch:null,zone:zi}); vetoes=0; state='halt'; endCard('bull'); }

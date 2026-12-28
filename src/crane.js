@@ -2,7 +2,7 @@
 // The rules only know lineX: it goes from the old place to the new one in the time the machines need.
 // Which block is where follows from that time alone, so the picture can never disagree with the rules.
 let lineJob=null, lineB=[], loaders=[], driveOff=null;
-const LSTEP=5.6, CREW=2, crew=()=>zi+1>=CONF.bulldozers.one_from_area?1:CREW, lineCount=()=>CREW*Math.ceil((2*HZ-3.4)/LSTEP/CREW), blockZ=i=>-HZ+2.4+i*(2*HZ-4.8)/(lineCount()-1); // always an even number: both machines finish together
+const LSTEP=5.6, CREW=2, crew=()=>zi+1>=CONF.bulldozers.one_from_area?1:CREW, lineCount=()=>CREW*Math.ceil((2*HZ-3.4)/LSTEP/CREW), blockZ=i=>-HZ+2.4+i*(2*HZ-4.8)/(lineCount()-1);
 const carryTime=d=>Math.min(9,Math.ceil(lineCount()/CREW)*(.75+d/60))*(crew()<CREW?CONF.bulldozers.one_takes:1);
 let dozTold=false; function dozNews(){ if(state!=='play'||dozTold) return; dozTold=true; say(...CONF.bulldozer_says.one_left,9); playSet(1,{id:'syndicate-the-bulldozer-story',n:'CNN: one bulldozer less'}); }
 function stepLine(dt){
@@ -25,22 +25,55 @@ const around_=(x,z)=>{ const P=basin(); return !P||z>=P.z?z:lerp(z,P.z,ss(P.l-7,
 // Each driver has a pace of his own, another one every time: one is ahead, then the other. Both begin and end together, so the rules (lineX) do not notice. It is only the picture
 const paceOf=(P,u)=>clamp(u+P.a*Math.sin(Math.PI*u)+P.b*Math.sin(4*Math.PI*u+P.c)*Math.sin(Math.PI*u),0,1);
 const newPaces=n=>{ const s=Math.random()<.5?-1:1; return Array.from({length:n},(_,c)=>({a:s*(c%2?-1:1)*(.05+.05*Math.random()),b:.012+.012*Math.random(),c:Math.random()*6,z:Math.random()*6,late:.25+.5*Math.random()})); };
+const lineAt=(x,z)=>ashore(clamp(x,-HX+1.2,HX-1.2),z);
+const putBlock=(B,x,z)=>B.position.set(x,bumpAt(x,z),z);
+// The pickups form a row. Reserve consecutive stretches and sweep in the same
+// direction so the next pickup is adjacent and the two return paths stay apart.
+function blockRuns(J){
+  const work=[];
+  lineB.forEach((B,i)=>{
+    const z=blockZ(i), a=lineAt(J.a,z), b=lineAt(J.b,z);
+    if(a===b) putBlock(B,a,z); // already at its berth on the harbour wall
+    else work.push({B,z,a,b});
+  });
+  const edge=c=>Math.floor(c*work.length/loaders.length);
+  return loaders.map((_,c)=>work.slice(edge(c),edge(c+1)));
+}
 function lineFx(dt){
-  if(!lineB.length) return; const J=lineJob, n=lineB.length, C_=loaders.length, m=Math.ceil(n/C_);
-  const X=x=>clamp(x,-HX+1.2,HX-1.2), AWAY=26;
-  if(J){ if(!J.p) J.p=newPaces(C_); driveOff={t:0,p:J.p}; } else if(driveOff&&(driveOff.t+=dt)>2.3) driveOff=null;
-  for(let c=0;c<C_;c++){
-    const L=loaders[c], P=(J||driveOff)?.p?.[c], p=J?Math.min(m-.001,paceOf(P,Math.min(1,J.t/J.d))*m):0, j=p|0, q=p-j, z=i=>blockZ(Math.min(n-1,Math.max(0,i)*C_+c)), S_=(x,i)=>ashore(X(x),z(i)), a=J?S_(J.a,j):S_(lineX,m-1), b=J?S_(J.b,j):a, a0=J?S_(J.a,Math.max(0,j-1)):a, b0=J?S_(J.b,Math.max(0,j-1)):a;
-    let x=a, zz=z(0), turn_=0; // x: where its block is or would be
-    if(J){ for(let i=c,k=0;i<n;i+=C_,k++){ const x=ashore(X(k<j?J.b:J.a),blockZ(i)); lineB[i].position.set(x,bumpAt(x,blockZ(i)),blockZ(i)); }
-      const push=ss(.42,.96,q);
-      if(q<.42){ if(!j){ x=lerp(a-AWAY,a,ss(0,.42,q)); } else if(q<.2){ x=lerp(b0,a0-8,ss(0,.2,q)); zz=z(j-1); } else { const u=ss(.2,.42,q); x=lerp(a0-8,a,u); zz=lerp(z(j-1),z(j),ss(0,1,u)); turn_=.95*Math.sin(Math.PI*u)*Math.sign(z(j)-z(j-1)); } }
-      else { x=lerp(a,b,push); zz=z(j); }
-      const B=lineB[c+j*C_]; if(B&&q>=.42){ const w=around_(x,zz); B.position.set(x,bumpAt(x,w),w); }
+  if(!lineB.length) return;
+  const J=lineJob, AWAY=26;
+  if(J){
+    J.p??=newPaces(loaders.length);
+    J.runs??=blockRuns(J);
+    driveOff={t:0,p:J.p,runs:J.runs};
+  } else {
+    if(driveOff&&(driveOff.t+=dt)>2.3) driveOff=null;
+    lineB.forEach((B,i)=>putBlock(B,lineAt(lineX,blockZ(i)),blockZ(i)));
+  }
+  for(let c=0;c<loaders.length;c++){
+    const L=loaders[c], run=driveOff?.runs[c];
+    L.visible=!!run?.length;
+    if(!L.visible) continue;
+    const P=driveOff.p[c], m=run.length;
+    const p=J?Math.min(m-.001,paceOf(P,Math.min(1,J.t/J.d))*m):m-1, j=p|0, q=p-j;
+    const {B,a,b,z}=run[j], prev=run[Math.max(0,j-1)];
+    let x=b, zz=z, turn_=0;
+    if(J){
+      run.forEach((r,k)=>putBlock(r.B,k<j?r.b:r.a,r.z));
+      if(q<.42){
+        if(!j) x=lerp(a-AWAY,a,ss(0,.42,q));
+        else if(q<.2){ x=lerp(prev.b,prev.a-8,ss(0,.2,q)); zz=prev.z; }
+        else {
+          const u=ss(.2,.42,q);
+          x=lerp(prev.a-8,a,u); zz=lerp(prev.z,z,ss(0,1,u)); turn_=.95*Math.sin(Math.PI*u);
+        }
+      } else {
+        x=lerp(a,b,ss(.42,.96,q));
+        putBlock(B,x,around_(x,zz));
+      }
       if(rnd()<dt*26) puffs(x-BLADE+1.4,4,zz+.4,rr(-1.5,0),rr(2,4),rr(-.5,.5),rr(1,2),.4,rr(1,1.8),[.1,.1,.1],.4,{k:.5}); if(rnd()<dt*26) puffs(x-(q>.42?.8:BLADE+2),.3,zz+rr(-2,2),rr(-3,0),rr(.2,1),rr(-1,1),rr(1,2),.6,rr(1.5,2.6),DUST,.3,{k:1}); }
-    else if(!c) lineB.forEach((B,i)=>{ const x=ashore(X(lineX),blockZ(i)); B.position.set(x,bumpAt(x,blockZ(i)),blockZ(i)); });
-    if(!J&&driveOff){ x=a-AWAY*ss(P.late*c,1.5+P.late*c,driveOff.t); zz=z(m-1); }
-    L.visible=!!(J||driveOff); if(L.visible){ const X_=x-BLADE, z0=zz; zz=around_(X_,z0); const veer=Math.atan2(around_(X_+1.5,z0)-around_(X_-1.5,z0),3), y0=bumpAt(X_-2,zz), y1=bumpAt(X_+2,zz); L.position.set(X_,(y0+y1)/2+(J?Math.abs(Math.sin(T*17+c))*.04:0),zz); L.rotation.set(-Math.atan2(y1-y0,4),Math.PI/2-turn_-veer+(J&&q>=.42?.05*Math.sin(T*2.3+P.z):0),0,'YXZ'); L.way=(L.way||0)+(L.x_===undefined?0:X_-L.x_); L.x_=X_; rollTracks(L,L.way); } L.traverse(o=>{ o.frustumCulled=false; }); }
+    else x=b-AWAY*ss(P.late*c,1.5+P.late*c,driveOff.t);
+    const X_=x-BLADE, z0=zz; zz=around_(X_,z0); const veer=Math.atan2(around_(X_+1.5,z0)-around_(X_-1.5,z0),3), y0=bumpAt(X_-2,zz), y1=bumpAt(X_+2,zz); L.position.set(X_,(y0+y1)/2+(J?Math.abs(Math.sin(T*17+c))*.04:0),zz); L.rotation.set(-Math.atan2(y1-y0,4),Math.PI/2-turn_-veer+(J&&q>=.42?.05*Math.sin(T*2.3+P.z):0),0,'YXZ'); L.way=(L.way||0)+(L.x_===undefined?0:X_-L.x_); L.x_=X_; rollTracks(L,L.way); L.traverse(o=>{ o.frustumCulled=false; }); }
 }
 
 // ---------- one click on the yellow line moves it as far as it can go. What it passes is yours to sell ----------

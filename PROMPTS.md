@@ -2,6 +2,14 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: D9 routes
+
+> D9 bulldozers should take the closest available blocks.
+>
+> and not overlap each other.
+
+Each D9 works along its own stretch of the line, taking the next block beside it. Both drive in the same direction and skip blocks already parked at the harbour. Tests check the blades and bodies for overlap through turns, pushes and departure.
+
 ## 28 December 2026: the golden spiral
 
 > Yeah, it's like a exponential backoff or maybe there's a fee ratio, maybe just do like a Fibonacci spiral that the first is 15 seconds and then it's like a golden ratio, like a sacred geometry mosaic unfolding, you know. I do not know exactly, but with the sound it's just like maybe it's extra bonus, more lives. So this is basically like a sacred geometry, sacred geometry phi ratio, Fibonacci ratio that every new life requires more, more, more listening and audio gives you extra, extra multiplier
