@@ -1,17 +1,21 @@
 // ---------- the bull asks: two real photographs from the war, each behind a warning. Looking at one takes some of the propaganda away ----------
 // The author's idea. The texts and the names of the files are in rules.json ("photos"), the files in src/bloody-gore-ultra-sensitive-warning. The bull and the signs are satire, the photographs are not:
-// nothing is written on them, no joke stands beside them, no sound plays, and nobody sees one without saying yes first. Each one is shown once in a game.
-const PHOTO_FILES=/*PHOTOS*/{}, PHOTOS=CONF.photos, PHOTO_TAKES=CONF.propaganda.a_photo_takes; let look_=null, looked=0;
+// nothing is written on them, no joke stands beside them, no sound plays, and nobody sees one without saying yes first. Each one takes propaganda away once in a game.
+// The author's general sign ("photos_in_general") stands on the page "Bullshit level exceeded", as Marsita does on the page of the donkey. A photograph seen from there pays nothing and uses nothing up.
+const PHOTO_FILES=/*PHOTOS*/{}, PHOTO_SIGN=CONF.photos_in_general, PHOTOS=CONF.photos.map(p=>({...p,sign:p.sign||PHOTO_SIGN.sign,sign_says:p.sign_says||PHOTO_SIGN.sign_says})), PHOTO_TAKES=CONF.propaganda.a_photo_takes; let look_=null, looked=0, peeked=0;
 const bullAsks=()=>state==='play'&&!look_&&looked<PHOTOS.length&&bull>=CONF.propaganda.bull_asks_from;
 const BULL_HEAD=BULLMAN.split('<text')[0].replace(/viewBox.*?>/,'viewBox="66 134 228 168" aria-hidden="true">')+'</svg>';
 const ASK=()=>`<button class="ask">${BULL_HEAD}<span><kbd>V</kbd>Would you like to see some brutality of war?<small>(⚠ Real photographs of people who no longer live there)</small><small class="less">Propaganda −${PHOTO_TAKES}%</small></span></button>`;
 function sawIt(){ looked++; bull=Math.max(0,bull-PHOTO_TAKES); say(`Propaganda is down to ${Math.round(bull)}%.`,'Nothing explains a photograph away.',6); }
-function lookPage(step){ const e=$('look'), p=look_=step?PHOTOS[looked]:null; e.style.display=p?'flex':'none'; e.className=step||''; e.innerHTML=''; if(!p) return;
+function lookPage(step,p=null){ const e=$('look'); look_=p; e.style.display=p?'flex':'none'; e.className=step||''; e.innerHTML=''; if(!p) return;
   if(step==='warn') e.innerHTML=`<img class="sign" src="${PHOTO_FILES[p.sign]}" alt="${p.sign_says}"><div><h2>⚠ The next picture is real.</h2><p>${p.warning}</p><button class="see">Show me</button><button class="no">Not now</button></div>`;
   else e.innerHTML=`<img src="${PHOTO_FILES[p.photo]}" alt="${p.warning}"><p>This is a photograph. Nobody in it is invented.${p.credit?' '+p.credit:''}</p><button class="no">Close</button>`;
-  const see=e.querySelector('.see'), no=e.querySelector('.no'); if(see) see.onclick=()=>lookPage('photo'); no.onclick=lookAway; (see?e.querySelector('.no'):no).focus({preventScroll:true}); }
+  const see=e.querySelector('.see'), no=e.querySelector('.no'); if(see) see.onclick=()=>lookPage('photo',p); no.onclick=lookAway; (see?e.querySelector('.no'):no).focus({preventScroll:true}); }
 // from the warning you go back with nothing changed. Only who has seen the picture has less propaganda
-function lookAway(){ const seen=$('look').className==='photo'; lookPage(null); if(seen) sawIt(); }
-function lookAt(){ if(!bullAsks()) return false; pendingLock=null; mark=null; down=null; if(sim) sawIt(); else lookPage('warn'); return true; }
+function lookAway(){ const seen=$('look').className==='photo'; lookPage(null); if(seen&&state==='play') sawIt(); }
+function lookAt(){ if(!bullAsks()) return false; pendingLock=null; mark=null; down=null; if(sim) sawIt(); else lookPage('warn',PHOTOS[looked]); return true; }
+// on the page of the lost life: one of them after the other, first the one that has not been seen yet
+function offerPhoto(){ const box=document.createElement('section'); box.className='witness'; box.innerHTML=`<img src="${PHOTO_FILES[PHOTO_SIGN.sign]}" alt="${PHOTO_SIGN.sign_says}"><button>${PHOTO_SIGN.button}</button>`;
+  $('card').querySelector('.stop ul').replaceWith(box); box.onclick=e=>{ e.stopPropagation(); if(e.target.closest('button,img')) lookPage('warn',PHOTOS[(looked+peeked++)%PHOTOS.length]); }; }
 // in About: what is known about each one. Without a credit it says so
 if(!sim) $('photoBy').innerHTML=PHOTOS.map((p,i)=>`${i+1}. ${p.credit||'Where it comes from is not confirmed yet.'}${p.source?` <a href="${p.source}" target="_blank" rel="noopener noreferrer">Archive Genocide</a>`:''}`).join(' ');

@@ -5,6 +5,7 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 ## Latest checkpoint
 
 Newest, 28 December, eighteenth round. Details are in AGENTS.md and PROMPTS.md.
+- **The author's general warning sign** stands on "Bullshit level exceeded", with a button that shows a real photograph. More photographs can be added in `rules.json`, with or without a sign of their own. There are two so far, the author may send more.
 - **A flamingo mariachi band** dances on "Listen to the briefing with audio". The button is pink and grows with the film.
 - **Every lost life is a full new start**: outrage 0, support 100, propaganda 0.
 - **The free bombs from Iran** reach less far and hurt a donkey only when they fall almost on it.

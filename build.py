@@ -22,7 +22,7 @@ SHAPE={
  'modes':{'id':str,'name':str,'text':str,'money':float,'income':float,'outrage_limit':float,'?start_weapons':float,'?unlimited':bool,'?clock':bool,'?everything_open':bool},
  'accomplishments':{'id':str,'name':str,'text':str,'how':str,'?times':int},
  'donkeys':{'name':str,'coat':str,'saddle':str},
- 'photos':{'id':str,'photo':str,'sign':str,'sign_says':str,'warning':str,'?credit':str,'?source':str}}
+ 'photos':{'id':str,'photo':str,'?sign':str,'?sign_says':str,'warning':str,'?credit':str,'?source':str}}
 # the code finds these by name: they cannot be added or taken away here
 IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church','things':'car tanker gas souk tower light mast boat tree ruin',
  'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap ttap qtap five three sorry two domino warn arms scrap shares plane vote calm tame many'}
@@ -56,7 +56,7 @@ def rules(raw=None):
         if t=='shares': counts(w,v,SHARES,'{"LMT": 2}')
         if t=='special': counts(w,v,IDS['special_buildings'].split(),'{"school": 3}')
     for k in d:
-        if k not in ('read_me','title','start_weapons',*NUMBERS,*SHAPE,*WORDS): bad.append(f'"{k}" is not known here. Is it misspelt?')
+        if k not in ('read_me','title','start_weapons','photos_in_general',*NUMBERS,*SHAPE,*WORDS): bad.append(f'"{k}" is not known here. Is it misspelt?')
     if not isinstance(d.get('title'),str) or not d['title'].strip(): bad.append('"title" must be a text in quotes: the name of the game.')
     for k,names in NUMBERS.items():
         if not isinstance(d.get(k),dict): bad.append(f'"{k}" is missing.'); continue
@@ -94,8 +94,11 @@ def rules(raw=None):
             for i in have:
                 if i not in want: bad.append(f'{k}: the code does not know the id "{i}".')
     if isinstance(d.get('areas'),list) and len(d['areas'])!=AREAS: bad.append(f'areas: the map has {AREAS} areas, not more and not fewer.')
-    for c in d.get('photos') or []:
+    G=d.get('photos_in_general')
+    if not isinstance(G,dict) or set(G)!={'sign','sign_says','button'} or not all(isinstance(v,str) and v.strip() for v in G.values()): bad.append('photos_in_general needs three texts in quotes: "sign", "sign_says" and "button".'); G={}
+    for c in [G,*(d.get('photos') or [])]:
         for q in ('photo','sign'):
+            if isinstance(c,dict) and q not in c and (q=='sign' or c is G): continue
             if not (isinstance(c,dict) and re.fullmatch(r'[a-z0-9-]+\.(webp|jpg|png)',str(c.get(q))) and (R/'src/bloody-gore-ultra-sensitive-warning'/c[q]).is_file()): bad.append(f'photos: "{q}" must be the name of a file in src/bloody-gore-ultra-sensitive-warning. There is no such file: {c.get(q) if isinstance(c,dict) else c}')
     if bad: sys.exit('rules.json needs a correction:\n'+'\n'.join('  - '+b for b in bad))
     return d
@@ -175,7 +178,7 @@ def loader(title):
     return '<div id="yellowline"></div><template id="yellowlineT"><style>'+style+'</style>'+main+'</template><script>{ const ROOT=document.getElementById("yellowline").attachShadow({mode:"open"}), T_=document.getElementById("yellowlineT"); ROOT.append(T_.content); T_.remove(); const seen=new Promise(r=>{ window.loaderSeen=r; }), made=new Promise(r=>{ window.gameReady=r; }); window.LOADER_SEEN=seen; window.loadGameAssets=()=>{ window.loaderSeen(); return made; };'+code.replace(find,'ROOT.querySelector(s)')+'}</script>'
 def page():
     r=lambda f:(R/'src'/f).read_text(); d=texts(); js=lambda x: json.dumps(x,ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029'); conf=rules(); conf.pop('read_me',None)
-    pics={c[q]:f'data:image/{c[q].rsplit(".",1)[1].replace("jpg","jpeg")};base64,'+base64.b64encode((R/'src/bloody-gore-ultra-sensitive-warning'/c[q]).read_bytes()).decode('ascii') for c in conf['photos'] for q in ('photo','sign')}
+    pics={c[q]:f'data:image/{c[q].rsplit(".",1)[1].replace("jpg","jpeg")};base64,'+base64.b64encode((R/'src/bloody-gore-ultra-sensitive-warning'/c[q]).read_bytes()).decode('ascii') for c in [conf['photos_in_general'],*conf['photos']] for q in ('photo','sign') if q in c}
     cards=r('cards.js').replace('/*TEXTS*/',js({k:d[k] for k in DRAWERS}))
     game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('kapoof.js')+r('bull.js')+r('band.js')+r('witness.js').replace('/*PHOTOS*/{}',js(pics))+r('around.js')+r('day.js')+r('beebee.js')+r('song.js')+r('earth.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
     poster=base64.b64encode((R/'src/infant-taxidermy.png').read_bytes()).decode('ascii')

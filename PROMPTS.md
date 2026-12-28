@@ -2,6 +2,16 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: a general warning before the real photographs
+
+(with the picture of a sign: "Warning. Seeing authentic photographs from Gaza may reduce support for war.")
+
+> And we should also have some, I think I was giving you some extra gore footage, extra gore elements. I don't remember when. Some of them had a warning, because we had a warning before some cool, don't lose your head, no sleeping in a safe zone, and there's also this generic warning, no sleeping in a safe zone. We have also that generic warning. It's like we have the watch Marcita, or you can watch some real photos propaganda.
+
+- The two photographs and their two signs from 27 December were in the game already. There were no others.
+- The new sign stands on the page "Bullshit level exceeded", in place of the tips, with a button "Show me a real photograph". Each photograph still has its own sign and a plain warning first.
+- A photograph without a sign of its own gets this one.
+
 ## 28 December 2026: a flamingo mariachi band, a full new life, gentler free bombs
 
 > (with a screenshot of the start page) we have a problem. Everything is red, everything is big. This red button, listen to the briefing with audio, is hardly noticeable. Maybe you can actually bring the I would say pink flamingo mariachi band dancing on it, so it's more noticeable.
