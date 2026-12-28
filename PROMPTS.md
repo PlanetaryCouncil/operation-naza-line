@@ -2,6 +2,16 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: BeeBee's appeal
+
+> Jak tam? Co się podobało? Co się podobało, szefie? Bezmyślne klikanie 0:20. No domino. Co to jest domino? Sama gra jakieś dodatkowe propagandy? Nie no, zabijanie osła jest, jest, nie no, bo chodzi o maksymalny poziom absurdu, maksymalny poziom szydery. Czy jest maksymalny poziom absurdu i maksymalny poziom szydery? O to jest pytanie. Czy jest maksymalny poziom szydery? Czy jest maksymalny poziom absurdu? Czy można to jeszcze jakoś lepiej, lepiej ten? Faktycznie, bo jeżeli osły, może, może niech będzie, że po prostu poziom osła. Ale ja w ogóle, ja bym to jeszcze włożył z twoją, swoją piosenkę. Swoją piosenkę Marcin bym dołożył
+>
+> [https://planetarycouncil.org/selfdefence.mp4](https://planetarycouncil.org/selfdefence.mp4)
+>
+> After 1st BeeBee kill you can watch MArsita song and you'll get extra life?
+
+Prepared the author's local selfdefence.mp4 for the game. The full picture runs for 5:19, with the original AAC track.
+
 ## 27 December 2026: a bad signal, bombs on ambulances, no bulldozers on the water
 
 With two screenshots: a bonus mission ("Bring down two houses close to BeeBee"), and the eight weapons with their red and grey bars.
