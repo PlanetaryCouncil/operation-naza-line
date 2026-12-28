@@ -2,6 +2,28 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: bars in danger, the beach, the donkey
+
+> Anyway, Flamingo had the Flamingo. No Flamingo band. But on the when you lose life, is it when you lose any life or when you use Flamingo? When you do use a donkey life? When you, I think that the pink flamingos only play when you have a donkey or any life. And actually, whenever any of the bars, propaganda or supported home, when there's low supported home, you just have maybe people walking all over the place, and then there's more people to obstruct you, and maybe when you are close, but the button is just pulsating to attract the attention, because you need to manage different bars at the same time. And this release new Hamas document from 10 years ago, something said that something is only in the level 2. Like, look, we are making such a bizarre game. This game is bizarre. Objectively, this game is sickening, bizarre. Oh, there's a little issue that the donkey is turning head too fast, too soon. After killing a donkey, an airplane just came to help with it. It was strange. Yeah, and the propaganda. I should be able to do the propaganda distorts TV in a level 1 as well.
+>
+> on the beach, less palms and less sharks because it looks like it's like a resort. Yeah, I don't like the sharks. It looks like a beach resort. I don't like it.
+>
+> as you progress from area 1 to area 2, you get 2 bumps. 2 bumps, you know, that you should get some bumps for free. Bombs, like explosives. In general, as you enter a new area you get 2x of everything, that includes new toys
+>
+> Make the desalination plant looking more industrial.
+>
+> I think there is something strange that after entering a new level, after I hit donkey, there is early donkey. That's strange, and also the donkeys move head strangely, and there should be something n for the night vision, because otherwise you don't know that the n is night vision. So maybe it should give close to the donkey TV. And maybe you should have a donkey TV always available. It's like a donkey TV by default in the upper right corner. Yeah, there's some issue with head of the donkey going both ways.4444 Wow, I didn't know that we have some payless with a height outrage. All this mechanics, like we could do literally like championships. This could be like literally a game that people will play championships or championships between agents, like who will raze Gaza the fastest way. That agents will be literally developing the strategies.
+>
+> Yeah, I even didn't realize that my support is too low, and I've lost a mandate at home, and it's tricky business. And this game is not so obvious actually, not so obvious. But I'm just thinking maybe I should keep it. Is 5 levels enough or too much? What do you think? Anyway, keep going. It's this tangent about self-evaluation of the AI was cool, but we have other things to do.
+
+- A bar close to its end: the button that helps pulses. With support below 26% the protesters walk all over the picture and stand in the way.
+- The old Hamas documents can be released from area 1 on.
+- The donkeys turn slowly. After a hit the plane comes 6 seconds later, the next friend 12 seconds after that, also in a new area.
+- BeeBee TV is always on while nothing else is. After dark it has a button for night vision (N).
+- Al-Shati: no umbrellas, darker water, fewer palms. The "sharks" were shadows of a palm and two tanks standing in the water by mistake.
+- A new area brings two of every weapon, the new ones too. The desalination plant has steel vessels, pipes and a chimney.
+- Not changed: Marsita plays only the first time BeeBee himself is hit. Five areas stay.
+
 ## 28 December 2026: the player, the counters, the signal and the ground
 
 > Hello, bonding weddings gave me extra point, but then the UI shifted, and I didn't like the shifting UI, to be fair. So maybe keep it, keep it, keep it, yes, stable. Okay, we glitchy, glitchy screen panel. This is such a crazy game. I'm just wondering, how\... This is such a sick game. Sick. It's absolutely sickening, bro. This someone, someone, someone will not like it. Someone will not like it, this one.

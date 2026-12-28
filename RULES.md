@@ -47,7 +47,7 @@ A missile in the base throws it over, away from the side you click. A tall build
 Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: Al-Mawasi ×2, Al-Shati ×1.8, Zeitoun ×1.4, Shuja’iyya ×1.2, Rimal ×1.2. About a third of the people sleep by the sea at night, and at night outrage is lower.
 
 ## Weapons
-You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. The keys **1** to **8** choose a weapon. The number of the one you hold buys one more. After a shot the same weapon reloads. The others do not wait. In every new area 2 more of each weapon you already had are waiting.
+You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. The keys **1** to **8** choose a weapon. The number of the one you hold buys one more. After a shot the same weapon reloads. The others do not wait. In every new area 2 more of every weapon are waiting, also of the ones that are new there.
 
 | Weapon | Price | Room for | Reload | Blast reaches | Damage | From area |
 |---|---|---|---|---|---|---|
@@ -91,7 +91,7 @@ Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 se
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
-Every excuse and every story adds to **Propaganda**: 10, or the number that stands with it below. High propaganda distorts the picture. From area 2, release the old documents beside the bar to bring it down. The shortcut and the Story card share a cooldown. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
+Every excuse and every story adds to **Propaganda**: 10, or the number that stands with it below. High propaganda distorts the picture. From area 1, release the old documents beside the bar to bring it down. The shortcut and the Story card share a cooldown. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 
@@ -134,7 +134,7 @@ You can ignore them. They come one after the other, and each one pays in weapons
 | 2 | Drop the lighthouse on a house | 2 × missile |
 | 2 | Warn a building with W, then bring it down | 2 × bombs |
 | 3 | Set a house on fire: hit cooking gas or the market roofs | 1 × bombs |
-| 3 | Put BeeBee TV on while the food trucks are here | 2 × bombs |
+| 3 | Play the card BeeBee TV while the food trucks are here | 2 × bombs |
 | 3 | Insider trading: buy shares, lift them with diplomacy, sell the same day | 1 × carpet |
 | 3 | Drop the water tower on a house | 3 × missile |
 | 4 | Hit a tower in the base and drop it on a building | 3 × missile |
@@ -275,6 +275,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Make BeeBee an influencer | 2 | $100K | −8 | −2 | propaganda +10, again after 50 s |
 | Post from France | 2 | free | −3 | −2 | propaganda +10 |
 | Dancing soldiers | 2 | free | −3 | +4 | propaganda +10, again after 40 s |
+| Release old Hamas documents | 1 | $150K | 0 | 0 | propaganda −25, again after 75 s |
 | Send troops for a healing trip to India | 2 | $200K | −3 | +9 | propaganda +5, again after 50 s |
 | Stage a false flag | 2 | $400K | −15 | −6 | propaganda +20, again after 70 s |
 | Buy search ads | 2 | $600K | −6 | +6 | propaganda +10, half outrage for 20 s, again after 40 s |
@@ -282,7 +283,6 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Pay influencers | 2 | $100K | −7 | −3 | propaganda +10, again after 40 s |
 | Release the BeeBee documentary | 2 | $700K | −20 | −5 | propaganda +10, again after 90 s |
 | Hold a document up | 2 | free | −4 | 0 | propaganda +10, again after 40 s |
-| Release old Hamas documents | 2 | $150K | 0 | 0 | propaganda −25, again after 75 s |
 | Invite journalists on a press tour | 2 | $100K | −9 | −2 | propaganda +10, again after 50 s |
 | CNN: bulldozer operator can no longer eat meat | 2 | $50K | −10 | +5 | propaganda +10, again after 55 s |
 | Send troops for a healing trip to Thailand | 3 | $300K | −4 | +12 | propaganda +5, again after 60 s |

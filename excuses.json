@@ -485,7 +485,7 @@
       "The only new date is the one on the cover sheet."
     ],
     "detail": "Release new Hamas documents from 10 years ago",
-    "area": 2, "propaganda": -25, "support": 0, "price": 0.15, "wait": 75
+    "area": 1, "propaganda": -25, "support": 0, "price": 0.15, "wait": 75
   },
   {
     "id": "invite-journalists-on-a-press-tour",

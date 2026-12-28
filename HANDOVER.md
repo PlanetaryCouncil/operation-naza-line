@@ -4,7 +4,14 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 28 December, sixteenth round (Codex began it, Claude finished it). Details are in AGENTS.md and PROMPTS.md.
+Newest, 28 December, seventeenth round. Details are in AGENTS.md and PROMPTS.md.
+- **Bars in danger**: the button that helps pulses. With very low support the protesters walk all over the picture.
+- **BeeBee TV** is always on, with a button for night vision after dark. The donkeys turn slowly, and after a hit the plane and the next friend take their time.
+- **A new area** brings two of every weapon, the new ones too. The old Hamas documents work from area 1 on.
+- **Al-Shati** no longer looks like a resort, and the desalination plant looks like one.
+- An idea of the author, not built: championships, for people and for agents. `arena.py`, seeds and Time trial are there already. Never rank by the dead.
+
+The round before, 28 December, sixteenth round (Codex began it, Claude finished it). Details are in AGENTS.md and PROMPTS.md.
 - **Marsita**: the author's music video plays on the first BeeBee warning. Listening gives up to five lives.
 - **The D9** lift their blocks, carry them and put them down. They take the nearest ones and never overlap.
 - **Less glitch**, only in the scene, with a button beside the bar that says why and releases old Hamas documents. Rubble is darker. Points no longer move the sidebar.

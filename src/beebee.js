@@ -8,12 +8,12 @@ function dressPal(){ const k='pal'+friendN%HERD.length; if(pal.m&&pal.k!==k){ pa
 const BEE=CONF.beebee, ERICR=r=>r*.62+BEE.beyond_the_blast; let beeKnown=false; // it stays a surprise only once, not once in every game
 const beeWithin=(e,pt,w)=>{ const a=e.x-pt.x,b=e.z-pt.z; if(!w.len) return Math.hypot(a,b)<ERICR(w.r); const d=stripDir(); return Math.abs(a*d.x+b*d.z)<w.len+ERICR(w.r)&&Math.abs(-a*d.z+b*d.x)<w.wid*.7+ERICR(w.r); }, ericNear=(pt,w)=>!!pt&&donkeys.some(e=>beeWithin(e,pt,w));
 // What was already in the air when it happened cannot take a second life
-const beeSafe=()=>eric.hit!==null||T<eric.ht+BEE.spared_after, beeHit=(e,t)=>{ eric.who=e; eric.hit=T+t; };
+const beeSafe=()=>eric.hit!==null||pal.fly>0||T<eric.ht+BEE.spared_after, beeHit=(e,t)=>{ eric.who=e; eric.hit=T+t; };
 // close by: he runs. In reach: the life is lost a moment later, so that the player sees what happened
 function hurtEric(x,z,r){ if(beeSafe()) return; const D=donkeys.map(e=>Math.hypot(e.x-x,e.z-z)), k=D[1]<D[0]?1:0, d=D[k], e=donkeys[k]; if(d<ERICR(r)){ beeHit(e,.7); return; } if(d<ERICR(r)+BEE.runs_within){ eric.v=Math.sign(e.x-x)||-eric.v; eric.sc=T; } }
 function fallOnEric(b,k){ if(!k||beeSafe()) return; const e=donkeys.find(e=>crushes(b,k,e)); if(e) beeHit(e,1.9); }
 function ericDown(){
-  eric.hit=null; eric.ht=T; voteAfter=null; outrage=0; beeKnown=true; if(eric.who===pal) airlift(true); else eric.sc=T; vetoes--;
+  eric.hit=null; eric.ht=T; voteAfter=null; outrage=0; beeKnown=true; if(eric.who===pal){ eric.med++; pal.fly=T+BEE.plane_after_a_hit; } eric.sc=T; vetoes--;
   if(!sim&&eric.who===eric&&!songOffered){
     songOffered=true;
     stopCard('eric');
@@ -21,16 +21,16 @@ function ericDown(){
     return;
   }
   if(vetoes<=0){ vetoes=0; state='halt'; doneT=T; endCard('eric'); return; }
-  if(sim) say('You hit the donkey.',eric.who===pal?'A plane was found.':'A vet was flown in.'); else stopCard('eric');
+  if(sim) say('You hit the donkey.',eric.who===pal?'A plane is on its way.':'A vet was flown in.'); else stopCard('eric');
 }
 
-// ---------- BeeBee TV: Gaza as the donkey sees it. By card, and now and then by itself while nothing else is on ----------
-let beeTV=-99, beeNext=0, beeSaid=0;
+// ---------- BeeBee TV: Gaza as the donkey sees it. It is always on while nothing else is. The card is a special broadcast: it lifts support ----------
+let beeTV=-99, beeSaid=0;
 const beeOn=()=>T<beeTV&&state==='play';
-function beeReset(){ beeTV=-99; beeNext=T+BEE.television_every*.5; }
-function beeShow(){ beeTV=T+BEE.television_seconds; beeNext=beeTV+BEE.television_every; }
+function beeReset(){ beeTV=-99; }
+function beeShow(){ beeTV=T+BEE.television_seconds; }
 // the camera sits behind his ears and turns to the houses as he walks
-function beeCam(){ const d=eric.v, w=.5+.5*Math.sin(T*.45), nod=Math.sin(eric.t*6)*.04, a=.12+w*.42; tvCam.position.set(eric.x-d*1.25*Math.cos(a),3.5+nod,eric.z+1.25*Math.sin(a)); tvCam.lookAt(eric.x+d*10,3.1+w*.5,eric.z-10*Math.tan(a)); }
+function beeCam(){ const w=.5+.5*Math.sin(T*.16), nod=Math.sin(eric.t*3)*.02, a=.15+w*.27, q=lerp(a,Math.PI-a,(eric.th||0)/Math.PI), c=Math.cos(q), s=Math.sin(q); tvCam.position.set(eric.x-1.25*c,3.5+nod,eric.z+1.25*s); tvCam.lookAt(eric.x+10*c,3.3+w*.3,eric.z-10*s); }
 const BEESKY=[new T3.Color(0x05070d),new T3.Color(0x8fb4cf)], beeSky=new T3.Color(); // by night, by day
 // ---------- the last seat: everything is flat, every other donkey is out. Now BeeBee flies himself, into the sunset ----------
 let finT=0;
@@ -52,6 +52,5 @@ function drawAway(t){
 function updateBee(){
   if(mission()?.goal==='bee_famous'&&ericF>=mission().times) obey('bee_famous',Math.floor(ericF));
   if(beeOn()&&feeds.some(f=>!f.hit)) obey('bee_tv');
-  if(sim||T<beeNext) return; if(filmed()||show||!isOpen('the_story')) beeNext=T+6; else beeShow();
 }
 

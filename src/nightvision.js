@@ -4,6 +4,9 @@
 let nv=false, nvU=0, nvTold=false;
 function nightVision(){ if(state!=='play') return; if(!nv&&!darkNow()){ nope('It is not dark yet','Night vision works at night.'); return; } nv=!nv; sfx.ok(); if(nv&&!nvTold){ nvTold=true; say('Night vision. Everything warm is green.','It shows heat. It does not show who they are.',5); } }
 function nightView(dt){ if(nv&&(!darkNow()||state!=='play'&&state!=='stop')) nv=false; nvU+=((nv?1:0)-nvU)*(1-Math.exp(-9*dt)); if(nvU<.004&&!nv) nvU=0; U.nv.value=nvU; }
+// after dark its button is on the television: nobody can guess the key
+$('nvB').onclick=()=>nightVision();
+function nightShortcut(){ const b=$('nvB'), h=!(state==='play'&&darkNow()); if(b.hidden!==h) b.hidden=h; if(!h) b.classList.toggle('on',nv); }
 const warmIn=b=>b.res.reduce((n,p)=>n+(p.alive&&!p.ch.st?1:0),0);
 // one warm body, drawn once and then copied: standing, and lying down
 const HEAT_=(()=>{ const c=document.createElement('canvas'); c.width=48; c.height=72; const x=c.getContext('2d'), G=x.createRadialGradient(24,38,2,24,38,34); G.addColorStop(0,'rgba(90,255,130,.6)'); G.addColorStop(1,'rgba(60,255,110,0)'); x.fillStyle=G; x.fillRect(0,0,48,72);

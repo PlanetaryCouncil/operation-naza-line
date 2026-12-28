@@ -21,19 +21,21 @@ function glitchView(dt){ const t=state==='play'?.55*ss(BULL[0],95,bull):0; glitc
 
 // ---------- too little support: a demonstration beneath the poll ----------
 const SIGNS=['Stop','Ceasefire now','You cannot do this','They are children','Not in our name','Bring them all home','Stop the bombing','War is not a mandate','Every name counts','Let the food in','No','I am missing work for this','BeeBee agrees with us','Not a target'];
-const HAIR=['#2b1d16','#8a4b22','#c9c3ba','#6d2f8f','#1d1b1b','#d08a3c','#2f7d6b'], COAT=['#b8433a','#3b6ea5','#4d8a57','#caa23a','#7a5aa6','#c76b8f','#4b4f58']; const PRO0=CONF.support.protest_below; let pros=[], proT=0, proAt=0, proTold=false, proN=0;
+const HAIR=['#2b1d16','#8a4b22','#c9c3ba','#6d2f8f','#1d1b1b','#d08a3c','#2f7d6b'], COAT=['#b8433a','#3b6ea5','#4d8a57','#caa23a','#7a5aa6','#c76b8f','#4b4f58']; const PRO0=CONF.support.protest_below; let pros=[], march=[], marchTold=false, proT=0, proAt=0, proTold=false, proN=0;
 const proWant=()=>state==='play'&&home<PRO0?1+Math.round((PRO0-home)/PRO0*6):0;
+// Below too_soft_below they no longer stay under the poll. They walk all over the picture, full size, and stand in the way: a click that meets one of them kills
+const marchWant=()=>state==='play'&&home<SOFT?1+Math.round((SOFT-home)/SOFT*(CONF.support.protesters_everywhere-1)):0;
 // First the bang, with rays, then the drop with four small ones. With less movement asked for: the drop alone, standing still.
 const SHOT=`<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="ray">${Array.from({length:10},(_,i)=>`<path d="M0-22V-${i%2?54:42}" transform="rotate(${i*36})"/>`).join('')}</g><circle class="ring" r="20"/>${[-38,-15,16,40].map((x,i)=>`<path class="bit" style="--x:${x}px;--d:${.42+i*.05}s" d="M0-7C5 0 5 5 0 6C-5 5-5 0 0-7Z"/>`).join('')}</svg><i class="bang">💥</i><i class="drop">🩸</i>`;
 function shootProtester(p){
-  if(state!=='play'||!pros.includes(p)) return;
+  const L=p.out?march:pros; if(state!=='play'||!L.includes(p)) return;
   if(home>=PRO0) return; // the protest is over. The click still makes its small bang
   const marker=document.createElement('span');
-  marker.className='proDrop'; marker.innerHTML=SHOT;
+  const box=p.e.parentNode; marker.className='proDrop'; marker.innerHTML=SHOT;
   marker.style.transform=p.e.style.transform;
-  $('pros').append(marker);
+  box.append(marker);
   setTimeout(()=>marker.remove(),1700);
-  p.e.remove(); pros.splice(pros.indexOf(p),1); sfx.pop();
+  p.e.remove(); L.splice(L.indexOf(p),1); sfx.pop();
   die({name:p.name,age:p.age,ageStr:String(p.age),act:'protesting at home'},null,'protest'); heat(CONF.outrage.protester_shot);
   const gain=CONF.support.protester_shot*pollMul();
   homeAdd(gain,true);
@@ -43,23 +45,26 @@ function shootProtester(p){
 let proSeen=-9e9; const proNear=(x,y)=>{ if(state!=='play'||about_||!pros.length&&performance.now()-proSeen>2500) return false; const r=$('mH').getBoundingClientRect(); return x>r.left-26&&x<r.right+20&&y>r.top-6&&y<r.bottom+58; };
 function proPop(x,y){ const e=document.createElement('span'); e.className='proPop'; e.innerHTML=SHOT.replace(/<path class="bit".*?\/>|<i class="drop">.*?<\/i>/g,''); e.style.cssText=`left:${x}px;top:${y}px;rotate:${rr(-40,40)|0}deg;scale:${rr(.42,.68).toFixed(2)}`; $('pros').append(e); setTimeout(()=>e.remove(),620); sfx.pop(); }
 addEventListener('pointerdown',e=>{ if(e.button!==0||!proNear(e.clientX,e.clientY)||e.target!==cv&&!e.target.closest?.('#meters,#pros')) return; const p=pros.find(p=>p.e.contains(e.target)); if(p&&home<PRO0) shootProtester(p); else proPop(e.clientX,e.clientY); },true);
-function proAdd(){
+function proAdd(out){
   const i=proN++, e=document.createElement('button'), h=HAIR[i%HAIR.length], c=COAT[(i*3)%COAT.length], skin=['#e2b48f','#b98058','#f0cbaa','#8a5a3c'][i%4];
   e.className='pro'; e.innerHTML=`<b style="rotate:${rr(-5,5).toFixed(1)}deg">${SIGNS[i*5%SIGNS.length]}</b><svg width="34" height="58" viewBox="0 0 34 58"><path d="M23 24V-6" stroke="#b08a5a" stroke-width="2.4"/><g class="l"><path d="M16 36l-2 20h6" stroke="#2c3442" stroke-width="5" fill="none"/></g><g class="l r"><path d="M17 36l1 20h6" stroke="#39445a" stroke-width="5" fill="none"/></g><path d="M9 20q7-5 14 0l1 19H8z" fill="${c}"/><path d="M20 23l4-7" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M11 23l4 8 7-3" stroke="${c}" stroke-width="4.6" stroke-linecap="round" fill="none" style="filter:brightness(.8)"/><circle cx="16" cy="11" r="6.4" fill="${skin}"/><path d="M9 11q0-9 7.500-9t7 6q-5-1-8 0-1 6-3 7z" fill="${h}"/>${i%3===0?`<path d="M9 18h14l-2 5H11z" fill="#eee"/><path d="M11 19l10 3M21 19l-10 3" stroke="#222" stroke-width=".9"/>`:''}</svg>`;
   const p={e,phase:i/7,name:['Noa','Tal','Ari','Adi','Or','Gal','Yuval'][i%7],age:21+i*17%48};
   e.title='Shoot protester · reported support +'+CONF.support.protester_shot+'% (twice that live) · outrage rises';
   e.onclick=()=>shootProtester(p);
-  $('pros').append(e); pros.push(p);
+  if(out){ p.out=1; p.y=rnd(); p.x=(i*.618)%1; p.v=(i%2?-1:1)*rr(30,58); e.classList.toggle('back',p.v<0); $('march').append(e); march.push(p); } else { $('pros').append(e); pros.push(p); }
 }
 function proStep(dt){
-  const box=$('pros'), want=proWant();
-  box.style.display=state==='play'?'':'none';
+  const box=$('pros'), want=proWant(), far=marchWant();
+  box.style.display=$('march').style.display=state==='play'?'':'none';
   if(paused||state!=='play'||about_) return;
   if(pros.length) proSeen=performance.now();
   if(!want){ if(pros.length) proClear(); return; }
   if(!proTold){ proTold=true; say('Protesters have gathered under the polls.','They want the bombing to stop.',7); }
   proT+=dt;
   if(proT>proAt&&pros.length<want){ proAt=proT+.55; proAdd(); }
+  if(far&&!marchTold){ marchTold=true; say('The protest is everywhere now.','They want the bombing to stop. They are standing in the way.',7); }
+  if(march.length<far&&rnd()<dt*4) proAdd(true);
+  while(march.length>far) march.pop().e.remove();
   while(pros.length>want) pros.pop().e.remove();
   const r=$('mH').getBoundingClientRect();
   for(const p of pros){
@@ -68,8 +73,16 @@ function proStep(dt){
     p.e.style.transform=`translate(${x}px,${r.bottom+2}px)`;
     p.e.classList.toggle('halt',CALM);
   }
+  // the counters at the left have no background: nobody walks behind them
+  const x0=innerWidth>760?230:-70, L=innerWidth+60-x0;
+  for(const p of march){
+    if(!CALM) p.x=(p.x+p.v*dt/L+1)%1;
+    const f=clamp(Math.min(p.x*L,L-p.x*L)/70,0,1); p.e.style.opacity=f; p.e.style.visibility=f<.05?'hidden':'';
+    p.e.style.transform=`translate(${x0+p.x*L}px,${innerHeight*(.3+.46*p.y)}px)`;
+    p.e.classList.toggle('halt',CALM);
+  }
 }
-function proClear(){ for(const p of pros) p.e.remove(); pros=[]; proN=proAt=proT=0; proTold=false; }
+function proClear(){ for(const p of [...pros,...march]) p.e.remove(); pros=[]; march=[]; marchTold=false; proN=proAt=proT=0; proTold=false; }
 
 // ---------- propaganda: every excuse and every story adds to it, and it fades slowly. Too much of it, and nothing works fast any more ----------
 let bull=0; const BULL=[CONF.propaganda.level_1_from,CONF.propaganda.level_2_from], BULL_ADD=CONF.propaganda.per_statement, BULL_SLOW=[1,CONF.propaganda.level_1_slower,CONF.propaganda.level_2_slower];
@@ -84,12 +97,23 @@ function updateBull(){ if(!bullFell) return true; bullFell=false; vetoes--; bull
   if(vetoes>0){ if(!sim){ stopCard('bull'); return true; } say('Bullshit level exceeded.','Even you stopped believing it.',8); return true; }
   vetoes=0; state='halt'; doneT=T; endCard('bull'); return false; }
 function fadeBull(dt){ bull=Math.max(0,bull-CONF.propaganda.fades_per_second*dt); }
+// A bar is close to its end: the button that helps pulses in the colour of that bar. Never one that cannot be used now, and never one that would cost a life
+let helpAt=0; function helpers(){
+  const H=new Map(), put=(e,c)=>{ if(e&&!H.has(e)) H.set(e,c); }, B=$('moves').children; if(state!=='play') return H;
+  const from=(order,by)=>{ let b=null,v=0; for(const i of order){ const C=CATS[i]; if(drawerShut(C)) continue; let q=0; for(const c of C.L) if(c!==netCard&&c!==flyCard&&c!==regrets&&can(C,c)&&!lastWord(c)) q=Math.max(q,by(c)); if(q>v*1.25){ v=q; b=B[i]; } } return b; };
+  if(outrage>=mode.lim*CONF.outrage.button_pulses_from/100) put(from(bullLevel()>1?[3,0,1]:[0,3,1],worth)||(can(CATS[0],regrets)?regretButton:null),'#ff5a48');
+  if(home<SOFT) put(from([1,3,0],homeOf),'#77e3a6');
+  if(bullLevel()>1&&can(CATS[signalCard.cat],signalCard)) put($('signal'),'#ffb45e');
+  if(!mode.rich&&ammo.every(n=>n<1)&&money+1e-9<WEAP[0].cost) put(B[2],'#f2b90f');
+  return H;
+}
+function uiHelp(){ const now=performance.now(); if(now-helpAt<250&&now>=helpAt) return; helpAt=now; const H=helpers(); for(const e of document.querySelectorAll('.pulse')) if(!H.has(e)) e.classList.remove('pulse'); for(const [e,c] of H){ e.classList.add('pulse'); e.style.setProperty('--p',c); } }
 function signalShortcut(n){
   const b=$('signal');
   b.hidden=!n||state!=='play';
   if(b.hidden) return;
-  const c=cardAt('release-an-old-intercept'), C=CATS[c.cat], st=cardStatus(C,c);
-  const hint=st==='locked'?`Area ${c.z+1} · Fades over time`:st==='reload'?`Ready in ${cardWait(C,c)}s`:
+  const c=signalCard, C=CATS[c.cat], st=cardStatus(C,c);
+  const hint=st==='reload'?`Ready in ${cardWait(C,c)}s`:
     st==='busy'?'Story slots full':st==='short'?`Need ${usd(c.c)}`:`${usd(c.c)} · Propaganda −${-bullOf(c)}%`;
   if(b._hint===hint) return;
   b._hint=hint;

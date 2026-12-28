@@ -134,13 +134,13 @@ function placeThings(z,builds,root){
 function openGround(E,z,root){
   const Y=YARD; if(!Y||!Y.full) return;
   if(z.open==='harbour'){
-    if(!WATER){ const n=GN.clone(); n.wrapS=n.wrapT=T3.RepeatWrapping; n.repeat.set(3,3); WATER=new T3.MeshStandardMaterial({color:0x27a3ad,roughness:.16,normalMap:n,normalScale:new T3.Vector2(.55,.55),envMapIntensity:1.6}); }
+    if(!WATER){ const n=GN.clone(); n.wrapS=n.wrapT=T3.RepeatWrapping; n.repeat.set(3,3); WATER=new T3.MeshStandardMaterial({color:0x2b5f63,roughness:.3,normalMap:n,normalScale:new T3.Vector2(.55,.55),envMapIntensity:1}); }
     const w=Y.w-3.4, d=Y.d-3.4, sheet=(W_,D,x,q)=>{ const G=new T3.PlaneGeometry(W_,D); G.rotateX(-Math.PI/2); G.setAttribute('aId',new T3.BufferAttribute(new Float32Array(4),1)); const m=new T3.Mesh(G,WATER); m.position.set(x,.07,q); m.receiveShadow=true; root.add(m); };
     const back=-HZ-21, z1=Y.z+d/2; sheet(w,z1-back,Y.x,(z1+back)/2);
     const C=[.78,.74,.66], W1=[.62,.59,.53]; E.box(1,Y.x,.3,z1+.8,w+3.2,.75,1.6,C); for(const s of [-1,1]){ const x=Y.x+s*(w/2+.8), q=-HZ-3; E.box(1,x,.3,(z1+q)/2,1.6,.75,z1-q,C); for(let i=0;i<9;i++) E.cyl(2,x-s*.4,.65,z1-1-i*2.2,.16,.2,.4,[.1,.1,.1],7); for(let i=0;i<15;i++) E.box(1,x+s*rr(-.6,1.6),rr(.1,.8),q-i*1.15,rr(1.2,2.4),rr(1,1.8),rr(1.2,2.2),W1.map(v=>v*rr(.75,1.15)),rnd(),rnd()*3,rnd()); }
     for(const x of [-6.5,1.5]){ E.box(2,Y.x+x,.5,z1-3,1.5,.16,6,[.5,.37,.24]); for(const q of [0,2.6,5.2]) for(const s of [-.65,.65]) E.cyl(2,Y.x+x+s,-.2,z1-.8-q,.12,.12,1.3,[.34,.24,.16],6); }
-    for(let i=0;i<6;i++){ const x=Y.x-w/2+3+i*(w-4)/5, q=z1+2.1, c=PAINTS[i%PAINTS.length]; E.cyl(2,x,0,q,.06,.06,2.6,[.8,.78,.7],5); E.cyl(2,x,2.3,q,1.75,.1,.75,c,8); E.box(2,x,.8,q,1.7,.12,.9,[.7,.68,.62]); for(let k=0;k<5;k++) E.box(2,x-.6+k*.3,.92,q,.18,.1,.55,[.75,.82,.88],0,.3); }
-    for(let i=0;i<5;i++) E.ball(2,Y.x-w/2-.6,1,z1-2-i*2.4,.8,[[.12,.5,.5],[.85,.5,.15]][i%2],.55); }
+    /* a place of work, not a beach: crates, oil drums, heaps of net, broken concrete. No umbrellas */ for(let i=0;i<6;i++){ const x=Y.x-w/2+3+i*(w-4)/5, q=z1+2.1; if(i%3===0) for(let k=0;k<4;k++) E.box(2,x+(k%2)*1.15-.6,.35+(k>1)*.6,q+rr(-.12,.12),1.05,.55,.75,[[.36,.3,.22],[.3,.33,.34],[.42,.36,.27]][k%3],0,rr(-.15,.15)); else if(i%3===1) for(let k=0;k<3;k++) E.cyl(2,x-.8+k*.8,0,q+(k%2)*.5,.33,.33,.95,[[.2,.27,.32],[.4,.2,.13],[.22,.22,.21]][k],10); else { for(let k=0;k<3;k++) E.ball(2,x+(k-1)*.7,.1,q+(k%2)*.4,.75,[.22,.27,.25],.5); E.box(1,x+1.6,.3,q-.3,1.3,.7,.8,[.55,.53,.49],.3,.5,.2); } }
+    for(let i=0;i<5;i++) E.ball(2,Y.x-w/2-.6,1,z1-2-i*2.4,.8,[[.2,.26,.26],[.4,.3,.2]][i%2],.55); }
   if(z.open==='pitch'){ // two goals with nets, a step of concrete to sit on, chairs, the ball
     const N=[.86,.86,.83], L=Math.min(5,Y.d-3);
     for(const s of [-1,1]){ const x=Y.x+s*(Y.w/2-1.6); for(const k of [-1,1]){ E.cyl(2,x,0,Y.z+k*L/2,.09,.09,2.3,WHITE_,6); E.box(2,x+s*.55,1.15,Y.z+k*L/2,.05,2.5,.05,N,0,0,s*.45); } E.box(2,x,2.3,Y.z,.17,.17,L+.17,WHITE_); E.box(2,x+s*1.1,.05,Y.z,.06,.06,L,N); for(let k=0;k<=8;k++) E.box(2,x+s*.55,1.15,Y.z-L/2+k*L/8,.03,2.5,.03,N,0,0,s*.45); for(let k=1;k<5;k++) E.box(2,x+s*k*.22,2.3-k*.46,Y.z,.03,.03,L,N); }
