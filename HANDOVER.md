@@ -5,6 +5,7 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 ## Latest checkpoint
 
 Newest, 28 December, eighteenth round. Details are in AGENTS.md and PROMPTS.md.
+- **The gallery of unhinged satire** (U, the bull, or About): all five signs of the author, each 1% off the propaganda. New signs go into `src/unhinged-satire` and `satire` in `rules.json`.
 - **The author's general warning sign** stands on "Bullshit level exceeded", with a button that shows a real photograph. More photographs and films can be added in `rules.json`, with or without a sign of their own. There are two photographs and a film from a morgue so far, the author has more.
 - **A flamingo mariachi band** dances on "Listen to the briefing with audio". The button is pink and grows with the film.
 - **Every lost life is a full new start**: outrage 0, support 100, propaganda 0.
@@ -42,7 +43,7 @@ Before that, 27 December, twelfth round.
 - **Every statement adds 10% propaganda**, however many run at once. The bar stands beside outrage. "Show the truth" is called "Names". Achievements are on the right. A child freezes by chance, never at the start.
 
 Before that, 27 December, eleventh round.
-- **The bull asks** from 67% propaganda if you want to see some brutality of war: two real photographs, each behind a sign and a plain warning. Looking takes 20% off the bar. `src/witness.js`, texts in `rules.json` ("photos").
+- **The bull asks** from 67% propaganda if you want to see some brutality of war: a real film and two real photographs, each behind a sign and a plain warning. Looking takes 20% off the bar. `src/witness.js`, texts in `rules.json` ("photos").
 - **It is online** (GitHub Pages, see AGENTS.md). Still open: both photographs are sourced (who posted them, where, when), but the photographers are unknown and nobody has asked for permission. The author wants **GitHub Pages**: violent content is allowed there for documentary and creative work with a clear warning, but GitHub decides. A shop must not be the main purpose of a Pages site. The author decided: everything is public, and the name of the folder is the warning.
 - **The Earth in space** looks like the author's screenshot again: the whole planet, one plane that is too big.
 

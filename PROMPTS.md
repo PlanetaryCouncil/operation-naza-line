@@ -2,6 +2,16 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 28 December 2026: a gallery of unhinged satire
+
+(with two signs: "Gaza. Children without heads won't be eligible for meal vouchers" and "Warning. Parents in Gaza are reminded that babies should not freeze to death, or straight to jail")
+
+> Hey, I have two images with a unhinged satire. Please have a unhinged satire. Have a little unhinged satire, but unhinged satire gives only 1%. So it's just give a gallery of these unhinged images there. So it's easier for me to find them later. But yeah, we want to see the actual footage actually.
+
+- A gallery with all five signs: U, under the question of the bull, or in About. Each sign takes 1% off the propaganda, once in a game.
+- The footage stays the first offer, with 20%. The gallery has a button to it.
+- All signs are in a folder of their own, `src/unhinged-satire`, with a page that shows them. No photographs in there.
+
 ## 28 December 2026: real footage from a morgue
 
 > https://archivegenocide.com/#v=25747
