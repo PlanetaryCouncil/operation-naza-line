@@ -91,7 +91,7 @@ Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 se
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
-Every excuse and every story adds to **Propaganda**: 10, or the number that stands with it below. An old intercept takes some away. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
+Every excuse and every story adds to **Propaganda**: 10, or the number that stands with it below. High propaganda distorts the picture. From area 2, release the old documents beside the bar to bring it down. The shortcut and the Story card share a cooldown. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 
@@ -282,7 +282,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Pay influencers | 2 | $100K | −7 | −3 | propaganda +10, again after 40 s |
 | Release the BeeBee documentary | 2 | $700K | −20 | −5 | propaganda +10, again after 90 s |
 | Hold a document up | 2 | free | −4 | 0 | propaganda +10, again after 40 s |
-| Release an old Hamas intercept | 2 | $150K | 0 | 0 | propaganda −25, again after 75 s |
+| Release old Hamas documents | 2 | $150K | 0 | 0 | propaganda −25, again after 75 s |
 | Invite journalists on a press tour | 2 | $100K | −9 | −2 | propaganda +10, again after 50 s |
 | CNN: bulldozer operator can no longer eat meat | 2 | $50K | −10 | +5 | propaganda +10, again after 55 s |
 | Send troops for a healing trip to Thailand | 3 | $300K | −4 | +12 | propaganda +5, again after 60 s |

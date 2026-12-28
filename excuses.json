@@ -473,18 +473,18 @@
   },
   {
     "id": "release-an-old-intercept",
-    "name": "Release an old Hamas intercept",
+    "name": "Release old Hamas documents",
     "says": [
-      "We have intercepted a call. Please listen to this instead.",
-      "Another call. The line is bad, but the subtitles are very clear.",
-      "Hamas, on the phone, years ago. This changes nothing. Please write about it."
+      "Breaking news. We found the filing cabinet.",
+      "New evidence. We printed it this morning.",
+      "The documents are ten years old. The press release is fresh."
     ],
     "truth": [
-      "The call is from another year. The questions were from this morning.",
-      "Everybody is arguing about the accent of the caller. Nobody is asking about the street.",
-      "Hamas has said terrible things on the phone. The children in this street were not on the line."
+      "The documents are from another year. The questions were from this morning.",
+      "Everybody is arguing about the translation. Nobody is asking about the street.",
+      "The only new date is the one on the cover sheet."
     ],
-    "detail": "Changes the subject",
+    "detail": "Release new Hamas documents from 10 years ago",
     "area": 2, "propaganda": -25, "support": 0, "price": 0.15, "wait": 75
   },
   {

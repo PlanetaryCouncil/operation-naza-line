@@ -1,9 +1,9 @@
-// ---------- the yellow blocks do not walk. Two D9 push them, one after the other. From area 3 on only one is left: its operator can no longer eat meat ----------
+// ---------- the yellow blocks do not walk. Two D9 lift them and carry them over, one after the other. From area 3 on only one is left: its operator can no longer eat meat ----------
 // The rules only know lineX: it goes from the old place to the new one in the time the machines need.
 // Which block is where follows from that time alone, so the picture can never disagree with the rules.
 let lineJob=null, lineB=[], loaders=[], driveOff=null;
 const LSTEP=5.6, CREW=2, crew=()=>zi+1>=CONF.bulldozers.one_from_area?1:CREW, lineCount=()=>CREW*Math.ceil((2*HZ-3.4)/LSTEP/CREW), blockZ=i=>-HZ+2.4+i*(2*HZ-4.8)/(lineCount()-1);
-const carryTime=d=>Math.min(9,Math.ceil(lineCount()/CREW)*(.75+d/60))*(crew()<CREW?CONF.bulldozers.one_takes:1);
+const carryTime=d=>Math.min(10.5,Math.ceil(lineCount()/CREW)*(1+d/60))*(crew()<CREW?CONF.bulldozers.one_takes:1);
 let dozTold=false; function dozNews(){ if(state!=='play'||dozTold) return; dozTold=true; say(...CONF.bulldozer_says.one_left,9); playSet(1,{id:'syndicate-the-bulldozer-story',n:'CNN: one bulldozer less'}); }
 function stepLine(dt){
   if(!lineJob&&lineX<lineT-1e-6) lineJob={a:lineX,b:lineT,t:0,d:carryTime(lineT-lineX)};
@@ -16,8 +16,8 @@ function lineOn(){ lineOff(); const B=new GB(), y=[1.25,.86,.02]; B.box(1,0,.8,0
   for(let i=0;i<lineCount();i++){ const m=i?new T3.Mesh(g.geometry,g.material):g; m.castShadow=m.receiveShadow=true; m.position.set(lineX+1.2,0,blockZ(i)); m.rotation.y=rr(-.06,.06); root.add(m); lineB.push(m); }
   for(let c=0;c<crew();c++) loaders.push(take('dozer',mkDozer)); lineFx(0); }
 // They drive in when the line moves, and drive away when it is done. In between there are only the blocks.
-// one round: back out of the row, swing over to the next block, push it across. BLADE: from the middle of the machine to the middle of its block
-const BLADE=5.4;
+// one round: back out of the row, swing over to the next block, lift it, carry it across, put it down (LIFT: how high). BLADE: from the middle of the machine to the middle of its block
+const BLADE=5.4, LIFT=1.5, liftAt=q=>LIFT*ss(.43,.56,q)*(1-ss(.84,.97,q));
 // The harbour: nothing yellow on the water. Blocks that would stand in the basin wait on the shore in front of it, and the machines drive around it. Only the picture, the rules know nothing but lineX
 const basin=()=>zone.open==='harbour'&&YARD?{l:YARD.x-YARD.w/2-5.4,r:YARD.x+YARD.w/2+5.4,z:YARD.z+YARD.d/2+4.2}:null;
 const ashore=(x,z)=>{ const P=basin(); return P&&z<P.z&&x>P.l&&x<P.r?P.l:x; };
@@ -68,12 +68,13 @@ function lineFx(dt){
           x=lerp(prev.a-8,a,u); zz=lerp(prev.z,z,ss(0,1,u)); turn_=.95*Math.sin(Math.PI*u);
         }
       } else {
-        x=lerp(a,b,ss(.42,.96,q));
+        x=lerp(a,b,ss(.48,.9,q));
         putBlock(B,x,around_(x,zz));
+        B.position.y+=liftAt(q);
       }
       if(rnd()<dt*26) puffs(x-BLADE+1.4,4,zz+.4,rr(-1.5,0),rr(2,4),rr(-.5,.5),rr(1,2),.4,rr(1,1.8),[.1,.1,.1],.4,{k:.5}); if(rnd()<dt*26) puffs(x-(q>.42?.8:BLADE+2),.3,zz+rr(-2,2),rr(-3,0),rr(.2,1),rr(-1,1),rr(1,2),.6,rr(1.5,2.6),DUST,.3,{k:1}); }
     else x=b-AWAY*ss(P.late*c,1.5+P.late*c,driveOff.t);
-    const X_=x-BLADE, z0=zz; zz=around_(X_,z0); const veer=Math.atan2(around_(X_+1.5,z0)-around_(X_-1.5,z0),3), y0=bumpAt(X_-2,zz), y1=bumpAt(X_+2,zz); L.position.set(X_,(y0+y1)/2+(J?Math.abs(Math.sin(T*17+c))*.04:0),zz); L.rotation.set(-Math.atan2(y1-y0,4),Math.PI/2-turn_-veer+(J&&q>=.42?.05*Math.sin(T*2.3+P.z):0),0,'YXZ'); L.way=(L.way||0)+(L.x_===undefined?0:X_-L.x_); L.x_=X_; rollTracks(L,L.way); L.traverse(o=>{ o.frustumCulled=false; }); }
+    const X_=x-BLADE, z0=zz; zz=around_(X_,z0); const veer=Math.atan2(around_(X_+1.5,z0)-around_(X_-1.5,z0),3), y0=bumpAt(X_-2,zz), y1=bumpAt(X_+2,zz); L.position.set(X_,(y0+y1)/2+(J?Math.abs(Math.sin(T*17+c))*.04:0),zz); L.blade.position.y=J?liftAt(q)/L.scale.y:0; L.rotation.set(-Math.atan2(y1-y0,4),Math.PI/2-turn_-veer+(J&&q>=.42?.05*Math.sin(T*2.3+P.z):0),0,'YXZ'); L.way=(L.way||0)+(L.x_===undefined?0:X_-L.x_); L.x_=X_; rollTracks(L,L.way); L.traverse(o=>{ o.frustumCulled=false; }); }
 }
 
 // ---------- one click on the yellow line moves it as far as it can go. What it passes is yours to sell ----------

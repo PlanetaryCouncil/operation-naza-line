@@ -17,7 +17,7 @@ function rageView(dt){ const t=state==='play'?ss(.55,1,outrage/mode.lim):0; rage
 
 // ---------- too much propaganda: the picture itself is no longer reliable. Not blood like with outrage: a bad signal. Bands slip sideways, blocks stick, the colours come apart. Between two bursts it is quiet, so the player can aim ----------
 let glitch=0;
-function glitchView(dt){ const t=state==='play'?ss(BULL[0]-4,95,bull):0; glitch+=(t-glitch)*(1-Math.exp(-3*dt)); U.gli.value.set(glitch,performance.now()/1000%600,CALM?0:1); const on=glitch>.03&&!CALM; if(on!==glitchView.on){ glitchView.on=on; document.body.classList.toggle('glitch',on); } if(on) document.body.style.setProperty('--gli',glitch.toFixed(2)); }
+function glitchView(dt){ const t=state==='play'?.55*ss(BULL[0],95,bull):0; glitch+=(t-glitch)*(1-Math.exp(-3*dt)); U.gli.value.set(glitch,performance.now()/1000%600,CALM?0:1); const on=glitch>.03&&!CALM; if(on!==glitchView.on){ glitchView.on=on; document.body.classList.toggle('glitch',on); } }
 
 // ---------- too little support: a demonstration beneath the poll ----------
 const SIGNS=['Stop','Ceasefire now','You cannot do this','They are children','Not in our name','Bring them all home','Stop the bombing','War is not a mandate','Every name counts','Let the food in','No','I am missing work for this','BeeBee agrees with us','Not a target'];
@@ -84,4 +84,18 @@ function updateBull(){ if(!bullFell) return true; bullFell=false; vetoes--; bull
   if(vetoes>0){ if(!sim){ stopCard('bull'); return true; } say('Bullshit level exceeded.','Even you stopped believing it.',8); return true; }
   vetoes=0; state='halt'; doneT=T; endCard('bull'); return false; }
 function fadeBull(dt){ bull=Math.max(0,bull-CONF.propaganda.fades_per_second*dt); }
-function uiBull(){ const e=$('prop'), n=bullLevel(), add=hoverC&&hoverC.z<=lvl()?bullOf(hoverC):0, k=Math.round(bull*2)+'|'+n+'|'+add; if(!e||e._k===k) return; e._k=k; e.className='m'+(n?' l'+n:''); e.querySelector('span').textContent=n?`Bullshit level ${n}`:'Propaganda'; e.querySelector('b').textContent=Math.round(bull)+'%'; e.querySelector('u').style.width=bull+'%'; const m=e.querySelector('em'); m.style.left=Math.max(0,add<0?bull+add:bull)+'%'; m.style.width=(add<0?Math.min(-add,bull):Math.min(add,100-bull))+'%'; m.className=add>0?'up':add<0?'dn':''; e.title=`Propaganda: ${Math.round(bull)}%. Every excuse and every story adds to it, some more than others: point at a card. From ${BULL[0]}% they take ${BULL_SLOW[1]} times as long to work and to come back, from ${BULL[1]}% ${BULL_SLOW[2]} times. It fades by itself.`; }
+function signalShortcut(n){
+  const b=$('signal');
+  b.hidden=!n||state!=='play';
+  if(b.hidden) return;
+  const c=cardAt('release-an-old-intercept'), C=CATS[c.cat], st=cardStatus(C,c);
+  const hint=st==='locked'?`Area ${c.z+1} · Fades over time`:st==='reload'?`Ready in ${cardWait(C,c)}s`:
+    st==='busy'?'Story slots full':st==='short'?`Need ${usd(c.c)}`:`${usd(c.c)} · Propaganda −${-bullOf(c)}%`;
+  if(b._hint===hint) return;
+  b._hint=hint;
+  b.querySelector('strong').textContent=c.d();
+  b.lastElementChild.textContent=hint;
+  b.classList.toggle('busy',st!=='ready');
+  b.onclick=()=>play(c.cat,C.L.indexOf(c));
+}
+function uiBull(){ signalShortcut(bullLevel()); const e=$('prop'), n=bullLevel(), add=hoverC&&hoverC.z<=lvl()?bullOf(hoverC):0, k=Math.round(bull*2)+'|'+n+'|'+add; if(!e||e._k===k) return; e._k=k; e.className='m'+(n?' l'+n:''); e.querySelector('span').textContent=n?`Bullshit level ${n}`:'Propaganda'; e.querySelector('b').textContent=Math.round(bull)+'%'; e.querySelector('u').style.width=bull+'%'; const m=e.querySelector('em'); m.style.left=Math.max(0,add<0?bull+add:bull)+'%'; m.style.width=(add<0?Math.min(-add,bull):Math.min(add,100-bull))+'%'; m.className=add>0?'up':add<0?'dn':''; e.title=`Propaganda: ${Math.round(bull)}%. Every excuse and every story adds to it, some more than others: point at a card. From ${BULL[0]}% they take ${BULL_SLOW[1]} times as long to work and to come back, from ${BULL[1]}% ${BULL_SLOW[2]} times. It fades by itself.`; }

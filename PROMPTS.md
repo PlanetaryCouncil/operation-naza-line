@@ -10,7 +10,15 @@ The author's messages, word for word, and what each one changed. Newest first. I
 >
 > Skip the, skip the, put the video right there. And I don't like too much text. Put, embed the video right there. It should be, you don't know extra clicks. Everything is right there, I would say. And skip the, skip the excess text. Player is right there. Just one play, no extra clicks. Just play Is this real self defense force? Have some Bible in case you wonder. It says do not murder. But this is right for killing. This is the God with no electricity in the Gaza City, no water, no food, that's good. Oh my goodness, this is, yeah, just, just, just have the player right there. Play Marsita the Ultra for extra lives in the game, yeah
 
-Marsita plays directly on the first BeeBee warning. One player, one play button, the same spiral and rewards.
+- Marsita plays directly on the first BeeBee warning. One player, one play button, the same spiral and rewards.
+- The first points no longer move the sidebar: their line is always kept free.
+- The glitch is about half as strong and leaves the panels alone. Beside the bullshit level a button says why, and "Release new Hamas documents from 10 years ago" takes 25% away. It is the same card as in The story.
+- The D9 lift a block, carry it and lower it.
+- Rubble is darker and rougher, with more broken floors, steel and a burnt ring around it.
+
+Codex ran out of credits in the middle of this. Claude finished it:
+
+> Hey bro, micro little issue. My codex ran out of credits while working on it. Codex as in ChatGPT. Codex spelled with X. So the point is that can you just wrap it up what he did, push to main so I can test in prod with other agents and stuff. Thank you, bro. One of the main changes is I just play my music as a way of getting extra lives.
 
 ## 28 December 2026: D9 routes
 

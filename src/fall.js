@@ -12,7 +12,7 @@ const GLROT='vec3 rotq(vec4 q,vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.
 // every material that draws a building follows its piece. aP: number of the piece (0: none), and its centre
 const GPUV=`attribute vec4 aP; uniform highp sampler2D tP,tQ; varying float vDu; ${GLROT}
 vec4 pcP=vec4(0.),pcQ=vec4(0.,0.,0.,1.); void piece(){ vDu=0.; if(aP.x<.5) return; int i=int(aP.x-.5); ivec2 k=ivec2(i%${AW},i/${AW}); pcP=texelFetch(tP,k,0); pcQ=texelFetch(tQ,k,0); vDu=smoothstep(.1,2.4,abs(pcP.w))*(.3+.45*fract(aP.x*.618)); }`;
-const PIECE_P='if(aP.x>.5){ transformed=pcP.xyz+rotq(pcQ,transformed-aP.yzw); }', PIECE_N='piece(); if(aP.x>.5) objectNormal=rotq(pcQ,objectNormal);', DUSTC=[.80,.76,.70];
+const PIECE_P='if(aP.x>.5){ transformed=pcP.xyz+rotq(pcQ,transformed-aP.yzw); }', PIECE_N='piece(); if(aP.x>.5) objectNormal=rotq(pcQ,objectNormal);', DUSTC=[.62,.60,.57];
 for(const m of [...FAC,CON,PLAIN]) m.onBeforeCompile=s=>{ s.uniforms.tP=GU.tP; s.uniforms.tQ=GU.tQ;
   s.vertexShader=GPUV+'\nattribute float dead; varying float vDead;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+PIECE_N).replace('#include <begin_vertex>','#include <begin_vertex>\n vDead=dead; '+PIECE_P);
   s.fragmentShader='varying float vDead,vDu;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${DUSTC.join()})*(.3+.7*dot(diffuseColor.rgb,vec3(.33))),vDu);`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=1.-max(vDead,vDu);'); };

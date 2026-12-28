@@ -36,15 +36,15 @@ const decalReset=()=>{ decN=0; }, decal=(x,z,r)=>{ if(sim||!root||decN>110||wher
 let rubble=[]; const rubbleReset=()=>{ rubble=[]; smolder.length=0; };
 const smolder=[]; // {x,y,z,r,t1}
 
-function makeRubble(b,to){ const B=new GB(), w=b.w,d=b.d, top=Math.min(4.6,.9+b.fl*.42), N=9, hgt=(u,v)=>{ const e=Math.max(Math.abs(u),Math.abs(v)); return top*(1-ss(.35,1.12,e))*(.62+.75*nz(u*150+b.seed*9,v*150+b.n*40)); }, dust=[.92,.87,.8];
+function makeRubble(b,to){ const B=new GB(), w=b.w,d=b.d, top=Math.min(4.6,.9+b.fl*.42), N=9, hgt=(u,v)=>{ const e=Math.max(Math.abs(u),Math.abs(v)); return top*(1-ss(.35,1.12,e))*(.62+.75*nz(u*150+b.seed*9,v*150+b.n*40)); }, dust=[.6,.58,.55]; // grey and dark against the pale sand: a flat house must be seen at once
   const PT=(i,j)=>{ const u=(i/N*2-1)*1.22,v=(j/N*2-1)*1.22; return [b.x+u*w/2,hgt(u,v),b.z+v*d/2]; };
   for(let i=0;i<N;i++) for(let j=0;j<N;j++){ const A=PT(i,j),Q=PT(i,j+1),C=PT(i+1,j+1),D=PT(i+1,j), nx=(A[1]-D[1])/(w*.27),nzz=(A[1]-Q[1])/(d*.27),l=1/Math.hypot(nx,1,nzz), s=rr(.72,.95); B.quad(1,[...A,...Q,...C,...D],[nx*l,l,nzz*l],[i*.7,j*.7,i*.7,j*.7+.7,i*.7+.7,j*.7+.7,i*.7+.7,j*.7],dust.map(v=>v*s)); }
-  const at=()=>{ const u=rr(-1.2,1.2),v=rr(-1.2,1.2); return [b.x+u*w/2,hgt(u,v),b.z+v*d/2]; };
-  for(let k=0;k<95;k++){ const [x,y,z]=at(), s=rr(.35,1.5), l=rr(.6,1); B.box(1,x,y+s*.15,z,s*rr(.7,1.7),s*rr(.25,.8),s*rr(.7,1.5),[l,l*.96,l*.9],rnd()*3,rnd()*3,rnd()*3,s*.12); }
-  for(let k=0;k<11;k++){ const [x,y,z]=at(); B.box(1,x,y+rr(.2,1.2),z,rr(2.4,5),.26,rr(2,4.2),[.92,.9,.86],rr(-.6,.6),rnd()*3,rr(-.6,.6),.14); }
-  for(let k=0;k<34;k++){ const [x,y,z]=at(); B.box(2,x,y+.6,z,.055,rr(1.2,3.4),.055,[.25,.15,.1],rr(-1.2,1.2),rnd()*3,rr(-1.2,1.2)); }
+  const at=(e=1.2)=>{ const u=rr(-e,e),v=rr(-e,e); return [b.x+u*w/2,hgt(u,v),b.z+v*d/2]; };
+  for(let k=0;k<150;k++){ const [x,y,z]=at(k>105?1.6:1.2), s=k>105?rr(.25,.9):rr(.35,1.7), l=rr(.34,.92); B.box(1,x,y+s*.15,z,s*rr(.7,1.7),s*rr(.25,.8),s*rr(.7,1.5),[l,l*.96,l*.9],rnd()*3,rnd()*3,rnd()*3,s*.12); }
+  for(let k=0;k<16;k++){ const [x,y,z]=at(1), l=rr(.55,.88); B.box(1,x,y+rr(.2,1.3),z,rr(2.2,5),.3,rr(1.8,4),[l,l*.98,l*.94],rr(-.85,.85),rnd()*3,rr(-.85,.85),.14); } // broken floors, standing at every angle
+  for(let k=0;k<52;k++){ const [x,y,z]=at(); B.box(2,x,y+.6,z,.07,rr(1.2,3.6),.07,[.25,.15,.1],rr(-1.2,1.2),rnd()*3,rr(-1.2,1.2)); }
   for(let k=0;k<15;k++){ const [x,y,z]=at(); B.box(2,x,y+.32,z,rr(.6,1.9),rr(.05,.3),rr(.5,1.1),pick([[.6,.1,.09],[.13,.25,.48],[.8,.62,.2],[.78,.76,.72],[.2,.4,.33],[.75,.42,.48]]),rr(-.5,.5),rnd()*3,rr(-.5,.5)); }
-  const M=B.mesh([FAC[0],CON,PLAIN],0); if(to){ to.add(M); return; } M.scale.y=.01; root.add(M); rubble.push({m:M,b,k:0}); }
+  const M=B.mesh([FAC[0],CON,PLAIN],0); if(to){ to.add(M); return; } decal(b.x,b.z,Math.max(w,d)*1.02); M.scale.y=.01; root.add(M); rubble.push({m:M,b,k:0}); }
 
 // ---------- how a building comes down ----------
 const ledger=[]; let outrage=0,money=4,saved=0,displaced=0,spentW=0,spentS=0,given=0,claimed=0,frozenN=0,dtaps=0, lastHit=null;

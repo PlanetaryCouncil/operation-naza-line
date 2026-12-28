@@ -4,10 +4,16 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 27 December, fifteenth round. Details are in AGENTS.md and PROMPTS.md.
-- **Propaganda**: every excuse has a number of its own, an old Hamas intercept takes some away, and much of it makes the picture a bad signal (`glitchView`).
+Newest, 28 December, sixteenth round (Codex began it, Claude finished it). Details are in AGENTS.md and PROMPTS.md.
+- **Marsita**: the author's music video plays on the first BeeBee warning. Listening gives up to five lives.
+- **The D9** lift their blocks, carry them and put them down. They take the nearest ones and never overlap.
+- **Less glitch**, only in the scene, with a button beside the bar that says why and releases old Hamas documents. Rubble is darker. Points no longer move the sidebar.
+- `naza.html` is about 44 MB now because of the video. If the page should load faster, the video could be a file of its own beside it.
+
+The round before, 27 December, fifteenth round.
+- **Propaganda**: every excuse has a number of its own, old Hamas documents take some away, and much of it makes the picture a bad signal (`glitchView`).
 - **A new area** brings two more of each weapon. **Bombs lock on to ambulances.** The machines drive around the harbour. The donkey mission with houses close to him is gone.
-- Open: the author wants About to say that President Herzog later said he is sorry about that speech. No source for it was found, only that he defends it. Do not write it without one.
+- About does not say that President Herzog is sorry about that speech: no source for it was found, only that he defends it. The author knows.
 
 The round before, 27 December, fourteenth round.
 - **The first impression**: the bar of the loader is a row of real-looking yellow concrete blocks. The start page is simpler: the film whole on top, Herzog's words appear one by one as he says them, the button right under them, the modes one under the other, Strategy in green. After a mode was chosen the blocks come once more for two seconds.
