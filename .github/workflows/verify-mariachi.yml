@@ -23,10 +23,6 @@ jobs:
           for a in "$@"; do
             if [[ $a != --use-angle=* ]]; then args+=("$a"); fi
           done
-          case "${!#}" in
-            http://127.0.0.1:*/end) sleep 26;;
-            http://127.0.0.1:*/link*) sleep 59;;
-          esac
           exec /usr/bin/google-chrome --ozone-platform=x11 --force-device-scale-factor=0.25 --disable-background-timer-throttling --disable-renderer-backgrounding --disable-accelerated-2d-canvas --disable-dev-shm-usage --use-gl=angle --use-angle=gl --disable-background-networking "${args[@]}"
           SH
           chmod +x "$CHROME"
@@ -44,6 +40,22 @@ jobs:
         run: |
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:98
           Xvfb :98 -screen 0 1920x1440x24 &
+          # Run one Chrome at a time so finished pages don't keep drawing in the background.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('tests/opening.py')
+          s=p.read_text()
+          i=s.index('        try:\n            while len(got)<3:')
+          j=s.index('    finally:',i)
+          p.write_text(s[:i]+'''            try:
+                          path,bad,took=answers.get(timeout=45)
+                          got[path[1:]]=bad
+                          print(path,took)
+                      finally:
+                          P[-1].terminate()
+                          P[-1].wait()
+          '''+s[j:])
+          PY
           python3 -u check.py opening
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import build,hashlib
