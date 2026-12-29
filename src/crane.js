@@ -15,7 +15,7 @@ function lineOff(){ for(const m of lineB){ root.remove(m); } if(lineB[0]) lineB[
 function lineOn(){ lineOff(); const B=new GB(), y=[1.25,.86,.02]; B.box(1,0,.8,0,2,1.6,3.4,y); const g=B.mesh([FAC[0],CON,PLAIN],0);
   for(let i=0;i<lineCount();i++){ const m=i?new T3.Mesh(g.geometry,g.material):g; m.castShadow=m.receiveShadow=true; m.position.set(lineX+1.2,0,blockZ(i)); m.rotation.y=rr(-.06,.06); root.add(m); lineB.push(m); }
   for(let c=0;c<crew();c++) loaders.push(take('dozer',mkDozer)); lineFx(0); }
-// They drive in when the line moves, and drive away when it is done. In between there are only the blocks.
+// After a delivery each D9 backs up a little and parks beside its last block.
 // one round: back out of the row, swing over to the next block, lift it, carry it across, put it down (LIFT: how high). BLADE: from the middle of the machine to the middle of its block
 const BLADE=5.4, LIFT=1.5, liftAt=q=>LIFT*ss(.43,.56,q)*(1-ss(.84,.97,q));
 // The harbour: nothing yellow on the water. Blocks that would stand in the basin wait on the shore in front of it, and the machines drive around it. Only the picture, the rules know nothing but lineX
@@ -41,13 +41,14 @@ function blockRuns(J){
 }
 function lineFx(dt){
   if(!lineB.length) return;
-  const J=lineJob, AWAY=26;
+  const J=lineJob, PARK=2;
   if(J){
     J.p??=newPaces(loaders.length);
+    J.from??=loaders.map(L=>L.visible&&L.x_!==undefined&&Math.abs(L.x_+BLADE-J.a)<5?{x:L.x_+BLADE,z:L.position.z}:null);
     J.runs??=blockRuns(J);
     driveOff={t:0,p:J.p,runs:J.runs};
   } else {
-    if(driveOff&&(driveOff.t+=dt)>2.3) driveOff=null;
+    if(driveOff) driveOff.t=Math.min(2.3,driveOff.t+dt);
     lineB.forEach((B,i)=>putBlock(B,lineAt(lineX,blockZ(i)),blockZ(i)));
   }
   for(let c=0;c<loaders.length;c++){
@@ -61,7 +62,11 @@ function lineFx(dt){
     if(J){
       run.forEach((r,k)=>putBlock(r.B,k<j?r.b:r.a,r.z));
       if(q<.42){
-        if(!j) x=lerp(a-AWAY,a,ss(0,.42,q));
+        if(!j){
+          const start=J.from[c], u=ss(0,.42,q);
+          x=lerp(start?start.x:a-PARK,a,u);
+          if(start) zz=lerp(start.z,z,u);
+        }
         else if(q<.2){ x=lerp(prev.b,prev.a-8,ss(0,.2,q)); zz=prev.z; }
         else {
           const u=ss(.2,.42,q);
@@ -73,7 +78,7 @@ function lineFx(dt){
         B.position.y+=liftAt(q);
       }
       if(rnd()<dt*26) puffs(x-BLADE+1.4,4,zz+.4,rr(-1.5,0),rr(2,4),rr(-.5,.5),rr(1,2),.4,rr(1,1.8),[.1,.1,.1],.4,{k:.5}); if(rnd()<dt*26) puffs(x-(q>.42?.8:BLADE+2),.3,zz+rr(-2,2),rr(-3,0),rr(.2,1),rr(-1,1),rr(1,2),.6,rr(1.5,2.6),DUST,.3,{k:1}); }
-    else x=b-AWAY*ss(P.late*c,1.5+P.late*c,driveOff.t);
+    else x=b-PARK*ss(P.late*c,1.5+P.late*c,driveOff.t);
     const X_=x-BLADE, z0=zz; zz=around_(X_,z0); const veer=Math.atan2(around_(X_+1.5,z0)-around_(X_-1.5,z0),3), y0=bumpAt(X_-2,zz), y1=bumpAt(X_+2,zz); L.position.set(X_,(y0+y1)/2+(J?Math.abs(Math.sin(T*17+c))*.04:0),zz); L.blade.position.y=J?liftAt(q)/L.scale.y:0; L.rotation.set(-Math.atan2(y1-y0,4),Math.PI/2-turn_-veer+(J&&q>=.42?.05*Math.sin(T*2.3+P.z):0),0,'YXZ'); L.way=(L.way||0)+(L.x_===undefined?0:X_-L.x_); L.x_=X_; rollTracks(L,L.way); L.traverse(o=>{ o.frustumCulled=false; }); }
 }
 
