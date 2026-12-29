@@ -760,7 +760,31 @@ const LAYOUT=()=>{ let ts=1000; window.requestAnimationFrame=()=>0; quality=.55;
     eq(briefV.parentNode,c.querySelector('.film_'),'the film is not there'); const f=S[0][1]; ok(Math.abs(f.width/f.height-960/540)<.01,'a part of the film is cut off'); ok(getComputedStyle($('tools')).display==='none','buttons that do nothing here'); ok(!/The film is real/.test(c.textContent),'that belongs into About');
     const B=[...c.querySelectorAll('[data-m]')].map(box); eq(B.length,5,'modes'); B.forEach((r,i)=>ok(!i||r.top>=B[i-1].bottom&&Math.abs(r.left-B[0].left)<2,'the modes stand side by side')); const [,R_,G_,B_]=getComputedStyle(c.querySelector('[data-m]')).backgroundColor.match(/(\d+), (\d+), (\d+)/); ok(+G_>+R_*1.5&&+G_>+B_*1.2,'Strategy is not green'); for(const b of c.querySelectorAll('[data-m]')) ok(b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1,'text cut off: '+b.textContent+[b.scrollWidth,b.clientWidth,b.scrollHeight,b.clientHeight]);
     const on=()=>[...briefT.querySelectorAll('.on')].map(e=>e.textContent).join(' '); briefSay(.1); eq(briefT.textContent,'','words before he speaks'); LINES.forEach((L,i)=>{ briefSay(L[0][0]); eq(on(),L[0][1],'one word first'); const r0=box(briefT); briefSay(L.at(-1)[0]+.01); eq(on(),L.map(w=>w[1]).join(' '),'then all of them'); const r=box(briefT.firstChild), b=box('.listen'); eq(box(briefT).height,r0.height,'the words move'); ok(r.top>=f.top+f.height*.46&&r.bottom<=b.top+1,'line '+(i+1)+' is not between his face and the button: '+[r.top,r.bottom,b.top].map(Math.round)); ok(b.bottom<=f.top+f.height*.745,'the button covers the lower third'); });
-    { const M=[...c.querySelectorAll('.band svg')].map(box), b=box('.listen'); eq(M.length,5,'the band'); M.forEach((r,i)=>{ ok(r.height>=f.height*.085&&r.height>=30,'nobody sees a flamingo of '+[r.width,r.height].map(Math.round)); ok(Math.abs(r.bottom-b.top)<4,'they do not stand on the button'); ok(r.left>=b.left-2&&r.right<=b.right+2,'one stands beside the button'); ok(!i||r.left>=M[i-1].right-6,'they stand in each other'); LINES.forEach(L=>{ briefSay(L[0][0]); ok(box(briefT.firstChild).bottom<=r.top+3,'a flamingo stands on his words: '+[box(briefT.firstChild).bottom,r.top].map(Math.round)); }); }); eq(getComputedStyle(c.querySelector('.listen')).overflow,'visible','the band is cut off');
+    { const M=[...c.querySelectorAll('.band svg')].map(box), b=box('.listen'); eq(M.length,5,'the band');
+      ok(getComputedStyle(c.querySelector('.listen')).backgroundImage.includes('repeating-linear-gradient'),'missing warning stripes');
+      // Check a full choreography cycle, including the return through the front.
+      for(const room of [200,550]){
+        let previous=null;
+        for(let tick=0;tick<=544;tick++){
+          const poses=bandRoutes.map((_,i)=>bandPose(i,tick/20,room));
+          poses.forEach(({x,yaw},i)=>{
+            ok(x>=0&&x<=room+.01,'walk stays on the ledge');
+            if(i) ok(82+x-poses[i-1].x>50,'room for both hats');
+            if(previous) ok(Math.abs(yaw-previous[i].yaw)<.3,'smooth pivot');
+          });
+          previous=poses;
+        }
+      }
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!c.querySelector('.band.modelled')){
+        eq(getComputedStyle(c.querySelector('.listen')).animationName,'briefMarquee','moving warning tape');
+        const birds=[...c.querySelectorAll('.band svg')];
+        eq(new Set(birds.map(bird=>getComputedStyle(bird).animationDuration)).size,5,'each musician walks at its own pace');
+        for(const bird of birds) eq(getComputedStyle(bird).animationName,'flaWalk','walk across the button');
+        const players=c.querySelectorAll('.band .dance,.band .bow,.band svg:nth-child(even) .strum');
+        eq(players.length,8,'five dancers, two guitars and a violin bow');
+        for(const part of players) ok(getComputedStyle(part).animationName!=='none','missing movement on '+part.getAttribute('class'));
+      }
+      M.forEach((r,i)=>{ ok(r.height>=f.height*.085&&r.height>=30,'nobody sees a flamingo of '+[r.width,r.height].map(Math.round)); ok(Math.abs(r.bottom-b.top)<4,'they do not stand on the button'); ok(r.left>=b.left-2&&r.right<=b.right+2,'one stands beside the button'); ok(!i||r.left>=M[i-1].right-6,'they stand in each other'); LINES.forEach(L=>{ briefSay(L[0][0]); ok(box(briefT.firstChild).bottom<=r.top+3,'a flamingo stands on his words: '+[box(briefT.firstChild).bottom,r.top].map(Math.round)); }); }); eq(getComputedStyle(c.querySelector('.listen')).overflow,'visible','the band is cut off');
       const [R,G,B]=getComputedStyle(c.querySelector('.listen')).backgroundColor.match(/\d+/g).map(Number); ok(B>140&&R>G,'red on red again'); }
     c.querySelector('.listen').click(); ok(briefOn&&!briefV.muted&&!briefV.loop,'no voice'); eq(c.querySelector('.listen').textContent.trim(),'Stop','button'); ok(c.querySelector('.start').classList.contains('on'),'the band stays while he speaks'); c.querySelector('.listen').click(); ok(!briefOn&&briefV.muted&&briefV.loop,'it does not go back to silence'); eq(c.querySelector('.listen').textContent.trim(),'Listen to the briefing with audio','button'); card(null); ok(!document.body.classList.contains('start')&&briefV.parentNode.id==='briefHome','the film stays behind the game'); });
   test('the card after an area fits, with every accomplishment',()=>{ const k=got; for(const g_ of [[],RECORD.slice(0,-1).map(r=>r.id)]){ got=g_; zoneCard(); fits(); } got=k; card(null); $('black').style.opacity=0; });

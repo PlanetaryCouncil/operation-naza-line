@@ -1,0 +1,36 @@
+name: Check mariachi release
+on:
+  push:
+    branches: [build/mariachi-linux-dd99d6c]
+permissions:
+  contents: write
+jobs:
+  check:
+    if: github.ref == 'refs/heads/build/mariachi-linux-dd99d6c'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the complete game
+        env:
+          CHROME: /tmp/test-chrome
+        run: |
+          cat > "$CHROME" <<'SH'
+          #!/bin/bash
+          args=()
+          for a in "$@"; do
+            if [[ $a != --use-angle=* ]]; then args+=("$a"); fi
+          done
+          exec /usr/bin/google-chrome --disable-accelerated-2d-canvas --disable-dev-shm-usage --use-gl=angle --use-angle=gl --disable-background-networking "${args[@]}"
+          SH
+          chmod +x "$CHROME"
+          export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
+          Xvfb :99 -screen 0 1920x1440x24 &
+          "$CHROME" --version
+          timeout 135 python3 -u check.py unit
+          python3 -u check.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add naza.html
+          git commit -m "Stage verified game for the mariachi release"
+          git push origin HEAD:refs/heads/build/mariachi-linux-dd99d6c

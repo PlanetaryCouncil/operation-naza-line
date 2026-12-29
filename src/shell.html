@@ -282,17 +282,71 @@ body.rage #ov{animation:swim 2.6s infinite ease-in-out}@keyframes swim{0%,100%{t
 #briefT{margin:0;font-weight:700;text-wrap:balance}#briefT i{font-style:normal;visibility:hidden}#briefT i.on{visibility:visible}
 #card .said_ #briefT{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:none;margin:0;text-align:center;font-size:2.7cqw;line-height:1.14;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 16px #000,0 0 30px #000}
 .listen{display:flex;align-items:center;gap:.6em;font-weight:700;color:#2b0617;background:#ff7db6;border:0;border-radius:4px;cursor:pointer}.listen>svg{flex:none;width:1.35em;height:1.35em;fill:currentColor}.listen .p{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.listen .q{display:none}
-.said_>.listen{overflow:visible;flex:none;margin-top:calc(var(--band) + .3cqw);padding:.4em 1.1em .4em .9em;font-size:max(13px,1.95cqw);line-height:1.2;box-shadow:0 4px 24px rgba(0,0,0,.5)}.said_>.listen>svg{height:1.2em}.said_>.listen:hover{background:#ffa3cc}.start.on .listen .p{display:none}.start.on .listen .q{display:block}
+.said_>.listen{position:relative;overflow:visible;flex:none;margin-top:calc(var(--band) + .3cqw);--tape:.25em;--face:#ff7db6;border:var(--tape) solid transparent;
+ /* Clockwise marquee. Each strip extends one stripe pair past the edge. */
+ --stripe:#15130f 0 .65em,#ffda16 .65em 1.3em;
+ --across:repeating-linear-gradient(65deg,var(--stripe));
+ --along:repeating-linear-gradient(155deg,var(--stripe));
+ --period:1.43439em;
+ --wide:calc(100% + var(--period)) var(--tape);
+ --tall:var(--tape) calc(100% + var(--period));
+ background:linear-gradient(var(--face),var(--face)) padding-box,
+  var(--across) 100% 0/var(--wide) no-repeat border-box,
+  var(--along) 100% 100%/var(--tall) no-repeat border-box,
+  var(--across) 0 100%/var(--wide) no-repeat border-box,
+  var(--along) 0 0/var(--tall) no-repeat border-box var(--face);
+ animation:briefMarquee 1.65s linear infinite;
+ padding:.15em .85em .15em .65em;font-size:max(13px,1.95cqw);line-height:1.2;box-shadow:0 4px 24px rgba(0,0,0,.5)}.said_>.listen>svg{height:1.2em}.said_>.listen:hover{--face:#ffa3cc}.start.on .listen .p{display:none}.start.on .listen .q{display:block}
+@media(prefers-reduced-motion:no-preference){
+ .start:not(.on) .said_>.listen:is(:hover,:focus-visible)>svg{animation:briefSpeaker 1.15s ease-in-out infinite}
+}
+@keyframes briefSpeaker{0%,100%{transform:scale(1)}45%{transform:scale(1.12)}}
+@keyframes briefMarquee{
+ to{background-position:0 0,0 0,100% 0,100% 100%,0 100%}
+}
+@media(prefers-reduced-motion:reduce){.said_>.listen{animation:none}}
 /* the flamingo mariachi band (src/band.js): it stands on the upper edge of the button and leaves while he speaks aloud */
-.band{position:absolute;left:1.5%;right:1.5%;bottom:calc(100% - 1px);display:flex;justify-content:space-between;pointer-events:none;transition:opacity .35s}.band svg{display:block;height:var(--band);width:auto;overflow:visible;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.band svg:nth-child(n+4){scale:-1 1}.start.on .band{opacity:0}
-.band g{transform-box:view-box}.band .dance{transform-origin:46px 109px;animation:flaDance .92s infinite ease-in-out}.band .kick{transform-origin:52px 74px;animation:flaKick .92s infinite ease-in-out}.band .nod{transform-origin:64px 28px;animation:flaNod .46s infinite alternate ease-in-out}.band .shake{transform-origin:46px 62px;animation:flaNod .23s infinite alternate ease-in-out}.band svg:nth-child(even) *{animation-delay:-.46s}.start.on .band *{animation-play-state:paused}
-@keyframes flaDance{0%,100%{transform:rotate(-7deg)}25%,75%{transform:translateY(-5px)}50%{transform:rotate(7deg)}}@keyframes flaKick{0%,100%{transform:rotate(0)}50%{transform:rotate(-38deg)}}@keyframes flaNod{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}@media(prefers-reduced-motion:reduce){.band *{animation:none!important}}
+.band canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px #11081599)}.band.modelled svg{visibility:hidden;animation:none}.band.modelled svg *{animation:none}
+.band{position:absolute;left:1.5%;right:1.5%;bottom:calc(100% + var(--tape) - 1px);display:flex;pointer-events:none;transition:opacity .35s}
+/* Each musician has a fifth of the ledge and a separate clock. */
+.band{--bird:calc(var(--band) * 100 / 112);--lane:max(0px,calc(20% - var(--bird)));gap:var(--lane)}
+.band svg{position:relative;flex:none;display:block;height:var(--band);width:var(--bird);overflow:visible;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));--walk:calc(var(--lane) * .92);animation:flaWalk var(--tour) linear var(--phase) infinite}
+.band svg:nth-child(1){--tour:3.9s;--phase:-.25s;--stride:.64s}
+.band svg:nth-child(2){--tour:4.7s;--phase:-3.1s;--stride:.74s}
+.band svg:nth-child(3){--tour:3.2s;--phase:-1.3s;--stride:.54s}
+.band svg:nth-child(4){--tour:5.1s;--phase:-.88s;--stride:.82s}
+.band svg:nth-child(5){--tour:3.6s;--phase:-2.75s;--stride:.6s}
+.start.on .band{opacity:0}
+@keyframes flaWalk{
+  0%{left:0;scale:1 1}
+  32%,45.99%{left:max(0px,var(--walk));scale:1 1}
+  46%,54%{left:max(0px,var(--walk));scale:-1 1}
+  86%,95.99%{left:0;scale:-1 1}
+  96%,100%{left:0;scale:1 1}
+}
+.band g{transform-box:view-box}
+.band .dance{transform-origin:46px 109px;animation:flaDance calc(var(--stride) / 2) infinite alternate ease-in-out}
+.band .step{animation:flaStep var(--stride) linear var(--phase) infinite}
+.band .kick{animation-delay:calc(var(--phase) - var(--stride) / 2)}
+.band .nod{transform-origin:64px 28px;animation:flaNod .46s infinite alternate ease-in-out}.band .shake{transform-origin:46px 62px;animation:flaNod .23s infinite alternate ease-in-out}.band .bow{animation:flaBow .23s infinite alternate ease-in-out}
+.band :is(svg:nth-child(2),svg:nth-child(4)) .strum{transform-origin:32px 59px;animation:flaStrum .115s infinite alternate ease-in-out}
+.band svg:nth-child(even) :where(:not(.step)){animation-delay:-.23s}.start.on .band *{animation-play-state:paused}
+@keyframes flaDance{from{transform:rotate(-2deg)}to{transform:rotate(3deg) scaleY(.96)}}
+@keyframes flaStep{
+  0%,100%{d:path("M47 74L58 91 64 109H74")}
+  25%{d:path("M47 74L51 92 47 109H57")}
+  50%{d:path("M47 74L41 92 30 109H40")}
+  75%{d:path("M47 74L63 85 46 98H56")}
+}
+@keyframes flaBow{from{transform:translate(-5px,8px)}to{transform:translate(5px,-8px)}}
+@keyframes flaStrum{from{transform:rotate(-19deg)}to{transform:rotate(21deg)}}
+@keyframes flaNod{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}@media(prefers-reduced-motion:reduce){.band *{animation:none!important}.band{justify-content:space-between}.band svg:nth-child(n+4){scale:-1 1}}
 .start>.say{grid-area:say;position:relative}#card .start h1{font-size:clamp(36px,7vh,68px);line-height:.98;text-wrap:balance}#card .start .how{max-width:none;margin:clamp(8px,1.5vh,16px) 0 0;font-size:clamp(12.5px,1.62vh,15px);line-height:1.42}#card .start .how span,#card .start .how b{text-wrap:pretty;margin-bottom:3px}#card .start .how b{font-size:1.45em;line-height:1.25;margin-bottom:7px}
 #card .start .modes{grid-area:modes;position:relative;display:flex;flex-direction:column;gap:clamp(5px,.8vh,8px);width:100%;max-width:none;margin:0}#card .start .modes button{position:relative;flex:none;justify-content:center;min-height:clamp(46px,5.9vh,58px);padding:5px 16px;font-size:12.5px;line-height:1.4;text-align:left}#card .start .modes b{margin:0;font-size:16px}#card .start .modes small{position:absolute;right:16px;top:7px;margin:0}#card .start .modes button:first-child small{right:58px;color:#063b1d}
 #card .start .modes button:first-child{min-height:clamp(56px,7.4vh,74px);border-color:#2fd675;background:#2fd675;color:#05170c;font-size:13.5px;padding-right:56px}#card .start .modes button:first-child b{font-size:clamp(20px,2.5vh,25px);line-height:1.2;color:#05170c}#card .start .modes button:first-child::after{content:'';position:absolute;right:20px;top:50%;translate:0 -50%;border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#05170c}#card .start .modes button:first-child:hover{background:#5cf09a}
 .start>footer{grid-area:foot;position:relative;align-self:end}#card .start .fine{margin:0;max-width:none;font-size:12px!important;line-height:1.5;text-wrap:pretty}#card .start #goAbout{display:inline-block;padding:0;margin-top:3px}
 @media(max-width:819px){body.start #card{padding:0}#card .start{--film:56.25vw;position:relative;inset:auto;width:100%;min-height:100%;align-self:start;grid-template:"film" auto "say" auto "modes" auto "foot" 1fr/minmax(0,1fr);padding:0 18px 16px}#card .start .modes{margin-top:18px}.start>footer{padding-top:14px}}
-@media(max-width:699px){.start .film_{height:auto}.start video{height:var(--film)}.said_{--band:46px;position:static;padding:12px 14px 0}#card .said_ #briefT{flex:none;font-size:17px;min-height:3.6em}.said_>.listen{margin-top:calc(var(--band) + 8px);font-size:14.5px;white-space:nowrap}}
+@media(max-width:699px){.start .film_{height:auto}.start video{height:var(--film)}.said_{--band:46px;position:static;padding:12px 14px 0}#card .said_ #briefT{flex:none;font-size:17px;min-height:3.6em}.said_>.listen{margin-top:calc(var(--band) + 8px);font-size:min(14.5px,3.85vw);white-space:nowrap}}
 #briefHere{margin:12px 0;background:#000}#briefHere video{display:block;width:100%;aspect-ratio:16/9}#briefHere #briefT{min-height:3.4em;padding:10px 14px;font-size:18px;line-height:1.3;color:#fff;text-align:center}#briefHere[hidden]{display:none}#briefAgain{display:inline-flex;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px}
 @media(max-height:780px) and (min-width:820px){#card .start{--film:min(51vh,56.25vw)}#card .start .how{line-height:1.34}#card .start .how span{margin-bottom:2px}}
 /* a bad signal: too much propaganda */
