@@ -1,99 +1,22 @@
-name: Check mariachi release
+name: Verify live game
 on:
   push:
     branches: [build/mariachi-linux-dd99d6c]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  check:
-    if: github.ref == 'refs/heads/build/mariachi-linux-dd99d6c'
+  verify:
     runs-on: ubuntu-latest
-    outputs:
-      verified: ${{ steps.film.outputs.verified }}
-    timeout-minutes: 25
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-      - name: Build and test the complete game
-        env:
-          CHROME: /tmp/test-chrome
+      - name: Verify the published game matches the tested Git blob
         run: |
-          cat > "$CHROME" <<'SH'
-          #!/bin/bash
-          args=()
-          for a in "$@"; do
-            if [[ $a != --use-angle=* ]]; then args+=("$a"); fi
+          for attempt in 1 2 3 4; do
+            if curl -fsSL --compressed --max-time 65 'https://naza.warcrimes.planetarycouncil.org/' -o "$RUNNER_TEMP/game.html"; then
+              actual=$(git hash-object "$RUNNER_TEMP/game.html")
+              echo "Live blob $actual"
+              if [ "$actual" = "5e8f1b9318fb282dee7e82d6aa6d0ae3c185e9e5" ]; then exit 0; fi
+            fi
+            sleep 20
           done
-          exec /usr/bin/google-chrome --ozone-platform=x11 --force-device-scale-factor=0.25 --disable-background-timer-throttling --disable-renderer-backgrounding --disable-accelerated-2d-canvas --disable-dev-shm-usage --use-gl=angle --use-angle=gl --disable-background-networking "${args[@]}"
-          SH
-          chmod +x "$CHROME"
-          export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
-          Xvfb :99 -screen 0 1920x1440x24 &
-          "$CHROME" --version
-          echo '<body><script>let gl=document.createElement("canvas").getContext("webgl2");document.body.innerText=[innerWidth,innerHeight,devicePixelRatio,gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL)]</script>' >/tmp/config.html
-          "$CHROME" --headless=new --window-size=1440,900 --dump-dom --enable-gpu --ignore-gpu-blocklist file:///tmp/config.html
-          # Allow more wall time for software rasterisation. Leave every assertion intact.
-          echo 'Testing the real time opening in Linux Chrome'
-      - name: Verify real-time opening with video and audio
-        id: film
-        env:
-          CHROME: /tmp/test-chrome
-        run: |
-          export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:98
-          Xvfb :98 -screen 0 1920x1440x24 &
-          # Run one Chrome at a time so finished pages don't keep drawing in the background.
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('tests/opening.py')
-          s=p.read_text()
-          i=s.index('        try:\n            while len(got)<3:')
-          j=s.index('    finally:',i)
-          p.write_text(s[:i]+'''            try:
-                          path,bad,took=answers.get(timeout=45)
-                          got[path[1:]]=bad
-                          print(path,took)
-                      finally:
-                          P[-1].terminate()
-                          P[-1].wait()
-          '''+s[j:])
-          PY
-          python3 -u check.py opening
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import build,hashlib
-          print('verified='+hashlib.sha256(build.page().encode()).hexdigest())
-          PY
-  release:
-    needs: check
-    runs-on: macos-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-      - name: Run every game and browser group and require the Linux opening result for these exact bytes
-        env:
-          VERIFIED_OPENING: ${{ needs.check.outputs.verified }}
-          CHROME: /tmp/mariachi-chrome
-        run: |
-          cat > "$CHROME" <<'SH'
-          #!/bin/bash
-          exec "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --disable-accelerated-2d-canvas "$@"
-          SH
-          chmod +x "$CHROME"
-          sed -i '' 's/time.time()-t<120:/time.time()-t<1200:/;s/--timeout=110000/--timeout=1180000/' tests/run.py
-          # Split the two platforms only in this runner. Fail closed on a missing or different build.
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path('check.py')
-          s=p.read_text()
-          gate='import agents, opening; bad+=agents.check()+opening.check(new)'
-          assert s.count(gate)==1
-          p.write_text(s.replace(gate,'''import agents, hashlib, os
-              bad+=agents.check()
-              if hashlib.sha256(new.encode()).hexdigest()!=os.environ["VERIFIED_OPENING"]:
-                  sys.exit("No passing Linux opening check for this build")
-              print("Exact build passed Linux opening checks")'''.replace('\n          ','\n')))
-          PY
-          python3 -u check.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add naza.html
-          git commit -m "Stage verified game for the mariachi release"
-          git push origin HEAD:refs/heads/build/mariachi-linux-dd99d6c
+          exit 1
