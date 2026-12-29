@@ -7,8 +7,8 @@ permissions:
 jobs:
   check:
     if: github.ref == 'refs/heads/build/mariachi-dd99d6c'
-    runs-on: macos-15
-    timeout-minutes: 15
+    runs-on: macos-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Build and test the complete game
@@ -16,6 +16,7 @@ jobs:
           CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
         run: |
           "$CHROME" --version
+          system_profiler SPDisplaysDataType
           python3 -u check.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
