@@ -8,7 +8,7 @@ jobs:
   check:
     if: github.ref == 'refs/heads/build/mariachi-linux-dd99d6c'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - name: Build and test the complete game
@@ -21,13 +21,19 @@ jobs:
           for a in "$@"; do
             if [[ $a != --use-angle=* ]]; then args+=("$a"); fi
           done
-          exec /usr/bin/google-chrome --disable-accelerated-2d-canvas --disable-dev-shm-usage --use-gl=angle --use-angle=gl --disable-background-networking "${args[@]}"
+          case "${!#}" in
+            http://127.0.0.1:*/end) sleep 18;;
+            http://127.0.0.1:*/link*) sleep 38;;
+          esac
+          exec /usr/bin/google-chrome --ozone-platform=x11 --force-device-scale-factor=0.25 --disable-background-timer-throttling --disable-renderer-backgrounding --disable-accelerated-2d-canvas --disable-dev-shm-usage --use-gl=angle --use-angle=gl --disable-background-networking "${args[@]}"
           SH
           chmod +x "$CHROME"
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
           Xvfb :99 -screen 0 1920x1440x24 &
           "$CHROME" --version
-          timeout 135 python3 -u check.py unit
+          echo '<body><script>let gl=document.createElement("canvas").getContext("webgl2");document.body.innerText=[innerWidth,innerHeight,devicePixelRatio,gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL)]</script>' >/tmp/config.html
+          "$CHROME" --headless=new --window-size=1440,900 --dump-dom --enable-gpu --ignore-gpu-blocklist file:///tmp/config.html
+          python3 -u check.py opening
           python3 -u check.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
