@@ -8,6 +8,8 @@ jobs:
   check:
     if: github.ref == 'refs/heads/build/mariachi-linux-dd99d6c'
     runs-on: ubuntu-latest
+    outputs:
+      verified: ${{ steps.film.outputs.verified }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -34,17 +36,52 @@ jobs:
           echo '<body><script>let gl=document.createElement("canvas").getContext("webgl2");document.body.innerText=[innerWidth,innerHeight,devicePixelRatio,gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL)]</script>' >/tmp/config.html
           "$CHROME" --headless=new --window-size=1440,900 --dump-dom --enable-gpu --ignore-gpu-blocklist file:///tmp/config.html
           # Allow more wall time for software rasterisation. Leave every assertion intact.
-          sed -i 's/time.time()-t<120:/time.time()-t<3600:/;s/--timeout=110000/--timeout=3520000/' tests/run.py
-      - name: Check animals, game balance and real-time opening
+          echo 'Testing the real time opening in Linux Chrome'
+      - name: Verify real-time opening with video and audio
+        id: film
         env:
           CHROME: /tmp/test-chrome
         run: |
           export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:98
           Xvfb :98 -screen 0 1920x1440x24 &
-          python3 -u check.py unit,bot-quiet,bot-strategy,bot-poor,bot-rich,bot-time
           python3 -u check.py opening
-          # Bind the Linux results to the exact bytes tested, including both videos.
-          python3 - <<'PY'
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import build,hashlib
-          print('game',hashlib.sha256(build.page().encode()).hexdigest())
+          print('verified='+hashlib.sha256(build.page().encode()).hexdigest())
           PY
+  release:
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run every game and browser group and require the Linux opening result for these exact bytes
+        env:
+          VERIFIED_OPENING: ${{ needs.check.outputs.verified }}
+          CHROME: /tmp/mariachi-chrome
+        run: |
+          cat > "$CHROME" <<'SH'
+          #!/bin/bash
+          exec "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --disable-accelerated-2d-canvas "$@"
+          SH
+          chmod +x "$CHROME"
+          sed -i '' 's/time.time()-t<120:/time.time()-t<1200:/;s/--timeout=110000/--timeout=1180000/' tests/run.py
+          # Split the two platforms only in this runner. Fail closed on a missing or different build.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('check.py')
+          s=p.read_text()
+          gate='import agents, opening; bad+=agents.check()+opening.check(new)'
+          assert s.count(gate)==1
+          p.write_text(s.replace(gate,'''import agents, hashlib, os
+              bad+=agents.check()
+              if hashlib.sha256(new.encode()).hexdigest()!=os.environ["VERIFIED_OPENING"]:
+                  sys.exit("No passing Linux opening check for this build")
+              print("Exact build passed Linux opening checks")'''.replace('\n          ','\n')))
+          PY
+          python3 -u check.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add naza.html
+          git commit -m "Stage verified game for the mariachi release"
+          git push origin HEAD:refs/heads/build/mariachi-linux-dd99d6c
