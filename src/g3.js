@@ -178,13 +178,13 @@ const donkeyName=()=>'BeeBee';
 // Clearly apart, so one plane or one strike does not seem to take both. Further apart is harder: 10 cost a careful player 5 wins in 60. How far changes a little all the time. BeeBee turns back early enough for the friend beside him to stay in the area, too
 // Leave space for a body and the edge of a concrete block. If the remaining
 // strip is too narrow, the pair continue towards the next area.
-const beeEdge=()=>Math.max(-HX+3,lineX+5);
+const beeEdge=()=>Math.max(-HX+3,lineX+3);
 const beeSpace=()=>BEE.side_by_side+BEE.gap_changes_by;
-const beeGap=()=>BEE.side_by_side+BEE.gap_changes_by*Math.sin(eric.t*.31);
+const beeGap=()=>Math.min(beeSpace(),BEE.side_by_side+BEE.gap_changes_by*Math.sin(eric.t*.31));
 function beeRoom(){
   const gap=beeSpace(), lo=pal.side<0?beeEdge()+gap:Math.max(6-HX,beeEdge());
   // Continue along the road out of the area when the blocks squeeze the path.
-  return [lo,Math.max(lo+2*BEE.runs_within,pal.side>0?HX-3-gap:HX-6)];
+  return [lo,Math.max(lo+16,pal.side>0?HX-3-gap:HX-6)];
 }
 function keepAhead(){
   const edge=beeEdge();
@@ -202,7 +202,14 @@ const showBee=(e,run,dt=0)=>{ if(!e.m) return; turnBee(e,dt); e.m.visible=!(e===
 function updateEric(dt){ const e=eric;
   if(e.hit!==null&&T>=e.hit){ keepAhead(); ericDown(); return; }
   { const l=leaving_; if(l.up){ if(T>=l.up) l.y+=dt*(4+l.y*.55); if(l.m){ l.m.visible=l.y<=95; l.m.position.set(l.x,l.y,l.z); } if(l.y>95) l.up=0; } }
-  e.t+=dt; const [lo,hi]=beeRoom(), run=e.hit!==null?0:T-e.sc<3?7:e.x<lo||e.x>hi?2.2:.9*(Math.sin(e.t*.4)>-.2); e.x+=e.v*run*dt; if(e.x>=hi) e.v=-1; else if(e.x<=lo) e.v=1;
+  e.t+=dt;
+  const [lo,hi]=beeRoom();
+  // When the D9s catch up, move onto the verge between the blocks and the road.
+  const pressed=lineX>-HX&&e.x-lo<BEE.runs_within;
+  const verge=HZ+(pressed?1.5:-2.4);
+  e.z+=clamp(verge-e.z,-dt*2,dt*2);
+  if(pressed&&e.v<0) e.v=1;
+  const run=e.hit!==null?0:T-e.sc<3||pressed&&lineJob?7:e.x<lo||e.x>hi?2.2:.9*(Math.sin(e.t*.4)>-.2); e.x+=e.v*run*dt; if(e.x>=hi) e.v=-1; else if(e.x<=lo) e.v=1;
   e.x=Math.max(e.x,lo); showBee(e,run,dt);
   if(pal.fly&&T>=pal.fly) airlift(true);
   if(pal.come){ if(T<pal.come){ showBee(pal,0); return; } pal.come=0; if(!sim&&state==='play') say(...BEE_SAYS[friendN>1?'next_friend':'first_friend'].map(s=>s.replace(/\{new\}/g,friend().name)),7); }
