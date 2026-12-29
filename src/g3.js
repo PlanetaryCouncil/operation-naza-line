@@ -178,13 +178,13 @@ const donkeyName=()=>'BeeBee';
 // Clearly apart, so one plane or one strike does not seem to take both. Further apart is harder: 10 cost a careful player 5 wins in 60. How far changes a little all the time. BeeBee turns back early enough for the friend beside him to stay in the area, too
 // Leave space for a body and the edge of a concrete block. If the remaining
 // strip is too narrow, the pair continue towards the next area.
-const beeEdge=()=>Math.max(-HX+3,lineX+3);
+const beeEdge=()=>Math.max(-HX+3,lineX+5);
 const beeSpace=()=>BEE.side_by_side+BEE.gap_changes_by;
-const beeGap=()=>Math.min(beeSpace(),BEE.side_by_side+BEE.gap_changes_by*Math.sin(eric.t*.31));
+const beeGap=()=>BEE.side_by_side+BEE.gap_changes_by*Math.sin(eric.t*.31);
 function beeRoom(){
   const gap=beeSpace(), lo=pal.side<0?beeEdge()+gap:Math.max(6-HX,beeEdge());
   // Continue along the road out of the area when the blocks squeeze the path.
-  return [lo,Math.max(lo+16,pal.side>0?HX-3-gap:HX-6)];
+  return [lo,Math.max(lo+2*BEE.runs_within,pal.side>0?HX-3-gap:HX-6)];
 }
 function keepAhead(){
   const edge=beeEdge();
