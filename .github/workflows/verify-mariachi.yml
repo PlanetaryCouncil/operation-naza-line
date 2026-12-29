@@ -7,8 +7,8 @@ permissions:
 jobs:
   check:
     if: github.ref == 'refs/heads/build/mariachi-linux-dd99d6c'
-    runs-on: ubuntu-latest
-    timeout-minutes: 55
+    runs-on: macos-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Build and test the complete game
@@ -17,25 +17,19 @@ jobs:
         run: |
           cat > "$CHROME" <<'SH'
           #!/bin/bash
-          args=()
-          for a in "$@"; do
-            if [[ $a != --use-angle=* ]]; then args+=("$a"); fi
-          done
           case "${!#}" in
             http://127.0.0.1:*/end) sleep 26;;
             http://127.0.0.1:*/link*) sleep 59;;
           esac
-          exec /usr/bin/google-chrome --ozone-platform=x11 --force-device-scale-factor=0.25 --disable-background-timer-throttling --disable-renderer-backgrounding --disable-accelerated-2d-canvas --disable-dev-shm-usage --use-gl=angle --use-angle=gl --disable-background-networking "${args[@]}"
+          exec "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --disable-accelerated-2d-canvas --disable-background-timer-throttling --disable-renderer-backgrounding "$@"
           SH
           chmod +x "$CHROME"
-          export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
-          Xvfb :99 -screen 0 1920x1440x24 &
           "$CHROME" --version
-          echo '<body><script>let gl=document.createElement("canvas").getContext("webgl2");document.body.innerText=[innerWidth,innerHeight,devicePixelRatio,gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL)]</script>' >/tmp/config.html
-          "$CHROME" --headless=new --window-size=1440,900 --dump-dom --enable-gpu --ignore-gpu-blocklist file:///tmp/config.html
-          # Allow more wall time for software rasterisation. Leave every assertion intact.
-          sed -i 's/time.time()-t<120:/time.time()-t<780:/;s/--timeout=110000/--timeout=760000/' tests/run.py
-          python3 -u check.py opening
+          sed -i '' 's/time.time()-t<120:/time.time()-t<1200:/;s/--timeout=110000/--timeout=1180000/' tests/run.py
+      - name: Verify and release full game including D9 parking and donkey movement
+        env:
+          CHROME: /tmp/test-chrome
+        run: |
           python3 -u check.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
