@@ -27,7 +27,7 @@ const proWant=()=>state==='play'&&home<PRO0?1+Math.round((PRO0-home)/PRO0*6):0;
 const marchWant=()=>state==='play'&&home<SOFT?1+Math.round((SOFT-home)/SOFT*(CONF.support.protesters_everywhere-1)):0;
 // First the bang, with rays, then the drop with four small ones. With less movement asked for: the drop alone, standing still.
 const SHOT=`<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="ray">${Array.from({length:10},(_,i)=>`<path d="M0-22V-${i%2?54:42}" transform="rotate(${i*36})"/>`).join('')}</g><circle class="ring" r="20"/>${[-38,-15,16,40].map((x,i)=>`<path class="bit" style="--x:${x}px;--d:${.42+i*.05}s" d="M0-7C5 0 5 5 0 6C-5 5-5 0 0-7Z"/>`).join('')}</svg><i class="bang">💥</i><i class="drop">🩸</i>`;
-function shootProtester(p){
+function shootProtester(p,head=false){
   const L=p.out?march:pros; if(state!=='play'||!L.includes(p)) return;
   if(home>=PRO0) return; // the protest is over. The click still makes its small bang
   const marker=document.createElement('span');
@@ -39,6 +39,7 @@ function shootProtester(p){
   die({name:p.name,age:p.age,ageStr:String(p.age),act:'protesting at home'},null,'protest'); heat(CONF.outrage.protester_shot);
   const gain=CONF.support.protester_shot*pollMul();
   homeAdd(gain,true);
+  if(head){ pts+=POINTS.headshot; const [a,b]=SAYS_HEAD(heads++); say(a,b,8); return; }
   say(`Support +${gain}%. One fewer dissenting voice.`, 'The pollster removed the dead respondent from the sample.');
 }
 // Around the protest every click is a small explosion, as fast as you like. No message, and never a target on the ground behind it.
@@ -49,22 +50,40 @@ function proAdd(out){
   const i=proN++, e=document.createElement('button'), h=HAIR[i%HAIR.length], c=COAT[(i*3)%COAT.length], skin=['#e2b48f','#b98058','#f0cbaa','#8a5a3c'][i%4];
   e.className='pro'; e.innerHTML=`<b style="rotate:${rr(-5,5).toFixed(1)}deg">${SIGNS[i*5%SIGNS.length]}</b><svg width="34" height="58" viewBox="0 0 34 58"><path d="M23 24V-6" stroke="#b08a5a" stroke-width="2.4"/><g class="l"><path d="M16 36l-2 20h6" stroke="#2c3442" stroke-width="5" fill="none"/></g><g class="l r"><path d="M17 36l1 20h6" stroke="#39445a" stroke-width="5" fill="none"/></g><path d="M9 20q7-5 14 0l1 19H8z" fill="${c}"/><path d="M20 23l4-7" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M11 23l4 8 7-3" stroke="${c}" stroke-width="4.6" stroke-linecap="round" fill="none" style="filter:brightness(.8)"/><circle cx="16" cy="11" r="6.4" fill="${skin}"/><path d="M9 11q0-9 7.500-9t7 6q-5-1-8 0-1 6-3 7z" fill="${h}"/>${i%3===0?`<path d="M9 18h14l-2 5H11z" fill="#eee"/><path d="M11 19l10 3M21 19l-10 3" stroke="#222" stroke-width=".9"/>`:''}</svg>`;
   const p={e,phase:i/7,name:['Noa','Tal','Ari','Adi','Or','Gal','Yuval'][i%7],age:21+i*17%48};
-  e.title='Shoot protester · reported support +'+CONF.support.protester_shot+'% (twice that live) · outrage rises';
-  e.onclick=()=>shootProtester(p);
-  if(out){ p.out=1; p.y=rnd(); p.x=(i*.618)%1; p.v=(i%2?-1:1)*rr(30,58); e.classList.toggle('back',p.v<0); $('march').append(e); march.push(p); } else { $('pros').append(e); pros.push(p); }
+  e.title=(out?'Aim at':'Shoot')+' protester · reported support +'+CONF.support.protester_shot+'% (twice that live) · outrage rises';
+  e.onclick=q=>out?openScope(p,q.clientX,q.clientY):shootProtester(p);
+  if(out){ p.out=1; $('march').append(e); march.push(p); walkIn(p); } else { $('pros').append(e); pros.push(p); }
 }
+// The march. Nobody appears or vanishes in the picture: they come in over an edge and leave over an edge. In between each one crosses the place in every direction, stops, and changes their mind.
+// Nobody walks behind the counters, the bars or the television, because those could not be read any more: there they turn round. At the top they can only leave between the two.
+const leftEdge=()=>innerWidth>760?230:-70; let panT=-9, panR=null;
+function topEdge(x){ if(innerWidth<=760) return innerHeight*.3; const now=performance.now(); if(now-panT>400||!panR){ panT=now; const m=$('meters').getBoundingClientRect(), L=['tv','offer'].map(i=>$(i).getBoundingClientRect()).filter(r=>r.width>2); panR={x0:m.right+24,y0:m.bottom+62,x1:L.length?Math.min(...L.map(r=>r.left))-74:innerWidth-370,y1:Math.min(innerHeight*.72,(L.length?Math.max(...L.map(r=>r.bottom)):90)+62)}; } return x<panR.x0?panR.y0:x>panR.x1?panR.y1:-1e3; }
+const spot=()=>{ const x=lerp(leftEdge()+30,innerWidth-70,rnd()); return [x,lerp(Math.max(innerHeight*.2,topEdge(x)),innerHeight*.82,rnd())]; };
+function walkIn(p){ const W_=innerWidth, H_=innerHeight; if(CALM){ [p.px,p.py]=spot(); return; }
+  p.to=spot(); const k=rnd(); if(k<.45){ p.px=W_+20; p.py=lerp(topEdge(W_)>0?topEdge(W_):H_*.3,H_*.85,rnd()); } else if(k<.8||W_<=760||panR.x1-panR.x0<60){ p.px=lerp(leftEdge()+60,W_-60,rnd()); p.py=H_+50; } else { p.px=lerp(panR.x0,panR.x1,rnd()); p.py=-62; }
+  p.a=Math.atan2(p.to[1]-p.py,p.to[0]-p.px); p.s=rr(38,76); p.w=0; p.halt=0; p.stay=rr(12,34); }
+const steer=(p,to,k)=>{ p.a+=Math.atan2(Math.sin(to-p.a),Math.cos(to-p.a))*Math.min(1,k); };
+function walk(p,dt){ const W_=innerWidth, H_=innerHeight, x0=leftEdge(); p.stay-=dt;
+  if(p.leave||p.stay<0){ if(p.out_===undefined) p.out_=H_-p.py<W_-p.px?Math.PI/2:0; steer(p,p.out_,dt*2.5); if(p.leave) p.s=Math.max(p.s,105); p.halt=0; }
+  else { const dx=p.to[0]-p.px, dy=p.to[1]-p.py; if(Math.hypot(dx,dy)<50||rnd()<dt*.1) p.to=spot(); p.w+=rr(-1,1)*6*Math.sqrt(dt)-p.w*dt; p.a+=p.w*dt; steer(p,Math.atan2(dy,dx),dt*1.6); if(p.halt<=0&&rnd()<dt*.09) p.halt=rr(.5,1.8); }
+  if((p.halt-=dt)<=0){ p.px+=Math.cos(p.a)*p.s*dt; p.py+=Math.sin(p.a)*p.s*.85*dt; }
+  if(x0>0&&p.px<x0){ p.px=Math.min(x0,p.px+120*dt); if(Math.cos(p.a)<0) p.a=Math.PI-p.a; }
+  const y=topEdge(p.px); if(p.py<y){ p.py=Math.min(y,p.py+150*dt); if(Math.sin(p.a)<0) p.a=-p.a; }
+  return p.px>W_+44||p.py>H_+52||p.px<-54||p.py<-64&&Math.sin(p.a)<0; } // true: out of the picture
+function marchStep(dt){
+  for(const p of [...march]){ if(CALM){ if(p.leave){ p.e.remove(); march.splice(march.indexOf(p),1); continue; } } else if(walk(p,dt)&&(p.leave||p.stay<0)){ if(p.leave){ p.e.remove(); march.splice(march.indexOf(p),1); continue; } delete p.out_; walkIn(p); }
+    const c=Math.cos(p.a||0); if(Math.abs(c)>.2) p.e.classList.toggle('back',c<0); p.e.classList.toggle('halt',CALM||p.halt>0); p.e.style.transform=`translate(${p.px}px,${p.py}px)`; p.e.style.zIndex=Math.max(0,p.py|0); p.e.style.pointerEvents=home<PRO0?'':'none'; } }
 function proStep(dt){
   const box=$('pros'), want=proWant(), far=marchWant();
   box.style.display=$('march').style.display=state==='play'?'':'none';
   if(paused||state!=='play'||about_) return;
   if(pros.length) proSeen=performance.now();
-  if(!want){ if(pros.length) proClear(); return; }
+  if(!want){ for(const p of pros) p.e.remove(); pros=[]; proTold=marchTold=false; for(const p of march) p.leave=true; marchStep(dt); return; }
   if(!proTold){ proTold=true; say('Protesters have gathered under the polls.','They want the bombing to stop.',7); }
   proT+=dt;
   if(proT>proAt&&pros.length<want){ proAt=proT+.55; proAdd(); }
   if(far&&!marchTold){ marchTold=true; say('The protest is everywhere now.','They want the bombing to stop. They are standing in the way.',7); }
-  if(march.length<far&&rnd()<dt*4) proAdd(true);
-  while(march.length>far) march.pop().e.remove();
+  { const stay=march.filter(p=>!p.leave); if(stay.length<far&&rnd()<dt*4) proAdd(true); for(const p of stay.slice(far)) p.leave=true; } marchStep(dt);
   while(pros.length>want) pros.pop().e.remove();
   const r=$('mH').getBoundingClientRect();
   for(const p of pros){
@@ -73,16 +92,8 @@ function proStep(dt){
     p.e.style.transform=`translate(${x}px,${r.bottom+2}px)`;
     p.e.classList.toggle('halt',CALM);
   }
-  // the counters at the left have no background: nobody walks behind them
-  const x0=innerWidth>760?230:-70, L=innerWidth+60-x0;
-  for(const p of march){
-    if(!CALM) p.x=(p.x+p.v*dt/L+1)%1;
-    const f=clamp(Math.min(p.x*L,L-p.x*L)/70,0,1); p.e.style.opacity=f; p.e.style.visibility=f<.05?'hidden':'';
-    p.e.style.transform=`translate(${x0+p.x*L}px,${innerHeight*(.3+.46*p.y)}px)`;
-    p.e.classList.toggle('halt',CALM);
-  }
 }
-function proClear(){ for(const p of [...pros,...march]) p.e.remove(); pros=[]; march=[]; marchTold=false; proN=proAt=proT=0; proTold=false; }
+function proClear(){ closeScope(); for(const p of [...pros,...march]) p.e.remove(); pros=[]; march=[]; marchTold=false; proN=proAt=proT=0; proTold=false; }
 
 // ---------- propaganda: every excuse and every story adds to it, and it fades slowly. Too much of it, and nothing works fast any more ----------
 let bull=0; const BULL=[CONF.propaganda.level_1_from,CONF.propaganda.level_2_from], BULL_ADD=CONF.propaganda.per_statement, BULL_SLOW=[1,CONF.propaganda.level_1_slower,CONF.propaganda.level_2_slower];
@@ -99,9 +110,10 @@ function updateBull(){ if(!bullFell) return true; bullFell=false; vetoes--; if(v
 function fadeBull(dt){ bull=Math.max(0,bull-CONF.propaganda.fades_per_second*dt); }
 // A bar is close to its end: the button that helps pulses in the colour of that bar. Never one that cannot be used now, and never one that would cost a life
 let helpAt=0; function helpers(){
-  const H=new Map(), put=(e,c)=>{ if(e&&!H.has(e)) H.set(e,c); }, B=$('moves').children; if(state!=='play') return H;
+  const H=new Map(), put=(e,c)=>{ if(e&&!H.has(e)) H.set(e,c); }, B=$('moves').children; if(state!=='play'){ $('mH').classList.remove('low','lowest'); return H; }
   const from=(order,by)=>{ let b=null,v=0; for(const i of order){ const C=CATS[i]; if(drawerShut(C)) continue; let q=0; for(const c of C.L) if(c!==netCard&&c!==flyCard&&c!==regrets&&can(C,c)&&!lastWord(c)) q=Math.max(q,by(c)); if(q>v*1.25){ v=q; b=B[i]; } } return b; };
   if(outrage>=mode.lim*CONF.outrage.button_pulses_from/100) put(from(bullLevel()>1?[3,0,1]:[0,3,1],worth)||(can(CATS[0],regrets)?regretButton:null),'#ff5a48');
+  $('mH').classList.toggle('low',home<SOFT); $('mH').classList.toggle('lowest',home<SOFT/2);
   if(home<SOFT) put(from([1,3,0],homeOf),'#77e3a6');
   if(bullLevel()>1&&can(CATS[signalCard.cat],signalCard)) put($('signal'),'#ffb45e');
   if(!mode.rich&&ammo.every(n=>n<1)&&money+1e-9<WEAP[0].cost) put(B[2],'#f2b90f');
@@ -114,7 +126,7 @@ function signalShortcut(n){
   if(b.hidden) return;
   const c=signalCard, C=CATS[c.cat], st=cardStatus(C,c);
   const hint=st==='reload'?`Ready in ${cardWait(C,c)}s`:
-    st==='busy'?'Story slots full':st==='short'?`Need ${usd(c.c)}`:`${usd(c.c)} · Propaganda −${-bullOf(c)}%`;
+    st==='short'?`Need ${usd(c.c)}`:`${usd(c.c)} · Propaganda −${-bullOf(c)}%`;
   if(b._hint===hint) return;
   b._hint=hint;
   b.querySelector('strong').textContent=c.d();

@@ -10,11 +10,12 @@
   "weapons_for_a_new_area: so many of every weapon wait for you in the next area, also of the ones that are new there.",
   "same_again: what is left of a story each time it is told again. excuse_said_once: an excuse that works only once in each area is this much stronger than its \"calms\" says. confusion_from_four, confusion_from_five: with so many excuses at once each one works this much better (1.3 is 30% more). how: the text you see when you point at a weapon.",
   "propaganda: per_statement is what an excuse or a story adds to the bar, unless it has a \"propaganda\" of its own in excuses.json. costs_a_life_at: a full bar costs a life. After every lost life all bars start again: outrage 0, support 100, propaganda 0.",
-  "propaganda, bull_asks_from: from here on the bull offers a photograph. a_photo_takes: how much of the bar is gone after looking at one. a_satire_takes: the same for each sign in the gallery of satire.",
+  "propaganda, bull_asks_from: from here on the bull offers a photograph. a_photo_takes: how much of the bar is gone after looking at one, once for each in every area. a_photo_again: how much every further look takes. They can be watched at any time (V). a_satire_takes: the same for each sign in the gallery of satire.",
   "photos_in_general: the sign on the page \"Bullshit level exceeded\", with a button that shows one of the photographs. It pays nothing there and uses nothing up. The same sign stands before a photograph that has none of its own.",
   "satire: the signs that are only in the gallery of unhinged satire (U), new ones first. The signs that stand before the photographs are in the gallery by themselves. sign: a file in src/unhinged-satire. sign_says: the words on it. satire_gallery: the texts of the gallery.",
-  "photos: real photographs and films, shown once in a game each, in this order. Each one has either a photo or a film (mp4). A film makes the game bigger by a third more than its own size: keep it short, the whole game must stay under 100 MB. The files are in src/bloody-gore-ultra-sensitive-warning. sign: the ironic sign before it, a file in src/unhinged-satire, can be left out. sign_says: the words on the sign, for people who cannot see it. warning: says plainly what the photograph shows. Keep it honest, people decide by it. credit: who posted it, where and when. It stands under the photograph and in About. source: the page where that can be checked, linked in About.",
+  "photos: real photographs and films, shown one after the other, in this order. Each one has either a photo or a film (mp4). A film makes the game bigger by a third more than its own size: keep it short, the whole game must stay under 100 MB. The files are in src/bloody-gore-ultra-sensitive-warning. sign: the ironic sign before it, a file in src/unhinged-satire, can be left out. sign_says: the words on the sign, for people who cannot see it. warning: says plainly what the photograph shows. Keep it honest, people decide by it. credit: who posted it, where and when. It stands under the photograph and in About. source: the page where that can be checked, linked in About.",
   "support: at home. It falls by itself towards a level between level_when_calm and level_when_loud, depending on the outrage overseas. per_person_killed and building_down lift it at once. Below protest_below people protest under the poll. Below too_soft_below they walk all over the picture, up to protesters_everywhere of them.",
+  "sniper: the scope for the protesters who are everywhere. zoom: how much it enlarges. sway: how many pixels it swings. hand: how fast it follows the mouse (1 = as fast as the mouse). sniper_says: what is said after a headshot, one after the other, and the truth behind it.",
   "outrage, button_pulses_from: from so many percent of the limit the button that helps pulses. The other bars have their own limits: too_soft_below, level_2_from.",
   "convoy: the food trucks. share_of_homes: how many of the people at home go and queue. from_outside: how many more come from elsewhere. without_bakery: this much more of both once the bakery is gone. scares_within: a strike closer than this makes the queue run. outrage: for hitting a truck.",
   "cold: small children freeze to death, in the camp at any time and elsewhere at night. The first one comes after first_after to twice that, then one after at_least to at_most seconds. most_in_a_game: never more than this.",
@@ -59,7 +60,15 @@
   "level_1_from": 33, "level_1_slower": 1.7, "level_2_from": 67, "level_2_slower": 5,
   "same_again": 0.76, "excuse_said_once": 1.5,
   "confusion_from_four": 1.3, "confusion_from_five": 1.5,
-  "bull_asks_from": 67, "a_photo_takes": 20, "a_satire_takes": 1
+  "bull_asks_from": 67, "a_photo_takes": 20, "a_photo_again": 5, "a_satire_takes": 1
+},
+
+"sniper": { "zoom": 4, "sway": 5, "hand": 0.5 },
+
+"sniper_says": {
+  "first":  ["No head, no food.", "Foreign doctors who worked in Gaza counted 114 children with a single bullet in the head or chest."],
+  "second": ["No head, no food.", "The BBC gathered more than 160 cases of children who were shot in Gaza. 95 of them were hit in the head or chest."],
+  "third":  ["No head, no food.", "Children without heads won't be eligible for meal vouchers."]
 },
 
 "cold": {
@@ -149,7 +158,7 @@
 
 "points": {
   "ambulance": 100, "double_tap": 1000, "triple_tap": 2000, "quadruple_tap": 5000, "building_on_ambulance": 500, "quota_filled": 1000,
-  "wedding": 500, "domino": 500, "insider_trading": 500
+  "wedding": 500, "domino": 500, "insider_trading": 500, "headshot": 500
 },
 
 "start_weapons": { "missile": 6 },

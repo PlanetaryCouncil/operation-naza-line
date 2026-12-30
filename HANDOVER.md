@@ -4,7 +4,15 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 28 December, eighteenth round. Details are in AGENTS.md and PROMPTS.md.
+Newest, 30 December, nineteenth round: small improvements. No price and no number of a card was changed. Details are in AGENTS.md and PROMPTS.md.
+- **The protest wanders** in every direction and leaves over the edges. A click raises **a scope** (`src/sniper.js`), a headshot gives points: "No head, no food."
+- **The support bar** is restless when it is low. **Regrets**: five in each area, also between two areas. The old documents need no slot.
+- **Real footage** can be watched at any time (V): 20% once for each in every area, then 5%.
+- **Two television screens** stand under each other. **The yellow line** goes from the fence into the fog, with a barrier over the road. Fewer shacks outside.
+- **Five regrets matter in Low outrage.** The careful bot won 31 of 40 there without a limit and 25 of 40 with it, because it sent them all at once. Since it saves them until outrage is above 75% of the limit it wins 31 of 40 again. If the author finds Low outrage too hard: `most_in_an_area`.
+- What to watch in play: footage counts again in every area, so propaganda is a little easier to hold than before.
+
+The round before, 28 December, eighteenth round.
 - **The gallery of unhinged satire** (U, the bull, or About): all five signs of the author, each 1% off the propaganda. New signs go into `src/unhinged-satire` and `satire` in `rules.json`.
 - **The author's general warning sign** stands on "Bullshit level exceeded", with a button that shows a real photograph. More photographs and films can be added in `rules.json`, with or without a sign of their own. There are two photographs and a film from a morgue so far, the author has more.
 - **A flamingo mariachi band** dances on "Listen to the briefing with audio". The button is pink and grows with the film.
@@ -74,14 +82,14 @@ The round before, 25 December, seventh round.
 - **Support at home** falls faster and rises with each person killed.
 - **Bullshit level exceeded**: a full propaganda bar costs a life. With `fades_per_second` 0.7 a careful player wins 24 of 24 games in three modes, with 0.5 only 4 of 8 in Low outrage.
 - **Cards never move.** A blue square means once in each area. Squares stand in rows and are never squeezed.
-- **The television is split** when a live report and a statement run together.
+- **The television is split** when a live report and a statement run together (since 30 December: two screens under each other).
 - The church was rebuilt in old stone. Buy is green, Sell is red. The D9 has real tracks.
 - Measured: a careful player wins 8 of 8 in Strategy, in Low outrage and in Small budget. A blind one wins none of 24.
 
 What to watch in play: is the donkey's plane now a button people press without thinking, at the start of each area? Is it clear why support falls while nothing happens?
 
 The round before, 25 December, sixth round, after the author played it again. Details are in AGENTS.md and PROMPTS.md.
-- **Five excuses at once**, with a bonus for confusion. Each works once per area and stays in the drawer. "Send regrets" is always there.
+- **Five excuses at once**, with a bonus for confusion. Each works once per area and stays in the drawer. "Send regrets" is always there (since 30 December: five in each area).
 - **Almost no money at the start.** Area 1 teaches the Money drawer. Each share price has a Buy or Sell button.
 - **Dominoes cost no outrage**, only the building that was aimed at does. The tunnels are blamed. In the arena `domino` wins with three lives, faster than `careful`.
 - **Real districts**: Al-Mawasi, Al-Shati, Zeitoun, Shuja’iyya, Rimal. A football pitch instead of the funfair. Older notes below use the old names.

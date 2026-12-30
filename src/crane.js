@@ -2,8 +2,13 @@
 // The rules only know lineX: it goes from the old place to the new one in the time the machines need.
 // Which block is where follows from that time alone, so the picture can never disagree with the rules.
 let lineJob=null, lineB=[], loaders=[], driveOff=null;
-const LSTEP=5.6, CREW=2, crew=()=>zi+1>=CONF.bulldozers.one_from_area?1:CREW, lineCount=()=>CREW*Math.ceil((2*HZ-3.4)/LSTEP/CREW), blockZ=i=>-HZ+2.4+i*(2*HZ-4.8)/(lineCount()-1);
-const carryTime=d=>Math.min(10.5,Math.ceil(lineCount()/CREW)*(1+d/60))*(crew()<CREW?CONF.bulldozers.one_takes:1);
+const LSTEP=5.6, CREW=2, crew=()=>zi+1>=CONF.bulldozers.one_from_area?1:CREW, mainCount=()=>CREW*Math.ceil((2*HZ-3.4)/LSTEP/CREW), seaward=()=>zone.open==='harbour'?1:3 /* in the harbour the rest would be water, and two machines would meet on the way around it */, lineCount=()=>mainCount()+seaward()+1;
+// The line goes all the way across: three blocks towards the sea, until the fog takes them, then the houses, then the road, and one last block at the fence.
+// Over the road there is a yellow barrier instead of blocks: it goes up for trucks and for the machines (gateFx). Only the houses count for the time (mainCount).
+const blockZ=i=>{ i-=seaward(); return i<0?-HZ+2.4+i*LSTEP:i<mainCount()?-HZ+2.4+i*(2*HZ-4.8)/(mainCount()-1):HZ+15; };
+let gate=null; function mkGate(){ const B=new GB(), P=new GB(), G=new T3.Group(), y=[1.25,.86,.02], k=[.09,.08,.07]; for(let i=0;i<9;i++) B.box(1,0,0,-.75-i*1.42,.34,.42,1.42,i%2?k:y); B.box(1,0,-.1,.9,.8,.9,1.1,k); P.box(1,0,.75,0,.7,1.5,.7,y); const b=B.mesh([FAC[0],CON,PLAIN],0), p=P.mesh([FAC[0],CON,PLAIN],0); for(const m of [b,p]) m.castShadow=true; b.position.y=1.45; G.add(b,p); G.boom=b; G.up=0; return G; }
+function gateFx(dt){ if(!gate) return; const x=lineAt(lineX,HZ)+1.2, near=t=>t&&Math.abs(t.x-x)<17, want=lineJob||driveOff||near(truck)||feeds.some(near)?1:0; gate.up+=clamp(want-gate.up,-dt*.9,dt*.9); const u=gate.up*gate.up*(3-2*gate.up); gate.boom.rotation.x=u*1.35; gate.position.set(x,0,HZ+12.9); }
+const carryTime=d=>Math.min(10.5,Math.ceil(mainCount()/CREW)*(1+d/60))*(crew()<CREW?CONF.bulldozers.one_takes:1);
 let dozTold=false; function dozNews(){ if(state!=='play'||dozTold) return; dozTold=true; say(...CONF.bulldozer_says.one_left,9); playSet(1,{id:'syndicate-the-bulldozer-story',n:'CNN: one bulldozer less'}); }
 function stepLine(dt){
   if(!lineJob&&lineX<lineT-1e-6) lineJob={a:lineX,b:lineT,t:0,d:carryTime(lineT-lineX)};
@@ -11,10 +16,10 @@ function stepLine(dt){
 }
 // the machine climbs over what is left of the houses
 const bumpAt=(x,z)=>{ let h=0; for(const b of builds) if(b.state!=='up'&&!b.tent){ const e=Math.max(Math.abs(x-b.x)/(b.w/2+3),Math.abs(z-b.z)/(b.d/2+3)); if(e<1) h=Math.max(h,heapTop(b)*.85*(b.pr||0)*(1-ss(.55,1,e))); } return h; };
-function lineOff(){ for(const m of lineB){ root.remove(m); } if(lineB[0]) lineB[0].geometry.dispose(); lineB=[]; for(const m of loaders) m.visible=false; loaders=[]; lineJob=driveOff=null; }
+function lineOff(){ for(const m of lineB){ root.remove(m); } if(lineB[0]) lineB[0].geometry.dispose(); lineB=[]; if(gate){ root.remove(gate); for(const m of gate.children) m.geometry.dispose(); gate=null; } for(const m of loaders) m.visible=false; loaders=[]; lineJob=driveOff=null; }
 function lineOn(){ lineOff(); const B=new GB(), y=[1.25,.86,.02]; B.box(1,0,.8,0,2,1.6,3.4,y); const g=B.mesh([FAC[0],CON,PLAIN],0);
   for(let i=0;i<lineCount();i++){ const m=i?new T3.Mesh(g.geometry,g.material):g; m.castShadow=m.receiveShadow=true; m.position.set(lineX+1.2,0,blockZ(i)); m.rotation.y=rr(-.06,.06); root.add(m); lineB.push(m); }
-  for(let c=0;c<crew();c++) loaders.push(take('dozer',mkDozer)); lineFx(0); }
+  for(let c=0;c<crew();c++) loaders.push(take('dozer',mkDozer)); gate=mkGate(); root.add(gate); lineFx(0); }
 // They drive in when the line moves, and drive away when it is done. In between there are only the blocks.
 // one round: back out of the row, swing over to the next block, lift it, carry it across, put it down (LIFT: how high). BLADE: from the middle of the machine to the middle of its block
 const BLADE=5.4, LIFT=1.5, liftAt=q=>LIFT*ss(.43,.56,q)*(1-ss(.84,.97,q));
@@ -40,7 +45,7 @@ function blockRuns(J){
   return loaders.map((_,c)=>work.slice(edge(c),edge(c+1)));
 }
 function lineFx(dt){
-  if(!lineB.length) return;
+  if(!lineB.length) return; gateFx(dt);
   const J=lineJob, AWAY=26;
   if(J){
     J.p??=newPaces(loaders.length);

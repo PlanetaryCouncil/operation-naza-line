@@ -76,7 +76,7 @@ let seaT=null; function mkLand(){ const L=new T3.Group(), S=4.5, xa=X0-280, xb=X
   for(let i=0;i<9;i++){ const [x,z]=free(), n=1+(rnd()*3|0); if(!wet(x,z)) for(let k=0;k<n;k++) B.cyl(2,x+k*3.1,.1,z-3,1.5,1.5,6,[.8,.83,.82],10,1); }
   for(let i=0;i<300;i++){ const far_=i%3===0, x=rr(X0+4,X1-4), h=widthAt(x), z=far_?h+rr(29,75):rnd()<.55?-(h+rr(3,9)):h+rr(14.2,17), r=rr(.3,.95), c=pick([[.66,.6,.36],[.78,.66,.42],[.56,.55,.32]]); if(!wet(x,z)) B.ball(2,x,r*.3,z,r,c,.55); }
   for(let i=0;i<90;i++){ const x=rr(X0+4,X1-4), h=widthAt(x), z=i%3?h+rr(30,80):h+rr(4,9.5), r=rr(.8,i%3?4.5:1.7); B.ball(1,x,-r*.12,z,r,[.92,.74,.52],.38); }
-  for(let i=0;i<20;i++){ const [x,z]=free(), q=[rr(2.6,4.4),rr(2.4,3.6),rr(-.3,.3),rr(-.08,.08),rr(-.3,.3)]; if(wet(x,z)) continue; B.box(1,x,1.3,z,q[0],2.6,q[1],[.7,.66,.58],0,q[2]); B.box(2,x,2.7,z,4.6,.1,3.8,[.4,.42,.43],q[3],q[4]); }
+  for(let i=0;i<20;i++){ const [x,z]=free(), q=[rr(2.6,4.4),rr(2.4,3.6),rr(-.3,.3),rr(-.08,.08),rr(-.3,.3)]; if(wet(x,z)||i%5||z<0) continue; /* only a few, and none on the beach: the author found the shacks too many */ B.box(1,x,1.3,z,q[0],2.6,q[1],[.7,.66,.58],0,q[2]); B.box(2,x,2.7,z,4.6,.1,3.8,[.4,.42,.43],q[3],q[4]); }
   for(let i=0;i<46;i++){ const x=rr(X0+4,X1-4); if(shoreDistance(x)>26||inPort(x)) continue; const z=-widthAt(x)-shoreDistance(x)+rr(2,6), a=rr(-.5,.5), c=pick([[.2,.42,.62],[.75,.73,.66],[.62,.2,.14],[.2,.45,.36]]); B.box(2,x,.45,z,1.3,.6,4.2,c,0,a); B.box(2,x,.8,z,.9,.12,3.6,[.35,.27,.18],0,a); }
   for(const q of [B,Q]){ const m=q.mesh([FAC[0],CON,PLAIN],0); if(q===Q) m.castShadow=false; L.add(m); } scene.add(L); return L; }
 

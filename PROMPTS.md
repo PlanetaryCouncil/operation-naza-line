@@ -2,6 +2,36 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 30 December 2026: small improvements, and a scope
+
+(with a screenshot: Bullshit level 1, 58%, and "Story slots full" on the button for the old documents)
+
+> Yeah, this is a very simple thing. When the support at home is at 12%, there's lots of people walking, so we should make the bar a little bit distorted, a little bit glitchy, a little bit moving to indicate that something is low. And also when then people are walking all over the screen, you can then highlight them. You can highlight, just like you highlight on the thingy, on the the buildings. And yeah, you can just lock in and maybe make it like a little sniping game. It's like a little sniping game, so you can actually, you lock in and the crosshair becomes like a proper crosshair, a little bit similar to the BBTV, so you can actually, and then there might be extra points for the headshots, because the Israeli military was really indeed doing some headshots for the kids. So I think that doing headshots will be exactly on brand.
+>
+> https://warcrimes.planetarycouncil.org/children-sniped/
+>
+> and then if you manage to put the headshot, there is like no head, no food. That is a reference to other people who've lost their heads. And I think that when you click on the person, it actually creates this like a similar to BBTV sniping and extra points for the headshots. And when the supported home is too low, the bar is just a little bit glitchy and distorted. And I actually think that when you send regrets, I think that there should be a limit, because it's a 5 out of. There should be a limit. Currently, you can send it way too much, and actually, I suggest you don't need to run the full suite with rebalancing. Like, these are small cosmetic changes. These are like. I don't want you to spend hours playing 1,000 simulations. I just want to improve these isolated issues. When there are protesters, they should not disappear. They should actually walk outside of the frame, because currently they are just disappearing on the sides of the screen. I think that they should walk outside of the frame, and they shouldn't just walk left to right. They should actually walk up to left. They should walk in some like chaotic movement, and maybe the yellow line should be fully across, because right now the yellow line is like it leaves some gap. The yellow line should be fully across. But there's within the reason, within the fog of war, and a little bit less of a shacks, beach shacks on the outside. And I like that the people are walking on the screen. They are kind of annoying. It's actually funny. It makes it more difficult to target. It is funny, bro. This game is absolutely hilarious. This game is ridiculous. It's absolutely ridiculous. The stalks, this game is so unhinged. It's so unhinged, and people will play it actually. And I think that some menu change. Like right now, I'm in the transition screen in between the levels, and the send regrets disappeared. So we have a few little issues going on. It seems like I have an interesting error. Storage slots full because I have too much bullshit level. Yeah, well, watching the real life real war footage should be available always. Like that should, to reduce bullshit level. I want to be able to watch war footage always.
+>
+>
+> -----
+>
+> Various micro improvements that do not change the dynamic of the game. 
+>
+> Please go, I'm not deranged, I'm just a human.
+
+and, while the work was going on:
+
+> And when someone is on a TV or should have, don't collapse two TV screens into one, because then on a half width it just looks not very. You cannot see anything. Just put it downstairs a little bit lower, and actually. Yeah, this sniping of the people, sniping the people, and extra points for the headshots, and then no head, no food. This is one of my favorite slogans. No head, no food.
+
+- The support bar is restless below 26%, twice as fast below 13%.
+- Protesters come in and leave over the edges and wander in every direction. Pointing at one outlines them in red. The first click raises a scope with a crosshair, the second one fires. A headshot gives 500 points: "No head, no food." The targets are adults. What is reported about real children stands in the line of truth and in About, with sources and with Israel's answer.
+- Regrets: five in each area. The button stays on the page between two areas.
+- The old documents need no free story slot any more.
+- "Watch real footage" is always there (V). Each film or photograph takes 20% once in every area, then 5%.
+- Two television screens stand under each other, both full size. Only above an open drawer they stand side by side.
+- The yellow line goes from the fence into the fog, with a barrier over the road. Four of five shacks outside are gone.
+- No price and no outrage was changed. One short measurement, because the limit made Low outrage harder for the bot: whoever saves the regrets wins as often as before.
+
 ## 28 December 2026: a gallery of unhinged satire
 
 (with two signs: "Gaza. Children without heads won't be eligible for meal vouchers" and "Warning. Parents in Gaza are reminded that babies should not freeze to death, or straight to jail")

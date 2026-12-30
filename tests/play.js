@@ -62,7 +62,7 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
   });
   test('regrets stay free and immediate, but every statement costs support',()=>{
     start(); outrage=40; const before=st();
-    for(let i=1;i<=6;i++){
+    for(let i=1;i<=5;i++){
       const a=Game.play('Send regrets'); ok(a.ok,a.why); 
       eq(a.state.money,before.money,'cash'); eq(a.state.outrage,40-i*5,'outrage');
       eq(a.state.support,before.support-i*3,'support');
@@ -242,9 +242,9 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
     bull=BULL_MAX-1; ok(say_(),'statement'); Game.wait(1); eq(st().lives,2,'lives'); ok(st().propaganda<2,'propaganda '+st().propaganda); ok(st().outrage<1,'the outrage stays: '+st().outrage); eq(activeCount(0)+activeCount(1),0,'still talking');
     Game.wait(60); bull=BULL_MAX-1; say_(); Game.wait(1); eq(st().lives,1,'second'); Game.wait(60); bull=BULL_MAX-1; outrage=0; home=60; say_(); Game.wait(1); eq(st().state,'halt','the end'); });
   test('too much propaganda: the bull offers a photograph, it lowers the bar, and each one works once in a game',()=>{
-    const P=CONF.propaganda; start(); bull=P.bull_asks_from-1; ok(!st().bullAsks,'too early'); ok(!Game.look().ok,'looked too early');
+    const P=CONF.propaganda; start(); bull=P.bull_asks_from-1; ok(!st().bullAsks,'too early'); bull=0; ok(!Game.look().ok,'nothing to take away');
     for(let i=0;i<PHOTOS.length;i++){ bull=90; const o=outrage, h=home, m=money, v=vetoes, q=pts; ok(st().bullAsks,'no offer '+i); ok(Game.look().ok,'look '+i); near(bull,90-P.a_photo_takes,'propaganda',.01); eq([outrage,home,money,vetoes,pts].join(),[o,h,m,v,q].join(),'it pays something else'); }
-    bull=90; ok(!st().bullAsks,'a third time'); ok(!Game.look().ok,'looked a third time'); start(); bull=90; ok(st().bullAsks,'a new game');
+    bull=90; ok(Game.look().ok,'always'); near(bull,90-P.a_photo_again,'the second look',.01); start(); bull=90; ok(st().bullAsks,'a new game');
     ok(Game.satire().ok,'satire'); near(bull,90-SATIRE.length*P.a_satire_takes,'satire takes one each',.01); ok(!Game.satire().ok,'satire twice'); });
   test('regrets are always there: whatever else is running, at any bullshit level, one after the other. Each one costs support',()=>{
     start(); goTo(5); outrage=90; home=60; bull=100; for(const c of CATS[0].L) if(c!==regrets&&can(CATS[0],c)) play(0,CATS[0].L.indexOf(c)); eq(activeCount(0),slotsOf(0),'all slots full'); const b=bull, h=home, n=activeCount(0); let k=0; for(let i=0;i<5;i++) k+=Game.play('Send regrets').ok; eq(k,5,'refused'); eq(bull,b,'propaganda'); eq(activeCount(0),n,'it took a slot'); ok(home<=h-14.9,'it cost no support: '+home);

@@ -362,7 +362,7 @@ let show=null; const tvQ=[], setPool={};  const TVW=480, TVH=270, mkTV=()=>new T
 function playSet(ci,c){ if(sim) return; if(show&&performance.now()-show.t0<TURN){ tvQ.push([ci,c]); if(tvQ.length>4) tvQ.shift(); return; } const id=(SETFOR.find(([,L])=>L.some(n=>(c.id||slug(c.n)).startsWith(slug(n))))||[['podium','podium','money','phone','map'][ci]])[0]; const s=setPool[id]||(setPool[id]=SETS[id]()); if(show) ST.remove(show.s.G); ST.add(s.G); show={s,t0:performance.now(),n:c.n}; }
 const TVM=new T3.ShaderMaterial({depthTest:false,uniforms:{t:{value:tvRT.texture},n:{value:0},tm:{value:0},lv:{value:0}},vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',fragmentShader:`varying vec2 vUv; uniform sampler2D t; uniform float n,tm,lv; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } void main(){ vec3 c=texture2D(t,vUv).rgb; c*=mix(1.,.62,lv); c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.); c=pow(c,vec3(1./2.2)); c=mix(c,vec3(h(floor(vUv*vec2(160.,90.))+floor(tm*24.))*.55),n); c*=.93+.07*sin(vUv.y*540.); vec2 v=vUv-.5; gl_FragColor=vec4(c*(1.-dot(v,v)*.7),1.); }`});
 let tvAt=[0,0], tvN=0, tvK='', tvBox=null;
-// One television. A live report and the scene of a statement never share a picture: when both run, the screen is split, live on the left, the statement on the right.
+// One television. A live report and the scene of a statement never share a picture: when both run there are two screens, the news above, the statement below it. The author could not see anything on two half ones.
 function tvRender(){
   if(last&&(state==='end'||state==='last')){ $('tv').style.display='none'; tvK=''; drawLast(); return; }
   const e=$('tv'), now=performance.now();
@@ -377,7 +377,7 @@ function tvRender(){
     if(on&&show) $('tvl2').innerHTML=`<b>${esc(show.n)}</b>`;
   }
   if(!on){ tvBox=null; return; }
-  tvBox=e.getBoundingClientRect(); TVM.uniforms.tm.value=now/1000%100;
+  tvFit(e,show&&news); tvBox=e.getBoundingClientRect(); TVM.uniforms.tm.value=now/1000%100;
   if(show){ const t=(now-show.t0)/1000; show.s.t(t); const z=ss(0,1.2,t); sCam.position.set(Math.sin(t*.35)*.7,2.5,lerp(9.4,7.9,z)); sCam.lookAt(0,1.75,0); R3.setRenderTarget(tvRT); R3.clear(); R3.render(ST,sCam); tvBlit('tvs2',tvRT,0,0); }
   if(!news) return;
   if(!lost&&tvN++%(bee&&!beeOn()?4:3)===0){
@@ -387,6 +387,12 @@ function tvRender(){
   }
   tvBlit('tvs',liveRT,lost?1:0,bee?0:1);
 }
+// Two screens under each other, each as big as one. The offers move down below them. Above an open drawer there is no room for that: there they stand side by side, still full size
+function tvFit(e,two){ const o=$('offer'), C=document.body.style; if(!two){ if(e._two){ e._two=false; e.style.width=o.style.top=''; e.classList.remove('row'); } return; } e._two=true; e.style.width=''; e.classList.remove('row');
+  const t=e.offsetTop, full=e.offsetWidth, wide=innerWidth>760, off=o.offsetHeight, low=(open_>=0?$('tray').getBoundingClientRect().top:wide?$('moves').getBoundingClientRect().top-(off?off+14:0):off?o.getBoundingClientRect().top:innerHeight*.6)-8, pic=()=>$('tvs').offsetHeight;
+  if(open_>=0&&wide&&e.offsetHeight>low-t&&innerWidth-24-2*full>$('meters').getBoundingClientRect().right+8){ e.classList.add('row'); e.style.width=2*full+'px'; const w=clamp((low-t-(e.offsetHeight-pic()))*16/9,130,full); e.style.width=2*w+'px'; C.setProperty('--tvw',w+'px'); }
+  else e.style.width=clamp(((low-t-(e.offsetHeight-2*pic()))/2)*16/9,Math.min(full,130),full)+'px';
+  if(wide) o.style.top=t+e.offsetHeight+12+'px'; }
 function tvBlit(id,rt,noise,lv){ const r=$(id).getBoundingClientRect(), y=H-r.bottom; TVM.uniforms.t.value=rt.texture; TVM.uniforms.n.value=noise; TVM.uniforms.lv.value=lv; fsq.material=TVM; R3.setRenderTarget(null); R3.setViewport(r.left,y,r.width,r.height); R3.setScissor(r.left,y,r.width,r.height); R3.setScissorTest(true); R3.render(fsS,fsC); R3.setScissorTest(false); R3.setViewport(0,0,W,H); }
 
 function tvHole(){ if(!tvK) return; const r=$('tv').getBoundingClientRect(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(r.left,r.top,r.width,r.height); }
@@ -403,7 +409,7 @@ function takeOffer(){ if(state!=='play') return false; if(!offer){ nope('No offe
    return false; }
 function noTrace(n){ if(n&&!sim) later(.5,()=>kapoof(n)); }
 function leftSay(){ offer=null; offerT=T+100; playSet(3,{n:'On the way back from Iran'}); say('It would be a shame to waste them.','The Israeli newspaper Maariv reported this in July 2025: pilots coming back from Iran offered their leftover bombs for Gaza.',7); }
-let ofK=''; function uiOffer(){ if(sim) return; const on=offer&&state==='play'&&open_<0, ask=open_<0&&bullAsks(), sat=open_<0&&satireAsks(), w=on&&offer.warn||'', k=(on?offer.id+offer.d+w:'')+(ask?'|ask':'')+(sat?'|sat':''); if(k===ofK) return; ofK=k; const e=$('offer'); e.style.display=on||ask||sat?'block':'none'; e.innerHTML=(ask?ASK():'')+(sat?ASK_SATIRE():'')+(on?`<button class="free"><kbd>B</kbd>${offer.n}<small>${offer.d}</small>${w?`<small class="warn">${w}</small>`:''}</button>`:''); if(ask) e.firstChild.onclick=lookAt; if(sat) e.querySelector('.sat').onclick=satire; if(on) e.lastChild.onclick=takeOffer; }
+let ofK=''; function uiOffer(){ if(sim) return; const on=offer&&state==='play'&&open_<0, ask=open_<0&&bullAsks(), sat=open_<0&&satireAsks(), foot=!ask&&open_<0&&canLook(), w=on&&offer.warn||'', k=(on?offer.id+offer.d+w:'')+(ask?'|ask':foot?'|foot':'')+photoTakes()+(sat?'|sat':''); if(k===ofK) return; ofK=k; const e=$('offer'); e.style.display=on||ask||sat||foot?'block':'none'; e.innerHTML=(ask?ASK():foot?FOOTAGE():'')+(sat?ASK_SATIRE():'')+(on?`<button class="free"><kbd>B</kbd>${offer.n}<small>${offer.d}</small>${w?`<small class="warn">${w}</small>`:''}</button>`:''); if(ask||foot) e.firstChild.onclick=lookAt; if(sat) e.querySelector('.sat:not(.foot)').onclick=satire; if(on) e.lastChild.onclick=takeOffer; }
 
 // ---------- the trailer: in the page while About is open, gone (and silent) when it closes ----------
 // A plain YouTube embed. It needs a web address: from a double-clicked file YouTube shows "error 153". The Guardian blocks the full film on other pages: that one is a link.

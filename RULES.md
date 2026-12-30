@@ -20,7 +20,8 @@ You start with 3 lives. The run ends when they are gone. Every lost life is a fu
 
 - **Outrage overseas** reaches the limit (100%, in Low outrage 60%): one life.
 - **Support at home** reaches 0%: one life. It falls by itself, faster the calmer it is overseas, but never to 0 by waiting alone. Each person killed lifts it by 0.2%, each building by 0.2%. On air both count double. The poll does not ask who they were.
-- **Propaganda** reaches 100%: one life. Everything that was still being said stops working. The game never says so before: it is meant to be a surprise. From 67% a bull asks if you want to see some brutality of war (V): a real photograph or film, behind a warning. Looking at it takes 20% propaganda away. There are 3, each works once in a game. When the bar was full, the page offers them, too, but there they pay nothing. **U** opens the gallery of unhinged satire: all 5 warning signs. Each one takes 1% away, once in a game.
+- **Propaganda** reaches 100%: one life. Everything that was still being said stops working. The game never says so before: it is meant to be a surprise. From 67% a bull asks if you want to see some brutality of war (V): a real photograph or film, behind a warning. Looking at it takes 20% propaganda away. There are 3, each counts in full once in every area, after that 5%. They can be watched at any time. When the bar was full, the page offers them, too, but there they pay nothing. **U** opens the gallery of unhinged satire: all 5 warning signs. Each one takes 1% away, once in a game.
+- Below 26% support protesters walk all over the picture. The first click on one raises a scope, the second fires. A headshot gives 500 points, and points buy nothing.
 - **BeeBee the donkey** is hurt: one life. He counts as hurt when he stands less than 1.5 m outside the circle of a strike, or when a tower falls on him. The free bombs from Iran fall at random, so they hurt him only within 1.5 m. A plane takes him to France. The other donkey stays, and a new one trots in. He is hurt, never killed. The game never says so before the first time: it is meant to be a surprise.
 
 ## Firing
@@ -91,7 +92,9 @@ Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 se
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
-Every excuse and every story adds to **Propaganda**: 10, or the number that stands with it below. High propaganda distorts the picture. From area 1, release the old documents beside the bar to bring it down. The shortcut and the Story card share a cooldown. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
+Every excuse and every story adds to **Propaganda**: 10, or the number that stands with it below. High propaganda distorts the picture. From area 1, release the old documents beside the bar to bring it down. The shortcut and the Story card share a cooldown, and need no free slot. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
+
+"Send regrets" needs no slot and no waiting, but there are only 5 in each area.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 

@@ -8,7 +8,7 @@
   "area: 1 to 5, where the card opens. calms, angers: how much outrage it takes away or adds. support: change of support at home (left out: worked out by the game).",
   "propaganda: only for excuses and stories. How much bullshit it is: this much is added to the propaganda bar. Left out it is 10 (per_statement in rules.json). Below 0 it takes propaganda away.",
   "price, pays: in millions of dollars. wait: seconds until it can be used again. repeat: how much of the effect is left each time you say it again (0.78 = 78%; 0.76 if left out).",
-  "always, uses: only for excuses. An excuse can be said once in each area, with \"uses\": 2 twice (one blue square on the card for each). The ones with \"always\": true work every time, at full strength (a blue ∞). So wait and repeat mean nothing for the others.",
+  "always, uses: only for excuses. An excuse can be said once in each area, with \"uses\": 2 twice (one blue square on the card for each). The ones with \"always\": true work every time, at full strength (a blue ∞). So wait and repeat mean nothing for the others. most_in_an_area: a limit for one that is always there.",
   "automatic: the game says it by itself when its moment comes. It is in no drawer.",
   "half_outrage_seconds: for so long a strike costs half the outrage. no_camera_seconds: for so long nobody in the whole area can film or broadcast.",
   "needs: shown while a condition is not met. The condition itself is in src/cards.js. detail: the small line on the card. why_not: the reason when a card does nothing.",
@@ -88,7 +88,7 @@
       "We send our regrets beyond our strongest regrets."
     ],
     "truth": "The adjective changed. The orders stayed the same.",
-    "area": 1, "calms": 5, "support": -3, "wait": 0, "always": true
+    "area": 1, "calms": 5, "support": -3, "wait": 0, "always": true, "most_in_an_area": 5
   },
   {
     "id": "no-innocents-in-gaza",
