@@ -2,6 +2,22 @@
 
 What was added, changed and fixed in Operation Naza Line, newest first. `RULES.md` has all the rules as they are now. `PROMPTS.md` has the author's messages. Every detail is in the Git history.
 
+## 30 December 2026: fire, bullseye, rampage, airdrops, and the phone
+**Added**
+- Airdrops: a crate that looks like aid lands by parachute. Click it, or press P, to collect weapons. Rarely it is a jackpot.
+- Rampage: buildings brought down without a pause pay more and more points. Points still buy nothing.
+- Bullseye: fire when the ring touches the red, and the shot does extra damage.
+- White phosphorus sets houses on fire. While a house burns, any hit brings it down.
+- A version for phones: the bombs fall by themselves, and you only send the excuses. It says that the game is made for a large screen.
+- Accomplishment number 20: Employee of the month.
+- About: what is reported about white phosphorus and about an airdrop that killed five people.
+
+**Changed**
+- The careful test player opens the crates, and plays Low outrage 40 times instead of 20.
+
+**Fixed**
+- On a phone the green start button was below the first screen.
+
 ## 30 December 2026: Al-Shifa Hospital
 **Added**
 - Level 4 is Al-Shifa Hospital: six hospital buildings, a courtyard with tents, a gate that is still there when everything else is gone.

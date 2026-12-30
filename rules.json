@@ -5,6 +5,9 @@
   "Money is in millions of dollars. Time is in seconds. Outrage, support, propaganda and health are in percent. Distances are in metres.",
   "outrage, in an area: how closely the world is watching there. 1 is normal, 2 is twice the outrage for the same strike.",
   "area: 1 to 5, where something opens. id and goal: never change them, the code finds things by them. Everything else can change.",
+  "bullseye: a ring runs in on the locked target, once in \"every\" seconds. Whoever fires within \"window\" seconds of the right moment does this much more damage. rampage: each building that falls starts a clock that \"lasts\" so long. If the next one falls in time, it pays points.rampage times the length of the row, at most \"most\" times.",
+  "fire_lasts: so long a house burns after white phosphorus. While it burns, any hit brings it down. airdrop: a crate with weapons, from \"first_after\" on, then \"every\" so many seconds after the last one was opened. small: one of these is in it. jackpot: how often it is the big one instead, and after \"jackpot_after\" small ones it always is.",
+  "phone: on a phone the bombs fall by themselves, and the player only sends excuses. hits_an_ambulance: how often it aims at an ambulance that is there, while the quota is not filled. outrage: how much of the normal outrage counts there, because the player cannot choose the strikes.",
   "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: the hospital, the school and so on. The number says which house of the area it is: count from left to right, row by row, starting at the back. The first house is 1.",
   "crowded: 1 is normal, 0.8 means 20% fewer people per house. times: how often, or for dominoes how many buildings. sends: weapons it gives. shares: effect on share prices in percent.",
   "weapons_for_a_new_area: so many of every weapon wait for you in the next area, also of the ones that are new there.",
@@ -34,7 +37,7 @@
 
 "opens_in_area": {
   "excuses": 1, "money": 1, "the_story": 2, "diplomacy": 3, "on_the_ground": 4,
-  "ambulances": 2, "journalists": 2, "offers": 2, "shares": 3, "convoy": 3
+  "ambulances": 2, "journalists": 2, "offers": 2, "airdrops": 2, "shares": 3, "convoy": 3
 },
 
 "game": {
@@ -169,7 +172,35 @@
 
 "points": {
   "ambulance": 100, "double_tap": 1000, "triple_tap": 2000, "quadruple_tap": 5000, "building_on_ambulance": 500, "quota_filled": 1000,
-  "wedding": 500, "domino": 500, "insider_trading": 500, "headshot": 500
+  "wedding": 500, "domino": 500, "insider_trading": 500, "headshot": 500, "rampage": 100
+},
+
+"bullseye": { "damage": 1, "every": 1.5, "window": 0.24 },
+
+"rampage": { "lasts": 12, "most": 10 },
+"rampage_says": {
+  "over": ["Rampage: {n} buildings without a pause. +{points} points.", "{dead} died in it. Points cannot be used for anything."]
+},
+
+"phosphorus_says": {
+  "burning": ["{n} {is} on fire. While they burn, any hit brings them down.", "The statement will say it was only a smokescreen. Water does not put it out."]
+},
+
+"phone": { "first_strike_after": 6, "seconds_between_strikes": 6, "hits_an_ambulance": 0.3, "outrage": 0.65 },
+"phone_says": {
+  "button":       ["Start", "The bombs fall by themselves. You only send the excuses."],
+  "large_screen": ["Made for a large screen.", "The whole game is on a computer. This is the small version."],
+  "start":        ["The bombs fall by themselves. You send the excuses.", "People live here."],
+  "tap":          ["The bombs fall by themselves", "Nobody has to press anything. Send an excuse."]
+},
+
+"airdrop": {
+  "first_after": 25, "every": 70, "falls": 8, "opens_in": 1.8, "jackpot": 0.07, "jackpot_after": 8, "jackpot_of_each": 2,
+  "small": { "missile": 2, "bomb": 1, "wp": 1, "demo": 1 }
+},
+"airdrop_says": {
+  "first":   ["An airdrop has landed. Click the crate.", "Children ran towards the parachute. They thought it was food."],
+  "jackpot": ["Jackpot. +{n} of every weapon.", "Somebody will make a tent out of the parachute."]
 },
 
 "start_weapons": { "missile": 6 },
@@ -181,8 +212,8 @@
     "how": "From above. Hits every building around it, also from the street between them." },
   { "id": "carpet",  "name": "Carpet bombing",        "area": 3, "price": 0.9,  "room": 2, "reload": 9,   "blast": 5,    "damage": 1,  "length": 86, "width": 16, "shares": { "GD": 5, "BA": 3.5, "NOC": 1 }, "short": "Carpet",
     "how": "A long strip across the area. Turn the map to turn it." },
-  { "id": "wp",      "name": "White phosphorus",      "area": 3, "price": 0.5,  "room": 3, "reload": 5,   "blast": 10.5, "damage": 1,  "burns_times": 4, "burns_share": 0.12, "burns_within": 21, "shares": { "BAESY": 5 }, "short": "Phosphorus",
-    "how": "A wide circle. It goes on burning after the strike." },
+  { "id": "wp",      "name": "White phosphorus",      "area": 3, "price": 0.5,  "room": 3, "reload": 5,   "blast": 10.5, "damage": 1,  "burns_times": 4, "burns_share": 0.12, "burns_within": 21, "fire_lasts": 25, "shares": { "BAESY": 5 }, "short": "Phosphorus",
+    "how": "A wide circle. It sets houses on fire: while they burn, any hit brings them down." },
   { "id": "bunker",  "name": "Bunker buster",         "area": 4, "price": 0.9,  "room": 2, "reload": 9,   "blast": 14.9, "damage": 8,  "shares": { "RTX": 7 }, "short": "Bunker",
     "how": "Goes off under the ground. A whole block falls." },
   { "id": "robot",   "name": "Explosive robot",       "area": 5, "price": 0.6,  "room": 2, "reload": 7,   "blast": 13,   "damage": 7,  "shares": { "RYCEY": 6, "ESLT": 3 }, "short": "Robot",
@@ -281,6 +312,7 @@
   { "id": "two",    "name": "Economies of scale",   "text": "One missile, two buildings. The accountant was pleased.",    "how": "knock one building down with another" },
   { "id": "many",   "name": "Bulk discount",        "text": "One bomb, three buildings. The invoice says one.",           "how": "hit three buildings with one bomb", "times": 3 },
   { "id": "domino", "name": "Chain of command",    "text": "Five buildings, one missile. Each one blames the one before.", "how": "knock down five buildings in a row" },
+  { "id": "rampage", "name": "Employee of the month", "text": "Eight buildings, no pause. Nobody asked for the hurry.", "how": "bring down eight buildings in one rampage", "times": 8 },
   { "id": "warn",   "name": "Fair warning",         "text": "You called ahead. There was nowhere to go.",                 "how": "warn a building" },
   { "id": "arms",   "name": "Valued customer",      "text": "Five different weapons. The makers sent a card.",            "how": "use five different weapons" },
   { "id": "scrap",  "name": "Circular economy",     "text": "You sold what was left of their homes.",                     "how": "sell scrap metal" },

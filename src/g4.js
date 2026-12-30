@@ -400,7 +400,7 @@ function tvHole(){ if(!tvK) return; const r=$('tv').getBoundingClientRect(); g.s
 const LEFT=WEAP.findIndex(w=>w.hide), OFFERS=[
   {id:'left',n:'Drop excess bombs on the way back from Iran',d:'Free. Five bombs fall at random.',get warn(){ return beeKnown?`${donkeyName()} is out there.`:''; }}];
 let offer=null, offerN=0, offerT=30;
-function updateOffer(){ if(!offer&&T>offerT&&isOpen('offers')){ offer=OFFERS[offerN++%OFFERS.length]; sfx.ok(); } }
+function updateOffer(){ if(!offer&&!phone_&&T>offerT&&isOpen('offers')){ offer=OFFERS[offerN++%OFFERS.length]; sfx.ok(); } }
 function takeOffer(){ if(state!=='play') return false; if(!offer){ nope('No offer now','The next one comes by itself.'); return false; } if(offer.id==='left'){
     const old=wi; ammo[LEFT]=1; wi=LEFT;
     try{ return fire(V(0,0,0)); }
@@ -409,7 +409,7 @@ function takeOffer(){ if(state!=='play') return false; if(!offer){ nope('No offe
    return false; }
 function noTrace(n){ if(n&&!sim) later(.5,()=>kapoof(n)); }
 function leftSay(){ offer=null; offerT=T+100; playSet(3,{n:'On the way back from Iran'}); say('It would be a shame to waste them.','The Israeli newspaper Maariv reported this in July 2025: pilots coming back from Iran offered their leftover bombs for Gaza.',7); }
-let ofK=''; function uiOffer(){ if(sim) return; const on=offer&&state==='play'&&open_<0, ask=open_<0&&bullAsks(), sat=open_<0&&satireAsks(), foot=!ask&&open_<0&&canLook(), w=on&&offer.warn||'', k=(on?offer.id+offer.d+w:'')+(ask?'|ask':foot?'|foot':'')+photoTakes()+(sat?'|sat':''); if(k===ofK) return; ofK=k; const e=$('offer'); e.style.display=on||ask||sat||foot?'block':'none'; e.innerHTML=(ask?ASK():foot?FOOTAGE():'')+(sat?ASK_SATIRE():'')+(on?`<button class="free"><kbd>B</kbd>${offer.n}<small>${offer.d}</small>${w?`<small class="warn">${w}</small>`:''}</button>`:''); if(ask||foot) e.firstChild.onclick=lookAt; if(sat) e.querySelector('.sat:not(.foot)').onclick=satire; if(on) e.lastChild.onclick=takeOffer; }
+let ofK=''; function uiOffer(){ if(sim) return; const on=offer&&state==='play'&&open_<0, ask=open_<0&&!phone_&&bullAsks(), sat=open_<0&&satireAsks(), foot=!ask&&open_<0&&canLook(), w=on&&offer.warn||'', k=(on?offer.id+offer.d+w:'')+(ask?'|ask':foot?'|foot':'')+photoTakes()+(sat?'|sat':''); if(k===ofK) return; ofK=k; const e=$('offer'); e.style.display=on||ask||sat||foot?'block':'none'; e.innerHTML=(ask?ASK():foot?FOOTAGE():'')+(sat?ASK_SATIRE():'')+(on?`<button class="free"><kbd>B</kbd>${offer.n}<small>${offer.d}</small>${w?`<small class="warn">${w}</small>`:''}</button>`:''); if(ask||foot) e.firstChild.onclick=lookAt; if(sat) e.querySelector('.sat:not(.foot)').onclick=satire; if(on) e.lastChild.onclick=takeOffer; }
 
 // ---------- the trailer: in the page while About is open, gone (and silent) when it closes ----------
 // A plain YouTube embed. It needs a web address: from a double-clicked file YouTube shows "error 153". The Guardian blocks the full film on other pages: that one is a link.

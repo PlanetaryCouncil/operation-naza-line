@@ -7,7 +7,7 @@ function missionReset(){ missionI=missionN=0; }
 const mission=()=>MISSIONS[zi][missionI];
 // size: how long the chain was. Without it every call counts as one time
 function obey(goal,size){
-  const m=mission(); if(!m||state!=='play'||m.goal!==goal) return;
+  const m=mission(); if(!m||phone_||state!=='play'||m.goal!==goal) return;
   if(size===undefined) missionN++; else missionN=size>=(m.times||1)?m.times||1:0;
   if(missionN<(m.times||1)) return;
   const got_=crateText(m.sends); deliver(m.sends); missionI++; missionN=0; missionsUp++;

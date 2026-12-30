@@ -108,9 +108,9 @@ function render(){ syncParts(); syncLumps(); const y=cam.fov*Math.PI/360; U.tanF
 // ---------- camera ----------
 let panX=0,panZ=0,panXt=0,panZt=0; // how far the player has moved the map
 let camA=.5,camAt=.5,camP=.68,camPt=.68,camZ=1,camZt=1,drift=0;
-function updateCam(dt){ travel(dt); const k=1-Math.exp(-7*dt); camA+=(camAt-camA)*k; camP+=(camPt-camP)*k; camZ+=(camZt-camZ)*k; if(trip) panXt=panZt=0; panX+=(panXt-panX)*k; panZ+=(panZt-panZ)*k; const fit=Math.max(1,1.25/cam.aspect,W>760?1.62/cam.aspect:0), r=camS*2.12*fit/camZ, a=camA+drift, off=W<761?0:0; shake*=Math.exp(-5.5*dt); const s=shake*.55, sx=s*(Math.sin(T*43)+.6*Math.sin(T*71+1.3))*.5, sy=s*(Math.sin(T*49+2)+.6*Math.sin(T*83))*.5;
+function updateCam(dt){ travel(dt); const k=1-Math.exp(-7*dt); camA+=(camAt-camA)*k; camP+=(camPt-camP)*k; camZ+=(camZt-camZ)*k; if(trip) panXt=panZt=0; panX+=(panXt-panX)*k; panZ+=(panZt-panZ)*k; const fit=Math.max(1,1.25/cam.aspect,W>760?1.62/cam.aspect:0), r=camS*2.12*fit*(phone_?W>H?1.5:1.12:1)/camZ, a=camA+drift, off=W<761?0:0; shake*=Math.exp(-5.5*dt); const s=shake*.55, sx=s*(Math.sin(T*43)+.6*Math.sin(T*71+1.3))*.5, sy=s*(Math.sin(T*49+2)+.6*Math.sin(T*83))*.5;
   
-  const px=camX+panX; cam.position.set(px+Math.sin(a)*Math.cos(camP)*r+sx,Math.sin(camP)*r+sy,Math.cos(a)*Math.cos(camP)*r+off+panZ); cam.lookAt(px+sx*.5,(-3+10*(1-ss(.15,.48,camP)))/camZ+sy*.5,panZ); cam.updateMatrixWorld(); }
+  const px=camX+panX, ph=phoneShift(r,a); cam.position.set(px+Math.sin(a)*Math.cos(camP)*r+sx,Math.sin(camP)*r+sy,Math.cos(a)*Math.cos(camP)*r+off+panZ); cam.lookAt(px+sx*.5,(-3+10*(1-ss(.15,.48,camP)))/camZ+sy*.5,panZ); cam.position.x+=ph[0]; cam.position.z+=ph[1]; cam.updateMatrixWorld(); }
 // The player takes hold of the ground and pulls: dx and dy in pixels. The middle of the picture never leaves the area.
 function panBy(dx,dy){ const r=Math.hypot(cam.position.x-camX-panX,cam.position.y,cam.position.z-panZ), k=2*r*Math.tan(cam.fov*Math.PI/360)/H, a=camA+drift, s=Math.sin(a), c=Math.cos(a), X=dx*k, Y=dy*k/Math.max(.4,Math.sin(camP));
   panXt=clamp(panXt-c*X-s*Y,-HX,HX); panZt=clamp(panZt+s*X-c*Y,-HZ,HZ); }
@@ -135,7 +135,7 @@ function castAt(x,y){ _nd.set(x/W*2-1,-(y/H)*2+1,.5).unproject(cam).sub(cam.posi
 let plan=null;
 // What a bomb on the ambulance does to the houses around it. It drives, so this is about the place where the bomb meets it. A missile hits nothing else
 const ambPlan=()=>{ const w=WEAP[wi]; return w.id==='missile'||!airborne(w)?null:planAt({pt:V(ambAt(CHASE[w.id]||0),1,amb.z),b:null}); };
-function planAt(a){
+function planAt(a,more=0){
   const w=WEAP[wi], target=a.b;
   if(!target&&['demo','robot','missile'].includes(w.id)) return null;
   const push=target&&canPush(w,target,a.pt.y)?awayFrom(target,a.pt.x,a.pt.z):null;
@@ -147,9 +147,9 @@ function planAt(a){
     let dm=0;
     for(const o of drops){
       const d=blastDistance(b,o.x,o.z);
-      if(d<w.r*.62) dm+=Math.max(1,(d<.6?w.dmg:w.dmg-1)+(b===target?partDmg(pk):0));
+      if(d<w.r*.62) dm+=Math.max(1,(d<.6?w.dmg:w.dmg-1)+(b===target?partDmg(pk)+more:0));
     }
-    if(!dm) continue;
+    if(!dm) continue; if(alight(b)) dm=Math.max(dm,b.hp);
     set.push(b); b._dm=dm; b._need=Math.ceil(b.hp/dm);
     const L=b.res.filter(p=>p.alive).length; n+=L; kids+=b.res.filter(p=>p.alive&&p.child).length;
     const fall=dm>=b.hp;
@@ -197,7 +197,7 @@ function airlift(hurt){ if(!hurt){ if(pal.fly) eric.med--; eric.flown++; if(eric
 // ---------- sound (off until asked for) ----------
 let AC=null,snd=false,nbuf=null;
 const sfx=(()=>{ const N=(d,f0,f1,v,type='lowpass',q=.7)=>{ if(!snd||sim||!AC) return; const s=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain(),t=AC.currentTime; s.buffer=nbuf; s.loop=true; f.type=type; f.Q.value=q; f.frequency.setValueAtTime(f0,t); f.frequency.exponentialRampToValueAtTime(f1,t+d); a.gain.setValueAtTime(v,t); a.gain.exponentialRampToValueAtTime(.0008,t+d); s.connect(f).connect(a).connect(AC.destination); s.start(t,rnd()*2); s.stop(t+d); }, O=(f0,f1,d,v,ty='sine')=>{ if(!snd||sim||!AC) return; const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime; o.type=ty; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+d); a.gain.setValueAtTime(v,t); a.gain.exponentialRampToValueAtTime(.0008,t+d); o.connect(a).connect(AC.destination); o.start(t); o.stop(t+d); };
-  return {boom:k=>{ N(1.6+k*.5,900*k+300,50,.5*Math.min(1.5,k)); O(90,28,.9,.4*Math.min(1.4,k)); },fall:()=>N(3,1400,120,.22),whoosh:d=>N(d,400,2600,.09,'bandpass',1.2),whistle:d=>O(1500,420,d,.035),jet:()=>N(3.2,1800,260,.13,'bandpass',.6),no:()=>O(150,110,.08,.05,'square'),win:()=>{ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>O(f,f*.995,i===3?.7:.2,.09,'triangle'),i*110)); },ok:()=>O(640,820,.12,.04),pop:()=>{ N(.28,2200,160,.2); O(170,48,.14,.16); }}; })();
+  return {boom:k=>{ N(1.6+k*.5,900*k+300,50,.5*Math.min(1.5,k)); O(90,28,.9,.4*Math.min(1.4,k)); },fall:()=>N(3,1400,120,.22),whoosh:d=>N(d,400,2600,.09,'bandpass',1.2),whistle:d=>O(1500,420,d,.035),jet:()=>N(3.2,1800,260,.13,'bandpass',.6),no:()=>O(150,110,.08,.05,'square'),win:()=>{ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>O(f,f*.995,i===3?.7:.2,.09,'triangle'),i*110)); },ok:()=>O(640,820,.12,.04),eye:()=>{ O(1180,1760,.22,.07,'triangle'); O(90,40,.3,.2); },step:n=>{ const f=330*2**(n*2/12); O(f,f*1.01,.22,.08,'triangle'); setTimeout(()=>O(f*1.5,f*1.5,.3,.06,'triangle'),80); },pop:()=>{ N(.28,2200,160,.2); O(170,48,.14,.16); }}; })();
 function toggleSound(){ snd=!snd; if(snd&&!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); nbuf=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate); const d=nbuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=rnd()*2-1; } if(AC) AC.resume(); uiTools(); }
 
 // ---------- the arsenal: five drawers, closed until you open one ----------
@@ -351,7 +351,7 @@ function play(ci,i){ if(state!=='play') return false; const C=CATS[ci], c=C.L[i]
   if(!sim) said={s:$('cap').children[0].textContent,d:Math.round(outrage-o0),t:T}; sfx.ok(); if(open_===ci&&!sim) trayTick(); return true; }
 function best(ci){ const C=CATS[ci]; let b=-1,v=-1; C.L.forEach((c,i)=>{ if(c===netCard||c===regrets||c===flyCard||!can(C,c)) return; const q=ci===2?(c.m?gift(c):0)+(c.g?.9:0)-(c.h||0)*.25:(c.v&&vetoes<LIVES?22:0)+(mode.clock&&voteT<30&&(c.v||c.sec)?20+(c.v||0)*40+(c.sec||0):0)+Math.min(worth(c),outrage+2)+(c.damp||0)*.35-(c.h||0)*1.5-c.c*3.6+homeOf(c)*(home<40?1.6:.15); if(q>v){ v=q; b=i; } }); return b; }
 const drawerShut=C=>!everything&&zi+1<CONF.opens_in_area[C.key];
-function drawer(ci){ if(state!=='play') return; if(drawerShut(CATS[ci])){ nope('Not open yet',`${CATS[ci].n} opens in area ${CONF.opens_in_area[CATS[ci].key]}.`); return; } if(open_===ci){ const b=best(ci); if(b>=0) play(ci,b); else nothingReady(ci); return; } open_=ci; uiTray(); }
+function drawer(ci){ if(state!=='play'||phone_) return; if(drawerShut(CATS[ci])){ nope('Not open yet',`${CATS[ci].n} opens in area ${CONF.opens_in_area[CATS[ci].key]}.`); return; } if(open_===ci){ const b=best(ci); if(b>=0) play(ci,b); else nothingReady(ci); return; } open_=ci; uiTray(); }
 let hoverC=null, hoverW=-1; let overTray=false; $('tray').addEventListener('pointerenter',()=>{ overTray=true; }); $('tray').addEventListener('pointerleave',()=>{ overTray=false; });
 function shut(){ hoverC=null; overTray=false; if(open_<0) return; open_=-1; uiTray(); }
 function bulldoze(){ const L=builds.filter(b=>b.state==='up').sort((a,b)=>a.res.filter(p=>p.alive).length-b.res.filter(p=>p.alive).length); if(L[0]) collapse(L[0],L[0].x-L[0].w,L[0].z,0,'bunker'); }
@@ -442,7 +442,7 @@ function rollTracks(m,way){ if(!m||!m.tracks) return; const k=((Math.floor(-way/
 const AMBULANCE=hit=>`<svg class="${hit?'hit':''}" viewBox="0 0 28 18" aria-hidden="true"><path d="M1.5 2.5h15v11h-15zM16.5 6h5.5l4.5 4v3.5h-10z"/><circle cx="7" cy="14" r="2.6"/><circle cx="21" cy="14" r="2.6"/><path class="x" d="M9 4.8v6M6 7.8h6"/></svg>`;
 const strip=()=>ZONES.map((z,i)=>`<i><u style="width:${clamp(held()-i,0,1)*100}%"></u></i>`).join('');
 // what opens with an area besides weapons and cards
-const OPEN_NAME={the_story:'the story',diplomacy:'diplomacy',on_the_ground:'orders on the ground',ambulances:'ambulances',shares:'share prices',journalists:'journalists',convoy:'food convoys'};
+const OPEN_NAME={the_story:'the story',diplomacy:'diplomacy',on_the_ground:'orders on the ground',ambulances:'ambulances',shares:'share prices',journalists:'journalists',airdrops:'airdrops',convoy:'food convoys'};
 const newHere=a=>Object.keys(OPEN_NAME).filter(k=>CONF.opens_in_area[k]===a+1).map(k=>OPEN_NAME[k]);
 const opened=a=>[...WEAP.filter(w=>w.zone===a).map(w=>w.name),...newHere(a),...CATS.slice(1).reverse().flatMap(C=>C.L.filter(c=>c.z===a).slice(0,2).map(c=>c.n)),`${CATS[0].L.filter(c=>c.z===a).length} new excuses`], num=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 function vote(full){ voteAfter=null; vetoes--; const nth=LIVES-vetoes; if(vetoes>0){ done('vote'); voteT=Math.max(voteT,0)+45; freshLife(); if(!sim){ stopCard(full?'loud':'vote'); return true; } say(`Strike ${nth} of ${LIVES}. The world voted to stop you: 14 in favour, 1 veto.`,`Fourteen members backed a ceasefire. One permanent member vetoed it.`,8); return true; } vetoes=0; state='halt'; doneT=T; endCard('halt'); return false; }
@@ -548,8 +548,8 @@ const COLD=CONF.cold; let state='intro', expose=false, exT=0, doneT=0, coldT=0, 
 const floatT=(s,x,y,z)=>floats.push({s,x,y,z,t:T});
 const flat=()=>builds.length?builds.reduce((s,b)=>s+(b.state!=='up'?1:1-b.hp/b.hp0),0)/builds.length:0;
 const alive=()=>builds.reduce((s,b)=>s+b.res.filter(p=>p.alive).length+awayN(b)+awayQ(b),0);
-function startGame(){ songOffered=false; syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; openAll(!!mode.open); preT=-99; libN=bagN=0; offer=null; offerN=0; offerT=T+30; looked=photoN=heads=0; satSeen.clear(); DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; coldT=T+COLD.first_after*rr(1,2); night=false; nightTold=0; eric.sent=false; eric.hit=null; eric.ht=-99; pal.fly=pal.come=0; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; eric.med=friendN=finT=0; eric.home=dozTold=false; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; missionsUp=0; ammo=stock0(); for(const C of [...CATS,{L:AUTO}]){ C.r=0; for(const c of C.L){ c.r=0; c.u=0; c.at=-1; c.run=null; } } confusedAt=1; blameN=0; blameT=-99; vetoes=LIVES; voteT=VOTE; playT=0; bullFell=false; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Click a building twice.','People live here.',8); }
-function clearAir(){ voteAfter=null; for(const s of shots) if(s.m) s.m.visible=false; for(const j of jets) if(j.m) j.m.visible=false; for(const c of crates) c.m.visible=false; if(amb&&amb.m) amb.m.visible=false; if(truck&&truck.m) truck.m.visible=false; truck=null; said=null; saids=[]; brokeT=0; if(!sim) tvQ.length=0; open_=-1; if(!sim) uiTray(); shots=[]; jets=[]; pend=[]; crowd.length=0; for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; if(show){ ST.remove(show.s.G); show=null; } embers=[]; crates=[]; amb=null; P.length=0; DB.length=0; waves=[]; floats=[]; lastHit=null; pendingLock=null; mark=null; }
+function startGame(){ phoneSet(sim?phoneAsked:isPhone()); songOffered=false; syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; openAll(!!mode.open); preT=-99; libN=bagN=0; offer=null; offerN=0; offerT=T+30; looked=photoN=heads=0; satSeen.clear(); DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; coldT=T+COLD.first_after*rr(1,2); night=false; nightTold=0; eric.sent=false; eric.hit=null; eric.ht=-99; pal.fly=pal.come=0; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; eric.med=friendN=finT=0; eric.home=dozTold=false; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; missionsUp=0; ammo=stock0(); for(const C of [...CATS,{L:AUTO}]){ C.r=0; for(const c of C.L){ c.r=0; c.u=0; c.at=-1; c.run=null; } } confusedAt=1; blameN=0; blameT=-99; vetoes=LIVES; voteT=VOTE; if(phone_) money=9; playT=0; bullFell=false; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); dropReset(true); rampReset(true); hotTold=false; buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(...(phone_?CONF.phone_says.start:[mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Click a building twice.','People live here.']),8); autoT=T+PHONE.first_strike_after; }
+function clearAir(){ voteAfter=null; dropReset(); rampReset(); for(const s of shots) if(s.m) s.m.visible=false; for(const j of jets) if(j.m) j.m.visible=false; for(const c of crates) c.m.visible=false; if(amb&&amb.m) amb.m.visible=false; if(truck&&truck.m) truck.m.visible=false; truck=null; said=null; saids=[]; brokeT=0; if(!sim) tvQ.length=0; open_=-1; if(!sim) uiTray(); shots=[]; jets=[]; pend=[]; crowd.length=0; for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; if(show){ ST.remove(show.s.G); show=null; } embers=[]; crates=[]; amb=null; P.length=0; DB.length=0; waves=[]; floats=[]; lastHit=null; pendingLock=null; mark=null; }
 function update(dt){
   if(state==='halt') return;
   if(state==='play'&&dt>0){
@@ -557,9 +557,9 @@ function update(dt){
     if(coverage.left<1e-8) coverage.left=0;
     stepExcuses(dt); fadeBull(dt);
   }
-  T+=dt; updateShots(dt); if(state==='halt') return; stepPhysics(dt); updateCrowd(dt); peak=Math.max(peak,outrage); areaPeak=Math.max(areaPeak,outrage); if(mode.rich) money=99; restock(dt); if(!sim){ updateParts(dt); updateLumps(dt); if(crates.length) moveCrates(dt); }
+  T+=dt; updateShots(dt); if(state==='halt') return; stepPhysics(dt); updateCrowd(dt); peak=Math.max(peak,outrage); areaPeak=Math.max(areaPeak,outrage); if(mode.rich) money=99; if(phone_) money=9; restock(dt); if(!sim){ updateParts(dt); updateLumps(dt); if(crates.length) moveCrates(dt); dropFx(); }
   if(state==='play'||state==='clear') updateLine(dt);
-  if(state==='play'){ updateDay(); updateAmb(dt); updateEric(dt); if(state!=='play') return; updateBee(); flatNow(); updateMarket(dt); if(!sim) updateTruck(dt); updateAid(dt); updateLive(); updateOffer(); playT+=dt; if(mode.clock&&voteAfter===null&&outrage<mode.lim){ if(!shots.length||voteT>.3) voteT-=dt; if(voteT<=0&&(!vote(false)||state!=='play')) return; } if(outrage<mode.lim) outrage=Math.max(0,outrage-(CONF.outrage[thirst?'fades_without_water':'fades_per_second']+(ericF?.04*pull():0))*dt);
+  if(state==='play'){ updateDay(); updateAmb(dt); updateEric(dt); if(state!=='play') return; updateBee(); flatNow(); updateMarket(dt); if(!sim) updateTruck(dt); updateAid(dt); updateLive(); updateOffer(); updateDrop(); rampTick(); autoFire(); playT+=dt; if(mode.clock&&voteAfter===null&&outrage<mode.lim){ if(!shots.length||voteT>.3) voteT-=dt; if(voteT<=0&&(!vote(false)||state!=='play')) return; } if(outrage<mode.lim) outrage=Math.max(0,outrage-(CONF.outrage[thirst?'fades_without_water':'fades_per_second']+(ericF?.04*pull():0))*dt);
     if((zone.camp||night)&&T>coldT&&frozenN<COLD.most_in_a_game){ coldT=T+rr(COLD.at_least,COLD.at_most); const L=[]; for(const b of builds) if(b.state==='up') for(const p of b.res) if(p.alive&&p.child&&p.age<4) L.push([p,b]); L.sort((a,b)=>a[0].age-b[0].age); if(L.length){ const [p,b]=L[0]; p.alive=false; frozenN++; ledger.push({...p,ch:null,act:b.tent?'froze to death in a tent':'froze to death in a house without windows',kind:'cold',zone:zi}); outrage=Math.min(99,outrage+.2); floatT(`${who(p)} — froze to death`,b.x,5,b.z); say('Weather-related. Organically frozen. Not attributed to operations.',`${p.name} was ${p.age?p.age+(p.age>1?' years':' year'):p.ageStr} old. Blankets were waiting at the crossing.`); } }
     updateWed(); if(!updateHome(dt)||state!=='play') return; if(!updateBull()||state!=='play') return; if(outrage>=mode.lim&&voteAfter===null) voteAfter=fired;
     if(voteAfter!==null){
@@ -568,7 +568,7 @@ function update(dt){
     }
     if(eric.hit===null&&areaDone()){ state='clear'; doneT=T; } }
   if(state==='clear'&&T-doneT>4.6&&!lineJob){ state='between'; cardT=T; if(zi<ZONES.length-1) zoneCard(); else if(!sim) lastSeat(); else { state='end'; over=performance.now(); if(!sim) document.body.classList.add('done'); } } }
-function nextZone(){ if(state!=='between') return; state='fade'; const go=()=>{ for(const b of builds) if(!b.claimed) claim(b); homecoming(); const pos=gather(); clearAir(); const D=moveOn(); deliver(Object.fromEntries(WEAP.filter(w=>!w.hide&&w.zone<=lvl()).map(w=>[w.id,CONF.game.weapons_for_a_new_area]))); lineReset(); const came=arrive(D,pos); outrage=bull=looked=0; voteAfter=null; state='play'; voteT=Math.max(voteT,50); card(null); uiWeap(); $('black').style.transition='opacity .7s'; $('black').style.opacity=0; const u=[...WEAP.filter(w=>w.zone===zi&&!w.hide).map(w=>w.name.toLowerCase()),...newHere(zi)]; say(`${zone.name}.${CONF.game.weapons_for_a_new_area&&!mode.rich?` +${CONF.game.weapons_for_a_new_area} of every weapon.`:''}${u.length?` New: ${listOf(u)}.`:''}`,zone.camp?`Everyone who was told to leave was sent here. ${came} people are arriving now.`:came?`${alive()} people live here. ${came} more are arriving from the last area.`:`${alive()} people live here.`,7); if(crew()<CREW&&!dozTold) later(3.5,dozNews); if(eric.flown) later(crew()<CREW&&!dozTold?17:9,postcard); }; if(sim) return go(); $('black').style.transition='opacity .45s'; $('black').style.opacity=1; setTimeout(go,480); }
+function nextZone(){ if(state!=='between') return; state='fade'; const go=()=>{ for(const b of builds) if(!b.claimed) claim(b); homecoming(); const pos=gather(); clearAir(); const D=moveOn(); deliver(Object.fromEntries(WEAP.filter(w=>!w.hide&&w.zone<=lvl()).map(w=>[w.id,CONF.game.weapons_for_a_new_area]))); lineReset(); const came=arrive(D,pos); outrage=bull=looked=0; voteAfter=null; state='play'; voteT=Math.max(voteT,50); autoT=T+PHONE.first_strike_after; card(null); uiWeap(); $('black').style.transition='opacity .7s'; $('black').style.opacity=0; const u=phone_?[]:[...WEAP.filter(w=>w.zone===zi&&!w.hide).map(w=>w.name.toLowerCase()),...newHere(zi)]; say(`${zone.name}.${CONF.game.weapons_for_a_new_area&&!mode.rich&&!phone_?` +${CONF.game.weapons_for_a_new_area} of every weapon.`:''}${u.length?` New: ${listOf(u)}.`:''}`,zone.camp?`Everyone who was told to leave was sent here. ${came} people are arriving now.`:came?`${alive()} people live here. ${came} more are arriving from the last area.`:`${alive()} people live here.`,7); if(crew()<CREW&&!dozTold) later(3.5,dozNews); if(eric.flown) later(crew()<CREW&&!dozTold?17:9,postcard); }; if(sim) return go(); $('black').style.transition='opacity .45s'; $('black').style.opacity=1; setTimeout(go,480); }
 
 // ---------- the interface ----------
 const card=h=>{ if(sim) return; leaveSong?.(); const c=$('card'); if(briefV.closest('#card')) briefTo($('briefHome')); document.body.classList.remove('start'); c.style.display=h?'flex':'none'; c.innerHTML=h||''; for(const e of document.querySelectorAll('.hud')) if(e.id!=='tools') e.style.opacity=h?0:e.id==='cap'?e.style.opacity:1; };
@@ -688,7 +688,7 @@ function uiTick(){ regretShortcut(); ericShortcut(); cutShortcut(); nightShortcu
   const M=$('moves').querySelectorAll('button'); uiBull(); if(M.length){ CATS.forEach((C,i)=>{ const k=clamp((C.r-T)/(C.gap||1),0,1), s=M[i].lastElementChild, a=activeCount(i), t=a?boxes(a,slotsOf(i))+(i===0&&confusion()>1?' '+moreText(confusion()):''):''; if(i===2) M[i].classList.toggle('broke',state==='play'&&!mode.rich&&ammo.every(n=>n<1)&&money+1e-9<WEAP[0].cost); if(s._k!==t){ s._k=t; s.innerHTML=t; } M[i].classList.toggle('wait',k>0); M[i].classList.toggle('on',open_===i); M[i].children[0].style.width=k>0?(1-k)*100+'%':'0'; }); $('moves').classList.toggle('need',o>55); } trayTick();
   { const S=$('stat'), put=(e,t)=>{ if(e.textContent!==t) e.textContent=t; }; put($('ck'),mode.clock?mmss(voteT):''); $('clk').classList.toggle('hot',!!mode.clock&&voteT<20&&state==='play'); put($('ckl'),mode.clock?'to the ceasefire vote':''); if($('lv')._lives!==vetoes){ $('lv').innerHTML=lifeMarks(); $('lv')._lives=vetoes; } $('lv').classList.toggle('last',vetoes===1); { const t=`${vetoes===1?'Last life':vetoes+' lives'}. Outrage at ${mode.lim}% or support at 0% takes one.`; if($('lv').title!==t) $('lv').title=t; } put($('tK'),String(expose?ledger.length:counted())); for(const [id,n] of [['tM',nMed()],['tJ',nPress()],['tW',displaced],['tD',outOf()]]){ put($(id),String(n)); $(id).parentNode.hidden=!n; } { const e=$('qt'), k=Math.min(quota.n,quota.of)+'/'+quota.of; if(e._k!==k){ e._k=k; e.innerHTML=Array.from({length:quota.of},(_,i)=>AMBULANCE(i<quota.n)).join(''); e.title=`Ambulance quota: ${k.replace('/',' of ')}`; e.setAttribute('aria-label',e.title); } }
   put($('quotaHint'),allDown()&&quotaLeft()?'Fill the quota to advance.':''); $('qt').className=quotaLeft()?(allDown()?'now':'due'):''; put($('pt'),pts?`${pts.toLocaleString('en-US')} points`:''); const L=$('land').children, h=held(); ZONES.forEach((z,i)=>{ L[i].firstChild.style.width=clamp(h-i,0,1)*100+'%'; L[i].className=i===zi?'now':''; }); $('pau').style.display=paused&&state==='play'?'block':'none'; }
-  saidTick(); recordTick(); marketTick(); uiMarket(); uiMission(); if(brokeT&&(performance.now()>brokeT||state!=='play'||brokeIf&&!brokeIf())) brokeT=0; if(!brokeT&&$('broke').style.display==='block') $('broke').style.display='none'; uiOffer(); if(T>capT) $('cap').style.opacity=0; }
+  saidTick(); uiPhone(); recordTick(); marketTick(); uiMarket(); uiMission(); if(brokeT&&(performance.now()>brokeT||state!=='play'||brokeIf&&!brokeIf())) brokeT=0; if(!brokeT&&$('broke').style.display==='block') $('broke').style.display='none'; uiOffer(); if(T>capT) $('cap').style.opacity=0; }
 const esc=s=>String(s).replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;'), nameRow=l=>`<div>${l.child?`<em>${esc(l.name)}, ${esc(l.ageStr)}</em>`:`${esc(l.name)}, ${esc(l.ageStr)}`} — ${esc(l.act)}</div>`;
 let scrollN=null;
 function zoneCard(){ if(sim) return; const L=ledger.filter(l=>l.zone===zi), k=L.filter(l=>l.child).length; $('black').style.transition='opacity .8s'; $('black').style.opacity=.82; card(`<div><h2>${L.length} ${L.length===1?'person':'people'} no longer live${L.length===1?'s':''} there.</h2>${L.some(l=>l.gone)?`<p>${L.filter(l=>l.gone).length} of them left no trace. They are not in the official count. They are in this list.</p>`:''}<p>${k} children. ${num(L.filter(l=>l.medic).length,'first responder')}. ${num(L.filter(l=>l.press).length,'journalist')}.${L.some(l=>l.runs)?`<br>${L.filter(l=>l.runs).length} of them had already run from another area.`:''}<br>Militants claimed: ${L.length}. Militants found: 0.</p><div class="names"><div id="roll">${L.map(nameRow).join('')}</div></div><div class="land big">${strip()}</div><p>${quota.of?'Ambulance quota: filled. ':''}The yellow line has moved. You hold ${zi+1} of ${ZONES.length} areas.</p>${recordLine()}<p class="new"><b>Unlocked in area ${zi+2}:</b> ${esc(opened(zi+1).join(', '))}, and more.</p><div class="go">Next area: ${ZONES[zi+1].name}</div></div>`); scrollN={t:performance.now(),dur:12000}; }
@@ -700,17 +700,17 @@ function endCard(kind){ if(sim) return; const kids=ledger.filter(l=>l.child).len
   addPoster(kind==='bull'?kind:undefined);
   scrollN={t:performance.now()+800,dur:Math.max(16000,ledger.length*85),loop:1}; }
 function tickCard(){ const r=$('roll'); if(!r||!scrollN) return; { const n=performance.now(); if(picking()) scrollN.t+=n-(scrollN.n||n); scrollN.n=n; } const k=clamp((performance.now()-scrollN.t)/scrollN.dur,0,1), h=Math.max(0,r.scrollHeight-r.parentElement.clientHeight); r.style.transform=`translateY(${-h*k}px)`; if(state==='between'&&performance.now()-scrollN.t>scrollN.dur+600) nextZone(); }
-function introCard(){ $('black').style.opacity=.62; const was=mode; card(`<div class="start"><canvas class="glow" width="32" height="18"></canvas><div class="film_"><div class="said_"><button class="listen" data-say="Listen to the briefing with audio">${bandOn()}<svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M4 9v6h4l5 4.5v-15L8 9zM16 8.2a5 5 0 0 1 0 7.6M18.6 5.4a9 9 0 0 1 0 13.2"/><path class="q" d="M6 5h12v14H6z"/></svg><span>Listen to the briefing with audio</span></button></div></div>
+function introCard(){ phoneSet(false); phoneLook(); const small=isPhone(); $('black').style.opacity=.62; const was=mode; card(`<div class="start"><canvas class="glow" width="32" height="18"></canvas><div class="film_"><div class="said_"><button class="listen" data-say="Listen to the briefing with audio">${bandOn()}<svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M4 9v6h4l5 4.5v-15L8 9zM16 8.2a5 5 0 0 1 0 7.6M18.6 5.4a9 9 0 0 1 0 13.2"/><path class="q" d="M6 5h12v14H6z"/></svg><span>Listen to the briefing with audio</span></button></div></div>
   <div class="say"><h1>${CONF.title}</h1><p class="how"><b>The goal: erase Gaza from existence.</b><span>Keep the outrage within the acceptable level.</span><span>Maintain the popular support at home.</span><span>Keep the propaganda within the acceptable bullshit level.</span><span>To clear the level you need to clear the level and fulfill the ambulance quota.</span><span>Be careful not to hurt the donkey.</span></p></div>
-  <div class="modes">${MODES.map((m,i)=>{ mode=m; const b=bestGet(); return `<button data-m="${i}"><b>${m.n}</b>${m.d}<small>${b.days?`Best: ${num(b.days,'day')}, ${usd(b.spent)} spent, outrage ${b.peak}%`:''}</small></button>`; }).join('')}</div>
-  <footer><p class="fine">This may look like dark satire. Some people would say it is real.${matchMedia('(pointer:coarse)').matches?' Best played on a computer.':''}<br><u id="goAbout">About, the film, and what is real</u></p></footer></div>`); document.body.classList.add('start'); mode=was; for(const b of $('card').querySelectorAll('[data-m]')) b.onclick=e=>{ e.stopPropagation(); mode=MODES[+b.dataset.m]; advance(); }; if($('goAbout')) $('goAbout').onclick=e=>{ e.stopPropagation(); aboutShow(true); }; briefBehind(); }
+  <div class="modes">${MODES.map((m,i)=>{ mode=m; const b=bestGet(); if(small) return i?'':`<button data-m="0"><b>${CONF.phone_says.button[0]}</b>${CONF.phone_says.button[1]}</button><p class="large">${CONF.phone_says.large_screen.join(' ')}</p>`; return `<button data-m="${i}"><b>${m.n}</b>${m.d}<small>${b.days?`Best: ${num(b.days,'day')}, ${usd(b.spent)} spent, outrage ${b.peak}%`:''}</small></button>`; }).join('')}</div>
+  <footer><p class="fine">This may look like dark satire. Some people would say it is real.${matchMedia('(pointer:coarse)').matches&&!small?' Best played on a computer.':''}<br><u id="goAbout">About, the film, and what is real</u></p></footer></div>`); document.body.classList.add('start'); mode=was; for(const b of $('card').querySelectorAll('[data-m]')) b.onclick=e=>{ e.stopPropagation(); mode=MODES[+b.dataset.m]; advance(); }; if($('goAbout')) $('goAbout').onclick=e=>{ e.stopPropagation(); aboutShow(true); }; briefBehind(); }
 
 // ---------- overlay: reticle, flight paths, who was inside ----------
 const MONO='ui-monospace,"SF Mono",Menlo,Consolas,monospace'; const txt=(s,x,y,z,c,al='left',w='500')=>{ g.font=`${w} ${z}px ${MONO}`; g.textAlign=al; g.fillStyle=c; g.fillText(s,x,y); };
 // You see what you did: the red circle fades out while the building under it falls, until the mouse moves on or 4.5 seconds are over.
 let fell=null; function watching(){ if(!fell||T-fell.t>4.5||Math.hypot(mx-fell.mx,my-fell.my)>40) return false; const q=proj(fell.b.x,fell.b.h*.4,fell.b.z); return Math.hypot(q[0]-mx,q[1]-my)<U.lens.value/U.k*1.4; }
 // Labels are drawn on the canvas, under the panels. So they step aside: down from the top panels, up from the bottom ones.
-let labs=[], panels=[], capBox=null; const hitsCap=(x,y,w,h)=>capBox&&x<capBox.right&&x+w>capBox.left&&y<capBox.bottom&&y+h>capBox.top; const panelsNow=()=>{ labs=[]; panels=[['meters',1],['quo',1],['tools',1],['pau',1],['ericPost',1],['weap',0],['moves',0]].map(([id,top])=>[$(id).getBoundingClientRect(),top]).filter(q=>q[0].width>2); capBox=T<capT&&$('cap').textContent?$('cap').getBoundingClientRect():null; }, clearOf=(x,y,w,h)=>{ for(const [r,top] of panels) if(!r.lock&&x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top) y=top?r.bottom+6:Math.max(8,r.top-h-6); return y; };
+let labs=[], panels=[], capBox=null; const hitsCap=(x,y,w,h)=>capBox&&x<capBox.right&&x+w>capBox.left&&y<capBox.bottom&&y+h>capBox.top; const panelsNow=()=>{ labs=[]; panels=[['meters',1],['quo',1],['tools',1],['pau',1],['ericPost',1],['weap',0],['moves',0],['phone',0],...(phone_?[['offer',1],['signal',1]]:[])].map(([id,top])=>[$(id).getBoundingClientRect(),top]).filter(q=>q[0].width>2); capBox=T<capT&&$('cap').textContent?$('cap').getBoundingClientRect():null; }, clearOf=(x,y,w,h)=>{ for(const [r,top] of panels) if(!r.lock&&x<r.right&&x+w>r.left&&y<r.bottom&&y+h>r.top) y=top?r.bottom+6:Math.max(8,r.top-h-6); return y; };
 // Prefer the pointer's right side. Try the other corners and gaps above and below reports.
 function labelPosition(x,y,w,h,hover){
   const blocks=labs.concat(panels.map(([r])=>r),tvBox?[tvBox]:[],hover?[...$('stat').children].map(e=>e.getBoundingClientRect()).filter(r=>r.width):[]);
@@ -787,11 +787,12 @@ function lockSays(){
   const p=plan; if(!p||!pendingLock) return []; const n=p.set.length, L=[], F=p.push&&p.one===pendingLock.b?fallsOn(p.one,p.push):[], left=p.one._need-1;
   if(p.donkey&&beeKnown) L.push([tooClose(),0,'#ff8f86']);
   if(p.w.id==='demo'||n===1) L.push([left<1?`${p.one.label} falls`:`${p.one.label}: ${left} more ${left===1?'hit':'hits'} after this`,0]); else L.push([`Hits ${n} buildings. ${p.down?`${p.down} ${p.down===1?'falls':'fall'}`:'None falls yet'}`,0]);
+  if(eyePlan){ L.push([`On the red: ${eyeLeft<1?'it falls':`${eyeLeft} more after this`}`,0,'#ffe14a']); if(beeKnown&&eyePlan.donkey&&!p.donkey) L.push(['But then it falls on BeeBee',0,'#ff8f86']); }
   if(p.push) L.push([F.length>2?`Dominoes: ${F.length+1} buildings in a row`:F.length?`It ${left<1?'falls':'will fall'} on ${F.map(b=>low1(b.label)).join(', then ')}`:`It ${left<1?'falls':'will fall'} into the street`,0,F.length?'#f2b90f':undefined]);
   if(F.length&&!CONF.outrage.building_knocked_down_by_another) L.push(['Only the first one costs outrage',0]);
   if(p.fire&&left<1) L.push([`Debris sets ${low1(p.fire.label)} on fire`,0,'#ffb27a']);
   if(p.w.len) L.push(['Turn the map to turn the run',0,'#f2b90f']);
-  if(p.w.burn) L.push(['It goes on burning, also next door',0,'#ffb27a']);
+  if(p.w.burn&&n>p.down) L.push([`${n-p.down>1?`Sets ${n-p.down} houses`:'Sets it'} on fire: then any hit brings ${n-p.down>1?'them':'it'} down`,0,'#ffb27a']); else if(p.set.some(alight)) L.push(['It burns: any hit brings it down',0,'#ffb27a']);
   if(p.w.clean) L.push([CLEAN?'Nobody is found, few people ask':'No bodies, no outrage',0,'#f2b90f']);
   if(p.ambulance&&p.ambulance!=='later') L.push([p.ambulance==='aimed'?'The ambulance is in the blast':'The ambulance is under it',0,'#f2b90f']);
   return L;
@@ -807,7 +808,7 @@ function drawLock(){
     panels.push([{lock:true,x:x-22,y:y-22,left:x-22,top:y-22,right:x+22,bottom:y+22},0]);
     g.save(); g.fillStyle=over?'#ff2418':'rgba(20,12,12,.92)'; g.strokeStyle=over?'#fff':'#ffac92'; g.lineWidth=2;
     g.beginPath(); g.arc(x,y,over?21:18,0,Math.PI*2); g.fill(); g.stroke();
-    txt('FIRE',x,y+4,11,'#fff','center','700'); g.restore();
+    txt('FIRE',x,y+4,11,'#fff','center','700'); g.restore(); drawEye(x,y);
     { const S=lockSays(); if(S.length) label(S,x,y+(S.length>1?66:46),'center'); }
     return;
   }
@@ -857,7 +858,7 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
       const [x,y]=lockPoint();
       if(Math.abs(q[0]-x)<60&&barY>y-60&&barY<y+22) barY=y-61;
     }
-    { const hurt=pendingLock&&plan?plan.set.includes(b)?b._dm:plan.falls.includes(b)?b.hp:0:0; lifeBar(q[0],barY,Math.max(24,b.hp0*9),b.hp0,Math.max(0,b.hp),barCol(b),hurt); heatCount(b,q[0]+Math.max(24,b.hp0*9)/2+7,barY); } if(b.sym&&(paused||S.has(b)||b.hp<b.hp0)) label([[b.label,0]],q[0],q[1]-42,'center'); }
+    { const hurt=pendingLock&&plan?plan.set.includes(b)?b._dm:plan.falls.includes(b)?b.hp:0:0; lifeBar(q[0],barY,Math.max(24,b.hp0*9),b.hp0,alight(b)?1:Math.max(0,b.hp),barCol(b),hurt); heatCount(b,q[0]+Math.max(24,b.hp0*9)/2+7,barY); } if(b.sym&&(paused||S.has(b)||b.hp<b.hp0)) label([[b.label,0]],q[0],q[1]-42,'center'); }
     { const f=frontier(); if(f&&T>4){ const q=proj(f.x,f.h+1.4,f.z); q[1]=Math.max(q[1],W<1331?208:158); if(q[2]&&!lineCan()&&!markerCovered(q[0],q[1])){ g.fillStyle='#f2b90f'; g.beginPath(); g.moveTo(q[0]-8,q[1]-24); g.lineTo(q[0]+8,q[1]-24); g.lineTo(q[0],q[1]-11); g.fill(); } } }
     for(const b of builds) if(b.burn&&b.state==='up'){ const q=proj(b.x,b.h+2,b.z); if(q[2]) label([[expose?`On fire. ${b.res.filter(p=>p.alive).length} people are inside`:'On fire. Nobody aimed at it',0,'#ffb27a']],q[0],q[1]-60,'center'); }
     if(live&&live.b.state==='up'){ const b=live.b,q=proj(b.x,b.h+4,b.z), on=onAir(); if(q[2]) label([[on?`● Live on TV: ×${b.hosp?CONF.outrage.hospital_on_television:CONF.outrage.on_television} in the whole area`:T<netT?'Journalist, no internet':'Journalist, filming',on?1:0,on?'#ff3b30':undefined]],q[0],q[1]-(b.sym?74:46),'center'); } }
@@ -866,7 +867,7 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
   if(amb&&state==='play'){ const q=proj(amb.x,4,amb.z), e=proj(eric.x,2.6,eric.z), up=Math.abs(e[0]-q[0])<170&&Math.abs(e[1]-q[1])<40; label([[expose?(amb.st==='dig'?'Paramedics, digging':'Ambulance'):quotaLeft()?`Ambulance. Quota: ${quota.n} of ${quota.of}`:'Ambulance. Quota filled',0,!expose&&quotaLeft()?'#f2b90f':undefined]],q[0],up?Math.min(q[1]-44,e[1]-86):q[1]-44,'center'); g.fillStyle=col; g.beginPath(); g.moveTo(q[0]-5,q[1]-9); g.lineTo(q[0]+5,q[1]-9); g.lineTo(q[0],q[1]-2); g.fill(); }
   if(wed&&!wed.over&&!wed.hit&&state==='play'){ const q=proj(wed.x,5.6,wed.z); label([[expose?`${wed.bride.name} and ${wed.groom.name} are getting married`:'Wedding. Bonus: 500 points',0,'#f2b90f']],q[0],q[1]-30,'center'); }
   if(state==='play'){ const near_=beeKnown&&donkeyRisk()?plan?plan.donkeys:donkeysHit([aim.pt],WEAP[wi],[],null):[];
-    for(const e of donkeys){ if(Math.abs(e.x)>HX) continue; const q=proj(e.x,2.6,e.z); label([[e===pal?friend().name:donkeyName(),0]],q[0],q[1]-46,'center'); if(!near_.includes(e)) continue;
+    for(const e of donkeys){ if(phone_||Math.abs(e.x)>HX) continue; const q=proj(e.x,2.6,e.z); label([[e===pal?friend().name:donkeyName(),0]],q[0],q[1]-46,'center'); if(!near_.includes(e)) continue;
       g.save(); g.globalAlpha=CALM?1:.65+.35*Math.sin(performance.now()*.012);
       g.strokeStyle='#ff3b30'; g.lineWidth=2; g.strokeRect(q[0]-31,q[1]-17,62,13); g.restore();
     } }
@@ -875,8 +876,8 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
   // who lived there
   if(lastHit&&state!=='between'){ const a=T-lastHit.t; if(a>5.2) lastHit=null; else if(a>.5){ const D=lastHit.bs.filter(b=>b.state==='down'); if(D.length){ let n=0,k=0; for(const b of D){ n+=b.total; k+=b.kids; } const q=proj(lastHit.x,9,lastHit.z); g.globalAlpha=clamp((5.2-a)*2,0,1)*clamp((a-.5)*3,0,1); label([[D.length===1?`${n} ${n===1?'person':'people'} no longer live${n===1?'s':''} there.`:`${n} people no longer live in those ${D.length} ${D[0].tent?'rows of tents':'buildings'}.`,1],[`${k} children.${D.some(b=>b.out)?` ${D.reduce((s,b)=>s+(b.out||0),0)} people got out.`:''}${D.some(awayN)?` ${D.reduce((s,b)=>s+awayN(b),0)} were not at home.`:''}`,0]],q[0],Math.max(q[1]-96,112),'center'); g.globalAlpha=1; } } }
   floats=floats.filter(f=>T-f.t<4.5); for(const f of floats){ const q=proj(f.x,f.y,f.z), a=T-f.t; g.globalAlpha=clamp((4.5-a)*2,0,1); label([[f.s,1]],q[0],q[1]-40-a*5,'center'); g.globalAlpha=1; }
-  if(pendingLock) drawLock();
-  if(state==='play'&&mx>-900&&!down?.drag&&!pendingLock){ g.strokeStyle='#fff'; g.lineWidth=1.5; g.beginPath(); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ g.moveTo(mx+a*6,my+b*6); g.lineTo(mx+a*15,my+b*15); } g.stroke(); g.fillStyle='#fff'; g.fillRect(mx-1,my-1,2,2);
+  drawDrop(); drawRamp(); if(pendingLock) drawLock(); drawEyeFx();
+  if(state==='play'&&!phone_&&mx>-900&&!down?.drag&&!pendingLock){ g.strokeStyle='#fff'; g.lineWidth=1.5; g.beginPath(); for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ g.moveTo(mx+a*6,my+b*6); g.lineTo(mx+a*15,my+b*15); } g.stroke(); g.fillStyle='#fff'; g.fillRect(mx-1,my-1,2,2);
     if(aim?.ambulance&&!brokeT){
       const note=!U.sel.value[AMB_ID]?`${WEAP[wi].name} needs a building`:`${amb.crew} paramedics`, p=plan;
       label([['Ambulance',1],[note,0],...(p?[[`The blast also hits ${p.set.length===1?low1(p.one.label):p.set.length+' buildings'}`,0],[`Naza: ${p.naza+amb.crew} expected dead`,0,'#ff8f86']]:[])],mx+26,my+20);
@@ -915,7 +916,7 @@ addEventListener('keyup',e=>{ if(e.key==='Shift'){ turn=null; turnOff=false; } }
 cv.addEventListener('pointerdown',e=>{
   if(e.button!==0||down||proNear(e.clientX,e.clientY)) return;
   mx=e.clientX; my=e.clientY;
-  down={x:mx,y:my,lx:mx,ly:my,id:e.pointerId,a:camAt,p:camPt,pan:e.shiftKey&&state==='play'}; // with Shift the map moves, without it the view turns
+  down={x:mx,y:my,lx:mx,ly:my,id:e.pointerId,a:camAt,p:camPt,pan:e.shiftKey&&state==='play',t:performance.now()}; // with Shift the map moves, without it the view turns
   if(e.isTrusted) cv.setPointerCapture(e.pointerId);
 });
 addEventListener('pointercancel',e=>{ if(down?.id===e.pointerId) down=null; });
@@ -926,17 +927,19 @@ addEventListener('pointerup',e=>{
   down=null;
   if(d.drag||e.button!==0||Math.hypot(e.clientX-d.x,e.clientY-d.y)>7) return;
   if(state==='end'||state==='last'){ advance(); return; }
-  if(state!=='play') return;
+  if(state!=='play') return; if(phone_){ nope(...CONF.phone_says.tap); return; }
   const point=lockPoint();
   if(point&&point[2]&&onFireMark(point,d.x,d.y)){
     if(!empty(wi)&&loadIn(wi)>0){ noLoad(); return; }
-    const a=pendingLock; pendingLock=null;
-    if(fire(a.pt,a.ambulance)){
+    const a=pendingLock, eye=eyeHit(a,d.t); pendingLock=null;
+    if(fire(a.pt,a.ambulance,null,eye?EYE.damage:0)){
+      if(eye) eyeDone(a,point[0],point[1]);
       mark={id:fired,pt:a.pt,b:a.b,t:T,chase:a.ambulance};
       hinted=Math.max(hinted,1);
     }
     return;
   }
+  if(overDrop(d.x,d.y)){ openDrop(); return; }
   if(overLine(d.x,d.y)){ pendingLock=null; moveLine(); return; }
   pendingLock=null;
   const a=castAt(d.x,d.y);
@@ -944,7 +947,7 @@ addEventListener('pointerup',e=>{
   { const no=refuse(a.pt.x,a.pt.z); if(no){ nope(...no); return; } }
   if(needsTarget(WEAP[wi],a.pt,a.ambulance)){ nope(...NO_TARGET); return; }
   if(ammo[wi]<1||(!a.b&&!airborne(WEAP[wi]))){ fire(a.pt,a.ambulance); return; }
-  pendingLock={...a,weapon:wi}; mark=null; brokeT=0;
+  pendingLock={...a,weapon:wi,t0:performance.now()}; mark=null; brokeT=0;
 });
 cv.addEventListener('pointerleave',()=>{ if(!down) mx=my=-999; }); addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{ if(onUI(e)) return; camZt=clamp(camZt*Math.exp(-(e.deltaY||e.deltaX)*.0012),.6,3.2); },{passive:true});
@@ -958,21 +961,23 @@ addEventListener('click',e=>{ if(e.detail>0) e.target.closest?.('button')?.blur(
 $('bE').title='What is true behind each statement, and the deaths that are not counted.';
 $('bE').onclick=toggleExpose; $('bS').onclick=toggleSound; $('bP').onclick=pauseToggle; $('bX').onclick=()=>devToggle(); let about_=false; function aboutShow(v){ about_=v; $('about').style.display=v?'block':'none'; trailer(v); if(v) $('about').scrollTop=0; briefAbout(v); } $('bA').onclick=()=>aboutShow(!about_); $('aboutX').onclick=()=>aboutShow(false);
 // The number of the weapon you already hold buys one more of it.
-addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(scope){ if(k==='escape') return closeScope(); if(k==='enter') return void scopeFire(); } if(look_&&satireKey(k)) return; if((about_||look_)&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey){ turn=null; turnOff=true; buy(e.code[5]-1); } else if(k>='1'&&k<='8'){ if(k-1!==wi||state!=='play'||mode.rich) pickWeap(k-1); else if(!e.repeat) buy(wi); } if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='v') lookAt(); if(k==='u') satire(); if(k==='escape'){ if(look_) lookAway(); else if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(medals_) medals(false); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='n') nightVision(); if(k==='h') medals(); if(k==='c'&&state==='play'){ if(filmed()) cutNet(); else nope('Nobody is filming','The internet can stay on.'); } const go={arrowleft:[1,0],arrowright:[-1,0],arrowup:[0,1],arrowdown:[0,-1]}[k]; if(go&&e.shiftKey){ if(state==='play') panBy(go[0]*120,go[1]*120); } else if(k==='arrowup'||k==='arrowdown') tiltTo(camPt+(k==='arrowup'?.12:-.12)); else if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
+addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(phone_&&state==='play'&&!['m','v','u',' ','escape','arrowleft','arrowright'].includes(k)) return; if(scope){ if(k==='escape') return closeScope(); if(k==='enter') return void scopeFire(); } if(look_&&satireKey(k)) return; if((about_||look_)&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey){ turn=null; turnOff=true; buy(e.code[5]-1); } else if(k>='1'&&k<='8'){ if(k-1!==wi||state!=='play'||mode.rich) pickWeap(k-1); else if(!e.repeat) buy(wi); } if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='v') lookAt(); if(k==='u') satire(); if(k==='escape'){ if(look_) lookAway(); else if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(medals_) medals(false); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='p'&&state==='play') openDrop(); if(k==='n') nightVision(); if(k==='h') medals(); if(k==='c'&&state==='play'){ if(filmed()) cutNet(); else nope('Nobody is filming','The internet can stay on.'); } const go={arrowleft:[1,0],arrowright:[-1,0],arrowup:[0,1],arrowdown:[0,-1]}[k]; if(go&&e.shiftKey){ if(state==='play') panBy(go[0]*120,go[1]*120); } else if(k==='arrowup'||k==='arrowdown') tiltTo(camPt+(k==='arrowup'?.12:-.12)); else if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
 addEventListener('resize',resize);
 
 // ---------- frame ----------
 let lt=0, slow=0, slowT=1;
-function view(dt){ exT+=((expose?1:0)-exT)*(1-Math.exp(-6*dt)); U.ex.value=exT; nightView(dt); for(const m of FAC) m.emissiveIntensity=exT*1.5+(zone.camp?.5:zone.lamps||0)+(1-dayLight)*.42; if(state==='intro') drift+=dt*.03; if(state==='clear') drift+=dt*.05; updateCam(dt);
+function view(dt){ if(phone_&&!down) mx=my=-999; exT+=((expose?1:0)-exT)*(1-Math.exp(-6*dt)); U.ex.value=exT; nightView(dt); for(const m of FAC) m.emissiveIntensity=exT*1.5+(zone.camp?.5:zone.lamps||0)+(1-dayLight)*.42; if(state==='intro') drift+=dt*.03; if(state==='clear') drift+=dt*.05; updateCam(dt);
   const point=lockPoint();
   lineHot=!down?.drag&&!turning()&&!onFireMark(point,mx,my)&&overLine(mx,my);
-  const cursor=down?.drag||turning()?'grabbing':lineHot?'pointer':point?(onFireMark(point,mx,my)?'pointer':'crosshair'):'';
+  dropHot=!down?.drag&&!turning()&&!onFireMark(point,mx,my)&&overDrop(mx,my); if(dropHot) lineHot=false;
+  const cursor=down?.drag||turning()?'grabbing':lineHot||dropHot?'pointer':point?(onFireMark(point,mx,my)?'pointer':'crosshair'):'';
   if(cv.style.cursor!==cursor) cv.style.cursor=cursor;
-  aim=point?pendingLock:lineHot?null:turning()?turn.aim?.b.state==='up'?turn.aim:null:state==='play'&&mx>-900&&!down?.drag?castAt(mx,my):null;
+  aim=point?pendingLock:lineHot||dropHot?null:turning()?turn.aim?.b.state==='up'?turn.aim:null:state==='play'&&mx>-900&&!down?.drag?castAt(mx,my):null;
+  if(phone_) aim=null;
   if(mark&&!lockText()) mark=null;
   const src=aim;
-  plan=src?.ambulance?ambPlan():src?planAt(src):null;
-  const on=state==='play'&&mx>-900&&(!watching()||aim?.ambulance);
+  eyeLook(src); plan=src?.ambulance?ambPlan():src?planAt(src):null;
+  const on=state==='play'&&!phone_&&mx>-900&&(!watching()||aim?.ambulance);
   U.cyb.value=on?Math.min(1,U.cyb.value+.12):state==='play'&&mx>-900?Math.max(0,U.cyb.value-.08):0;
   U.cur.value.set((point?point[0]:mx)*U.k,(H-(point?point[1]:my))*U.k);
   U.lens.value=clamp(Math.min(W,H)*.2,80,190)*U.k;
@@ -994,6 +999,7 @@ function view(dt){ exT+=((expose?1:0)-exT)*(1-Math.exp(-6*dt)); U.ex.value=exT; 
 function frame(ts){ requestAnimationFrame(frame); let dt=Math.min(.05,(ts-lt)/1000||.016); const real=ts-lt; lt=ts; if(document.hidden||loading_) return; if(real>30&&real<400) slow++; else slow=Math.max(0,slow-1.5); if(slow>70&&quality>.55){ quality-=.15; slow=0; resize(); }
   // reading in a drawer slows time, but never while something you launched is under way
   const real_=dt; if(about_||look_||state==='stop'||paused&&state==='play') dt=0; { const want=!mode.clock&&open_>=0&&overTray&&!shots.length&&!jets.length&&!falling.length?.3:1; slowT+=(want-slowT)*(1-Math.exp(-7*dt)); } update(dt*slowT); view(about_||look_?0:real_); syncCrowd(); rageView(real_); glitchView(real_); render(); tvRender(); scopeStep(real_); overlay(); tvHole(); uiTick(); proStep(real_); tickCard();
+  if(phone_) return;
   if(state==='play'&&hinted===1&&T>capT+1){ hinted=2; hint('Outrage overseas rises with every death. Open a drawer and explain it. But every step back costs support at home.'); hintAt=T; } if(state==='play'&&hinted===2&&!paused&&T>hintAt+14&&!mode.clock&&!spTold){ spTold=1; hint('Press Space to stop the world and think. Hold Shift and move the mouse to turn the map. Hold Shift and drag to move it.'); } if(state==='play'&&hinted===2&&wi===2){ hinted=3; hint('Turn the map to turn the bombing run. Hold Shift and move the mouse, or use the arrow keys.'); } }
 let hintAt=0, spTold=0;
 /*G4*/

@@ -13,7 +13,7 @@ def read(name,raw):
         sys.exit(f'{name} cannot be read, at line {e.lineno}: {e.msg}.\n'+'\n'.join(f'{i+1:5}  {L[i]}' for i in range(a,min(len(L),e.lineno+1)))+'\nUsually a comma is missing at the end of the line before, or there is one too many before a ] or }. Inside a text, write " as \\".')
 # what every entry of a list in rules.json has. A question mark: it may be left out
 SHAPE={
- 'weapons':{'id':str,'name':str,'area':'area','price':float,'room':int,'reload':float,'blast':float,'damage':float,'?length':float,'?width':float,'?burns_times':int,'?burns_share':float,'?burns_within':float,'?outrage':float,'?shares':'shares','?short':str,'how':str},
+ 'weapons':{'id':str,'name':str,'area':'area','price':float,'room':int,'reload':float,'blast':float,'damage':float,'?length':float,'?width':float,'?burns_times':int,'?burns_share':float,'?burns_within':float,'?fire_lasts':float,'?outrage':float,'?shares':'shares','?short':str,'how':str},
  'areas':{'name':str,'floors':'floors','?crowded':float,'?outrage':float,'ambulance_quota':int,'special':'special'},
  'missions':{'area':'area','goal':'goal','text':str,'?times':int,'sends':'sends'},
  'special_buildings':{'id':str,'name':str,'outrage':float,'people':int,'says':str,'truth':str},
@@ -25,15 +25,15 @@ SHAPE={
  'satire':{'sign':str,'sign_says':str},'photos':{'id':str,'?photo':str,'?film':str,'?sign':str,'?sign_says':str,'warning':str,'?credit':str,'?source':str}}
 # the code finds these by name: they cannot be added or taken away here
 IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church surgery maternity emergency children dialysis','things':'car tanker gas souk tower light mast oxygen boat tree ruin',
- 'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap ttap qtap five three sorry two domino warn arms scrap shares plane vote calm tame many'}
+ 'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap ttap qtap five three sorry two domino warn arms scrap shares plane vote calm tame many rampage'}
 GOALS='lighthouse scrap fire warned topple insider floodlight dominoes debris two_fires water_tower night bee_tv bee_famous dark'.split()
-NUMBERS={'opening':'loader_before_a_mode','opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote weapons_for_a_new_area warning_price tall_from_floors square_metres_per_person',
+NUMBERS={'opening':'loader_before_a_mode','opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers airdrops shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote weapons_for_a_new_area warning_price tall_from_floors square_metres_per_person',
  'outrage':'per_death per_strike building_knocked_down_by_another fades_per_second fades_without_water each_new_area at_night on_television hospital_on_television television_seconds protester_shot button_pulses_from',
  'support':'start too_soft_below protest_below level_when_calm level_when_loud falls_per_second rises_per_second per_person_killed building_down row_of_tents_down protester_shot protesters_everywhere','propaganda':'per_statement fades_per_second costs_a_life_at level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once confusion_from_four confusion_from_five bull_asks_from a_photo_takes a_photo_again a_satire_takes','sniper':'zoom sway hand',
  'cold':'first_after at_least at_most most_in_a_game','money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','leftover_bombs':'blast damage donkey_within','beebee':'beyond_the_blast runs_within side_by_side gap_changes_by spared_after plane_after_a_hit next_friend_after television_seconds followers_per_friend song_listening_seconds song_sound_multiplier song_max_lives','bulldozers':'one_from_area one_takes','hospital':'leave_after_a_warning can_walk carried_after_a_hit',
  'convoy':'first_after every stays trucks share_of_homes from_outside without_bakery scares_within outrage',
- 'points':'ambulance double_tap triple_tap quadruple_tap building_on_ambulance quota_filled wedding domino insider_trading headshot'}
-WORDS={'hospital_says':'warned nowhere carried searched','sniper_says':'first second third','convoy_says':'comes hungry struck fell_on_the_queue','beebee_says':'first_friend next_friend last_seat accomplished','bulldozer_says':'one_left line_moves'} # each one is a pair: what is said, and the truth behind it
+ 'points':'ambulance double_tap triple_tap quadruple_tap building_on_ambulance quota_filled wedding domino insider_trading headshot rampage','phone':'first_strike_after seconds_between_strikes hits_an_ambulance outrage','bullseye':'damage every window','rampage':'lasts most','airdrop':'first_after every falls opens_in jackpot jackpot_after jackpot_of_each small'}
+WORDS={'phone_says':'button large_screen start tap','phosphorus_says':'burning','rampage_says':'over','airdrop_says':'first jackpot','hospital_says':'warned nowhere carried searched','sniper_says':'first second third','convoy_says':'comes hungry struck fell_on_the_queue','beebee_says':'first_friend next_friend last_seat accomplished','bulldozer_says':'one_left line_moves'} # each one is a pair: what is said, and the truth behind it
 SHARES=set(IDS['shares'].split())|{'ALL','US','UK'}
 def rules(raw=None):
     """Reads rules.json and says in plain words what is wrong with it."""
@@ -64,7 +64,7 @@ def rules(raw=None):
             if q not in d[k]: bad.append(f'{k}: "{q}" is missing.')
         for q,v in d[k].items():
             if q not in names.split(): bad.append(f'{k}: "{q}" is not known here. Is it misspelt?')
-            else: one(f'{k}: "{q}"',v,'area' if k=='opens_in_area' else float)
+            else: one(f'{k}: "{q}"',v,'sends' if (k,q)==('airdrop','small') else 'area' if k=='opens_in_area' else float)
     for key in ('song_listening_seconds','song_sound_multiplier','song_max_lives'):
         value=d.get('beebee',{}).get(key) if isinstance(d.get('beebee'),dict) else None
         if num(value) and (value<1 or not float(value).is_integer()): bad.append(f'beebee: "{key}" must be a positive whole number.')
@@ -184,7 +184,7 @@ def page():
     r=lambda f:(R/'src'/f).read_text(); d=texts(); js=lambda x: json.dumps(x,ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029'); conf=rules(); conf.pop('read_me',None)
     pics={c[q]:f'data:image/{c[q].rsplit(".",1)[1].replace("jpg","jpeg")};base64,'+base64.b64encode((R/('src/unhinged-satire' if q=='sign' else 'src/bloody-gore-ultra-sensitive-warning')/c[q]).read_bytes()).decode('ascii') for c in [conf['photos_in_general'],*conf['satire'],*conf['photos']] for q in ('photo','sign') if q in c}
     cards=r('cards.js').replace('/*TEXTS*/',js({k:d[k] for k in DRAWERS}))
-    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('sniper.js')+r('kapoof.js')+r('bull.js')+r('band.js')+r('witness.js').replace('/*PHOTOS*/{}',js(pics))+r('around.js')+r('hospital.js')+r('day.js')+r('beebee.js')+r('song.js')+r('earth.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
+    game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('sniper.js')+r('arcade.js')+r('airdrop.js')+r('phone.js')+r('kapoof.js')+r('bull.js')+r('band.js')+r('witness.js').replace('/*PHOTOS*/{}',js(pics))+r('around.js')+r('hospital.js')+r('day.js')+r('beebee.js')+r('song.js')+r('earth.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
     poster=base64.b64encode((R/'src/infant-taxidermy.png').read_bytes()).decode('ascii')
     film=base64.b64encode((R/'src/briefing.mp4').read_bytes()).decode('ascii')
     films=''.join(f'<script type="text/plain" class="filmMp4" id="film-{c["id"]}">'+base64.b64encode((R/'src/bloody-gore-ultra-sensitive-warning'/c['film']).read_bytes()).decode('ascii')+'</script>' for c in conf['photos'] if 'film' in c)

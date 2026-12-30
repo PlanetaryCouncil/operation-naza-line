@@ -14,7 +14,7 @@ function thingHits(p){
   return builds.filter(b=>b.state==='up'&&!(K.fire&&(b.lit||b.burn))&&near(b)<=K.reach&&(!K.row||Math.abs(b.z-p.z)<b.d/2+3)).sort((a,b)=>near(a)-near(b)).slice(0,K.max);
 }
 // civilians it is expected to kill, the same way the aim counts them for a strike
-function thingNaza(p){ const K=THING[p.k]; return thingHits(p).reduce((n,b)=>n+b.res.filter(q=>q.alive).length*(K.fire?.42:b.hp<=K.dmg?.93:.35),0); }
+function thingNaza(p){ const K=THING[p.k]; return thingHits(p).reduce((n,b)=>n+b.res.filter(q=>q.alive).length*(K.fire?.42:b.hp<=K.dmg||alight(b)?.93:.35),0); }
 const lower1=s=>/^(The|Block|Row)/.test(s)?low1(s):s, listOf=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L.at(-1);
 const thingSays=p=>{ const K=THING[p.k], L=thingHits(p).map(b=>lower1(b.label)); return !K.max?K.does:L.length?`${K.does} ${listOf(L)}`:p.k==='ruin'?'Nothing next to it still stands':'No house in reach'; };
 function thingGoes(p){

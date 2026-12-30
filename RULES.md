@@ -10,7 +10,7 @@ The game starts small. Every area adds something. Time trial has everything open
 | Area | Houses | New |
 |---|---|---|
 | 1. Jabalya Camp | tents | Missile, Excuses, Money |
-| 2. Rafah | 1 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers |
+| 2. Rafah | 1 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers, airdrops |
 | 3. Khan Yunis | 2 to 5 floors | Carpet bombing, White phosphorus, Diplomacy, share prices, food convoys |
 | 4. Al-Shifa Hospital | 3 to 8 floors | Bunker buster, Controlled demolition, On the ground |
 | 5. Gaza City | 8 to 13 floors | Explosive robot, Thermobaric bomb |
@@ -66,7 +66,7 @@ What is special about each one:
 - **Missile**: One building. You choose the side and the height.
 - **Bombs**: From above. Hits every building around it, also from the street between them.
 - **Carpet bombing**: A long strip across the area. Turn the map to turn it. The whole run is one news story: many deaths cost less outrage than one by one.
-- **White phosphorus**: A wide circle. It goes on burning after the strike. 4 times, 12% of the people who are left in each house within 21 m. The aim counts them.
+- **White phosphorus**: A wide circle. It sets houses on fire: while they burn, any hit brings them down. 4 times, 12% of the people who are left in each house within 21 m. The aim counts them.
 - **Bunker buster**: Goes off under the ground. A whole block falls.
 - **Explosive robot**: Drives up to a building and takes the neighbours with it.
 - **Controlled demolition**: One building of any size, straight down. Next door is safe.
@@ -77,6 +77,21 @@ What is special about each one:
 The makers keep 40% of the price of every bomb. It comes back as a donation or as lobbyists, not both.
 
 **Thermobaric bomb: KAPOOF.** No bodies, so the outrage is 0% and the counter does not count its dead. The list of names does.
+
+## Fire
+White phosphorus sets every house in its circle on fire, for 25 seconds. While a house burns, whatever the fire is from, **any hit brings it down**. The fire of the phosphorus goes out by itself, and the house stays.
+
+## The bullseye
+A ring runs in on a locked house, every 1.5 seconds. Fire while it touches the red: 1 more damage to that house, and nothing else changes. The label says what it would do ("On the red"). It shows only where it changes something. Never on ambulances, never on people in the open, and not with carpet bombs, the robot and the demolition team.
+
+## The rampage
+Buildings that come down with less than 12 seconds between them. From the second one on each pays 100 points times its number in the row, at most times 10. A hit keeps the row going. It counts buildings, never people. Points buy nothing.
+
+## Airdrops
+From area 2, not with unlimited money: a crate under a parachute, the first one after 25 seconds, the next one 70 seconds after you opened the last. Click it or press **P**. It looks like aid, and it is weapons: 2 × missile, or 1 × bombs, or 1 × white phosphorus, or 1 × controlled demolition. Now and then (7%, and at the latest after 8 small ones) it holds 2 of every weapon that is open. It is never empty, it waits, and nothing can hit it.
+
+## On a phone
+The game is made for a large screen. On a phone the bombs fall by themselves, every 6 seconds, and cost nothing. You only send the excuses. The three bars, the lives, the areas and the quota are the same, but outrage counts 0.65 times, because you cannot choose the strikes. Real footage and the old documents help against propaganda. Everything else is hidden. A tablet plays the whole game.
 
 ## The yellow line
 - Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same. The machines come only for that, and drive away again.
@@ -228,6 +243,7 @@ They pay nothing, and none of them counts the dead.
 | Economies of scale | knock one building down with another |
 | Bulk discount | hit three buildings with one bomb |
 | Chain of command | knock down five buildings in a row |
+| Employee of the month | bring down eight buildings in one rampage |
 | Fair warning | warn a building |
 | Valued customer | use five different weapons |
 | Circular economy | sell scrap metal |

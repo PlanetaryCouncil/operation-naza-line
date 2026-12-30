@@ -4,7 +4,12 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 30 December, twentieth round: new names and a hospital.
+Newest, 30 December, twenty-first round: fire, bullseye, rampage, airdrops, and a phone version. Details are in AGENTS.md.
+- **Balance**, careful bot in Low outrage: about 60% in 60 games when it ignores the crates, 77% when it opens them (66% before). The test bot opens them now, and plays 40 games there instead of 20, because 20 were too much luck. It never uses the bullseye.
+- **On a phone** sensible excuses win about 7 of 10 games, 9 of 10 with the footage. If that is too easy or too hard: `outrage` and `seconds_between_strikes` in "phone".
+- What to watch in play: is the ring clear without a word of explanation? Does the crate come too often? Nobody has tried the phone version on a real phone yet.
+
+The round before, 30 December, twentieth round: new names and a hospital.
 - **Jabalya Camp, Rafah, Khan Yunis, Al-Shifa Hospital, Gaza City.** Area 4 is new: `src/hospital.js`. Patients are carried from one hospital building into the next.
 - The football pitch and the school moved to Khan Yunis, the university too. The old church moved to Gaza City, the parliament to the hospital level.
 - **Balance**, careful bot in Low outrage, 120 games each: 73% before, 66% now. Outrage in areas 4 and 5 counts 1.1 instead of 1.2 times to make up for the hospital. If the author finds level 4 too hard: `outrage` of the area, or of the hospital buildings.
@@ -71,7 +76,7 @@ The round before, 27 December, tenth round. Details are in AGENTS.md and PROMPTS
 
 The round before, 26 December, ninth round. The author likes the balance ("Trzeba kminic"): do not upset it. Details are in AGENTS.md and PROMPTS.md.
 - **BeeBee** (was Eric): any damage to the donkey costs a life, by surprise. There are always two, BeeBee and a friend. `src/beebee.js` has all of it, with BeeBee TV and his missions.
-- **Achievements** come the moment they are earned. Nineteen now.
+- **Achievements** come the moment they are earned.
 - **The start page stands on the briefing**: he runs silently behind it, a button plays his voice, one click on a mode starts the game.
 - The number of the weapon you hold buys one more. Three cards of The story lift support at home.
 - Open: the author is preparing a mosaic for the background of the loader, Wait for it.

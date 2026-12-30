@@ -36,14 +36,14 @@ function ambulanceFate(target,set,drops,w,side){
 const RECORD=CONF.accomplishments.map(r=>({id:r.id,n:r.name,t:r.text,h:r.how}));
 let got=[], told=[], used={excuse:new Set(),arms:new Set()}, areaPeak=0;
 function recordReset(){ struck={}; toldT=-99; got=[]; told=[]; award=null; used={excuse:new Set(),arms:new Set()}; areaPeak=0; }
-function done(id){ if(got.includes(id)) return; got.push(id); if(!sim) told.push(id); }
+function done(id){ if(got.includes(id)||phone_) return; got.push(id); if(!sim) told.push(id); }
 function cardDone(c){ // before the card counts as played
   if(c===regrets){ if(c.u>=4) done('sorry'); return; }
   if(c.cat===0){ used.excuse.add(c.n); if(used.excuse.size>=5) done('five'); if(activeCount(0)>=2) done('three'); }
   if(c.own) done('scrap');
   if(c.fx==='eric') done('plane');
 }
-function armsDone(id){ used.arms.add(id); if(used.arms.size>=5) done('arms'); }
+function armsDone(id){ if(phone_) return; used.arms.add(id); if(used.arms.size>=5) done('arms'); }
 // The moment the last building is down, not later: the author wants each achievement when it is earned.
 let flat_=false; const MANY=CONF.accomplishments.find(r=>r.id==='many').times;
 function flatNow(){ if(flat_||!allDown()) return; flat_=true; if(Math.max(areaPeak,outrage)<mode.lim/2) done('calm'); if(!eric.sent&&eric.ht<0&&eric.hit===null) done('tame'); }
