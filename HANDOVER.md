@@ -4,7 +4,14 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 30 December, nineteenth round: small improvements. No price and no number of a card was changed. Details are in AGENTS.md and PROMPTS.md.
+Newest, 30 December, twentieth round: new names and a hospital.
+- **Jabalya Camp, Rafah, Khan Yunis, Al-Shifa Hospital, Gaza City.** Area 4 is new: `src/hospital.js`. Patients are carried from one hospital building into the next.
+- The football pitch and the school moved to Khan Yunis, the university too. The old church moved to Gaza City, the parliament to the hospital level.
+- **Balance**, careful bot in Low outrage, 120 games each: 73% before, 66% now. Outrage in areas 4 and 5 counts 1.1 instead of 1.2 times to make up for the hospital. If the author finds level 4 too hard: `outrage` of the area, or of the hospital buildings.
+- **`CHANGELOG.md`** is new: keep it up to date.
+- The author is working on the final screen: do not redesign the ending until it arrives.
+
+The round before, 30 December, nineteenth round: small improvements. No price and no number of a card was changed. Details are in AGENTS.md and PROMPTS.md.
 - **The protest wanders** in every direction and leaves over the edges. A click raises **a scope** (`src/sniper.js`), a headshot gives points: "No head, no food."
 - **The support bar** is restless when it is low. **Regrets**: five in each area, also between two areas. The old documents need no slot.
 - **Real footage** can be watched at any time (V): 20% once for each in every area, then 5%.

@@ -2,6 +2,43 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 30 December 2026: a hospital, familiar names, a change log
+
+> Are keeping track of list of fixes?
+>
+> Like a readme / change log / fix log?
+>
+> We have interesting rule book and game mechanics
+>
+> Small fix: rename the places... Maybe make them more familiar:
+>
+> Jabalya Camp
+> Rafah
+> Khan Yunis
+> Gaza City
+>
+>
+> Please create a level with Al-Shifa Hospital ----> dedicated level
+>
+> that will be level 4
+>
+> camp
+> houses
+> city
+> hospital
+> big city with towers
+>
+> ------
+>
+> that will be nice flow and always something new...
+>
+> I definitely want to have the seeing the real footage, seeing the real war, and seeing Marcita the Ultra song, and that is very good. And the final screen. I will work on the final screen separately. Don't worry. We cry from the intensity of hunger, Gaza tears, infant taxidermia, and donkey is just too much. But don't worry, I will work it separately. Meanwhile, I just want you to build this whole graduation. A refugee camp, then some little houses, then city, and then hospital, and then towers. So it'll be perfect addition. Perfect.
+
+- The five levels: Jabalya Camp, Rafah, Khan Yunis, Al-Shifa Hospital, Gaza City.
+- Level 4 is new. A main building, surgery, maternity ward, emergency room, children's ward, dialysis unit, and a courtyard with tents behind a gate that says Al-Shifa. Patients who cannot walk are carried into the next building. An oxygen tank, a bonus mission about the internet, and About with sources, also for what is disputed.
+- Khan Yunis has the market and the football pitch now. The church stands in Gaza City, where the real ones are.
+- `CHANGELOG.md`. Real footage, Marsita and the ending are as they were.
+
 ## 30 December 2026: small improvements, and a scope
 
 (with a screenshot: Bullshit level 1, 58%, and "Story slots full" on the button for the old documents)

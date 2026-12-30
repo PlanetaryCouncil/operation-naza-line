@@ -220,7 +220,7 @@
     "id": "there-was-a-base-under-the-hospital",
     "name": "There was a base under the hospital.",
     "truth": "There were patients in the hospital.",
-    "area": 3, "calms": 5, "wait": 44, "repeat": 0.78, "uses": 2
+    "area": 4, "calms": 5, "wait": 44, "repeat": 0.78, "uses": 2
   },
   {
     "id": "it-was-a-misfired-rocket-theirs",

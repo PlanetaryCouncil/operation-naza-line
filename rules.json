@@ -144,6 +144,17 @@
   "line_moves": ["One bulldozer. The yellow line takes longer now.", "The other operator needs rest. The people on the wrong side of the line are walking."]
 },
 
+"hospital": {
+  "leave_after_a_warning": 0.7, "can_walk": 0.5, "carried_after_a_hit": 0.4
+},
+
+"hospital_says": {
+  "warned":   ["We told the hospital to evacuate.", "Some of them can walk. The others are carried into the next building."],
+  "nowhere":  ["We told the hospital to evacuate.", "It is the last building. There is no next one."],
+  "carried":  ["They are moving people. That is suspicious.", "They are carrying the patients into the next building."],
+  "searched": ["We searched the hospital. We found what we were looking for.", "The World Health Organization found an empty shell with human graves."]
+},
+
 "convoy": {
   "first_after": 20, "every": 60, "stays": 26, "trucks": 4,
   "share_of_homes": 0.2, "from_outside": 40, "without_bakery": 1.5, "scares_within": 14, "outrage": 8
@@ -183,11 +194,11 @@
 ],
 
 "areas": [
-  { "name": "Al-Mawasi",         "floors": [1, 1],  "outrage": 2,   "ambulance_quota": 0, "special": {} },
-  { "name": "Al-Shati",          "floors": [1, 3],  "outrage": 1.8, "ambulance_quota": 1, "special": { "water_plant": 8 } },
-  { "name": "Zeitoun",           "floors": [2, 4],  "outrage": 1.4, "ambulance_quota": 2, "special": { "mosque": 3, "parliament": 7, "bakery": 14, "church": 18 } },
-  { "name": "Shuja’iyya",        "floors": [3, 8],  "outrage": 1.2, "ambulance_quota": 3, "special": { "university": 2, "hospital": 6, "school": 11 } },
-  { "name": "Rimal",             "floors": [8, 13], "outrage": 1.2, "crowded": 0.8, "ambulance_quota": 4, "special": { "university": 6, "water_plant": 10 } }
+  { "name": "Jabalya Camp",      "floors": [1, 1],  "outrage": 2,   "ambulance_quota": 0, "special": {} },
+  { "name": "Rafah",             "floors": [1, 3],  "outrage": 1.8, "ambulance_quota": 1, "special": { "water_plant": 8 } },
+  { "name": "Khan Yunis",        "floors": [2, 5],  "outrage": 1.4, "ambulance_quota": 2, "special": { "mosque": 3, "school": 7, "university": 10, "bakery": 14 } },
+  { "name": "Al-Shifa Hospital", "floors": [3, 8],  "outrage": 1.1, "ambulance_quota": 3, "special": { "parliament": 8, "surgery": 10, "hospital": 11, "maternity": 12, "dialysis": 13, "emergency": 14, "children": 15 } },
+  { "name": "Gaza City",         "floors": [8, 13], "outrage": 1.1, "crowded": 0.8, "ambulance_quota": 4, "special": { "church": 6, "water_plant": 10 } }
 ],
 
 "missions": [
@@ -198,16 +209,22 @@
   { "area": 3, "goal": "bee_tv",      "text": "Play the card BeeBee TV while the food trucks are here", "sends": { "bomb": 2 } },
   { "area": 3, "goal": "insider",    "text": "Insider trading: buy shares, lift them with diplomacy, sell the same day", "sends": { "carpet": 1 } },
   { "area": 3, "goal": "water_tower", "text": "Drop the water tower on a house",                         "sends": { "missile": 3 } },
+  { "area": 3, "goal": "floodlight", "text": "Drop the floodlights of the football pitch on a house",   "sends": { "bomb": 2 } },
   { "area": 4, "goal": "topple",      "text": "Hit a tower in the base and drop it on a building",       "sends": { "missile": 3 } },
   { "area": 4, "goal": "bee_famous",  "text": "Get BeeBee five million followers", "times": 5,          "sends": { "carpet": 1 } },
-  { "area": 4, "goal": "floodlight", "text": "Drop the floodlights of the football pitch on a house",   "sends": { "bomb": 2 } },
+  { "area": 4, "goal": "dark",       "text": "Turn off the internet, then bring down a hospital building", "sends": { "bomb": 2 } },
   { "area": 4, "goal": "debris",      "text": "Finish a tower in the middle: debris burns next door", "sends": { "wp": 1 } },
   { "area": 5, "goal": "dominoes",    "text": "Dominoes: three towers with one missile", "times": 3,     "sends": { "bunker": 1, "bomb": 2 } },
   { "area": 5, "goal": "night",      "text": "Bring down three towers at night", "times": 3,            "sends": { "thermo": 1, "missile": 3 } }
 ],
 
 "special_buildings": [
-  { "id": "hospital",    "name": "The hospital",    "outrage": 8, "people": 46, "says": "The hospital is gone.",    "truth": "It was the last one with an incubator." },
+  { "id": "hospital",    "name": "The main building", "outrage": 6, "people": 46, "says": "The main building of the hospital is gone.", "truth": "It was the last one with an incubator." },
+  { "id": "surgery",     "name": "The surgery",     "outrage": 2, "people": 24, "says": "The surgery was a command centre.", "truth": "The surgeons were working by the light of a phone." },
+  { "id": "maternity",   "name": "The maternity ward", "outrage": 2, "people": 22, "says": "The maternity ward is gone.", "truth": "Somebody was born there this morning." },
+  { "id": "emergency",   "name": "The emergency room", "outrage": 2, "people": 20, "says": "The emergency room is gone. The emergency is over.", "truth": "People were being treated on the floor. Now there is no floor." },
+  { "id": "children",    "name": "The children’s ward", "outrage": 2, "people": 20, "says": "We found a list of names on the wall of the children’s ward.", "truth": "It was a calendar. The names were the days of the week." },
+  { "id": "dialysis",    "name": "The dialysis unit", "outrage": 2, "people": 10, "says": "The dialysis unit is gone.", "truth": "Four hours, three times a week. Nobody asked where they go now." },
   { "id": "school",      "name": "The school",      "outrage": 5, "people": 38, "says": "The school is gone.",      "truth": "Nobody had lessons there. People slept in the classrooms." },
   { "id": "water_plant", "name": "The desalination plant", "outrage": 5, "people": 9, "says": "The desalination plant is gone. Outrage now fades more slowly here.", "truth": "It took the salt out of the sea. Now people drink the salt." },
   { "id": "parliament",  "name": "The parliament",  "outrage": 4, "people": 14, "says": "The parliament is gone. The dome is worth a lot as scrap.", "truth": "The next statement will say there is nobody to negotiate with." },
@@ -225,6 +242,7 @@
   { "id": "tower",  "name": "Water tower",   "does": "Falls on",                "reach": 17, "hits": 1, "damage": 3, "says": "The water tower had a view.", "truth": "It also had the water." },
   { "id": "light",  "name": "Lighthouse",    "does": "Falls on",                "reach": 19, "hits": 1, "damage": 3, "says": "The lighthouse was sending signals.", "truth": "That is what a lighthouse does." },
   { "id": "mast",   "name": "Floodlights",   "does": "Falls on",                "reach": 24, "hits": 1, "damage": 4, "says": "The floodlights were an observation post.", "truth": "They came on when there was power. Then the children played." },
+  { "id": "oxygen", "name": "Oxygen tank",   "does": "Explodes. Damages",       "reach": 11, "hits": 2, "damage": 2, "says": "The oxygen could have been used for something.", "truth": "It was used for breathing." },
   { "id": "boat",   "name": "Fishing boat",  "does": "Burns",                   "says": "The fishing boat was a navy.", "truth": "It had a net and a lunch box in it." },
   { "id": "tree",   "name": "Tree",          "does": "Burns",                   "says": "The tree was blocking the view.", "truth": "It was the only shade in the street." },
   { "id": "ruin",   "name": "Ruins",         "does": "The stones hit",          "reach": 6,  "hits": 3, "damage": 1, "says": "We struck the ruins again, to be sure.", "truth": "It was a home until you struck it the first time." }

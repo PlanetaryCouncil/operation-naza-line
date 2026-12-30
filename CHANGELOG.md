@@ -1,0 +1,82 @@
+# Change log
+
+What was added, changed and fixed in Operation Naza Line, newest first. `RULES.md` has all the rules as they are now. `PROMPTS.md` has the author's messages. Every detail is in the Git history.
+
+## 30 December 2026: Al-Shifa Hospital
+**Added**
+- Level 4 is Al-Shifa Hospital: six hospital buildings, a courtyard with tents, a gate that is still there when everything else is gone.
+- Patients who cannot walk are carried into the next hospital building, after a warning and after a hit. The order in which you strike matters.
+- An oxygen tank between two hospital buildings. A bonus mission: turn off the internet, then bring down a hospital building.
+- About: what is on record about Al-Shifa, what is disputed, and the calendar that was called a list of names.
+- This change log.
+
+**Changed**
+- The places have names people know: Jabalya Camp, Rafah, Khan Yunis, Al-Shifa Hospital, Gaza City.
+- Khan Yunis is a little taller, and has the football pitch, the school and the university. The church moved to Gaza City, the parliament to level 4.
+- "There was a base under the hospital" opens in level 4, where the hospital is.
+- Outrage in levels 4 and 5 counts 1.1 times instead of 1.2.
+
+## 30 December 2026: small improvements
+**Added**
+- A scope for the protesters, with points for a headshot. "No head, no food."
+- Real footage can be watched at any time (V).
+- The yellow line goes all the way across, with a barrier over the road.
+
+**Changed**
+- Protesters wander in every direction. The support bar is restless when it is low. Five regrets in each area.
+- Two television screens stand under each other. Fewer shacks outside.
+
+**Fixed**
+- "Story slots full" blocked the old Hamas documents just when they were needed.
+- Protesters vanished at the side of the screen instead of walking out.
+- "Send regrets" disappeared between two levels.
+
+## 28 December 2026
+**Added**
+- Marsita: the music video on the first BeeBee warning, up to five extra lives.
+- A gallery of unhinged satire, a real film from a morgue, a general warning sign.
+- A flamingo mariachi band on the briefing button. BeeBee TV is always on.
+- The button that helps pulses when a bar is in danger.
+
+**Changed**
+- Every lost life is a full new start. A new area brings two of every weapon.
+- The D9 lift their blocks and carry them. Rubble is darker. The harbour is a place of work, not a resort.
+
+**Fixed**
+- Two D9 drove through each other. The donkeys' heads flipped from side to side.
+- One click on the free bombs from Iran often cost a life.
+- Points pushed the sidebar around.
+- What looked like sharks in the harbour were shadows of a palm and two tanks.
+
+## 27 December 2026
+**Added**
+- The name Operation Naza Line, the website, the yellow concrete blocks of the loader.
+- BeeBee's friends, his flight at the end, one bulldozer less, yoga for soldiers.
+- Real photographs behind a warning. A bad signal at high propaganda, and old Hamas documents that lower it.
+
+**Changed**
+- Cards explain themselves: squares, price and time in the corners. All bars at the top left.
+
+**Fixed**
+- Yellow blocks and machines stood on the water. Bombs could not lock on to ambulances.
+
+## 26 December 2026
+**Added**
+- The opening with the real press briefing. BeeBee the donkey: any damage costs a life.
+
+## 25 December 2026
+**Added**
+- Five areas from tents to towers, bonus missions, dominoes, the food convoy, the old church, day and night vision, fog of war, the bullshit level with its bull, triple and quadruple tap, achievements.
+- `rules.json` and `excuses.json` for editing by hand. `RULES.md`. AI agents can play.
+
+**Changed**
+- A missile hits one building, bombs fall from above. Each excuse works once in an area.
+
+**Fixed**
+- With no missiles left, a click on an ambulance asked for a target.
+- Ambulances drove through the wall.
+- The aim left out the people who die while white phosphorus burns.
+- The aim promised outrage for the thermobaric bomb, which causes none.
+
+## 23 December 2026
+- The first version in Git, still called Naza-a-mole.

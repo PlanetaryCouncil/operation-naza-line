@@ -4,7 +4,7 @@
 // Nobody is inside. Whoever dies because of it dies in the house it hits, and is counted there.
 let things=[], moving=[], struck={}, toldT=-99;
 // what each kind does is in rules.json. Here is only how big it is (r, h), how long it takes to fall, and whether it stays in its row
-const SIZE={car:{r:2.2,h:1.7},tanker:{r:3.8,h:3.2},gas:{r:1.5,h:1.8},souk:{r:4.4,h:5.4},tower:{r:2,h:15,delay:1.25},light:{r:2,h:16,delay:1.25},mast:{r:1.6,h:19,delay:1.25},boat:{r:2.4,h:1.6},tree:{r:1.4,h:4},ruin:{}};
+const SIZE={car:{r:2.2,h:1.7},tanker:{r:3.8,h:3.2},gas:{r:1.5,h:1.8},souk:{r:4.4,h:5.4},tower:{r:2,h:15,delay:1.25},light:{r:2,h:16,delay:1.25},mast:{r:1.6,h:19,delay:1.25},oxygen:{r:1.7,h:6.6},boat:{r:2.4,h:1.6},tree:{r:1.4,h:4},ruin:{}};
 const THING=Object.fromEntries(CONF.things.map(t=>[t.id,{...SIZE[t.id],n:t.name,does:t.does,reach:t.reach,max:t.hits,dmg:t.damage,fire:t.fire,s:t.says,t:t.truth}]));
 const GOAL={light:'lighthouse',tower:'water_tower',mast:'floodlight'}; // the bonus mission it belongs to
 // who is hit by it: the nearest houses that still stand
@@ -58,6 +58,7 @@ function goneFx(p,b,crushed){
   if(!m) return;
   if(p.k==='car'){ burst(1.1,{crater:2.4,lumps:12}); softly(p,.16,1.3); moving.push({p,f:'flip',t:0,vy:rr(11,15),y:0,vx:rr(-3,3),vz:rr(-3,3),w:[rr(-5,5),rr(-2,2),rr(5,8)*(rnd()<.5?-1:1)]}); }
   if(p.k==='tanker'){ burst(2.7,{crater:4.4,lumps:30}); m.visible=false; for(let i=0;i<44;i++){ const a=rnd()*6.283,q=Math.sqrt(rnd()); embers.push({x:p.x,y:3,z:p.z,vx:Math.cos(a)*q*15,vy:rr(6,17),vz:Math.sin(a)*q*15,life:4.5,t:0}); } smolder.push({x:p.x,y:1,z:p.z,r:3.4,t1:T+18}); }
+  if(p.k==='oxygen'){ burst(2.2,{crater:3.6,lumps:22}); m.visible=false; for(let i=0;i<26;i++){ const a=rnd()*6.283; puffs(p.x,2,p.z,Math.cos(a)*rr(6,16),rr(1,7),Math.sin(a)*rr(6,16),rr(1.5,3),1.4,rr(3,5),[.92,.97,1],.6,{k:1.4}); } smolder.push({x:p.x,y:.8,z:p.z,r:1.6,t1:T+12}); }
   if(p.k==='gas'){ burst(1.35,{crater:2.6,lumps:8}); m.visible=false; for(let i=0;i<9;i++){ const a=rnd()*6.283; lump(p.x,1.4,p.z,Math.cos(a)*rr(5,16),rr(14,30),Math.sin(a)*rr(5,16),.55,true); } smolder.push({x:p.x,y:.8,z:p.z,r:1.3,t1:T+12}); }
   if(p.k==='boat'){ softly(p,.2,1.6); moving.push({p,f:'sink',t:0}); if(p.wet) splash(p.x,p.z,.7); }
   if(p.k==='tree') softly(p,.14,1.2);
@@ -106,6 +107,7 @@ const DRAW={
     for(let i=0;i<6;i++){ const s=i%2?1:-1, x=(i-2.5)*1.65, z=s*(p.w/2-1.1); B.box(2,x,.85,z,1.4,.15,1.1,[.5,.36,.22]); B.box(2,x,.4,z,1.3,.8,1,[.4,.3,.2]); for(let k=0;k<4;k++) B.ball(2,x-.45+k*.3,1.05,z,.2,[[.9,.5,.1],[.75,.15,.1],[.85,.75,.2],[.3,.5,.15]][(k+i)%4]); } },
   tower(B){ for(const a of [-1,1]) for(const b of [-1,1]) B.box(2,a*1.25,5,b*1.25,.2,10.2,.2,[.42,.3,.24],b*.05,0,-a*.05); for(let k=0;k<4;k++){ const y=1.6+k*2.6,w=2.9-k*.2; for(const s of [-1,1]){ B.box(2,0,y,s*w/2,w,.11,.11,[.42,.3,.24]); B.box(2,s*w/2,y,0,.11,.11,w,[.42,.3,.24]); B.box(2,0,y+1.3,s*w/2,.09,3.4,.09,[.42,.3,.24],0,0,s*.75); } } B.cyl(2,0,10,0,2.3,2.3,3.4,[.28,.55,.68],14); B.cyl(2,0,13.4,0,2.4,.2,1.3,[.75,.32,.2],14); B.box(2,0,9.9,0,5,.2,5,[.35,.3,.27]); },
   mast(B){ const C=[.62,.64,.66]; B.box(1,0,.35,0,1.6,.7,1.6,[.68,.65,.6]); B.cyl(2,0,.7,0,.34,.17,16.2,C,8); for(let i=0;i<20;i++) B.box(2,.36-i*.007,1.6+i*.7,0,.3,.05,.05,C); B.box(2,0,16.6,0,3.8,.14,.9,C); for(const y of [17.4,18.4]){ B.box(2,0,y-.45,.1,3.8,.1,.1,C); for(let i=0;i<4;i++){ B.box(2,-1.4+i*.93,y,.15,.78,.72,.4,[.2,.21,.22],.35); B.box(2,-1.4+i*.93,y-.07,.38,.62,.56,.06,[2.6,2.45,2],.35); } } for(const x of [-1.8,1.8]) B.box(2,x,17.7,.05,.1,2.3,.1,C); },
+  oxygen(B){ const W=[.9,.93,.95]; B.box(1,0,.15,0,3.4,.3,3.4,[.66,.65,.62]); for(const a of [-1,1]) for(const c of [-1,1]) B.box(2,a*.85,.8,c*.85,.2,1.2,.2,[.4,.42,.44]); B.cyl(2,0,1.3,0,1.25,1.25,4.4,W,16); B.cyl(2,0,5.7,0,1.25,.35,.7,W,16); B.cyl(2,0,3.1,0,1.27,1.27,.7,[.1,.42,.7],16); for(const a of [-.4,.4]) B.box(2,a,.8,1.35,.12,1.3,.12,[.7,.72,.74]); B.box(2,0,1.5,1.35,1.2,.12,.12,[.7,.72,.74]); },
   light(B){ B.cyl(1,0,0,0,2.3,2.1,.9,[.8,.78,.74],16); for(let k=0;k<5;k++) B.cyl(2,0,.9+k*2.2,0,1.75-k*.14,1.61-k*.14,2.2,k%2?[.8,.12,.1]:WHITE_,16); B.cyl(2,0,11.9,0,1.75,1.75,.25,[.2,.2,.2],16); B.cyl(2,0,12.15,0,.8,.8,1.5,[2.4,2.1,1.2],12); for(let i=0;i<8;i++) B.box(2,Math.cos(i*.785)*1.55,12.6,Math.sin(i*.785)*1.55,.07,.9,.07,[.2,.2,.2]); B.cyl(2,0,13.65,0,1.25,.1,1.2,[.8,.12,.1],12); },
   boat(B,p){ const c=p.c; B.box(2,0,.4,0,4.4,.75,1.7,c); B.box(2,2.35,.5,0,1.1,.7,1.15,c,0,.785,0); B.box(2,0,.8,0,4.6,.1,1.85,WHITE_); B.box(2,0,.82,0,3.9,.12,1.3,[.42,.3,.18]); B.box(2,-1.2,1.35,0,1.2,1.1,1.1,WHITE_); B.box(2,-1.2,1.95,0,1.5,.1,1.4,c); B.cyl(2,.5,.8,0,.06,.04,3.4,[.4,.28,.18],5); B.box(2,1.3,1.02,0,.9,.3,.9,[.16,.5,.52]); },
   tree(B){ const h=rr(2.2,3.8); B.cyl(2,0,0,0,.2,.13,h,[.3,.21,.14],7); for(let k=0;k<6;k++) B.ball(2,rr(-1.1,1.1),h+rr(-.2,1.3),rr(-1.1,1.1),rr(.8,1.5),[.17,.23,.1],.8); },
@@ -127,6 +129,7 @@ function placeThings(z,builds,root){
   const Y=YARD;
   if(z.open==='harbour'){ add('light',Y.x-Y.w/2+2.6,Y.z-Y.d/2+2.4); // on the left: a house on the right would hide it from the camera
    const P=[[-9,-2,.2],[-5,2.6,-.1],[-1,-3,.35],[3,1.8,.1],[7,-1.2,-.3],[8,-7,.5],[1.5,-9,.1]]; P.forEach(([x,q,ry],i)=>add('boat',Y.x+x,Y.z+q,{c:PAINTS[i%PAINTS.length],ry,y:-.12,wet:1,hz:1.6})); add('gas',Y.x-Y.w/2+3.4,Y.z+Y.d/2-1.6,{n:'Fuel for the boats',hz:.9}); }
+  if(z.open==='court'){ const R=LOTS.filter(l=>l.row===2), a=R[1], b=R[2]; add('oxygen',(a.x+a.bx*1.75+b.x-b.bx*1.75)/2,a.z+a.bz*1.75-1.9); }
   if(z.open==='pitch') add('mast',Y.x-Y.w/2+1.2,Y.z-Y.d/2+1.2);
   return L;
 }
@@ -141,6 +144,7 @@ function openGround(E,z,root){
     for(const x of [-6.5,1.5]){ E.box(2,Y.x+x,.5,z1-3,1.5,.16,6,[.5,.37,.24]); for(const q of [0,2.6,5.2]) for(const s of [-.65,.65]) E.cyl(2,Y.x+x+s,-.2,z1-.8-q,.12,.12,1.3,[.34,.24,.16],6); }
     /* a place of work, not a beach: crates, oil drums, heaps of net, broken concrete. No umbrellas */ for(let i=0;i<6;i++){ const x=Y.x-w/2+3+i*(w-4)/5, q=z1+2.1; if(i%3===0) for(let k=0;k<4;k++) E.box(2,x+(k%2)*1.15-.6,.35+(k>1)*.6,q+rr(-.12,.12),1.05,.55,.75,[[.36,.3,.22],[.3,.33,.34],[.42,.36,.27]][k%3],0,rr(-.15,.15)); else if(i%3===1) for(let k=0;k<3;k++) E.cyl(2,x-.8+k*.8,0,q+(k%2)*.5,.33,.33,.95,[[.2,.27,.32],[.4,.2,.13],[.22,.22,.21]][k],10); else { for(let k=0;k<3;k++) E.ball(2,x+(k-1)*.7,.1,q+(k%2)*.4,.75,[.22,.27,.25],.5); E.box(1,x+1.6,.3,q-.3,1.3,.7,.8,[.55,.53,.49],.3,.5,.2); } }
     for(let i=0;i<5;i++) E.ball(2,Y.x-w/2-.6,1,z1-2-i*2.4,.8,[[.2,.26,.26],[.4,.3,.2]][i%2],.55); }
+  if(z.open==='court') hospitalGround(E,Y,root);
   if(z.open==='pitch'){ // two goals with nets, a step of concrete to sit on, chairs, the ball
     const N=[.86,.86,.83], L=Math.min(5,Y.d-3);
     for(const s of [-1,1]){ const x=Y.x+s*(Y.w/2-1.6); for(const k of [-1,1]){ E.cyl(2,x,0,Y.z+k*L/2,.09,.09,2.3,WHITE_,6); E.box(2,x+s*.55,1.15,Y.z+k*L/2,.05,2.5,.05,N,0,0,s*.45); } E.box(2,x,2.3,Y.z,.17,.17,L+.17,WHITE_); E.box(2,x+s*1.1,.05,Y.z,.06,.06,L,N); for(let k=0;k<=8;k++) E.box(2,x+s*.55,1.15,Y.z-L/2+k*L/8,.03,2.5,.03,N,0,0,s*.45); for(let k=1;k<5;k++) E.box(2,x+s*k*.22,2.3-k*.46,Y.z,.03,.03,L,N); }

@@ -9,11 +9,11 @@ The game starts small. Every area adds something. Time trial has everything open
 
 | Area | Houses | New |
 |---|---|---|
-| 1. Al-Mawasi | tents | Missile, Excuses, Money |
-| 2. Al-Shati | 1 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers |
-| 3. Zeitoun | 2 to 4 floors | Carpet bombing, White phosphorus, Diplomacy, share prices, food convoys |
-| 4. Shuja’iyya | 3 to 8 floors | Bunker buster, Controlled demolition, On the ground |
-| 5. Rimal | 8 to 13 floors | Explosive robot, Thermobaric bomb |
+| 1. Jabalya Camp | tents | Missile, Excuses, Money |
+| 2. Rafah | 1 to 3 floors | Bombs, The story, ambulances and their quota, journalists on air, free offers |
+| 3. Khan Yunis | 2 to 5 floors | Carpet bombing, White phosphorus, Diplomacy, share prices, food convoys |
+| 4. Al-Shifa Hospital | 3 to 8 floors | Bunker buster, Controlled demolition, On the ground |
+| 5. Gaza City | 8 to 13 floors | Explosive robot, Thermobaric bomb |
 
 ## How to lose a life
 You start with 3 lives. The run ends when they are gone. Every lost life is a full new start: outrage 0%, support 100%, propaganda 0%.
@@ -45,7 +45,7 @@ A missile in the base throws it over, away from the side you click. A tall build
 
 **Carpet bombing** follows the map. Turn the map, and the run turns with it.
 
-Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: Al-Mawasi ×2, Al-Shati ×1.8, Zeitoun ×1.4, Shuja’iyya ×1.2, Rimal ×1.2. About a third of the people sleep by the sea at night, and at night outrage is lower.
+Every strike costs 2 outrage at launch, wherever it lands. Every person killed costs more (1.25 for each, less when many die in one strike). The first areas are watched more closely: Jabalya Camp ×2, Rafah ×1.8, Khan Yunis ×1.4, Al-Shifa Hospital ×1.1, Gaza City ×1.1. About a third of the people sleep by the sea at night, and at night outrage is lower.
 
 ## Weapons
 You start with 6 missiles. Buying is instant, as many as fit and as you can pay for. The keys **1** to **8** choose a weapon. The number of the one you hold buys one more. After a shot the same weapon reloads. The others do not wait. In every new area 2 more of every weapon are waiting, also of the ones that are new there.
@@ -118,6 +118,21 @@ From area 3. 4 trucks stop in front of the houses, the first time after 20 secon
 - A truck that is hit costs 8 outrage on top. The others leave, and no more food comes to this area until you let four trucks in.
 - Closer than 14 m, a strike makes the queue run.
 
+## Al-Shifa Hospital
+Area 4 is one hospital in 6 buildings, with a courtyard full of tents and the city behind it.
+
+- **The main building**: 46 people, 6 outrage when it falls, on top of the dead.
+- **The surgery**: 24 people, 2 outrage when it falls, on top of the dead.
+- **The maternity ward**: 22 people, 2 outrage when it falls, on top of the dead.
+- **The emergency room**: 20 people, 2 outrage when it falls, on top of the dead.
+- **The children’s ward**: 20 people, 2 outrage when it falls, on top of the dead.
+- **The dialysis unit**: 10 people, 2 outrage when it falls, on top of the dead.
+
+- **The buildings belong together.** Whoever cannot walk is carried into the next one, so it fills up. After a warning about 70% of the people leave: 50% of them walk out of the area, the others are carried next door. If a building is hit and still stands, about 40% of the people in it are carried next door.
+- The last building has no next one.
+- The oxygen tank stands between the main building and the maternity ward, and damages both.
+- Nobody from the hospital or the tents sleeps by the sea at night.
+
 ## Live on television
 While a journalist or a crowd is on air, every strike in the whole area causes 2 times the outrage, not only a strike on them. If the hospital is broadcasting, 5 times. **Turn off the internet**, the button on the television, ends it at once, and for 24 seconds nobody can film.
 
@@ -140,9 +155,10 @@ You can ignore them. They come one after the other, and each one pays in weapons
 | 3 | Play the card BeeBee TV while the food trucks are here | 2 × bombs |
 | 3 | Insider trading: buy shares, lift them with diplomacy, sell the same day | 1 × carpet |
 | 3 | Drop the water tower on a house | 3 × missile |
+| 3 | Drop the floodlights of the football pitch on a house | 2 × bombs |
 | 4 | Hit a tower in the base and drop it on a building | 3 × missile |
 | 4 | Get BeeBee five million followers | 1 × carpet |
-| 4 | Drop the floodlights of the football pitch on a house | 2 × bombs |
+| 4 | Turn off the internet, then bring down a hospital building | 2 × bombs |
 | 4 | Finish a tower in the middle: debris burns next door | 1 × phosphorus |
 | 5 | Dominoes: three towers with one missile | 1 × bunker, 2 × bombs |
 | 5 | Bring down three towers at night | 1 × thermobaric, 3 × missile |
@@ -163,6 +179,7 @@ You can ignore them. They come one after the other, and each one pays in weapons
 | Water tower | Falls on the nearest house |
 | Lighthouse | Falls on the nearest house |
 | Floodlights | Falls on the nearest house |
+| Oxygen tank | Explodes. Damages the two nearest houses |
 | Fishing boat | Burns. Nothing else |
 | Tree | Burns. Nothing else |
 | Ruins | The stones hit the three nearest houses |
@@ -171,7 +188,12 @@ You can ignore them. They come one after the other, and each one pays in weapons
 
 | Building | Extra outrage |
 |---|---|
-| The hospital | 8 |
+| The main building | 6 |
+| The surgery | 2 |
+| The maternity ward | 2 |
+| The emergency room | 2 |
+| The children’s ward | 2 |
+| The dialysis unit | 2 |
 | The school | 5 |
 | The desalination plant | 5 |
 | The parliament | 4 |
@@ -249,11 +271,11 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | It was a meeting of commanders. | 2 | free | −7.5 | 0 | propaganda +10, again after 44 s |
 | There is nobody to negotiate with. | 2 | free | −7.5 | 0 | propaganda +10, again after 44 s |
 | The bakery was dual use. | 2 | free | −7.5 | 0 | propaganda +14, again after 44 s |
-| There was a base under the hospital. | 3 | free | −7.5 | 0 | propaganda +10, again after 44 s |
 | It was a misfired rocket. Theirs. | 3 | free | −7.5 | 0 | propaganda +10, again after 44 s |
 | They are all actors. | 3 | free | −7.5 | 0 | propaganda +17, again after 44 s |
 | They voted for this. | 3 | free | −7.5 | +2 | propaganda +10, again after 44 s |
 | It is complicated. | 3 | free | −7.5 | 0 | propaganda +5, again after 44 s |
+| There was a base under the hospital. | 4 | free | −7.5 | 0 | propaganda +10, again after 44 s |
 | We are the only democracy in the region. | 4 | free | −7.5 | 0 | propaganda +10, again after 44 s |
 | They still have the sea. | 4 | free | −7.5 | 0 | propaganda +13, again after 44 s |
 | We never signed the Rome Statute. | 4 | free | −7.5 | 0 | propaganda +4, again after 44 s |

@@ -2,9 +2,9 @@
 
 **Play it: https://naza.warcrimes.planetarycouncil.org**
 
-A satirical strategy game about the destruction of Gaza, in one HTML file. You are the machine. You flatten five areas, from tents to towers, one after the other, and you explain it: with excuses, stories, money and diplomacy. The game counts every death and gives it a name and an age.
+A satirical strategy game about the destruction of Gaza, in one HTML file. You are the machine. You flatten five areas, a camp, small houses, a city, a hospital and towers, one after the other, and you explain it: with excuses, stories, money and diplomacy. The game counts every death and gives it a name and an age.
 
-**We are not normalising. We are exposing.** The excuses are satire of real talking points. What the About page calls real has a source. What is disputed is called disputed, and what is invented is called invented. The five districts are real. The people, streets and houses are invented. There is no gore in the drawing. The game also has two real photographs and a real film of people who were killed. It asks before it shows them.
+**We are not normalising. We are exposing.** The excuses are satire of real talking points. What the About page calls real has a source. What is disputed is called disputed, and what is invented is called invented. The five places are real: Jabalya Camp, Rafah, Khan Yunis, Al-Shifa Hospital and Gaza City. The people, streets and houses are invented. There is no gore in the drawing. The game also has two real photographs and a real film of people who were killed. It asks before it shows them.
 
 "Naza" is the word Israeli intelligence uses for the number of civilians a strike is expected to kill. It is also the name of a film.
 
@@ -58,4 +58,4 @@ Not in the game yet. Each one starts from something that was reported. None of i
 - **Rats.** The spokesperson presents a menu: "Gaza speciality: rat on a stick." In April 2026 rats or other pests were frequently seen at 1,326 of 1,644 displacement sites that were checked, 81% ([Save the Children, with UN figures](https://www.savethechildren.org.uk/news/media-centre/press-releases/2026/gaza-two-three-children-risk-infection-due-plague-rats-and)). Israel's COGAT says it let in pesticides and thousands of traps ([Irish Times](https://www.irishtimes.com/world/middle-east/2026/06/10/they-have-been-feeding-on-bodies-under-the-rubble-rodents-are-latest-scourge-to-hit-gaza/)).
 
 ## For whoever works on it
-`AGENTS.md` says how, `HANDOVER.md` where it stands, `PROMPTS.md` what the author asked for, word for word.
+`AGENTS.md` says how, `CHANGELOG.md` what was added, changed and fixed, `HANDOVER.md` where it stands, `PROMPTS.md` what the author asked for, word for word.
