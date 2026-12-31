@@ -2,6 +2,18 @@
 
 What was added, changed and fixed in Operation Naza Line, newest first. `RULES.md` has all the rules as they are now. `PROMPTS.md` has the author's messages. Every detail is in the Git history.
 
+## 31 December 2026: two versions become one
+**Added**
+- The flamingo band is in 3D and walks along the button, and the button has a turning yellow and black border.
+
+**Changed**
+- The D9 stay after the work and park behind the yellow line, off the road.
+- The donkeys always stay ahead of the yellow line.
+- The blocks of the loader drop in one after the other, also when the computer is busy.
+
+**Fixed**
+- A parked D9 stood in the lane of the trucks, and the barrier over the road stayed open.
+
 ## 30 December 2026: fire, bullseye, rampage, airdrops, and the phone
 **Added**
 - Airdrops: a crate that looks like aid lands by parachute. Click it, or press P, to collect weapons. Rarely it is a jackpot.

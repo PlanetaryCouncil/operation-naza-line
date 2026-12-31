@@ -94,7 +94,7 @@ From area 2, not with unlimited money: a crate under a parachute, the first one 
 The game is made for a large screen. On a phone the bombs fall by themselves, every 6 seconds, and cost nothing. You only send the excuses. The three bars, the lives, the areas and the quota are the same, but outrage counts 0.65 times, because you cannot choose the strikes. Real footage and the old documents help against propaganda. Everything else is hidden. A tablet plays the whole game.
 
 ## The yellow line
-- Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same. The machines come only for that, and drive away again.
+- Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same. The machines come for that and then park behind it, off the road.
 - From area 3 on there is one bulldozer instead of two, and the line takes 1.6 times as long. Its operator can no longer eat meat.
 - What it passes becomes scrap: about $850K for 100 tonnes. Sell it in Money.
 - It never moves by itself. Only when an area is finished it is taken to the edge.

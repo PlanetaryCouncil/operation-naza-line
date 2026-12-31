@@ -2,6 +2,12 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 31 December 2026: straight to production
+
+> Yeah bro, we always ship to prod directly
+
+What changed: finished work goes to `main`, and so to the public page, without asking each time. The version with the 3D band, the parked D9 and the donkeys ahead of the line, which was already on GitHub, was merged with the version from this computer.
+
 ## 30 December 2026: five mechanics that make games fun, and a phone
 
 With five pictures of cards by @gognaa: The Surprise Reward, The Power Spike, Synergy, Perfect Timing, The Combo Meter.

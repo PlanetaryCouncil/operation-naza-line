@@ -245,5 +245,5 @@ While the author plays, watch for: the moment they stop reading the cards, the f
 ## Working with the author
 - Answer in the language of the last message, Polish or English. Short and plain.
 - They send long lists. Do all of it, and say what you decided where it was open.
-- Commit after every finished step without asking. Do not ask about putting the game online. Do not publish, push or send anything without being asked. Keep the author's name and email out of anything that leaves this computer.
+- Commit after every finished step without asking. Do not ask about putting the game online. Push finished, released work to `main` without asking (the author, 31 December: "we always ship to prod directly"), after fetching and merging what other agents pushed. Do not publish or send anything else without being asked. Keep the author's name and email out of anything that leaves this computer.
 - Show, then ask: a picture or a playable version is worth more than a plan.

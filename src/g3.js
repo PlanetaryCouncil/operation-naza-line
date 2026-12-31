@@ -176,23 +176,51 @@ const donkeyHit=(...a)=>donkeysHit(...a).length>0, tooClose=()=>{ const L=(plan?
 const donkeyRisk=()=>!!aim&&(plan?plan.donkey:donkeyHit([aim.pt],WEAP[wi],[],null));
 const donkeyName=()=>'BeeBee';
 // Clearly apart, so one plane or one strike does not seem to take both. Further apart is harder: 10 cost a careful player 5 wins in 60. How far changes a little all the time. BeeBee turns back early enough for the friend beside him to stay in the area, too
-const beeGap=()=>BEE.side_by_side+BEE.gap_changes_by*Math.sin(eric.t*.31), beeRoom=()=>{ const f=HX-3-BEE.side_by_side-BEE.gap_changes_by; return [pal.side<0?-f:6-HX,pal.side>0?f:HX-6]; };
-function ericReset(){ eric.x=rr(-HX*.5,HX*.5); eric.z=pal.z=HZ-2.4; eric.hit=null; pal.side=-sideOut(); { const [a,b]=beeRoom(); eric.x=clamp(eric.x,a,b); } pal.x=eric.x+pal.side*BEE.side_by_side; pal.v=eric.v; leaving_.up=0; if(pal.fly) friendN++; pal.come=pal.fly||T<pal.come?T+BEE.next_friend_after:0; pal.fly=0; if(pal.come){ pal.side=sideOut(); pal.x=pal.side*(HX+16); } for(const e of donkeys) e.th=e.go=undefined; if(sim) return; if(leaving_.m){ leaving_.m.visible=false; leaving_.m=null; } if(!eric.m) eric.m=take('eric',mkEric); eric.m.visible=true; dressPal(); }
+// Leave space for a body and the edge of a concrete block. If the remaining
+// strip is too narrow, the pair continue towards the next area.
+const beeEdge=()=>Math.max(-HX+3,lineX+3);
+const beeSpace=()=>BEE.side_by_side+BEE.gap_changes_by;
+const beeGap=()=>Math.min(beeSpace(),BEE.side_by_side+BEE.gap_changes_by*Math.sin(eric.t*.31));
+function beeRoom(){
+  const gap=beeSpace(), lo=pal.side<0?beeEdge()+gap:Math.max(6-HX,beeEdge());
+  // Continue along the road out of the area when the blocks squeeze the path.
+  return [lo,Math.max(lo+16,pal.side>0?HX-3-gap:HX-6)];
+}
+function keepAhead(){
+  const edge=beeEdge();
+  for(const e of donkeys){
+    if(e===pal&&pal.come) continue;
+    const minX=edge+(!pal.come&&(e===pal)===(pal.side>0)?3:0);
+    if(e.x<minX){ e.x=minX; e.v=1; showBee(e,0); }
+  }
+}
+function ericReset(){ eric.x=rr(-HX*.5,HX*.5); eric.z=pal.z=HZ-2.4; eric.hit=null; pal.side=-sideOut(); { const [a,b]=beeRoom(); eric.x=clamp(eric.x,a,b); } pal.x=eric.x+pal.side*BEE.side_by_side; pal.v=eric.v; leaving_.up=0; if(pal.fly) friendN++; pal.come=pal.fly||T<pal.come?T+BEE.next_friend_after:0; pal.fly=0; if(pal.come){ pal.side=1; pal.x=HX+16; } for(const e of donkeys) e.th=e.go=undefined; if(sim) return; if(leaving_.m){ leaving_.m.visible=false; leaving_.m=null; } if(!eric.m) eric.m=take('eric',mkEric); eric.m.visible=true; dressPal(); }
 // They turn around slowly, past the houses, and only when they really want to go the other way. th: 0 looks to the right, PI to the left
 const turnBee=(e,dt)=>{ const to=e.v>0?0:Math.PI, scared=T-eric.sc<3; if(e.th===undefined){ e.th=e.go=to; return; } if(e.go!==to){ e.wait=(e.wait||0)+dt; if(e.wait>.8||scared){ e.go=to; e.wait=0; } } else e.wait=0; const d=e.go-e.th, k=(scared?5:1.5)*dt; e.th+=clamp(d,-k,k); };
 const showBee=(e,run,dt=0)=>{ if(!e.m) return; turnBee(e,dt); e.m.visible=!(e===pal&&T<pal.come); e.m.position.set(e.x,Math.abs(Math.sin(eric.t*(run>2.5?13:6)+(e===pal)))*.09*(run>0),e.z); e.m.rotation.set(0,e.th+Math.PI/2,0); };
 // Two donkeys, side by side: BeeBee and a friend. When the friend flies, BeeBee stays, and another friend trots in from outside. So there is never a moment without a donkey.
 function updateEric(dt){ const e=eric;
-  if(e.hit!==null&&T>=e.hit){ ericDown(); return; }
+  if(e.hit!==null&&T>=e.hit){ keepAhead(); ericDown(); return; }
   { const l=leaving_; if(l.up){ if(T>=l.up) l.y+=dt*(4+l.y*.55); if(l.m){ l.m.visible=l.y<=95; l.m.position.set(l.x,l.y,l.z); } if(l.y>95) l.up=0; } }
-  e.t+=dt; const [lo,hi]=beeRoom(), run=e.hit!==null?0:T-e.sc<3?7:e.x<lo||e.x>hi?2.2:.9*(Math.sin(e.t*.4)>-.2); e.x+=e.v*run*dt; if(e.x>hi) e.v=-1; else if(e.x<lo) e.v=1; showBee(e,run,dt);
+  e.t+=dt;
+  const [lo,hi]=beeRoom();
+  // When the D9s catch up, move onto the verge between the blocks and the road.
+  const pressed=lineX>-HX&&e.x-lo<BEE.runs_within;
+  const verge=HZ+(pressed?1.5:-2.4);
+  e.z+=clamp(verge-e.z,-dt*2,dt*2);
+  if(pressed&&e.v<0) e.v=1;
+  const run=e.hit!==null?0:T-e.sc<3||pressed&&lineJob?7:e.x<lo||e.x>hi?2.2:.9*(Math.sin(e.t*.4)>-.2); e.x+=e.v*run*dt; if(e.x>=hi) e.v=-1; else if(e.x<=lo) e.v=1;
+  e.x=Math.max(e.x,lo); showBee(e,run,dt);
   if(pal.fly&&T>=pal.fly) airlift(true);
   if(pal.come){ if(T<pal.come){ showBee(pal,0); return; } pal.come=0; if(!sim&&state==='play') say(...BEE_SAYS[friendN>1?'next_friend':'first_friend'].map(s=>s.replace(/\{new\}/g,friend().name)),7); }
-  const far=e.x+pal.side*beeGap()-pal.x, d=Math.abs(far), trot=e.hit!==null?0:d>.4?Math.min(8,run+1+d*1.5):run; pal.v=d>.4?Math.sign(far):e.v; pal.x+=d>.4?Math.sign(far)*Math.min(d,trot*dt):e.v*run*dt; pal.z=e.z; showBee(pal,trot,dt); }
+  const far=e.x+pal.side*beeGap()-pal.x, d=Math.abs(far), trot=e.hit!==null?0:d>.4?Math.min(8,run+1+d*1.5):run; pal.v=d>.4?Math.sign(far):e.v; pal.x+=d>.4?Math.sign(far)*Math.min(d,trot*dt):e.v*run*dt; pal.x=Math.max(beeEdge(),pal.x);
+  if(pal.side<0) pal.x=Math.max(beeEdge(),Math.min(pal.x,e.x-3));
+  else pal.x=Math.max(pal.x,e.x+3);
+  pal.z=e.z; showBee(pal,trot,dt); }
 // the plane: ordered (once in each area) or because he was hit
 function flyOut(){ eric.sent=true; airlift(); }
 // hurt: he was counted when it happened, and the plane comes a little later. The next friend takes his time
-function airlift(hurt){ if(!hurt){ if(pal.fly) eric.med--; eric.flown++; if(ericF) ericF+=BEE.followers_per_friend; } const x=pal.x, z=pal.z, m=pal.m; flownLast=friend().name; friendN++; pal.side=sideOut(); pal.x=pal.side*(HX+16); pal.fly=0; pal.come=T+BEE.next_friend_after; pal.th=undefined; if(sim) return; if(hurt&&state==='play') say(`A plane has come for ${flownLast}.`,'It is the only ambulance that nobody shoots at.',6); pal.m=null; dressPal(); if(leaving_.m) leaving_.m.visible=false; Object.assign(leaving_,{x,z,y:0,up:T+1.4,m}); fly('bomber',V(x,0,z),V(1,0,0),70,26,20,1); }
+function airlift(hurt){ if(!hurt){ if(pal.fly) eric.med--; eric.flown++; if(ericF) ericF+=BEE.followers_per_friend; } const x=pal.x, z=pal.z, m=pal.m; flownLast=friend().name; friendN++; pal.side=1; pal.x=HX+16; pal.fly=0; pal.come=T+BEE.next_friend_after; pal.th=undefined; if(sim) return; if(hurt&&state==='play') say(`A plane has come for ${flownLast}.`,'It is the only ambulance that nobody shoots at.',6); pal.m=null; dressPal(); if(leaving_.m) leaving_.m.visible=false; Object.assign(leaving_,{x,z,y:0,up:T+1.4,m}); fly('bomber',V(x,0,z),V(1,0,0),70,26,20,1); }
 
 // ---------- sound (off until asked for) ----------
 let AC=null,snd=false,nbuf=null;
@@ -558,7 +586,7 @@ function update(dt){
     stepExcuses(dt); fadeBull(dt);
   }
   T+=dt; updateShots(dt); if(state==='halt') return; stepPhysics(dt); updateCrowd(dt); peak=Math.max(peak,outrage); areaPeak=Math.max(areaPeak,outrage); if(mode.rich) money=99; if(phone_) money=9; restock(dt); if(!sim){ updateParts(dt); updateLumps(dt); if(crates.length) moveCrates(dt); dropFx(); }
-  if(state==='play'||state==='clear') updateLine(dt);
+  if(state==='play'||state==='clear'){ updateLine(dt); if(state==='clear') keepAhead(); }
   if(state==='play'){ updateDay(); updateAmb(dt); updateEric(dt); if(state!=='play') return; updateBee(); flatNow(); updateMarket(dt); if(!sim) updateTruck(dt); updateAid(dt); updateLive(); updateOffer(); updateDrop(); rampTick(); autoFire(); playT+=dt; if(mode.clock&&voteAfter===null&&outrage<mode.lim){ if(!shots.length||voteT>.3) voteT-=dt; if(voteT<=0&&(!vote(false)||state!=='play')) return; } if(outrage<mode.lim) outrage=Math.max(0,outrage-(CONF.outrage[thirst?'fades_without_water':'fades_per_second']+(ericF?.04*pull():0))*dt);
     if((zone.camp||night)&&T>coldT&&frozenN<COLD.most_in_a_game){ coldT=T+rr(COLD.at_least,COLD.at_most); const L=[]; for(const b of builds) if(b.state==='up') for(const p of b.res) if(p.alive&&p.child&&p.age<4) L.push([p,b]); L.sort((a,b)=>a[0].age-b[0].age); if(L.length){ const [p,b]=L[0]; p.alive=false; frozenN++; ledger.push({...p,ch:null,act:b.tent?'froze to death in a tent':'froze to death in a house without windows',kind:'cold',zone:zi}); outrage=Math.min(99,outrage+.2); floatT(`${who(p)} — froze to death`,b.x,5,b.z); say('Weather-related. Organically frozen. Not attributed to operations.',`${p.name} was ${p.age?p.age+(p.age>1?' years':' year'):p.ageStr} old. Blankets were waiting at the crossing.`); } }
     updateWed(); if(!updateHome(dt)||state!=='play') return; if(!updateBull()||state!=='play') return; if(outrage>=mode.lim&&voteAfter===null) voteAfter=fired;
