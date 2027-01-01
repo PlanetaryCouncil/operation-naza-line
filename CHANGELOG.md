@@ -2,6 +2,10 @@
 
 What was added, changed and fixed in Operation Naza Line, newest first. `RULES.md` has all the rules as they are now. `PROMPTS.md` has the author's messages. Every detail is in the Git history.
 
+## 1 January 2027: first use only
+
+- Each headline pauses play once per game. Skipping leaves it unread.
+
 ## 1 January 2027: the headline behind each card
 
 - Excuses and diplomacy pause for a linked headline before they count. Skip for no effect.

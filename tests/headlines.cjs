@@ -24,6 +24,15 @@ for(const ci of [0,3])CATS[ci].L.forEach((card,i)=>{
  send.onclick();send.onclick();assert.equal(count,n+1);assert(!pressDesk.busy);
 });
 assert.equal(count,Object.keys(data).length);
+for(const ci of [0,3])CATS[ci].L.forEach((card,i)=>{
+ const n=count;
+ if(card.automatic) byItself(card.id); else play(ci,i);
+ assert(!pressDesk.busy);assert.equal(count,n+1);
+});
+assert.equal(count,2*Object.keys(data).length);
+pressDesk.reset();play(0,0);assert(pressDesk.busy);cancel.onclick();
+byItself('it-was-the-building');byItself('it-was-the-building');tick(wait+100);send.onclick();
+assert(!pressDesk.busy);assert.equal(count,2*Object.keys(data).length+2);
 byItself('it-was-the-tunnels');byItself('it-was-the-engineering');cancel.onclick();assert(pressDesk.busy);pressDesk.reset();tick(wait+50);assert(!pressDesk.busy);
-play(1,0);play(2,0);assert.equal(count,Object.keys(data).length+2);
+play(1,0);play(2,0);assert.equal(count,2*Object.keys(data).length+4);
 console.log('All headline gates passed, including skipped, repeated, hidden, automatic and unrelated cards.');

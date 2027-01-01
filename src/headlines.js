@@ -1,21 +1,24 @@
 // The story stays on the player's device until they choose to open an article.
 const headlines=/*HEADLINES*/;
 const pressDesk=(()=>{
-  const box=$('pressDesk'), photo=$('pressCrop'), title=$('pressTitle'), send=$('pressSend'), queue=[];
+  const box=$('pressDesk'), photo=$('pressCrop'), title=$('pressTitle'), send=$('pressSend'), queue=[], seen=new Set();
   let active=null, enabled=true;
   function reset(){
-    queue.length=0; active=null;
+    seen.clear(); queue.length=0; active=null;
     if(box.open) box.close();
   }
   function finish(accept){
     if(!active || (accept && (send.disabled || document.hidden))) return;
     const item=active; active=null; box.close();
-    if(accept) item.apply();
+    if(accept){ seen.add(item.card.id); item.apply(); }
     showNext();
   }
   function showNext(){
     if(active || !queue.length) return;
-    const item=active=queue.shift(), entry=headlines[item.card.id], src=entry.sources[0];
+    const item=queue.shift();
+    if(seen.has(item.card.id)){ item.apply(); showNext(); return; }
+    active=item;
+    const entry=headlines[item.card.id], src=entry.sources[0];
     $('pressLine').textContent=item.card.n;
     $('pressKind').textContent=entry.match;
     $('pressSource').textContent=src.publisher;
@@ -55,7 +58,7 @@ const pressDesk=(()=>{
     requestAnimationFrame(count);
   }
   function defer(card,apply){
-    if(sim || !enabled || !Object.hasOwn(headlines,card.id)) return false;
+    if(sim || !enabled || seen.has(card.id) || !Object.hasOwn(headlines,card.id)) return false;
     queue.push({card,apply}); showNext(); return true;
   }
   box.oncancel=e=>{e.preventDefault();finish(false);};
