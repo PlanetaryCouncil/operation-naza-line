@@ -1,0 +1,836 @@
+{
+  "blame-hamas": {
+    "match": "Claim",
+    "note": "The Israeli military blamed Hamas for civilian casualties, saying it used civilians as human shields.",
+    "screenshot": "src/headlines/blame-hamas.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Gaza ceasefire hopes fade as Netanyahu rejects calls to halt Rafah offensive",
+        "url": "https://www.theguardian.com/world/2024/feb/18/gaza-ceasefire-hopes-fade-netanyahu-rejects-calls-halt-rafah-offensive-israel"
+      }
+    ]
+  },
+  "they-are-the-terrorists": {
+    "match": "Disputed",
+    "note": "Israel said militants used the school as a base. Survivors described children among the dead.",
+    "screenshot": "src/headlines/they-are-the-terrorists.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Survivors of Israeli strike on Gaza school describe finding children’s bodies",
+        "url": "https://www.theguardian.com/world/article/2024/jun/07/survivors-israeli-strike-gaza-school-children-bodies"
+      }
+    ]
+  },
+  "it-is-a-proportionate-response": {
+    "match": "Context",
+    "note": "David Cameron called for proportionate force. That statement did not assess an individual strike.",
+    "screenshot": "src/headlines/it-is-a-proportionate-response.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "David Cameron warns Israel over Gaza after pressure from Ed Miliband",
+        "url": "https://www.theguardian.com/politics/2014/aug/04/david-cameron-israel-gaza-hamas-ed-miliband-labour"
+      }
+    ]
+  },
+  "it-is-self-defence": {
+    "match": "On record",
+    "note": "Joe Biden said Israel had both a right and a duty to defend itself.",
+    "screenshot": "src/headlines/it-is-self-defence.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Biden condemns Hamas for ‘act of sheer evil’ and says US citizens taken hostage",
+        "url": "https://www.theguardian.com/us-news/2023/oct/10/biden-hamas-hostages-israel-gaza"
+      }
+    ]
+  },
+  "we-are-the-most-moral-army-in-the-world": {
+    "match": "On record",
+    "note": "At the International Court of Justice, Israel’s lawyer quoted Netanyahu describing the army in those terms.",
+    "screenshot": "src/headlines/we-are-the-most-moral-army-in-the-world.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Israel accuses South Africa of ‘profound distortion’ at ICJ genocide hearing",
+        "url": "https://www.theguardian.com/world/2024/jan/12/israel-accuses-south-africa-of-profound-distortion-at-icj-genocide-hearing"
+      },
+      {
+        "publisher": "The Times of Israel",
+        "headline": "PM announces 2nd stage of war, with broad ground offensive; says ‘Never Again’ is now",
+        "url": "https://www.timesofisrael.com/pm-never-again-is-now-its-our-2nd-independence-war-humanitys-war-against-evil/"
+      }
+    ]
+  },
+  "they-use-human-shields": {
+    "match": "Claim",
+    "note": "The report examines the human shield allegation and what it would mean for civilians.",
+    "screenshot": "src/headlines/they-use-human-shields.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "What is a human shield and how has Hamas been accused of using them?",
+        "url": "https://www.theguardian.com/world/2023/oct/30/human-shield-israel-claim-hamas-command-centre-under-hospital-palestinian-civilian-gaza-city"
+      }
+    ]
+  },
+  "the-journalist-was-a-terrorist-with-a-camera": {
+    "match": "Disputed",
+    "note": "Israel accused Anas al-Sharif of belonging to Hamas. Al Jazeera rejected the accusation.",
+    "screenshot": "src/headlines/the-journalist-was-a-terrorist-with-a-camera.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Anas al-Sharif, prominent Al Jazeera correspondent, among five journalists killed in Israeli airstrike on Gaza",
+        "url": "https://www.theguardian.com/world/2025/aug/10/prominent-al-jazeera-journalist-killed-in-israeli-airstrike-on-gaza"
+      }
+    ]
+  },
+  "it-was-a-tragic-mishap": {
+    "match": "On record",
+    "note": "Netanyahu used the word “mishap” after the deadly strike on a camp in Rafah.",
+    "screenshot": "src/headlines/it-was-a-tragic-mishap.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Israel-Gaza war: Netanyahu says deadly Rafah strike a ‘mishap’ as UN humanitarian chief warns ‘impunity cannot continue’ – as it happened",
+        "url": "https://www.theguardian.com/world/live/2024/may/27/israel-gaza-war-live-aid-groups-horrified-by-israeli-strike-on-camp-housing-displaced-people-in-rafah?filterKeyEvents=false&page=with%3Ablock-6654ade88f080a302f02064e"
+      }
+    ]
+  },
+  "we-knocked-first": {
+    "match": "Reported",
+    "note": "A small munition hit the roof before a second strike destroyed the home.",
+    "screenshot": "src/headlines/we-knocked-first.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "A knock on the roof, then another Gaza home destroyed by Israeli missile",
+        "url": "https://www.theguardian.com/world/2014/jul/14/gaza-home-destroyed-israel-shati"
+      }
+    ]
+  },
+  "send-regrets": {
+    "match": "Reported",
+    "note": "Israel said it unintentionally killed seven World Central Kitchen workers. The repeat button is satire.",
+    "screenshot": "src/headlines/send-regrets.jpg",
+    "sources": [
+      {
+        "publisher": "Reuters",
+        "headline": "Israel says airstrike unintentionally killed aid workers in Gaza, allies demand explanations",
+        "url": "https://www.reuters.com/world/middle-east/israel-airstrike-gaza-kills-foreign-aid-workers-hamas-run-media-office-says-2024-04-01/"
+      }
+    ]
+  },
+  "no-innocents-in-gaza": {
+    "match": "On record",
+    "note": "In 2018, defence minister Avigdor Lieberman said there were no innocent people in Gaza.",
+    "screenshot": "src/headlines/no-innocents-in-gaza.jpg",
+    "sources": [
+      {
+        "publisher": "The Jerusalem Post",
+        "headline": "'There are no innocents in Gaza,' says Israeli defense minister",
+        "url": "https://www.jpost.com/arab-israeli-conflict/there-are-no-innocents-in-gaza-says-israeli-defense-minister-549173"
+      }
+    ]
+  },
+  "everyone-is-a-military-target": {
+    "match": "Context",
+    "note": "Soldiers described orders to shoot anyone entering the Netzarim corridor. The card extends that claim beyond the corridor.",
+    "screenshot": "src/headlines/everyone-is-a-military-target.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Middle East crisis: mediators push on with Gaza ceasefire talks amid fresh strikes – as it happened",
+        "url": "https://www.theguardian.com/world/live/2024/dec/20/middle-east-crisis-live-gaza-ceasefire-talks-fresh-strikes?page=with%3Ablock-676551228f08bd0b5c15dc1a"
+      }
+    ]
+  },
+  "children-grow-up-to-be-arabs": {
+    "match": "Unverified wording",
+    "note": "A secondary transcript contains this line. The interview collection documents racist remarks, but the exact clip remains unconfirmed.",
+    "screenshot": "src/headlines/children-grow-up-to-be-arabs.jpg",
+    "sources": [
+      {
+        "publisher": "The Real News Network",
+        "headline": "Empire Files: Israelis Speak Candidly to Abby Martin About Palestinians",
+        "url": "https://therealnews.com/empirefiles1002"
+      },
+      {
+        "publisher": "Farms Not Factories",
+        "headline": "Divide and Rule • Farms Not Factories",
+        "url": "https://farmsnotfactories.org/articles/divide-and-rule"
+      }
+    ]
+  },
+  "war-is-hell": {
+    "match": "On record",
+    "note": "Netanyahu used these words in an interview with CBS News.",
+    "screenshot": "src/headlines/war-is-hell.jpg",
+    "sources": [
+      {
+        "publisher": "CBS News",
+        "headline": "Read the full transcript of Major Garrett's interview with Israeli Prime Minister Benjamin Netanyahu here",
+        "url": "https://www.cbsnews.com/news/read-the-full-transcript-of-major-garretts-interview-with-israeli-prime-minister-benjamin-netanyahu-here/"
+      }
+    ]
+  },
+  "we-are-the-real-victims": {
+    "match": "Context",
+    "note": "A Nova festival survivor describes escaping the 7 October attack. The game adds the comparison.",
+    "screenshot": "src/headlines/we-are-the-real-victims.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "‘A circle of death’: Nova festival survivor recalls 15-mile barefoot escape from Hamas",
+        "url": "https://www.theguardian.com/world/2024/jan/04/nadav-hanan-nova-festival-survivor-recalls-25km-barefoot-escape-from-hamas"
+      }
+    ]
+  },
+  "it-is-a-libellous-blood-libel": {
+    "match": "On record",
+    "note": "Israeli officials used the term “blood libel” in response to the ICC prosecutor’s warrant requests.",
+    "screenshot": "src/headlines/it-is-a-libellous-blood-libel.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Israeli ministers condemn ICC arrest warrant call as ‘scandalous’ – as it happened",
+        "url": "https://www.theguardian.com/world/live/2024/may/20/iran-helicopter-crash-live-updates-ebrahim-raisi-iranian-president-search-and-rescue-middle-east-crisis-latest-news?filterKeyEvents=false"
+      }
+    ]
+  },
+  "we-will-look-into-it": {
+    "match": "Reported",
+    "note": "The report tracks what happened to complaints about Israeli forces, including cases closed or left unresolved.",
+    "screenshot": "src/headlines/we-will-look-into-it.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Israel closes down or leaves unresolved 88% of cases of alleged war crimes or abuse – report",
+        "url": "https://www.theguardian.com/world/2025/aug/02/idf-no-fault-conclusion-alleged-war-abuse-cases-report"
+      }
+    ]
+  },
+  "it-was-the-building": {
+    "match": "Context",
+    "note": "A building damaged in Israeli strikes collapsed in Gaza City. The ambulance scene is fictional.",
+    "screenshot": "src/headlines/it-was-the-building.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "At least 21 killed after Israeli-hit building in Gaza City collapses",
+        "url": "https://www.theguardian.com/world/2026/sep/16/building-gaza-city-damaged-israeli-strikes-collapses-killed"
+      }
+    ]
+  },
+  "it-was-the-tunnels": {
+    "match": "Claim",
+    "note": "In May 2021, Israel said the collapse of underground facilities brought down homes above them.",
+    "screenshot": "src/headlines/it-was-the-tunnels.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Gaza rocked by fresh airstrikes after Netanyahu vows to keep attacks at ‘full force’",
+        "url": "https://www.theguardian.com/world/2021/may/17/gaza-airstrikes-netanyahu-israel"
+      }
+    ]
+  },
+  "it-was-the-engineering": {
+    "match": "Context",
+    "note": "Rain brought down damaged buildings in Gaza. The game invents the engineering excuse.",
+    "screenshot": "src/headlines/it-was-the-engineering.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Tents supplied to displaced Palestinians ‘inadequate for Gaza winter’",
+        "url": "https://www.theguardian.com/world/2026/jan/03/tents-supplied-to-displaced-palestinians-inadequate-for-gaza-winter"
+      },
+      {
+        "publisher": "+972 Magazine",
+        "headline": "Gaza’s buildings are collapsing on top of us. But there’s nowhere else to shelter",
+        "url": "https://www.972mag.com/gaza-building-collapse-shelter-reconstruction/"
+      }
+    ]
+  },
+  "the-computer-chose-the-target": {
+    "match": "Reported",
+    "note": "Intelligence sources described using Lavender to identify suspected targets. The military disputed how the system was characterised.",
+    "screenshot": "src/headlines/the-computer-chose-the-target.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "‘The machine did it coldly’: Israel used AI to identify 37,000 Hamas targets",
+        "url": "https://www.theguardian.com/world/2024/apr/03/israel-gaza-ai-database-hamas-airstrikes"
+      }
+    ]
+  },
+  "we-called-ahead": {
+    "match": "Reported",
+    "note": "The Israeli military called to warn of a strike on al-Jalaa tower. The family in the game is fictional.",
+    "screenshot": "src/headlines/we-called-ahead.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Countdown to the airstrike: the moment Israeli forces hit al-Jalaa tower, Gaza",
+        "url": "https://www.theguardian.com/global-development/ng-interactive/2021/jul/28/countdown-to-demolition-the-story-of-al-jalaa-tower-gaza-israel-palestine"
+      },
+      {
+        "publisher": "The Times of Israel",
+        "headline": "Gaza man: Israeli agents spent hours on phone with me to evacuate targeted buildings",
+        "url": "https://www.timesofisrael.com/gaza-man-israeli-agents-spent-hours-on-phone-with-me-to-evacuate-targeted-buildings/"
+      }
+    ]
+  },
+  "the-numbers-come-from-their-ministry": {
+    "match": "Context",
+    "note": "The report examines how Gaza’s health ministry counted deaths and how earlier counts compared with UN figures.",
+    "screenshot": "src/headlines/the-numbers-come-from-their-ministry.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Can we trust casualty figures from the Hamas-run Gaza health ministry?",
+        "url": "https://www.theguardian.com/world/2023/oct/26/can-we-trust-casualty-figures-from-the-hamas-run-gaza-health-ministry"
+      }
+    ]
+  },
+  "that-child-is-a-doll": {
+    "match": "Fact check",
+    "note": "AFP found no evidence for the claim that the dead child shown in the video was a doll.",
+    "screenshot": "src/headlines/that-child-is-a-doll.jpg",
+    "sources": [
+      {
+        "publisher": "AFP Fact Check",
+        "headline": "No evidence that a video features a doll rather than a dead child in Gaza",
+        "url": "https://factcheck.afp.com/doc.afp.com.33YE6K9"
+      }
+    ]
+  },
+  "what-would-you-do": {
+    "match": "On record",
+    "note": "Netanyahu asked critics how they would respond if their children were murdered or kidnapped.",
+    "screenshot": "src/headlines/what-would-you-do.jpg",
+    "sources": [
+      {
+        "publisher": "Israeli Prime Minister’s Office",
+        "headline": "Statement by PM Netanyahu",
+        "url": "https://www.gov.il/en/pages/event-statement180325"
+      }
+    ]
+  },
+  "children-are-not-freezing-it-is-warm-outside": {
+    "match": "Counterexample",
+    "note": "A baby died of hypothermia. UNICEF separately reported at least 11 child deaths from cold during one winter.",
+    "screenshot": "src/headlines/children-are-not-freezing-it-is-warm-outside.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "French foreign minister enters Gaza after 38-day-old girl dies of hypothermia",
+        "url": "https://www.theguardian.com/world/2026/dec/21/gaza-french-foreign-minister-baby-girl-hypothermia"
+      },
+      {
+        "publisher": "UNICEF",
+        "headline": "UNICEF in the State of Palestine Humanitarian Situation Update",
+        "url": "https://www.unicef.org/sop/reports/unicef-state-palestine-humanitarian-situation-update"
+      }
+    ]
+  },
+  "it-was-a-meeting-of-commanders": {
+    "match": "Disputed",
+    "note": "Israel said it targeted Hamas commanders at al-Mawasi. Hamas denied they were there. The wedding is fictional.",
+    "screenshot": "src/headlines/it-was-a-meeting-of-commanders.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Khan Younis safe zone: Israel launches deadly strike on al-Mawasi, Gaza officials say",
+        "url": "https://www.theguardian.com/world/article/2024/sep/10/khan-younis-israel-strike-al-mawasi-tent-camp-gaza-deaths-humanitarian-safe-zone"
+      }
+    ]
+  },
+  "there-is-nobody-to-negotiate-with": {
+    "match": "Context",
+    "note": "Biden said the killing of Hamas political leader Ismail Haniyeh hurt ceasefire efforts.",
+    "screenshot": "src/headlines/there-is-nobody-to-negotiate-with.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Hamas leader buried in Doha as Biden says killing has ‘not helped’ ceasefire efforts",
+        "url": "https://www.theguardian.com/world/article/2024/aug/02/hamas-leader-buried-in-doha-as-biden-says-killing-has-not-helped-ceasefire-efforts"
+      }
+    ]
+  },
+  "the-bakery-was-dual-use": {
+    "match": "Context",
+    "note": "Al Jazeera documented destroyed bakeries. The dual-use description is the game’s invention for this scene.",
+    "screenshot": "src/headlines/the-bakery-was-dual-use.jpg",
+    "sources": [
+      {
+        "publisher": "Al Jazeera",
+        "headline": "Gaza bakeries targeted and destroyed by Israeli air attacks",
+        "url": "https://www.aljazeera.com/gallery/2023/11/2/gaza-bakeries-destroyed-by-israeli-strikes"
+      }
+    ]
+  },
+  "there-was-a-base-under-the-hospital": {
+    "match": "Disputed",
+    "note": "Israel alleged Hamas ran a command centre beneath al-Shifa. Hamas denied it. The scale of the facility was contested.",
+    "screenshot": "src/headlines/there-was-a-base-under-the-hospital.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Fierce clashes between IDF and Hamas after Israel takes control of key hospital",
+        "url": "https://www.theguardian.com/world/2024/mar/18/clashes-idf-hamas-israel-takes-control-key-al-shifa-hospital"
+      }
+    ]
+  },
+  "it-was-a-misfired-rocket-theirs": {
+    "match": "Assessment",
+    "note": "British intelligence attributed the al-Ahli blast to a Palestinian rocket. The card’s deleted-video detail is separate.",
+    "screenshot": "src/headlines/it-was-a-misfired-rocket-theirs.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Gaza hospital blast caused by militants’ rocket, UK agencies believe",
+        "url": "https://www.theguardian.com/world/2023/oct/23/gaza-hospital-blast-caused-by-militants-rocket-uk-intelligence-sunak-israel-palestine"
+      }
+    ]
+  },
+  "they-are-all-actors": {
+    "match": "Fact check",
+    "note": "AFP traced a supposed image of staged Gaza casualties to an older photoshoot.",
+    "screenshot": "src/headlines/they-are-all-actors.jpg",
+    "sources": [
+      {
+        "publisher": "AFP Fact Check",
+        "headline": "Old photoshoot shared in false posts about 'Gaza crisis actors'",
+        "url": "https://factcheck.afp.com/doc.afp.com.34LE2Y4"
+      }
+    ]
+  },
+  "they-voted-for-this": {
+    "match": "Context",
+    "note": "Hamas won the 2006 legislative election. The result says nothing about an individual civilian’s vote.",
+    "screenshot": "src/headlines/they-voted-for-this.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Hamas celebrates election victory",
+        "url": "https://www.theguardian.com/world/2006/jan/26/israel1"
+      }
+    ]
+  },
+  "it-is-complicated": {
+    "match": "Context",
+    "note": "The Guardian documented the human and physical toll of 15 months of war. The excuse is a generalisation.",
+    "screenshot": "src/headlines/it-is-complicated.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "The devastating impact of 15 months of war on Gaza",
+        "url": "https://www.theguardian.com/world/2025/jan/15/the-devastating-impact-of-15-months-of-war-on-gaza"
+      }
+    ]
+  },
+  "we-are-the-only-democracy-in-the-region": {
+    "match": "Context",
+    "note": "The headline covers protests over Israeli democracy. The second source records Netanyahu’s description of Israel as the region’s only democracy.",
+    "screenshot": "src/headlines/we-are-the-only-democracy-in-the-region.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Israel’s Knesset to vote on judicial changes amid pro-democracy protests",
+        "url": "https://www.theguardian.com/world/2023/jul/10/israel-knesset-to-vote-on-judicial-reforms-amid-pro-democracy-protests"
+      },
+      {
+        "publisher": "Israel National News",
+        "headline": "PM: Arab Democracy Means Peace",
+        "url": "https://www.israelnationalnews.com/news/145467"
+      }
+    ]
+  },
+  "they-still-have-the-sea": {
+    "match": "Reported",
+    "note": "Cutting electricity affected a desalination plant that supplied drinking water in Gaza.",
+    "screenshot": "src/headlines/they-still-have-the-sea.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Israel to cut off electricity in Gaza in apparent effort to force hand of Hamas",
+        "url": "https://www.theguardian.com/world/2025/mar/09/israel-cut-off-electricity-gaza-hamas-ceasefire-negotiations"
+      },
+      {
+        "publisher": "Associated Press",
+        "headline": "Israel cuts off electricity supply to Gaza, affecting a desalination plant producing drinking water",
+        "url": "https://apnews.com/article/ba90f0de3d4f64a1762d1a39f787817f"
+      }
+    ]
+  },
+  "we-never-signed-the-rome-statute": {
+    "match": "Correction",
+    "note": "Israel signed in 2000 but never ratified. Palestine joined in 2015. The ICC ruled it had territorial jurisdiction.",
+    "screenshot": "src/headlines/we-never-signed-the-rome-statute.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "ICC rules it can investigate alleged war crimes in Palestine despite Israeli objections",
+        "url": "https://www.theguardian.com/law/2021/feb/05/icc-rules-it-can-investigate-war-crimes-in-palestine-despite-israeli-objections"
+      },
+      {
+        "publisher": "UN Treaty Collection",
+        "headline": "Rome Statute of the International Criminal Court",
+        "url": "https://treaties.un.org/Pages/ShowMTDSGDetails.aspx?chapter=18&lang=en&mtdsg_no=XVIII-10&src=UNTSONLINE&tabid=2"
+      },
+      {
+        "publisher": "ICRC",
+        "headline": "IHL Treaties - Israel Statute of the International Criminal Court, 1998 Declaration",
+        "url": "https://ihl-databases.icrc.org/en%2Fihl-treaties%2Ficc-statute-1998/state-parties/il?activeTab=default"
+      },
+      {
+        "publisher": "International Criminal Court",
+        "headline": "State of Palestine",
+        "url": "https://asp.icc-cpi.int/states-parties/asian-states/Palestine"
+      }
+    ]
+  },
+  "hamas-steals-the-aid": {
+    "match": "Fact check",
+    "note": "A USAID review found no evidence of systematic Hamas theft of US-funded supplies in the cases it examined.",
+    "screenshot": "src/headlines/hamas-steals-the-aid.jpg",
+    "sources": [
+      {
+        "publisher": "Reuters",
+        "headline": "USAID analysis found no evidence of massive Hamas theft of Gaza aid",
+        "url": "https://www.reuters.com/world/middle-east/usaid-analysis-found-no-evidence-massive-hamas-theft-gaza-aid-2025-07-25/"
+      }
+    ]
+  },
+  "they-were-warning-shots": {
+    "match": "Disputed",
+    "note": "Israel said troops fired warning shots. Gaza officials reported deaths among people seeking food.",
+    "screenshot": "src/headlines/they-were-warning-shots.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "At least 27 Palestinians killed by Israeli fire at food point, Gaza officials say",
+        "url": "https://www.theguardian.com/world/2025/jun/03/palestinians-killed-israeli-fire-aid-point-gaza-officials-say"
+      }
+    ]
+  },
+  "if-they-were-starving-they-could-not-walk": {
+    "match": "Counterexample",
+    "note": "The story follows a mother who set out to find food. Walking is no measure of adequate nutrition.",
+    "screenshot": "src/headlines/if-they-were-starving-they-could-not-walk.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "‘These are traps set for the people’: the story of a mother shot dead searching for food in Gaza",
+        "url": "https://www.theguardian.com/news/ng-interactive/2025/jun/07/story-of-a-mother-shot-dead-searching-for-food-in-gaza"
+      }
+    ]
+  },
+  "the-court-is-waging-war-on-us": {
+    "match": "On record",
+    "note": "Israeli politicians condemned the ICC warrants. The card paraphrases their reaction.",
+    "screenshot": "src/headlines/the-court-is-waging-war-on-us.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "‘Reward for terrorism’: Israeli politicians unite to condemn ICC arrest warrant for Netanyahu",
+        "url": "https://www.theguardian.com/law/2024/nov/21/israel-politicians-condemn-icc-arrest-warrants-netanyahu-gallant"
+      }
+    ]
+  },
+  "why-are-you-not-talking-about-other-wars": {
+    "match": "On record",
+    "note": "Boris Johnson challenged the UN’s focus on Israel by comparing it with its treatment of Syria.",
+    "screenshot": "src/headlines/why-are-you-not-talking-about-other-wars.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "UN criticism of Israel but not Syria is absurd, says Johnson",
+        "url": "https://www.theguardian.com/world/2017/mar/28/un-criticism-of-israel-but-not-syria-is-absurd-says-johnson"
+      }
+    ]
+  },
+  "they-hate-us-because-we-dance": {
+    "match": "Context",
+    "note": "The film documents the Nova festival attack. Its title inspired the card. It does not establish a motive.",
+    "screenshot": "src/headlines/they-hate-us-because-we-dance.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Surviving October 7th: We Will Dance Again review – an unflinching, moving account of Hamas’ attack",
+        "url": "https://www.theguardian.com/tv-and-radio/2024/sep/26/surviving-october-7th-we-will-dance-again-review-an-unflinching-moving-account-of-hamas-attack"
+      }
+    ]
+  },
+  "nobody-can-judge-us-after-1945": {
+    "match": "Context",
+    "note": "Holocaust survivors signed a letter criticising the assault on Gaza. The card is a fictional rebuttal.",
+    "screenshot": "src/headlines/nobody-can-judge-us-after-1945.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Gaza and the propaganda machines",
+        "url": "https://www.theguardian.com/world/2014/aug/15/gaza-propaganda-machines"
+      }
+    ]
+  },
+  "order-a-veto": {
+    "match": "Reported",
+    "note": "Fourteen Security Council members backed a Gaza ceasefire resolution. The US vetoed it.",
+    "screenshot": "src/headlines/order-a-veto.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "US vetoes UN security council push to call for ceasefire in Gaza",
+        "url": "https://www.theguardian.com/world/2024/nov/20/un-gaza-vote-veto"
+      }
+    ]
+  },
+  "speak-in-washington": {
+    "match": "Reported",
+    "note": "The report links Netanyahu’s longer route to Washington to concerns about the ICC warrant.",
+    "screenshot": "src/headlines/speak-in-washington.jpg",
+    "sources": [
+      {
+        "publisher": "The Journal",
+        "headline": "Netanyahu's plane takes a longer route to the US (and avoids Irish airspace) due to arrest fears",
+        "url": "https://www.thejournal.ie/netanyahu-us-flights-irish-airspace-6671875-Apr2025/"
+      },
+      {
+        "publisher": "Anadolu",
+        "headline": "Netanyahu took longer path on his way to Washington to avoid ICC arrest warrant: Media",
+        "url": "https://www.aa.com.tr/en/middle-east/netanyahu-took-longer-path-on-his-way-to-washington-to-avoid-icc-arrest-warrant-media/3530299"
+      }
+    ]
+  },
+  "send-in-the-arms-lobbyists": {
+    "match": "Context",
+    "note": "The Guardian compared political donations and positions on military support. It did not establish that a vote was bought.",
+    "screenshot": "src/headlines/send-in-the-arms-lobbyists.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Revealed: Congress backers of Gaza war received most from pro-Israel donors",
+        "url": "https://www.theguardian.com/us-news/2024/jan/10/congress-member-pro-israel-donations-military-support"
+      }
+    ]
+  },
+  "phone-washington": {
+    "match": "Reported",
+    "note": "Biden and Netanyahu discussed Gaza and conditions for US support. The stock movement is fictional.",
+    "screenshot": "src/headlines/phone-washington.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Biden tells Netanyahu Gaza aid strikes ‘unacceptable’ and Israel must end civilian suffering to keep US support – as it happened",
+        "url": "https://www.theguardian.com/us-news/live/2024/apr/04/israel-gaza-war-biden-netanyahu-latest-updates"
+      }
+    ]
+  },
+  "phone-brussels": {
+    "match": "Reported",
+    "note": "EU foreign ministers rejected a proposal to suspend the association agreement. The phone call is fictional.",
+    "screenshot": "src/headlines/phone-brussels.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "EU foreign ministers reject proposal to suspend association agreement with Israel",
+        "url": "https://www.theguardian.com/world/2026/apr/21/eu-foreign-ministers-reject-proposal-suspend-association-agreement-israel"
+      }
+    ]
+  },
+  "call-it-antisemitism": {
+    "match": "On record",
+    "note": "Netanyahu described US campus protests as antisemitic and called for them to end.",
+    "screenshot": "src/headlines/call-it-antisemitism.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Netanyahu labels US student protests ‘antisemitic’ and calls for them to end",
+        "url": "https://www.theguardian.com/us-news/2024/apr/24/us-campus-protests-benjamin-netanyahu-ceasefire"
+      }
+    ]
+  },
+  "call-francesca-a-witch": {
+    "match": "On record",
+    "note": "Israeli UN ambassador Danny Danon called Francesca Albanese a witch after she presented her report.",
+    "screenshot": "src/headlines/call-francesca-a-witch.jpg",
+    "sources": [
+      {
+        "publisher": "Associated Press",
+        "headline": "UN human rights investigator delivers Gaza report from South Africa because of US sanctions",
+        "url": "https://apnews.com/article/e1a4fbde166e34bc8d305bfbf6e2bd51"
+      },
+      {
+        "publisher": "Ynet",
+        "headline": "Israeli envoy calls UN expert a 'witch' over scathing report on Gaza war",
+        "url": "https://www.ynetnews.com/article/rypvnxljwl"
+      },
+      {
+        "publisher": "UN Transcripts",
+        "headline": "Third Committee, 29th plenary meeting - General Assembly, 80th session — UN Transcripts",
+        "url": "https://transcripts.un.org/en/ga/c3/80/29"
+      }
+    ]
+  },
+  "attack-another-country": {
+    "match": "Context",
+    "note": "The Guardian documented what happened in Gaza during the war with Iran. It did not establish a motive for the strikes on Iran.",
+    "screenshot": "src/headlines/attack-another-country.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Twelve days in Gaza: what happened while the world looked away?",
+        "url": "https://www.theguardian.com/world/2025/jul/01/gaza-israel-iran-war-idf"
+      }
+    ]
+  },
+  "accept-the-ceasefire": {
+    "match": "Reported",
+    "note": "Fighting continued during a delay before the January ceasefire took effect. The card compresses the timeline.",
+    "screenshot": "src/headlines/accept-the-ceasefire.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Gaza ceasefire begins with release of three Israeli hostages",
+        "url": "https://www.theguardian.com/world/2025/jan/19/gaza-fighting-ceasefire-delay-israel-hamas-hostage-list-dispute"
+      },
+      {
+        "publisher": "The Guardian",
+        "headline": "Hamas and Israel have agreed Gaza ceasefire deal, Qatari PM says",
+        "url": "https://www.theguardian.com/world/2025/jan/15/gaza-ceasefire-deal-agreed-between-hamas-and-israel-qatari-pm-says"
+      }
+    ]
+  },
+  "phone-london": {
+    "match": "Reported",
+    "note": "A UK court upheld the government’s decision on F-35 parts. The game invents the call to London.",
+    "screenshot": "src/headlines/phone-london.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "UK’s sale of F-35 fighter jet parts to Israel is lawful, high court rules",
+        "url": "https://www.theguardian.com/uk-news/2025/jun/30/uk-sale-f-35-fighter-jet-parts-israel-lawful-high-court"
+      }
+    ]
+  },
+  "nominate-a-friend": {
+    "match": "Reported",
+    "note": "Netanyahu presented Trump with a Nobel Peace Prize nomination letter at the White House.",
+    "screenshot": "src/headlines/nominate-a-friend.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Netanyahu nominates Trump for Nobel peace prize at White House meeting",
+        "url": "https://www.theguardian.com/us-news/2025/jul/08/trump-nominated-nobel-peace-prize-netanyahu"
+      }
+    ]
+  },
+  "board-of-peace": {
+    "match": "Reported",
+    "note": "The Guardian explains the Board of Peace and the proposed billion-dollar route to permanent membership.",
+    "screenshot": "src/headlines/board-of-peace.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "What is Trump’s Board of Peace and who is involved?",
+        "url": "https://www.theguardian.com/world/2026/feb/19/what-is-trumps-boards-of-peace-and-who-is-involved"
+      }
+    ]
+  },
+  "sanction-the-judges": {
+    "match": "Reported",
+    "note": "ICC judges described losing access to financial and online services following US sanctions.",
+    "screenshot": "src/headlines/sanction-the-judges.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Credit cards cancelled, Google accounts closed: ICC judges on life under Trump sanctions",
+        "url": "https://www.theguardian.com/law/2026/feb/18/international-criminal-court-icc-judges-trump-sanctions"
+      }
+    ]
+  },
+  "use-holocaust-guilt": {
+    "match": "Opinion",
+    "note": "A personal account of German responsibility and Gaza. The game’s claim about diplomatic leverage is satire.",
+    "screenshot": "src/headlines/use-holocaust-guilt.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "My family’s past, and Germany’s, weighs heavily upon me. And it’s why I feel so strongly about Gaza",
+        "url": "https://www.theguardian.com/commentisfree/2024/apr/19/family-past-germany-gaza"
+      }
+    ]
+  },
+  "summon-the-ambassador": {
+    "match": "Reported",
+    "note": "Israel summoned envoys after Ireland, Norway and Spain announced recognition of Palestine.",
+    "screenshot": "src/headlines/summon-the-ambassador.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Ireland, Spain and Norway to recognise Palestinian state",
+        "url": "https://www.theguardian.com/world/article/2024/may/22/palestinian-state-recognition-ireland-spain-recognise-palestine"
+      },
+      {
+        "publisher": "The Guardian",
+        "headline": "Israel-Gaza war: All EU donors have now resumed support for Unrwa, says foreign affairs chief – as it happened",
+        "url": "https://www.theguardian.com/world/live/2024/may/23/israel-gaza-war-middle-east-live-latest-news-updates?page=with%3Ablock-664f01e68f0859c6d08416eb"
+      }
+    ]
+  },
+  "shred-the-charter": {
+    "match": "Reported",
+    "note": "Gilad Erdan put a miniature copy of the UN Charter’s cover through a shredder at the General Assembly.",
+    "screenshot": "src/headlines/shred-the-charter.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "UN general assembly votes to back Palestinian bid for membership",
+        "url": "https://www.theguardian.com/world/article/2024/may/10/un-support-palestine-membership"
+      },
+      {
+        "publisher": "The Times of Israel",
+        "headline": "Erdan shreds UN charter in protest of General Assembly vote to boost status of Palestinian mission",
+        "url": "https://www.timesofisrael.com/liveblog_entry/erdan-shreds-un-charter-in-protest-of-general-assembly-vote-to-boost-status-of-palestinian-mission/"
+      }
+    ]
+  },
+  "map-without-gaza": {
+    "match": "Correction",
+    "note": "The map showed Gaza within Israel’s outline. It omitted a separate Palestinian territory, not the land itself.",
+    "screenshot": "src/headlines/map-without-gaza.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "Palestinian minister accuses Israel of ‘colonialism and apartheid’ at ICJ",
+        "url": "https://www.theguardian.com/law/2024/feb/19/hearings-israel-occupation-palestine-international-court-of-justice"
+      },
+      {
+        "publisher": "The Times of Israel",
+        "headline": "Netanyahu brandishes map of Israel that includes West Bank and Gaza at UN speech",
+        "url": "https://www.timesofisrael.com/liveblog_entry/netanyahu-brandishes-map-of-israel-that-includes-west-bank-and-gaza-at-un-speech/"
+      }
+    ]
+  },
+  "defund-the-refugee-agency": {
+    "match": "Reported",
+    "note": "Donors paused UNRWA funding following allegations against staff. Israel’s later legislation was a separate action.",
+    "screenshot": "src/headlines/defund-the-refugee-agency.jpg",
+    "sources": [
+      {
+        "publisher": "The Guardian",
+        "headline": "UK, US and other countries to pause funding for key UN aid agency for Palestinian refugees",
+        "url": "https://www.theguardian.com/politics/2024/jan/27/uk-to-pause-funding-for-key-un-aid-agency-for-palestinian-refugees"
+      },
+      {
+        "publisher": "The Guardian",
+        "headline": "Israeli parliament votes to ban Unrwa from Israel within 90 days",
+        "url": "https://www.theguardian.com/world/2024/oct/28/israeli-lawmakers-pass-bill-that-could-halt-unwra-relief-work-in-gaza"
+      }
+    ]
+  }
+}

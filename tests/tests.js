@@ -1,5 +1,7 @@
 // Automated tests. run.py puts this file into a copy of the new page in place of the last line
 // that starts the game, so the tests talk to the real game code. Random numbers are seeded: same result every time.
+// Existing synchronous scenarios model acceptance. Test the pending state separately.
+pressDesk.testing=true;
 const OUT=[]; let fails=0;
 const ok=(v,m)=>{ if(!v) throw new Error(m); }, eq=(a,b,m)=>ok(a===b,`${m}: got ${a}, expected ${b}`), near=(a,b,m,e=.01)=>ok(Math.abs(a-b)<=e,`${m}: got ${a}, expected about ${b}`);
 // SHARE lets run.py give a part of a long group to another copy of the browser; anything slow says how long it took
@@ -18,6 +20,16 @@ const shoot=(id,b)=>{ wi=weapon(id); const n=fire(V(b.x,b.h,b.z)); run(6); retur
 const key=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
 
 const UNIT=()=>{
+  test('reading a headline freezes play and skipping spends nothing',()=>{
+    fresh(); const c=cardAt('blame-hamas'), i=CATS[0].L.indexOf(c), before=T, count=c.u;
+    sim=false; pressDesk.testing=false;
+    try{
+      ok(!play(0,i)&&pressDesk.busy,'expected a pending headline');
+      ok($('pressSend').disabled,'premature approval'); update(1); eq(T,before,'clock');
+      $('pressCancel').click(); eq(c.u,count,'card spent'); ok(!pressDesk.busy,'still open');
+      for(const c of AUTO){ const n=c.u; byItself(c.id); ok(pressDesk.busy,'missing headline'); $('pressCancel').click(); eq(c.u,n,'automatic use'); }
+    }finally{ pressDesk.reset(); pressDesk.testing=true; sim=true; }
+  });
   test('Marsita gives sound double credit and ignores buffering, pauses, seeks and hidden tabs',()=>{
     const v={currentTime:0,volume:1,muted:false,paused:false,seeking:false,playbackRate:1};
     const sample=songClock(v); let now=0;

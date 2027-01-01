@@ -2,6 +2,14 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 1 January 2027: read before playing
+
+> Okay, so I have a different excuses and currently someone can run through all the excuses at the very quick succession. But I want to have them more like a culture shaping dimension. So I prefer if to get points for an excuse, you actually need to at least see the headline of what happened. So when you do an excuse or diplomacy because pretty much everything is inspired by real life. And I want you to at least see the headline. So now you have a job. This is a real job, real issue, real thinking. That whenever there's an excuse, there's a headline. And you, it could be a screenshot. I think the best way is to actually see the, like a screenshot in the pop-up, screenshot of the headline. Or I prefer Guardian, Guardian, New York, not New York Times, Wall Street Journal, New York Times. Yes, Wall Street Journal, New York Times. These are my favorite, yeah. Al Jazeera is kind of controversial because they are associated with the Arabic Qatar. But I would say, yeah, Guardian, BBC, New York Times, Al Jazeera, La Repubblica, Le Monde, El Pais, like all of these reputable sources. So one source is enough. And optionally you can link, like have a link of other sources. So yeah, your job is to match the existing excuses diplomacy with real events. It could be like a CSV or JSON. Yeah, already excuses are in the JSON file. So every excuse will have like a list of sources, will have a screenshot. So it will be more of a, you know, I could say impactful diplomatic. Thank you, bro. Thank you, thank you, thank you
+
+> pretty much all excuses are real lol
+
+Added linked headline crops, context and a pause before each excuse and diplomatic action counts.
+
 ## 1 January 2027: a white rabbit, night bombing, and the song on every last life
 
 With four screenshots: the FIRE circle in the camp, the yellow and black barrier, the progress bar between two areas, and a corner of the border on the pink button.

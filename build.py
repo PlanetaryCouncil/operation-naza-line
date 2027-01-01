@@ -27,7 +27,7 @@ SHAPE={
 IDS={'weapons':'missile bomb carpet wp bunker robot demo thermo','special_buildings':'hospital school water_plant parliament bakery mosque university church surgery maternity emergency children dialysis','things':'car tanker gas souk tower light mast oxygen boat tree ruin',
  'shares':'ESLT PLTR LMT RTX BAESY NOC GD BA RYCEY CAT','modes':'strategy quiet poor rich time','accomplishments':'fell clean dtap ttap qtap five three sorry two domino warn arms scrap shares plane vote calm tame many rampage'}
 GOALS='lighthouse scrap fire warned topple insider floodlight dominoes debris two_fires water_tower night bee_tv bee_famous dark'.split()
-NUMBERS={'opening':'loader_before_a_mode','opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers airdrops shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote weapons_for_a_new_area warning_price tall_from_floors square_metres_per_person',
+NUMBERS={'headlines':'seconds','opening':'loader_before_a_mode','opens_in_area':'excuses money the_story diplomacy on_the_ground ambulances journalists offers airdrops shares convoy','game':'lives seconds_per_day night_share_of_day sleep_outside_at_night cards_at_once excuses_at_once card_seconds seconds_to_the_vote weapons_for_a_new_area warning_price tall_from_floors square_metres_per_person',
  'outrage':'per_death per_strike building_knocked_down_by_another fades_per_second fades_without_water each_new_area at_night on_television hospital_on_television television_seconds protester_shot button_pulses_from',
  'support':'start too_soft_below protest_below level_when_calm level_when_loud falls_per_second rises_per_second per_person_killed building_down row_of_tents_down protester_shot protesters_everywhere','propaganda':'per_statement fades_per_second costs_a_life_at level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once confusion_from_four confusion_from_five bull_asks_from a_photo_takes a_photo_again a_satire_takes','sniper':'zoom',
  'cold':'first_after at_least at_most most_in_a_game','money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','leftover_bombs':'blast damage donkey_within','beebee':'beyond_the_blast runs_within side_by_side gap_changes_by spared_after plane_after_a_hit next_friend_after television_seconds followers_per_friend song_listening_seconds song_sound_multiplier song_max_lives','bulldozers':'one_from_area one_takes','hospital':'leave_after_a_warning can_walk carried_after_a_hit',
@@ -180,13 +180,29 @@ def loader(title):
     code=(R/'src/blocks.js').read_text()+code
     style=re.sub(r'(?<![\w-])body\{',':host{',style) # its own little world: its styles do not touch the game, and those of the game do not touch it
     return '<div id="yellowline"></div><template id="yellowlineT"><style>'+style+'</style>'+main+'</template><script>{ const ROOT=document.getElementById("yellowline").attachShadow({mode:"open"}), T_=document.getElementById("yellowlineT"); ROOT.append(T_.content); T_.remove(); const seen=new Promise(r=>{ window.loaderSeen=r; }), made=new Promise(r=>{ window.gameReady=r; }); window.LOADER_SEEN=seen; window.loadGameAssets=()=>{ window.loaderSeen(); return made; };'+code.replace(find,'ROOT.querySelector(s)')+'}</script>'
+def headlines(d):
+    entries=read('headlines.json',None)
+    required={c['id'] for k in ('excuses','diplomacy') for c in d[k]}
+    if not isinstance(entries,dict) or set(entries)!=required:
+        sys.exit('headlines.json must cover every excuse and diplomacy id exactly.')
+    for key,item in entries.items():
+        path=f'src/headlines/{key}.jpg'
+        if item.get('screenshot')!=path or not (R/path).is_file() or not item.get('match') or not item.get('note'):
+            sys.exit(f'{key} needs a headline crop, match and note.')
+        if not item.get('sources') or any(not (s.get('headline') and s.get('publisher') and s.get('url','').startswith('https://')) for s in item['sources']):
+            sys.exit(f'{key} needs a headline, publisher and HTTPS link.')
+        item['image']='data:image/jpeg;base64,'+base64.b64encode((R/path).read_bytes()).decode('ascii')
+    return entries
+
 def page():
     r=lambda f:(R/'src'/f).read_text(); d=texts(); js=lambda x: json.dumps(x,ensure_ascii=False).replace('</','<\\/').replace('\u2028','\\u2028').replace('\u2029','\\u2029'); conf=rules(); conf.pop('read_me',None)
     pics={c[q]:f'data:image/{c[q].rsplit(".",1)[1].replace("jpg","jpeg")};base64,'+base64.b64encode((R/('src/unhinged-satire' if q=='sign' else 'src/bloody-gore-ultra-sensitive-warning')/c[q]).read_bytes()).decode('ascii') for c in [conf['photos_in_general'],*conf['satire'],*conf['photos']] for q in ('photo','sign') if q in c}
     cards=r('cards.js').replace('/*TEXTS*/',js({k:d[k] for k in DRAWERS}))
+    if not 0 < conf['headlines']['seconds'] < 60: sys.exit('Choose a visible headline time above zero and below a minute.')
+    cards+=r('headlines.js').replace('/*HEADLINES*/',js(headlines(d)))
     game=r('config.js').replace('/*CONF*/',js(conf))+r('g1.js')+r('fall.js')+r('g2.js')+r('g3.js').replace('/*TROPHY*/',r('trophy.js')).replace('/*G4*/',r('g4.js')+r('mode-link.js')+r('g5.js')+r('g6.js')+r('moods.js')+r('sniper.js')+r('arcade.js')+r('airdrop.js')+r('phone.js')+r('kapoof.js')+r('bull.js')+r('band.js')+r('witness.js').replace('/*PHOTOS*/{}',js(pics))+r('around.js')+r('hospital.js')+r('day.js')+r('beebee.js')+r('song.js')+r('earth.js')+r('nightvision.js')+r('record.js')+r('market.js')+r('print.js')+r('wall.js')+r('crane.js')+r('orders.js')+r('api.js')+r('briefing.js').replace('/*BRIEF_SAYS*/',js(captions()))).replace('/*CARDS*/',cards)
     poster=base64.b64encode((R/'src/infant-taxidermy.png').read_bytes()).decode('ascii')
     film=base64.b64encode((R/'src/briefing.mp4').read_bytes()).decode('ascii')
     films='<script type="text/plain" class="filmMp4" id="film-no-comment">'+base64.b64encode((R/'src/no-comment.mp4').read_bytes()).decode('ascii')+'</script>'+''.join(f'<script type="text/plain" class="filmMp4" id="film-{c["id"]}">'+base64.b64encode((R/'src/bloody-gore-ultra-sensitive-warning'/c['film']).read_bytes()).decode('ascii')+'</script>' for c in conf['photos'] if 'film' in c)
     song=base64.b64encode((R/'src/selfdefence.mp4').read_bytes()).decode('ascii')
-    return r('shell.html').replace('<!--LOADER-->','<!--LOADER-->'+loader(conf['title'])).replace('{TITLE}',html.escape(conf['title'])).replace('/*BRIEF*/',film).replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game).replace('<!--FILMS-->',films).replace('/*SONG*/',song)
+    return r('shell.html').replace('<body>','<body>'+r('headlines.html')).replace('<!--LOADER-->','<!--LOADER-->'+loader(conf['title'])).replace('{TITLE}',html.escape(conf['title'])).replace('/*BRIEF*/',film).replace('/*POSTER*/',poster).replace('/*THREE*/',r('three.min.js')).replace('/*GAME*/',game).replace('<!--FILMS-->',films).replace('/*SONG*/',song)

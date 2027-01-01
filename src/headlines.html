@@ -1,0 +1,29 @@
+<style>
+#pressDesk{margin:auto;padding:0;border:1px solid #69685e;background:#181918;color:#f6f3e9;width:min(580px,94vw);max-height:92dvh;overscroll-behavior:contain;box-shadow:0 14px 60px #000b;font:15px/1.4 Arial,sans-serif;text-align:left;user-select:text;pointer-events:auto}
+#pressDesk::backdrop{background:#040506ca}
+#pressDesk [hidden]{display:none!important}
+#pressDesk header,#pressDesk footer,#pressDesk article{padding:clamp(14px,3vw,23px)}
+#pressDesk header{font-size:19px;font-weight:bold}
+#pressDesk small,#pressDesk aside{display:flex;justify-content:space-between;gap:12px;font:700 12px/1.35 monospace;text-transform:uppercase;letter-spacing:.07em}
+#pressDesk small{color:#fada50;margin-bottom:5px}
+#pressDesk article{background:white;color:#141413}
+#pressDesk aside{border-top:3px solid #171715;border-bottom:1px solid #a6a499;padding:7px 0;margin-bottom:14px}
+#pressDesk #pressKind{color:#a42c20;text-align:right}
+#pressCrop{display:block;width:100%;max-height:24dvh;object-fit:contain;object-position:left}
+#pressTitle{font:bold 23px/1.1 Georgia,serif}
+#pressText{display:none;margin-top:8px;font:16px/1.35 Arial,sans-serif}#pressText summary{cursor:pointer;font:14px monospace}#pressNote{margin:16px 0 10px;font-size:16px}
+#pressLinks{display:flex;gap:6px 18px;flex-wrap:wrap}
+#pressLinks a{color:#155783;text-decoration:underline;font:600 14px/1.6 Arial,sans-serif}
+#pressDesk footer{display:flex;gap:12px}
+#pressDesk button{font:700 15px Arial,sans-serif;min-height:46px;padding:10px 15px;text-align:center;cursor:pointer}
+#pressSend{flex:1;background:#ffda44;color:#121212;border:none}
+#pressSend:disabled{background:linear-gradient(to right,#ffda44 var(--seen),#d0ccba var(--seen));cursor:wait}
+@media(max-width:520px){#pressDesk #pressTitle{font-size:20px}#pressDesk #pressCrop{max-height:18dvh}#pressDesk #pressText{display:block}}
+</style>
+<dialog id="pressDesk" aria-labelledby="pressLine" aria-describedby="pressNote">
+<header><small>In the game</small><div id="pressLine"></div></header>
+<article><aside><span id="pressSource"></span><span id="pressKind"></span></aside>
+<div id="pressHeadline"><img id="pressCrop" alt=""><div id="pressTitle"></div></div>
+<details id="pressText"><summary>Large text</summary><strong></strong></details><p id="pressNote"></p><nav id="pressLinks"></nav></article>
+<footer><button type="button" id="pressCancel">Skip card</button><button type="button" disabled id="pressSend">Play card</button></footer>
+</dialog>

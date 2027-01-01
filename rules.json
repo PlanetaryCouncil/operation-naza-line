@@ -33,6 +33,7 @@
 
 "title": "Operation Naza Line",
 
+"headlines": { "seconds": 2.5 },
 "opening": { "loader_before_a_mode": 1.7 },
 
 "opens_in_area": {

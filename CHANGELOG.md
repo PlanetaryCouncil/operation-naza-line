@@ -2,6 +2,10 @@
 
 What was added, changed and fixed in Operation Naza Line, newest first. `RULES.md` has all the rules as they are now. `PROMPTS.md` has the author's messages. Every detail is in the Git history.
 
+## 1 January 2027: the headline behind each card
+
+- Excuses and diplomacy pause for a linked headline before they count. Skip for no effect.
+
 ## 1 January 2027: a white rabbit, night bombing, and the song on every last life
 **Added**
 - Carpet bombing at night: nobody sees it. No outrage, and no support either. The dead are counted and named all the same.
