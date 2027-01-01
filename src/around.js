@@ -7,6 +7,12 @@ let things=[], moving=[], struck={}, toldT=-99;
 const SIZE={car:{r:2.2,h:1.7},tanker:{r:3.8,h:3.2},gas:{r:1.5,h:1.8},souk:{r:4.4,h:5.4},tower:{r:2,h:15,delay:1.25},light:{r:2,h:16,delay:1.25},mast:{r:1.6,h:19,delay:1.25},oxygen:{r:1.7,h:6.6},boat:{r:2.4,h:1.6},tree:{r:1.4,h:4},ruin:{}};
 const THING=Object.fromEntries(CONF.things.map(t=>[t.id,{...SIZE[t.id],n:t.name,does:t.does,reach:t.reach,max:t.hits,dmg:t.damage,fire:t.fire,s:t.says,t:t.truth}]));
 const GOAL={light:'lighthouse',tower:'water_tower',mast:'floodlight'}; // the bonus mission it belongs to
+// Everything a strike at these points sets off, one after the other: the same circle as in around(), and what goes off next to it. It turns red, like the buildings
+const THING_ID=38; function thingsIn(drops,w,first){
+  const L=new Set(things.filter(p=>p===first||p.st==='up'&&drops.some(o=>Math.hypot(p.x-o.x,p.z-o.z)<w.r*.62+p.r*.5)));
+  for(const p of L) if(THING[p.k].fire||p.k==='car') for(const q of things) if(q.st==='up'&&Math.hypot(q.x-p.x,q.z-p.z)<THING[p.k].reach*.75+q.r) L.add(q);
+  return [...L]; }
+function showThings(L){ let any=0; for(const p of things){ if(!p.m) continue; const id=L.includes(p)?THING_ID:0; any|=id; if((p.id_||0)===id) continue; p.id_=id; p.m.traverse(o=>{ const a=o.geometry?.attributes.aId; if(a){ a.array.fill(id); a.needsUpdate=true; } }); } if(any) U.sel.value[THING_ID]=1; }
 // who is hit by it: the nearest houses that still stand
 function thingHits(p){
   const K=THING[p.k]; if(!K.max) return [];

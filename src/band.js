@@ -1,6 +1,6 @@
 // ---------- the flamingo mariachi band on the button "Listen to the briefing with audio" ----------
 // The author's idea: everything in the film is red and big, nobody saw the button. Five of them walk along its upper edge, never on his face or his words.
-// They make no sound. While he speaks aloud they are gone (.start.on), and come back when he is silent again. With less movement asked for they stand still.
+// They make no sound. While he speaks aloud they are gone (.start.on), and a white rabbit stands there with a sign (BUNNY). Afterwards they come back. With less movement asked for they stand still.
 const FLAMINGO=(play,wing='M34 60Q46 50 62 60Q54 74 38 70Z')=>`<svg viewBox="0 0 100 112" aria-hidden="true"><g class="dance" stroke="#3b0a22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
 <g fill="none" stroke-width="7">
 <path class="step" d="M42 74L40 92 43 109H53"/><path class="step" d="M42 74L40 92 43 109H53" stroke="#ff9cc8" stroke-width="3"/>
@@ -15,6 +15,14 @@ const BAND=[ // from left to right: trumpet, guitar, the singer with maracas, th
  FLAMINGO('<path d="M83 37L58 50 61 56 86 43 98 47 90 27Z" fill="#ffd23a"/>','M36 60Q50 46 68 52Q58 72 40 70Z'), FLAMINGO(GUITAR(.85),'M30 58Q38 52 48 60Q44 70 34 68Z'),
  FLAMINGO('<g class="shake"><path d="M24 58L14 40M66 62L84 50" fill="none" stroke-width="4"/><ellipse cx="11" cy="33" rx="8" ry="10" fill="#2fd675"/><ellipse cx="89" cy="47" rx="8" ry="9" fill="#ffd23a"/></g>'),
  FLAMINGO(GUITAR(1.05),'M30 58Q38 52 48 60Q44 70 34 68Z'), FLAMINGO('<g transform="translate(66 48) rotate(-14)"><path d="M-14 0C-14 -9 -4 -9 -1 -5C3 -9 11 -7 11 0C11 7 3 9 -1 5C-4 9 -14 9 -14 0Z" fill="#a8481c"/><path d="M10 0H27" stroke-width="5"/></g><path class="bow" d="M56 68L78 34" stroke="#fff3e4" stroke-width="3"/>')];
+// The author's answer to "It's an entire nation out there that is responsible". Where the flamingos were, a white rabbit holds up a sign with a flamingo on it. It is there only while his voice is on
+const BUNNY=`<svg class="bunny" viewBox="0 0 690 112" role="img" aria-label="A white rabbit with a sign: Collective punishment is a war crime"><g stroke="#2a1d24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M150 78V110M640 78V110" stroke="#8a5a2c" stroke-width="8"/><rect x="104" y="3" width="582" height="86" rx="5" fill="#fff"/>
+<g class="hop"><path class="ear" d="M38 40C22 22 24 2 33 2C43 3 46 22 46 38Z" fill="#fff"/><path d="M36 30C31 20 31 10 34 9C38 11 40 22 40 32Z" fill="#ff9cc8" stroke="none"/><path class="ear e2" d="M54 38C54 18 62 1 70 4C78 8 70 30 62 42Z" fill="#fff"/><path d="M60 32C60 20 65 10 68 11C71 14 67 26 63 33Z" fill="#ff9cc8" stroke="none"/>
+<circle cx="18" cy="90" r="8" fill="#fff"/><ellipse cx="46" cy="87" rx="24" ry="21" fill="#fff"/><ellipse cx="34" cy="107" rx="13" ry="4.500" fill="#fff"/><ellipse cx="62" cy="107" rx="13" ry="4.500" fill="#fff"/><circle cx="52" cy="53" r="20" fill="#fff"/><circle cx="47" cy="50" r="3.200" fill="#2a1d24" stroke="none"/><circle cx="62" cy="50" r="3.200" fill="#2a1d24" stroke="none"/><path d="M53 57H59L56 60Z" fill="#ff5f9f" stroke="#ff5f9f" stroke-width="2"/><path d="M56 61V65M56 65Q52 68 49 65M56 65Q60 68 63 65" fill="none" stroke-width="2"/><path d="M42 59L28 56M42 62L29 65M69 59L83 56M69 62L82 65" stroke-width="1.300"/>
+<path d="M60 80Q84 74 108 66" stroke-width="15"/><path d="M60 80Q84 74 108 66" stroke="#fff" stroke-width="10" fill="none"/></g>
+<g transform="translate(118 8) scale(.68)" stroke-width="3"><path d="M42 74L40 92 43 109H53M52 74L65 85 54 97H62" fill="none" stroke-width="4"/><path d="M58 60C82 52 50 38 64 25" fill="none" stroke-width="14"/><ellipse cx="44" cy="63" rx="23" ry="15" fill="#ff7db6"/><path d="M58 60C82 52 50 38 64 25" fill="none" stroke="#ff7db6" stroke-width="8.500"/><path d="M73 20Q88 19 88 35L82 38Q79 29 71 30Z" fill="#17100c"/><circle cx="67" cy="24" r="9" fill="#ff7db6"/><path d="M34 60Q46 50 62 60Q54 74 38 70Z" fill="#ff4f9a"/></g></g>
+<g fill="#17100c" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-weight="800" font-size="38"><text x="198" y="42" textLength="474" lengthAdjust="spacingAndGlyphs">COLLECTIVE PUNISHMENT</text><text x="198" y="79" textLength="474" lengthAdjust="spacingAndGlyphs" fill="#d3120b">IS A WAR CRIME</text></g></svg>`;
 // Positions in the spare space between five body widths. Each row is one player.
 // Hold a note, start late, or take a shorter walk while a neighbour catches up.
 const bandRoutes=[

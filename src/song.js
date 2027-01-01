@@ -1,4 +1,4 @@
-// The first time BeeBee himself costs a life in a run. Each successive
+// The first time BeeBee himself costs a life in a run, and every time the last life is gone, whatever it was (lastLife in g3.js). Each successive
 // square takes phi times as long. Round each interval from the original.
 let songOffered=false;
 const goldenRatio=(1+Math.sqrt(5))/2;
@@ -26,8 +26,10 @@ function songClock(video){
 function songSpiral(){
   const w=100*goldenRatio;
   const petals=Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45} 50 50)" d="M50 50 Q18 21 50 3 Q82 21 50 50"/>`).join('');
+  // the flower grows petal by petal while the song plays
+  const bloom=Array.from({length:8},(_,i)=>`<path class="petal" style="--i:${i}" pathLength="1" transform="rotate(${i*45} 50 50)" d="M50 50 Q18 21 50 3 Q82 21 50 50"/>`).join('');
   const tiles=songSteps.map((_,i)=>`<g transform="${`translate(${w} 0) rotate(90) scale(${1/goldenRatio}) `.repeat(songSteps.length-i-1)}">
-    <rect width="100" height="100"/><g>${petals}<circle cx="50" cy="50" r="31"/></g>
+    <rect width="100" height="100"/><g>${petals}<circle cx="50" cy="50" r="31"/></g>${bloom}
     <path class="arc" pathLength="1" d="M100 0 A100 100 0 0 0 0 100"/></g>`);
   return `<svg class="spiral" viewBox="-2 -2 ${w+4} 104" aria-hidden="true">${tiles.join('')}</svg>`;
 }
@@ -53,7 +55,7 @@ function offerSong(){
   const sample=songClock(video), events=new AbortController();
   let earned=0, spent=0;
   function progress(){
-    if(!box.isConnected||state!=='stop'||stopK!=='eric'||video.error) return;
+    if(!box.isConnected||state!=='stop'||video.error) return;
     const heard=sample();
     while(earned<songSteps.length&&heard-spent>=songSteps[earned]){
       spent+=songSteps[earned];
@@ -67,6 +69,8 @@ function offerSong(){
     for(let i=0;i<tiles.length;i++){
       const part=i<earned?1:i>earned?0:1-left/songSteps[i];
       tiles[i].style.setProperty('--offset',1-part);
+      tiles[i].style.setProperty('--part',part);
+      tiles[i].classList.toggle('now',i===earned&&!video.paused);
       bars[i].style.setProperty('--progress',part*100+'%');
     }
     const rate=loud?`Sound ×${BEE.song_sound_multiplier}`:'Muted ×1';

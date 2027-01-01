@@ -5,8 +5,8 @@
   "Money is in millions of dollars. Time is in seconds. Outrage, support, propaganda and health are in percent. Distances are in metres.",
   "outrage, in an area: how closely the world is watching there. 1 is normal, 2 is twice the outrage for the same strike.",
   "area: 1 to 5, where something opens. id and goal: never change them, the code finds things by them. Everything else can change.",
-  "bullseye: a ring runs in on the locked target, once in \"every\" seconds. Whoever fires within \"window\" seconds of the right moment does this much more damage. rampage: each building that falls starts a clock that \"lasts\" so long. If the next one falls in time, it pays points.rampage times the length of the row, at most \"most\" times.",
-  "fire_lasts: so long a house burns after white phosphorus. While it burns, any hit brings it down. airdrop: a crate with weapons, from \"first_after\" on, then \"every\" so many seconds after the last one was opened. small: one of these is in it. jackpot: how often it is the big one instead, and after \"jackpot_after\" small ones it always is.",
+  "bullseye: the FIRE mark on the locked target pulses, once in \"every\" seconds. Whoever fires within \"window\" seconds of the right moment does this much more damage. rampage: each building that falls starts a clock that \"lasts\" so long. If the next one falls in time, it pays points.rampage times the length of the row, at most \"most\" times.",
+  "unseen_at_night: after dark this weapon costs no outrage and brings no support. fire_lasts: so long a house burns after white phosphorus. While it burns, any hit brings it down. airdrop: a crate with weapons, from \"first_after\" on, then \"every\" so many seconds after the last one was opened. kinds: so many different weapons are in it. small: how many of each. jackpot: how often it is the big one instead, and after \"jackpot_after\" small ones it always is.",
   "phone: on a phone the bombs fall by themselves, and the player only sends excuses. hits_an_ambulance: how often it aims at an ambulance that is there, while the quota is not filled. outrage: how much of the normal outrage counts there, because the player cannot choose the strikes.",
   "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: the hospital, the school and so on. The number says which house of the area it is: count from left to right, row by row, starting at the back. The first house is 1.",
   "crowded: 1 is normal, 0.8 means 20% fewer people per house. times: how often, or for dominoes how many buildings. sends: weapons it gives. shares: effect on share prices in percent.",
@@ -18,7 +18,7 @@
   "satire: the signs that are only in the gallery of unhinged satire (U), new ones first. The signs that stand before the photographs are in the gallery by themselves. sign: a file in src/unhinged-satire. sign_says: the words on it. satire_gallery: the texts of the gallery.",
   "photos: real photographs and films, shown one after the other, in this order. Each one has either a photo or a film (mp4). A film makes the game bigger by a third more than its own size: keep it short, the whole game must stay under 100 MB. The files are in src/bloody-gore-ultra-sensitive-warning. sign: the ironic sign before it, a file in src/unhinged-satire, can be left out. sign_says: the words on the sign, for people who cannot see it. warning: says plainly what the photograph shows. Keep it honest, people decide by it. credit: who posted it, where and when. It stands under the photograph and in About. source: the page where that can be checked, linked in About.",
   "support: at home. It falls by itself towards a level between level_when_calm and level_when_loud, depending on the outrage overseas. per_person_killed and building_down lift it at once. Below protest_below people protest under the poll. Below too_soft_below they walk all over the picture, up to protesters_everywhere of them.",
-  "sniper: the scope for the protesters who are everywhere. zoom: how much it enlarges. sway: how many pixels it swings. hand: how fast it follows the mouse (1 = as fast as the mouse). sniper_says: what is said after a headshot, one after the other, and the truth behind it.",
+  "sniper: the scope for the protesters who are everywhere. zoom: how much it enlarges. The bullseye on the head pulses like the one on a building (\"bullseye\"): a click while it is small and bright is a headshot. sniper_says: what is said after a headshot, one after the other, and the truth behind it.",
   "outrage, button_pulses_from: from so many percent of the limit the button that helps pulses. The other bars have their own limits: too_soft_below, level_2_from.",
   "convoy: the food trucks. share_of_homes: how many of the people at home go and queue. from_outside: how many more come from elsewhere. without_bakery: this much more of both once the bakery is gone. scares_within: a strike closer than this makes the queue run. outrage: for hitting a truck.",
   "cold: small children freeze to death, in the camp at any time and elsewhere at night. The first one comes after first_after to twice that, then one after at_least to at_most seconds. most_in_a_game: never more than this.",
@@ -66,7 +66,7 @@
   "bull_asks_from": 67, "a_photo_takes": 20, "a_photo_again": 5, "a_satire_takes": 1
 },
 
-"sniper": { "zoom": 4, "sway": 5, "hand": 0.5 },
+"sniper": { "zoom": 4 },
 
 "sniper_says": {
   "first":  ["No head, no food.", "Foreign doctors who worked in Gaza counted 114 children with a single bullet in the head or chest."],
@@ -144,7 +144,8 @@
 
 "bulldozer_says": {
   "one_left":   ["Warning: one bulldozer less. The operator can no longer eat meat.", "A real driver told CNN about the blood that squirts out, and that he cannot sleep at night. The people under his tracks have no names in the article."],
-  "line_moves": ["One bulldozer. The yellow line takes longer now.", "The other operator needs rest. The people on the wrong side of the line are walking."]
+  "line_moves": ["There is only one bulldozer. The operator of the other one can no longer eat meat.", "So the yellow line takes longer. The people on the wrong side of it are walking."],
+  "at_work":    ["One bulldozer instead of two", "The other operator can no longer eat meat."]
 },
 
 "hospital": {
@@ -182,6 +183,10 @@
   "over": ["Rampage: {n} buildings without a pause. +{points} points.", "{dead} died in it. Points cannot be used for anything."]
 },
 
+"night_says": {
+  "carpet": ["Nobody sees a carpet bombing at night. No outrage, and no support.", "The people under it see it."]
+},
+
 "phosphorus_says": {
   "burning": ["{n} {is} on fire. While they burn, any hit brings them down.", "The statement will say it was only a smokescreen. Water does not put it out."]
 },
@@ -195,8 +200,8 @@
 },
 
 "airdrop": {
-  "first_after": 25, "every": 70, "falls": 8, "opens_in": 1.8, "jackpot": 0.07, "jackpot_after": 8, "jackpot_of_each": 2,
-  "small": { "missile": 2, "bomb": 1, "wp": 1, "demo": 1 }
+  "first_after": 25, "every": 70, "falls": 8, "kinds": 3, "jackpot": 0.07, "jackpot_after": 8, "jackpot_of_each": 2,
+  "small": { "missile": 3, "bomb": 2, "carpet": 1, "wp": 1, "bunker": 1, "robot": 1, "demo": 1, "thermo": 1 }
 },
 "airdrop_says": {
   "first":   ["An airdrop has landed. Click the crate.", "Children ran towards the parachute. They thought it was food."],
@@ -210,8 +215,8 @@
     "how": "One building. You choose the side and the height." },
   { "id": "bomb",    "name": "Bombs",                 "area": 2, "price": 0.35, "room": 5, "reload": 2.2, "blast": 7.4,  "damage": 2,  "shares": { "GD": 2.5, "BA": 2.5 },
     "how": "From above. Hits every building around it, also from the street between them." },
-  { "id": "carpet",  "name": "Carpet bombing",        "area": 3, "price": 0.9,  "room": 2, "reload": 9,   "blast": 5,    "damage": 1,  "length": 86, "width": 16, "shares": { "GD": 5, "BA": 3.5, "NOC": 1 }, "short": "Carpet",
-    "how": "A long strip across the area. Turn the map to turn it." },
+  { "id": "carpet",  "name": "Carpet bombing",        "area": 3, "price": 0.9,  "room": 2, "reload": 9,   "blast": 5,    "damage": 1,  "length": 86, "width": 16, "unseen_at_night": true, "shares": { "GD": 5, "BA": 3.5, "NOC": 1 }, "short": "Carpet",
+    "how": "A long strip across the area. Turn the map to turn it. At night nobody sees it: no outrage, and no support." },
   { "id": "wp",      "name": "White phosphorus",      "area": 3, "price": 0.5,  "room": 3, "reload": 5,   "blast": 10.5, "damage": 1,  "burns_times": 4, "burns_share": 0.12, "burns_within": 21, "fire_lasts": 25, "shares": { "BAESY": 5 }, "short": "Phosphorus",
     "how": "A wide circle. It sets houses on fire: while they burn, any hit brings them down." },
   { "id": "bunker",  "name": "Bunker buster",         "area": 4, "price": 0.9,  "room": 2, "reload": 9,   "blast": 14.9, "damage": 8,  "shares": { "RTX": 7 }, "short": "Bunker",

@@ -2,6 +2,44 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 1 January 2027: a white rabbit, night bombing, and the song on every last life
+
+With four screenshots: the FIRE circle in the camp, the yellow and black barrier, the progress bar between two areas, and a corner of the border on the pink button.
+
+> Send regrets get reloaded after 10s... So can be used infinitely. 
+>
+> Lighthouse turns red when it is in the area of blast
+>
+> Skip the "szlaban"
+>
+> On loading screen the blocks drop from the very top
+>
+> On "in between" interstitials do not show yellow dot at the bottom of the progress bar
+>
+> Carpet bombing takes loads of outrage because it does loads of damage. So I think there should be some element that turns off the outrage for a moment, because so then you can do a carpet bombing. So it's like a little prerequisite. So maybe next to the carpet bombing should be, I don't know exactly. Maybe in the story, maybe at night. Carpet bombing at night doesn't come with an outrage. That's a perfect mechanism, because there's no one to see, nothing to see, no one sees anything. Yeah, carpet bombing at night. Yeah, maybe at night. At night there's no outrage, but also no support. So it's a double-edged sword.
+>
+> When clicking on an aidropped crate improve the gitfts. Just show them all at once as opposed to circulating
+>
+> Hitting protesters walking on the screen ----> currently not possible. Once the dude is highlighted ----> stops walking ----> another click ----> pulsating bulls eye
+>
+> For regular missiles make the bullseye pulsaing in the circle, not separately.
+>
+> In a situation when there is only one bulldozer moving the yellow line, it should give the indication why there is only one bulldozer. It says the another one can no longer eat meat. That is the essence. And actually, now I see why we have the Schlaban, I would say the gate to open the area, but it shouldn't move like the way how it moves from area to area is just funny. But yeah, it is funny, bro. It is funny, bro.
+>
+> Bro, this game is so unhinged. This game is so unhinged. I'm just thinking, what the fuck? This is unhinged even for me.
+>
+> When buldings are collapsing ---> better physics and edge detection
+>
+> Okay, we also need to have a Marsita. Even when you lose all the lives, you can always play Marsita the song. And yeah, there's this animation of the evolving flower of life, Fibonacci sequence, the spiral. So it's a beautiful animation that the more you listen to the song, the more lives you get. That is, of course, very, very, very, very, very, very, very nice. And of course, with the button, when there's this yellow black marquee around it, on the corners, it shouldn't be like a separate images. It should be one continuous line. So it has to be better at the corners, and the audio icon should also be pulsating.
+>
+> And when you press play, it becomes stop. Don't resize the button, just keep the same width, and it's just the width of the button stays the same. It just changes to stop. It's an entire nation out there that is responsible. It's not true. This rhetoric about civilians not aware, not involved, it's absolutely not true. It's shocking, right? It is absolutely fucking shocking. So maybe we should have one of the flamingo disappearing and having a sign saying collective punishment is a war crime. It's just making it like a little banner, like a sign. One pink flamingo, or maybe a white rabbit has a sign. White rabbit, because we have a pink flamingos and we have a white rabbit with a sign that has a pink flamingo. Pink flamingo were on a button, and now we have a white rabbit with a sign that says collective punishment is a war crime.
+>
+> https://x.com/nocomment/status/1711676482265981371
+>
+> And then you can also use this one, that after listen to the briefing with audio, and then after you listen to the briefing with audio, you have the snippet of this, so you can maybe download. You just open the Cloud browser, download from Twitter, edit the last one, no comment. That'll be perfect, bro. I know you have 15 items, but you are super intelligent AI. I'm not treating you like an idiot. I'm treating you as a very, very, very smart, and you can do it easily, bro.
+
+What changed: everything on the list, see `CHANGELOG.md`. The barrier ("szlaban") was to go at first, and was funny later in the same message: it stays, but it stands still at the way into the area and no longer travels with the line. The film is uncut.
+
 ## 31 December 2026: straight to production
 
 > Yeah bro, we always ship to prod directly

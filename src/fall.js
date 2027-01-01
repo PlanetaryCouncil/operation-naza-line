@@ -4,6 +4,8 @@
 // all of them at once: gravity, contact with the ground, the pile, other houses, friction, sleep.
 // JavaScript only does the storeys: a dozen numbers for each building, one falling onto the next with its momentum.
 // When everything lies still the result is read back once and the ruin is an ordinary model again.
+// A piece meets a house with 26 points of its own surface, so it tips over the edge of a roof, turns when a corner catches, and never
+// ends inside a wall. What lies on a roof wakes up and comes down when that house falls (ride, loosen).
 // None of this may decide anything in the game: in sim it does not run.
 const AW=512, AH=192, FHT=3.2, HC=.5, GR=11, NB=14, SN=18;
 let SA=null, SB=null, SK=null; const rowsUsed=new Uint8Array(AH), falling=[];
@@ -31,8 +33,10 @@ vec3 h3(float s){ return fract(sin(vec3(s*91.7,s*217.3,s*517.9))*vec3(43758.5,22
 float vn2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y); }
 float heap(vec2 p,vec4 b,float t){ vec2 e=abs(p-b.xy)/b.zw; float k=max(e.x,e.y); if(k>1.25) return 0.; return t*(1.-smoothstep(.35,1.2,k))*(.62+.75*vn2(p*.55)); }
 float pile(vec2 p){ float H=heap(p,bx,top*pr); for(int i=0;i<nN;i++) if(nh[i].y>0.) H=max(H,heap(p,nb[i],nh[i].y)); return H; }
+// the house that holds this point up is falling: whatever lies there has to move again
+bool ride(vec3 p,float r){ for(int i=0;i<nN;i++) if(nh[i].z>0.){ vec2 e=abs(p.xz-nb[i].xy)-nb[i].zw; if(max(e.x,e.y)<r+1.2&&p.y>pile(p.xz)*1.15+r+.3) return true; } return false; }
 void main(){ ivec2 k=ivec2(gl_FragCoord.xy); vec4 P=texelFetch(tP,k,0),Q=texelFetch(tQ,k,0),Ve=texelFetch(tV,k,0),O=texelFetch(tO,k,0),A=texelFetch(tA,k,0),B=texelFetch(tB,k,0);
-  oP=P; oQ=Q; oV=Ve; oO=O; if(B.x<=0.||P.w<0.||h<=0.) return;
+  oP=P; oQ=Q; oV=Ve; oO=O; if(B.x<=0.||h<=0.) return; float size=length(B.xyz); if(P.w<0.){ if(kill>.5||!ride(P.xyz,min(size,.8))) return; P.w=-P.w; Ve=vec4(0.); O=vec4(0.); }
   vec3 p=P.xyz,v=Ve.xyz,w=O.xyz; vec4 q=Q; float age=P.w,calm=Ve.w,s=B.w; vec3 R=h3(s+.13);
   if(P.w==0.){ // still part of the building: it goes where its storey goes
     int f=min(int(mod(A.w,32.)+.5),F-1), kind=int(A.w/32.+.01); float gap=f<F-1?(sy[f+1]-sy[f])/${FHT}:1., below=f>0?(sy[f]-sy[f-1])/${FHT}:1.;
@@ -42,6 +46,7 @@ void main(){ ivec2 k=ivec2(gl_FragCoord.xy); vec4 P=texelFetch(tP,k,0),Q=texelFe
     bool go=false; float vi=abs(sv[min(f+1,F-1)]);
     if(kind==0&&gap<.95-.42*s){ go=true; v+=nr*ed*(.8+vi*(.18+.42*fract(s*7.3)))+vec3(R.x,.7*R.y,R.z)*(.6+vi*.12); w+=cross(vec3(0.,1.,0.),nr)*(.5+vi*.16)*sign(R.x+.4)+R*(.5+vi*.1); }
     if(kind==1&&below<.4&&s<.86){ go=true; v+=nr*ed*(.4+vi*.28*fract(s*5.1))+R*.5; w+=R*vec3(.7,.25,.7)*(.4+ed*(.5+vi*.08)); }
+    if(abs(th)>.02&&f>=kb) for(int i=0;i<nN;i++) if(nh[i].x>0.){ vec2 e=abs(p.xz-nb[i].xy)-nb[i].zw; if(max(e.x,e.y)<min(size,1.)*.7&&p.y<nh[i].x+.5){ go=true; v=v*.45+R*(.6+.12*length(v)); w=w*.6+R*(.6+.1*length(v)); } }
     if(topple==1&&f>=kb&&age==0.){ go=true; v+=R*.8; w+=R*.35; }
     if(over>s*.45&&f>0||over>0.&&F==1){ go=true; v+=nr*ed*1.6*fract(s*3.7)+R*vec3(1.1,.6,1.1); w+=R*1.1; }
     for(int i=0;i<3;i++) if(im[i].w>0.){ vec3 d=p-im[i].xyz; float l=length(d*vec3(1.,.85,1.)); if(l<im[i].w*(.45+.55*fract(s*11.7))){ go=true; float u=1.15-l/im[i].w; v+=(normalize(d+.01)*.35+nr*(.35+.65*ed)+vec3(0.,.35,0.))*iv[i]*u*(.4+.9*fract(s*9.1)); w+=R*(1.5+iv[i]*.35*u); } }
@@ -54,16 +59,22 @@ void main(){ ivec2 k=ivec2(gl_FragCoord.xy); vec4 P=texelFetch(tP,k,0),Q=texelFe
   float he=abs(X.y)*B.x+abs(Y.y)*B.y+abs(Z.y)*B.z, hx=abs(X.x)*B.x+abs(Y.x)*B.y+abs(Z.x)*B.z, hz=abs(X.z)*B.x+abs(Y.z)*B.y+abs(Z.z)*B.z;
   float bury=mix(.45,1.12,fract(s*13.1)), g=pile(p.xz)*bury; bool roof=false;
   if(over<=0.&&front>g&&abs(p.x-bx.x)<bx.z&&abs(p.z-bx.y)<bx.w&&p.y>front-1.6){ g=front; roof=true; }
-  for(int i=0;i<nN;i++) if(nh[i].x>0.){ vec2 d=p.xz-nb[i].xy, ex=nb[i].zw+vec2(hx,hz)*.8-abs(d); if(ex.x>0.&&ex.y>0.&&p.y-he<nh[i].x){ float dy=nh[i].x-(p.y-he);
-      if(dy<min(ex.x,ex.y)&&dy<2.){ g=max(g,nh[i].x); roof=true; }
-      else { vec3 n=ex.x<ex.y?vec3(d.x<0.?-1.:1.,0.,0.):vec3(0.,0.,d.y<0.?-1.:1.); p+=n*min(min(ex.x,ex.y),12.*h); float vn=dot(v,n); if(vn<0.){ v-=n*vn*1.22; v*=.8; w+=cross(n,vec3(0.,1.,0.))*vn*.25+R*abs(vn)*.12; } } } }
+  bool held=false, moving=false;
+  for(int i=0;i<nN;i++) if(nh[i].x>0.&&p.y-he<nh[i].x&&all(lessThan(abs(p.xz-nb[i].xy),nb[i].zw+vec2(hx,hz)))){ vec3 sn=vec3(0.),sr=vec3(0.); float W=0.,dep=0.;
+    for(int a=-1;a<2;a++) for(int b=-1;b<2;b++) for(int c=-1;c<2;c++){ if(a==0&&b==0&&c==0) continue; vec3 r=X*(B.x*float(a))+Y*(B.y*float(b))+Z*(B.z*float(c)), u=p+r; vec2 d=u.xz-nb[i].xy, e=nb[i].zw-abs(d); float up=nh[i].x-u.y, m=min(up,min(e.x,e.y)); if(m<=0.) continue;
+      sn+=(up<=min(e.x,e.y)||up<.35?vec3(0.,1.,0.):e.x<e.y?vec3(d.x<0.?-1.:1.,0.,0.):vec3(0.,0.,d.y<0.?-1.:1.))*m; sr+=r*m; W+=m; dep=max(dep,m); }
+    if(W>0.){ vec3 n=length(sn)>1e-4?normalize(sn):vec3(0.,1.,0.), r=sr/W; p+=n*min(dep,10.*h)*.7; vec3 c=v+cross(w,r); float vn=dot(c,n);
+      if(vn<0.){ float j=-(1.+(vn<-2.?.22:0.))*vn/(1.+dot(n,cross(INV(cross(r,n)),r))); v+=n*j; w+=INV(cross(r,n*j)); c=v+cross(w,r); vec3 t=c-n*dot(c,n); float l=length(t); if(l>1e-3){ t/=l; float jt=min(l/(1.+dot(t,cross(INV(cross(r,t)),r))),.5*j); v-=t*jt; w-=INV(cross(r,t*jt)); } }
+      bool mid=all(lessThan(abs(p.xz-nb[i].xy),nb[i].zw)); if(n.y>.6&&mid){ held=true; w*=exp(-2.6*h); v.xz*=exp(-1.4*h); } if(nh[i].z>0.) moving=true; } }
   bool rest=false;
+  if(held&&!moving){ bool quiet=dot(v,v)<.3&&dot(w,w)<.4; calm+=h*(quiet?1.:.05); rest=calm>.3||kill>.5; }
   if(p.y-he<g){ vec3 n=vec3(0.,1.,0.); if(!roof&&g>.05){ float a=.5; n=normalize(vec3(pile(p.xz-vec2(a,0.))-pile(p.xz+vec2(a,0.)),2.*a/bury,pile(p.xz-vec2(0.,a))-pile(p.xz+vec2(0.,a)))); }
     // the corner that touches. When a side lies flat the point moves to the middle of it, so nothing rattles
     #define SM(a) clamp(dot(a,n)*4.,-1.,1.)
     vec3 r=-(X*B.x*SM(X)+Y*B.y*SM(Y)+Z*B.z*SM(Z)), c=v+cross(w,r); float vn=dot(c,n);
     if(vn<0.){ float j=-(1.+(vn<-2.5?.16:0.))*vn/(1.+dot(n,cross(INV(cross(r,n)),r))); v+=n*j; w+=INV(cross(r,n*j)); c=v+cross(w,r); vec3 t=c-n*dot(c,n); float l=length(t); if(l>1e-3){ t/=l; float jt=min(l/(1.+dot(t,cross(INV(cross(r,t)),r))),.62*j); v-=t*jt; w-=INV(cross(r,t*jt)); } }
     p.y+=min(g-(p.y-he),7.*h)*.55; w*=exp(-3.2*h); v.xz*=exp(-1.8*h); bool quiet=dot(v,v)<.3&&dot(w,w)<.4; calm+=h*(quiet?1.:.05); rest=calm>.3||kill>.5; if(roof&&over<=0.&&front>=g) { rest=false; calm=0.; } }
+  if(rest&&nN>0&&ride(p,min(size,.8))) { rest=false; calm=0.; }
   if(p.y<-12.) rest=true;
   oP=vec4(p,rest?-age:age); oQ=q; oV=vec4(rest?vec3(0.):v,calm); oO=vec4(rest?vec3(0.):w,0.); }`});
 const simQ=new T3.Mesh(new T3.PlaneGeometry(2,2),SIMM), simS=new T3.Scene(), simC=new T3.OrthographicCamera(-1,1,1,-1,0,1); simQ.frustumCulled=false; simS.add(simQ);
@@ -77,10 +88,15 @@ function wake(b){ if(sim||b.tent||!gpuOK) return false; if(b.g){ b.g.till=Math.m
   const L=rows*AW*4, P=new Float32Array(L),Q=new Float32Array(L),Z=new Float32Array(L),A=new Float32Array(L),B=new Float32Array(L), vn=b.p0.length/3, aP=new Float32Array(vn*4), p=b.p0;
   for(let i=0;i<n;i++){ const s=C[i].s, e=i+1<n?C[i+1].s:vn, lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9]; for(let j=s;j<e;j++) for(let q=0;q<3;q++){ const t=p[j*3+q]; if(t<lo[q]) lo[q]=t; if(t>hi[q]) hi[q]=t; } const o=i*4, c=[0,1,2].map(q=>(lo[q]+hi[q])/2), id=y*AW+i+1;
     A[o]=c[0];A[o+1]=c[1];A[o+2]=c[2];A[o+3]=C[i].f+32*C[i].k; for(let q=0;q<3;q++) B[o+q]=Math.max(.07,(hi[q]-lo[q])/2); B[o+3]=rnd(); P[o]=c[0];P[o+1]=c[1];P[o+2]=c[2]; Q[o+3]=1; for(let j=s;j<e;j++){ aP[j*4]=id; aP[j*4+1]=c[0]; aP[j*4+2]=c[1]; aP[j*4+3]=c[2]; } }
+  if(b.asleep) for(let i=0;i<n;i++) P[i*4+3]=-.05;
   if(b.kept){ P.set(b.kept[0]); Q.set(b.kept[1]); } // pieces an earlier strike has already knocked out
   upload([[SA,0,P],[SA,1,Q],[SA,2,Z],[SA,3,Z],[SB,0,P],[SB,1,Q],[SB,2,Z],[SB,3,Z],[SK,0,A],[SK,1,B]],y,rows); GU.tP.value=SA.textures[0]; GU.tQ.value=SA.textures[1];
   const G=b.mesh.geometry; if(b.kept){ G.attributes.position.array.set(b.p0); G.attributes.normal.array.set(b.n0); G.attributes.position.needsUpdate=G.attributes.normal.needsUpdate=true; } G.setAttribute('aP',new T3.BufferAttribute(aP,4)); b.mesh.customDepthMaterial=DEPTHM;
   const near=builds.filter(o=>o!==b&&!o.tent).sort((o,q)=>Math.hypot(o.x-b.x,o.z-b.z)-Math.hypot(q.x-b.x,q.z-b.z)).slice(0,NB); b.g={y,rows,n,till:T+6,near,im:[],tok:0,busy:false}; falling.push(b); return true; }
+// a house falls: ruins beside it whose pieces may lie on its roof go back to the card, asleep. The shader wakes only what hangs in the air
+function loosen(o){ if(sim||!gpuOK) return; for(const b of builds){ if(b===o||b.tent||!b.mesh||!b.mesh.visible||b.g||!(b.S||b.kept)) continue; if(Math.hypot(b.x-o.x,b.z-o.z)>b.h+22) continue;
+    if(b.kept){ wake(b); continue; } const A=b.mesh.geometry.attributes.position.array, N=b.mesh.geometry.attributes.normal.array, lim=heapTop(o)+1; let up=false; for(let j=0;j<A.length&&!up;j+=9) up=A[j+1]>lim&&Math.abs(A[j]-o.x)<o.w/2+1.5&&Math.abs(A[j+2]-o.z)<o.d/2+1.5;
+    if(up){ b.p0=A.slice(); b.n0=N.slice(); b.asleep=true; if(!wake(b)) b.p0=b.n0=null; b.asleep=false; } } }
 // something hits it: the pieces around that point fly
 function punch(b,x,y,z,r,pow){ if(sim||b.tent||!wake(b)) return; if(b.g.im.length<3) b.g.im.push([x,y,z,r,pow]); }
 const heapTop=b=>Math.min(4.6,.9+b.fl*.42);
@@ -88,7 +104,7 @@ function gpuStep(h,first){ const auto=R3.autoClear, old=R3.getRenderTarget(); R3
   for(const b of falling){ const g=b.g,S=b.S,F=b.fl; SU.h.value=h; SU.F.value=F; SU.bx.value.set(b.x,b.z,b.w/2,b.d/2); SU.top.value=heapTop(b); SU.pr.value=b.pr||0; SU.kill.value=T>g.till-.6?1:0;
     for(let k=0;k<SN;k++){ SU.sy.value[k]=S?S.y[Math.min(k,F-1)]:k*FHT; SU.sv.value[k]=S?S.v[Math.min(k,F-1)]:0; }
     if(S){ SU.th.value=S.th; SU.om.value=S.om; SU.kb.value=S.kb; SU.topple.value=S.fell?1:0; SU.over.value=S.over?T-S.overT+.001:0; SU.front.value=S.over?0:S.y[Math.max(0,S.kb-1)]+HC; SU.dir.value.set(S.d.x,S.d.z); SU.piv.value.set(b.x+S.d.x*b.w*.28,S.y[Math.min(S.kb,F-1)],b.z+S.d.z*b.d*.28); } else { SU.th.value=SU.om.value=SU.over.value=SU.topple.value=0; SU.kb.value=99; SU.front.value=0; }
-    g.near.forEach((o,i)=>{ SU.nb.value[i].set(o.x,o.z,o.w/2,o.d/2); SU.nh.value[i].set(o.state==='up'?o.h:o.S&&!o.S.over?o.S.y[o.S.kb]||0:0,o.state==='up'?0:heapTop(o)*(o.pr||0),0,0); }); SU.nN.value=g.near.length;
+    g.near.forEach((o,i)=>{ SU.nb.value[i].set(o.x,o.z,o.w/2,o.d/2); SU.nh.value[i].set(o.state==='up'?o.h:o.S&&!o.S.over?o.S.y[o.S.kb]||0:0,o.state==='up'?0:heapTop(o)*(o.pr||0),o.S&&o.g&&T<(o.S.over?o.S.overT+5:1e9)?1:0,0); }); SU.nN.value=g.near.length;
     for(let i=0;i<3;i++){ const m=first&&g.im[i]; if(m){ SU.im.value[i].set(m[0],m[1],m[2],m[3]); SU.iv.value[i]=m[4]; } else SU.im.value[i].w=0; } if(first) g.im.length=0;
     SB.viewport.set(0,g.y,AW,g.rows); SB.scissor.set(0,g.y,AW,g.rows); R3.setRenderTarget(SB); R3.render(simS,simC); }
   R3.setRenderTarget(old); R3.autoClear=auto; [SA,SB]=[SB,SA]; GU.tP.value=SA.textures[0]; GU.tQ.value=SA.textures[1]; }
@@ -113,8 +129,8 @@ function startFall(b,x,z,y,kind){ // which storey gives way first, and which way
   b.S={F,f0,y:Array.from({length:F},(_,k)=>k*FHT),v:Array(F).fill(0),s:Array(F).fill(0),d:V(Math.cos(a),0,Math.sin(a)),th:0,om:kind==='weak'?.4:kind==='fire'||kind==='demo'?.004:.02+.05*Math.min(1,L*2)*rr(.6,1.4),kb:f0+1,t0:T+.1,n:0,over:0,overT:0};
   // thrown over: it turns as one piece until it leans on its neighbour or is too far over to hold together
   if(kind==='weak'){ const k={nx:Math.round(Math.cos(a)),nz:Math.round(Math.sin(a))}, o=landsOn(b,k), gap=o?Math.abs(k.nx?o.x-b.x:o.z-b.z)-(k.nx?o.w+b.w:o.d+b.d)/2:b.h; b.S.tip=clamp(Math.atan2(gap+2.5,b.h*.7),.42,.95); }
-  if(!wake(b)){ b.mesh.visible=false; b.pr=1; b.S.over=1; return; } b.g.till=T+30; if(F===1) land_(b); else b.S.s[f0]=1; }
-function land_(b){ const S=b.S; S.over=1; S.overT=T; b.pr=1; b.g.till=T+8.5; shake=Math.max(shake,.12+.02*S.F); const w=b.w/2,d=b.d/2; // the cloud rolls out over the street
+  loosen(b); if(!wake(b)){ b.mesh.visible=false; b.pr=1; b.S.over=1; return; } b.g.till=T+30; if(F===1) land_(b); else b.S.s[f0]=1; }
+function land_(b){ const S=b.S; S.over=1; S.overT=T; b.pr=1; b.g.till=T+8.5; for(const o of falling) if(o!==b&&Math.hypot(o.x-b.x,o.z-b.z)<o.h+22) o.g.till=Math.max(o.g.till,T+6); shake=Math.max(shake,.12+.02*S.F); const w=b.w/2,d=b.d/2; // the cloud rolls out over the street
   for(let i=0;i<40+S.F*9;i++){ const sd=rnd()*4|0,u=rr(-1,1), px=sd<2?(sd?1:-1)*w:u*w, pz=sd<2?u*d:(sd===2?1:-1)*d, sp=rr(5,10+S.F*1.5); puffs(b.x+px,rr(.4,2.6),b.z+pz,sd<2?Math.sign(px)*sp:rr(-3,3),rr(-.1,1.6),sd<2?rr(-3,3):Math.sign(pz)*sp,rr(4,9.5),1.6,rr(5,10),DUST,rr(.22,.46),{k:1.15}); }
   for(let i=0;i<14+S.F*2;i++) puffs(b.x+rr(-w,w),rr(1,4),b.z+rr(-d,d),rr(-1,1),rr(1.5,5),rr(-1,1),rr(6,11),2.4,rr(7,12),DUST,rr(.2,.36),{k:.5}); }
 function crush(b,k,v){ const S=b.S; S.s[k]=2; S.n++; const e=Math.min(1,Math.abs(v)/16); shake=Math.max(shake,.05+e*.16);

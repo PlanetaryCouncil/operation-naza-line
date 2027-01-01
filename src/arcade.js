@@ -1,20 +1,18 @@
 // ---------- the bullseye: the second click at the right moment does more damage ----------
-// Numbers: "bullseye" in rules.json. A ring runs in on the locked target. Whoever fires when it touches the red does extra damage to that building.
+// Numbers: "bullseye" in rules.json. The FIRE mark on the locked target pulses. Whoever fires when it is full and bright does extra damage to that building.
 // Any other moment is a normal shot. It shows only where it would change something, and only on a building: never on an ambulance, never on people in the open.
 const EYE=CONF.bullseye; let eyePlan=null, eyeLeft=0, eyeFx=null;
 const eyeWeapon=w=>!w.len&&!['robot','demo'].includes(w.id);
 // what the same shot would do on the red. Called just before the normal plan of the same frame, because both write _dm and _need on the buildings
 function eyeLook(a){ eyePlan=null; if(!a||a!==pendingLock||!a.b||a.ambulance||a.thing||!eyeWeapon(WEAP[wi])) return; const n=planAt(a); if(!n||n.one!==a.b||a.b._dm>=a.b.hp) return; eyePlan=planAt(a,EYE.damage); eyeLeft=a.b._need-1; }
-// where the ring is now. off: seconds away from the exact moment, in: 1 far out, 0 on the red
+// where the pulse is now. off: seconds away from the exact moment, far: 1 empty, 0 full
 function eyeAt(a,now=performance.now()){ const x=((now-a.t0)/1000%EYE.every+EYE.every)%EYE.every, off=x-EYE.every/2; return {off,on:Math.abs(off)<=EYE.window/2,far:.5+.5*Math.cos(x/EYE.every*Math.PI*2)}; }
 const eyeHit=(a,now)=>!!eyePlan&&a===pendingLock&&eyeAt(a,now).on;
 function eyeDone(a,x,y){ eyeFx={x,y,t:performance.now()}; sfx.eye(); floatT(`Bullseye. +${EYE.damage} damage`,a.b.x,a.b.h,a.b.z); }
-// a target of rings around FIRE. With less movement asked for nothing runs in: the target lights up at the right moment
-function drawEye(x,y){
-  if(!eyePlan||!pendingLock) return; const e=eyeAt(pendingLock), R=18;
-  g.save(); g.lineWidth=5; g.strokeStyle=e.on?'#fff':'rgba(255,255,255,.72)'; g.beginPath(); g.arc(x,y,R+6,0,7); g.stroke(); g.strokeStyle=e.on?'#ff2418':'rgba(214,40,30,.85)'; g.beginPath(); g.arc(x,y,R+11,0,7); g.stroke();
-  if(!CALM){ g.lineWidth=e.on?5:3; g.strokeStyle=e.on?'#ffe14a':'#fff'; g.beginPath(); g.arc(x,y,R+2+e.far*42,0,7); g.stroke(); }
-  g.restore();
+// The FIRE mark itself is the target: it fills up with red from the middle, again and again. When it is full it lights up, and that is the moment. With less movement asked for it only lights up
+function drawEye(x,y,over){
+  if(!eyePlan||!pendingLock) return false; const e=eyeAt(pendingLock), R=over?21:18, r=R*(CALM||e.on?1:.22+.74*(1-e.far)), C=(r,f,l,w)=>{ g.beginPath(); g.arc(x,y,r,0,7); if(f){ g.fillStyle=f; g.fill(); } if(l){ g.strokeStyle=l; g.lineWidth=w; g.stroke(); } };
+  C(R,'rgba(20,12,12,.92)'); C(r,e.on?'#ff2418':'#b81d12'); C(r*.68,null,`rgba(255,255,255,${e.on?.9:.45})`,2); C(R,null,e.on?'#ffe14a':over?'#fff':'#ffac92',e.on?4:2); return true;
 }
 function drawEyeFx(){ if(!eyeFx) return; const u=(performance.now()-eyeFx.t)/420; if(u>=1){ eyeFx=null; return; } g.save(); g.globalAlpha=1-u; g.strokeStyle='#ffe14a'; g.lineWidth=7*(1-u)+1; for(const k of CALM?[24]:[22+u*50,22+u*84]){ g.beginPath(); g.arc(eyeFx.x,eyeFx.y,k,0,7); g.stroke(); } g.restore(); }
 

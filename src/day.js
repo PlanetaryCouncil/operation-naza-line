@@ -1,7 +1,7 @@
 // ---------- day and night. There is no day counter: the light says it ----------
 // One day is DAY seconds of play. The first SUNUP of it is light. At night some people sleep outside, because they think it is safer.
 // They come back at dawn. If the house is gone by then, they walk to the next area with everybody else.
-const SUNUP=1-CONF.game.night_share_of_day, MORNING=.2, NIGHTOUT=CONF.game.sleep_outside_at_night; let night=false, nightTold=0;
+const SUNUP=1-CONF.game.night_share_of_day, MORNING=.2, NIGHTOUT=CONF.game.sleep_outside_at_night; let night=false, nightTold=0, darkTold=false;
 const dayU=()=>(playT/DAY+MORNING)%1, darkNow=()=>dayU()>=SUNUP;
 // h: how high the sun or the moon is (0 to 1), l: how much daylight there is, q: how far along its way
 function skyNow(){ const u=dayU(), d=u<SUNUP, q=d?u/SUNUP:(u-SUNUP)/(1-SUNUP), h=Math.sin(Math.PI*q); return {d,q,h,l:d?ss(0,.3,h):0}; }
@@ -10,7 +10,7 @@ const awayN=b=>(b.away||[]).filter(p=>p.alive).length;
 function nightfall(){ if(zone.camp) return; const busy=new Set(crowd.map(c=>c.p)); let n=0; for(const b of builds){ if(b.state!=='up'||alight(b)||b.ward||b.tent) continue; /* nobody carries a patient to the sea */ const go=b.res.filter(p=>p.alive&&!p.trap&&!p.press&&!busy.has(p)&&rnd()<NIGHTOUT); if(!go.length) continue; const S=new Set(go); b.res=b.res.filter(p=>!S.has(p)); b.away=(b.away||[]).concat(go); n+=go.length; }
   if(n&&!nightTold++) say(`Night. Reduced visibility cuts outrage by ${Math.round(100-CONF.outrage.at_night*100)}%. Press N to see in the dark.`,`${n} people are sleeping ${nightPlace()}. They think it is safer there.`,7); }
 function homecoming(){ let n=0; for(const b of builds){ if(!b.away||!b.away.length) continue; const L=b.away; b.away=[]; if(b.state==='up'){ b.res.push(...L); continue; } for(const p of L){ p.runs=(p.runs||0)+1; walkOn({p},b.x+rr(-2,2),b.lane); n++; } } return n; }
-function updateDay(){ const k=darkNow(); if(k===night) return; night=k; if(k){ nightfall(); if(zone.camp&&!nvTold) say('Night. Press N to see in the dark.','',6); } else { const n=homecoming(); if(n) say(`Good morning. ${num(n,'person').replace('persons','people')} came home, and there was no home.`,whereTo(),7); } }
+function updateDay(){ const k=darkNow(); if(k===night) return; night=k; if(k){ const c=WEAP.findIndex(w=>w.dark); if(c>=0&&WEAP[c].zone<=lvl()&&!darkTold&&!phone_){ darkTold=true; later(8,()=>{ if(night&&state==='play') say(...CONF.night_says.carpet,7); }); } nightfall(); if(zone.camp&&!nvTold) say('Night. Press N to see in the dark.','',6); } else { const n=homecoming(); if(n) say(`Good morning. ${num(n,'person').replace('persons','people')} came home, and there was no home.`,whereTo(),7); } }
 // the light of the area, moved along the sky
 const LIT=ZONES.map(()=>null), DUSK=new T3.Color(0xff7f35), MOON=new T3.Color(0x9ab8f5), NSKY=new T3.Color(0x5673b0), NGND=new T3.Color(0x2b2d3a); let dayLight=1;
 function skyLight(){ const s=skyNow(), a=Math.PI*s.q; dayLight=s.l; if(s.d){ sun.position.set(-Math.cos(a)*115,20+88*s.h,64).multiplyScalar(1.6); sun.color.lerp(DUSK,1-ss(.12,.62,s.h)); sun.intensity*=ss(0,.3,s.h); } else { sun.position.set(-Math.cos(a)*62,92,46).multiplyScalar(1.6); sun.color.copy(MOON); sun.intensity=1.25*ss(0,.3,s.h); }

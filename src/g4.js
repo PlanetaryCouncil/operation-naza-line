@@ -31,7 +31,7 @@ function addSpecial(B,b,add){ const w=b.w,d=b.d,x=b.x,z=b.z,top=b.h,t=b.sym,F=b.
     add({x,y:2,z:z+d/2+.5,f:0},()=>{ for(let k=0;k<3;k++){ const q=.42*k; for(const s of [-1,1]) B.box(1,x+s*(1.95-q),1.6,z+d/2+.75-q*.5,.5,3.2,.5,C); for(let i=0;i<8;i++){ const u=i/7*Math.PI, r=1.95-q; B.box(1,x+r*Math.cos(u),3.2+r*.85*Math.sin(u),z+d/2+.75-q*.5,.5,.86,.5,C,0,0,u); } } B.box(2,x,1.6,z+d/2+.3,2.2,3.2,.16,[.24,.14,.08]); B.cyl(2,x,3.1,z+d/2+.24,1.1,1.1,.14,[.24,.14,.08],18,2); }); }
   if(t==='school'){ add({x,y:top+.9,z:z+d/2,f:F-1},()=>{ B.box(2,x,top+1,z+d/2+.1,w*.7,1.5,.2,[.12,.36,.62]); for(let k=0;k<7;k++) B.box(2,x-w*.27+k*w*.09,top+1,z+d/2+.24,w*.05,.8,.06,[.95,.94,.88]); }); add({x,y:1.4,z:z+d/2+.3,f:0},()=>{ const C=[[.85,.3,.2],[.95,.75,.2],[.25,.6,.4],[.2,.45,.75]]; for(let k=0;k<8;k++) B.box(2,x-w*.44+(k+.5)*w*.11,1,z+d/2+.3,w*.1,1.6,.08,C[k%4]); }); }
   if(t==='uni'){ add({x,y:top+2.4,z,f:F-1},()=>{ B.box(1,x,top+2.6,z,3.4,5.2,3.4,W1); B.cyl(2,x,top+5.2,z,2.7,.1,2.4,[.55,.25,.18],4); B.cyl(2,x,top+3.8,z+1.72,.95,.95,.06,[.95,.95,.92],14,1); B.box(2,x,top+4.1,z+1.84,.1,.65,.04,[.05,.05,.05]); }); } }
-function symLoss(b){ const S=SYM[b.sym]; outrage=Math.min(99.5,outrage+S.heat*(clean_?CLEAN:1)*fellShare(b)*fatigue()*liveMul()); if(b.sym==='water') thirst=true; if(b.sym==='parl') pushAll({CAT:6}); say(S.s,S.t,6); if(b.ward) wardLost(); }
+function symLoss(b){ const S=SYM[b.sym]; if(!unseen_) outrage=Math.min(99.5,outrage+S.heat*(clean_?CLEAN:1)*fellShare(b)*fatigue()*liveMul()); if(b.sym==='water') thirst=true; if(b.sym==='parl') pushAll({CAT:6}); say(S.s,S.t,6); if(b.ward) wardLost(); }
 
 // ---------- people outside: running away, running for flour ----------
 const CN=900, crowd=[]; const CM=[0,1].map(k=>{ const A=new GB(), S=new GB(), l=k?.26:-.26, sk=[.62,.45,.34];
@@ -87,7 +87,7 @@ const trucksAt=(x,z,r)=>feeds.filter(f=>!f.hit&&Math.abs(f.x)<=HX&&Math.hypot(f.
 // a truck was hit: two drivers in each, the others drive off, and no more food comes to this area
 function convoyHit(x,z,r,report){ const L=trucksAt(x,z,r); if(!L.length) return; queueHit=T; for(const f of L){ f.hit=1; for(let i=0;i<2;i++){ const age=24+(rnd()*30|0); die({name:pick(MEN),age,ageStr:String(age),child:false,act:'driving a food truck',alive:true},null,'outside',report); } smolder.push({x:f.x,y:1.4,z:f.z,r:1.6,t1:T+16}); if(f.m){ f.m.scale.set(1,.5,1); f.m.rotation.set(0,f.a+rr(-.18,.18),.16); blast(f.x,1,f.z,.8); } }
   for(const f of feeds) if(!f.hit) f.out=Math.min(f.out,T); for(const c of queue()){ c.wait=0; c.v=Math.max(c.v,8.5); if(c.i<=c.stop) c.i=c.stop+1; }
-  if(!feedOff){ feedOff=true; outrage=Math.min(99.5,outrage+FEED.outrage*(clean_?CLEAN:1)*fatigue()*liveMul()); } startCoverage('Convoy'); say(...SAYS.struck,7); }
+  if(!feedOff){ feedOff=true; if(!unseen_) outrage=Math.min(99.5,outrage+FEED.outrage*(clean_?CLEAN:1)*fatigue()*liveMul()); } startCoverage('Convoy'); say(...SAYS.struck,7); }
 // a tower that falls into the street falls on the queue
 const underIt=(b,k)=>k&&tall(b)?crowd.filter(c=>c.kind==='aid'&&c.go&&buries(b,k,c)):[];
 function fallOnQueue(b,k){ const L=new Set(underIt(b,k)); if(!L.size) return; for(let i=crowd.length-1;i>=0;i--) if(L.has(crowd[i])){ knocked=true; die(crowd[i].p,null,'outside'); knocked=false; crowd.splice(i,1); } if(!sim) floatT(`${num(L.size,'person').replace('persons','people')} ${L.size===1?'was':'were'} waiting for flour`,b.x,5,feedZ()); startCoverage('Queue'); say(...SAYS.fell_on_the_queue,6); }
@@ -99,7 +99,7 @@ function fireDemo(b){ b.wired=1; if(!sim) say('Engineers are wiring the building
 
 // ---------- live on television ----------
 const coverage={left:0,cause:''};
-function startCoverage(cause){ if(clean_&&!CLEAN||T<netT) return; /* nobody films what is not there, and without the internet nobody sees it */ coverage.left=CONF.outrage.television_seconds; coverage.cause=cause; }
+function startCoverage(cause){ if(clean_&&!CLEAN||unseen_||T<netT) return; /* nobody films what is not there, and without the internet nobody sees it */ coverage.left=CONF.outrage.television_seconds; coverage.cause=cause; }
 const coverageFactor=()=>liveMul();
 let live=null, netT=-99;
 const onAir=()=>!!(live&&live.on&&T>netT&&live.b.state==='up');

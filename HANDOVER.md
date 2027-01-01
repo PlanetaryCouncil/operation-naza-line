@@ -4,7 +4,14 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 30 December, twenty-first round: fire, bullseye, rampage, airdrops, and a phone version. Details are in AGENTS.md.
+Newest, 1 January 2027, twenty-second round: details are in AGENTS.md and CHANGELOG.md.
+- **Carpet bombing at night** costs no outrage and brings no support. **Regrets** are endless, every 10 seconds. **The crate** holds three kinds of weapon.
+- **Marsita** on every last life. **A white rabbit** and **a second real film** (euronews, Yoav Gallant) belong to "Listen to the briefing with audio".
+- **Falling buildings** touch houses with their real corners (`fall.js`).
+- **Balance**, `careful` in the arena, strategy, 32 games each: 19 wins before, 18 now. It does not use the night. A person who does may find areas 3 to 5 easier: then look at the price or the reload of the carpet.
+- What to watch in play: does everybody wait for the night now? Is one regret every 10 seconds too good in Low outrage?
+
+The round before, 30 December, twenty-first round: fire, bullseye, rampage, airdrops, and a phone version. Details are in AGENTS.md.
 - **Balance**, careful bot in Low outrage: about 60% in 60 games when it ignores the crates, 77% when it opens them (66% before). The test bot opens them now, and plays 40 games there instead of 20, because 20 were too much luck. It never uses the bullseye.
 - **On a phone** sensible excuses win about 7 of 10 games, 9 of 10 with the footage. If that is too easy or too hard: `outrage` and `seconds_between_strikes` in "phone".
 - What to watch in play: is the ring clear without a word of explanation? Does the crate come too often? Nobody has tried the phone version on a real phone yet.
@@ -21,7 +28,7 @@ The round before, 30 December, nineteenth round: small improvements. No price an
 - **The support bar** is restless when it is low. **Regrets**: five in each area, also between two areas. The old documents need no slot.
 - **Real footage** can be watched at any time (V): 20% once for each in every area, then 5%.
 - **Two television screens** stand under each other. **The yellow line** goes from the fence into the fog, with a barrier over the road. Fewer shacks outside.
-- **Five regrets matter in Low outrage.** The careful bot won 31 of 40 there without a limit and 25 of 40 with it, because it sent them all at once. Since it saves them until outrage is above 75% of the limit it wins 31 of 40 again. If the author finds Low outrage too hard: `most_in_an_area`.
+- **Five regrets matter in Low outrage.** The careful bot won 31 of 40 there without a limit and 25 of 40 with it, because it sent them all at once. Since it saves them until outrage is above 75% of the limit it wins 31 of 40 again. (Since 1 January there is no limit any more.)
 - What to watch in play: footage counts again in every area, so propaganda is a little easier to hold than before.
 
 The round before, 28 December, eighteenth round.
@@ -101,7 +108,7 @@ The round before, 25 December, seventh round.
 What to watch in play: is the donkey's plane now a button people press without thinking, at the start of each area? Is it clear why support falls while nothing happens?
 
 The round before, 25 December, sixth round, after the author played it again. Details are in AGENTS.md and PROMPTS.md.
-- **Five excuses at once**, with a bonus for confusion. Each works once per area and stays in the drawer. "Send regrets" is always there (since 30 December: five in each area).
+- **Five excuses at once**, with a bonus for confusion. Each works once per area and stays in the drawer. "Send regrets" is always there (since 1 January: again after 10 seconds).
 - **Almost no money at the start.** Area 1 teaches the Money drawer. Each share price has a Buy or Sell button.
 - **Dominoes cost no outrage**, only the building that was aimed at does. The tunnels are blamed. In the arena `domino` wins with three lives, faster than `careful`.
 - **Real districts**: Al-Mawasi, Al-Shati, Zeitoun, Shuja’iyya, Rimal. A football pitch instead of the funfair. Older notes below use the old names.

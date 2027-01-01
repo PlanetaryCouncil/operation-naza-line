@@ -2,6 +2,6 @@
 footer{bottom:clamp(6px,2vh,22px)}section{height:auto;min-height:34px}footer section:last-child{min-height:0}
 #bar{--h:clamp(56px,min(15.5vh,21vw),158px);position:relative;height:var(--h);margin:0 calc(var(--pad)*-1);background:none;mask:none}#fill{display:none}
 #bar b{position:absolute;bottom:0;width:var(--h);height:var(--h);background:url(BLOCKS_PICTURE) 0 0/800% 100%;visibility:hidden}
-#bar b.on{visibility:visible;animation:drop .42s both}
-@keyframes drop{0%{translate:0 -125%;opacity:0;animation-timing-function:cubic-bezier(.5,0,1,.7)}6%{opacity:1}62%{translate:0 0;animation-timing-function:ease-out}78%{translate:0 -5%;animation-timing-function:ease-in}100%{translate:0 0}}
+#bar b.on{visibility:visible;animation:drop .58s both}
+@keyframes drop{0%{translate:0 -100vh;animation-timing-function:cubic-bezier(.45,0,1,.75)}62%{translate:0 0;animation-timing-function:ease-out}78%{translate:0 -5%;animation-timing-function:ease-in}100%{translate:0 0}}
 @media(prefers-reduced-motion:reduce){#bar b.on{animation:none}}

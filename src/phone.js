@@ -29,6 +29,6 @@ function uiPhone(){
   const C=CATS[0], L=C.L.map((c,i)=>i).filter(i=>C.L[i].z<=lvl()).sort((a,b)=>(C.L[b]===regrets)-(C.L[a]===regrets)), k=L.join();
   if(k!==phoneK){ phoneK=k; e.innerHTML=L.map(i=>`<button data-i="${i}"><s></s><b></b><em></em></button>`).join(''); e.scrollTop=0; for(const b of e.children) b.onclick=()=>play(0,+b.dataset.i); }
   for(const b of e.children){ const c=C.L[+b.dataset.i], used=spent(c), st=used?'used':cardStatus(C,c), wait=used?0:cardWait(C,c), k=[c.n,st,wait,Math.round(worth(c))].join('|');
-    if(b._k!==k){ b._k=k; b.className=st; b.children[1].textContent=c===regrets?`${bare(c.n)} (${usesLeft(c)})`:bare(c.n); b.children[2].textContent=used?'said':wait?wait+'s':`−${Math.round(c===regrets?c.k:worth(c))}%`; }
+    if(b._k!==k){ b._k=k; b.className=st; b.children[1].textContent=bare(c.n); b.children[2].textContent=used?'said':wait?wait+'s':`−${Math.round(c===regrets?c.k:worth(c))}%`; }
     b.children[0].style.width=!used&&['running','reload'].includes(st)?100*clamp(1-leftNow(C,c)/Math.max(c.run?c.run.dur:0,c.once?0:c.rt||c.cd||C.gap||0,1),0,1)+'%':'0'; }
 }

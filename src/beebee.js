@@ -20,7 +20,7 @@ function ericDown(){
     offerSong();
     return;
   }
-  if(vetoes<=0){ vetoes=0; state='halt'; doneT=T; endCard('eric'); return; }
+  if(vetoes<=0){ vetoes=0; lastLife('eric'); return; }
   if(sim) say('You hit the donkey.',eric.who===pal?'A plane is on its way.':'A vet was flown in.'); else stopCard('eric');
 }
 

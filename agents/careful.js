@@ -9,7 +9,7 @@
   if (Game.weapons()[0].loaded < 3) Game.buy('missile');
   if (state.outrage > limit * .55 || state.lives === 1 && state.outrage > limit * .35) return;
   if (state.ambulance?.digging && state.quota.hit < state.quota.of && state.outrage < limit * .35) return void Game.strikeAmbulance();
-  if (!state.standing) return;
+  if (!Game.state().standing) return; // a card takes a moment, and the last house may fall in it
   const f = Game.forecast('next', { part: 'middle' });
   if (f.donkey) return; // he walks on
   if (state.outrage + f.outrage < limit * .9 || state.outrage < 5) Game.strike('next', { part: 'middle', wait: 2 });

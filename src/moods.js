@@ -54,8 +54,8 @@ function proAdd(out){
   e.className='pro'; e.innerHTML=`<b style="rotate:${rr(-5,5).toFixed(1)}deg">${SIGNS[i*5%SIGNS.length]}</b><svg width="34" height="58" viewBox="0 0 34 58"><path d="M23 24V-6" stroke="#b08a5a" stroke-width="2.4"/><g class="l"><path d="M16 36l-2 20h6" stroke="#2c3442" stroke-width="5" fill="none"/></g><g class="l r"><path d="M17 36l1 20h6" stroke="#39445a" stroke-width="5" fill="none"/></g><path d="M9 20q7-5 14 0l1 19H8z" fill="${c}"/><path d="M20 23l4-7" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M11 23l4 8 7-3" stroke="${c}" stroke-width="4.6" stroke-linecap="round" fill="none" style="filter:brightness(.8)"/><circle cx="16" cy="11" r="6.4" fill="${skin}"/><path d="M9 11q0-9 7.500-9t7 6q-5-1-8 0-1 6-3 7z" fill="${h}"/>${i%3===0?`<path d="M9 18h14l-2 5H11z" fill="#eee"/><path d="M11 19l10 3M21 19l-10 3" stroke="#222" stroke-width=".9"/>`:''}</svg>`;
   const p={e,phase:i/7,name:['Noa','Tal','Ari','Adi','Or','Gal','Yuval'][i%7],age:21+i*17%48};
   e.title=(out?'Aim at':'Shoot')+' protester · reported support +'+CONF.support.protester_shot+'% (twice that live) · outrage rises';
-  e.onclick=q=>out?openScope(p,q.clientX,q.clientY):shootProtester(p);
-  if(out){ p.out=1; $('march').append(e); march.push(p); walkIn(p); } else { $('pros').append(e); pros.push(p); }
+  e.onclick=q=>{ if(!out) shootProtester(p); else if(!q.detail) openScope(p); }; // the keyboard. The mouse counts when it goes down
+  if(out){ p.out=1; e.onpointerdown=q=>{ if(q.button) return; q.preventDefault(); openScope(p); }; e.onpointerenter=()=>{ p.hov=true; }; e.onpointerleave=()=>{ p.hov=false; p.rest=.5; }; $('march').append(e); march.push(p); walkIn(p); } else { $('pros').append(e); pros.push(p); }
 }
 // The march. Nobody appears or vanishes in the picture: they come in over an edge and leave over an edge. In between each one crosses the place in every direction, stops, and changes their mind.
 // Nobody walks behind the counters, the bars or the television, because those could not be read any more: there they turn round. At the top they can only leave between the two.
@@ -73,9 +73,11 @@ function walk(p,dt){ const W_=innerWidth, H_=innerHeight, x0=leftEdge(); p.stay-
   if(x0>0&&p.px<x0){ p.px=Math.min(x0,p.px+120*dt); if(Math.cos(p.a)<0) p.a=Math.PI-p.a; }
   const y=topEdge(p.px); if(p.py<y){ p.py=Math.min(y,p.py+150*dt); if(Math.sin(p.a)<0) p.a=-p.a; }
   return p.px>W_+44||p.py>H_+52||p.px<-54||p.py<-64&&Math.sin(p.a)<0; } // true: out of the picture
+// whoever is pointed at, or stands in the scope, stops and waits
+const heldUp=p=>home<PRO0&&(p.hov||scope?.p===p||document.activeElement===p.e);
 function marchStep(dt){
-  for(const p of [...march]){ if(CALM){ if(p.leave){ p.e.remove(); march.splice(march.indexOf(p),1); continue; } } else if(walk(p,dt)&&(p.leave||p.stay<0)){ if(p.leave){ p.e.remove(); march.splice(march.indexOf(p),1); continue; } delete p.out_; walkIn(p); }
-    const c=Math.cos(p.a||0); if(Math.abs(c)>.2) p.e.classList.toggle('back',c<0); p.e.classList.toggle('halt',CALM||p.halt>0); p.e.style.transform=`translate(${p.px}px,${p.py}px)`; p.e.style.zIndex=Math.max(0,p.py|0); p.e.style.pointerEvents=home<PRO0?'':'none'; } }
+  for(const p of [...march]){ const held=heldUp(p)||(p.rest=(p.rest||0)-dt)>0; if(held){ if(!p.hov&&p.rest<=0) p.rest=.5; } else if(CALM){ if(p.leave){ p.e.remove(); march.splice(march.indexOf(p),1); continue; } } else if(walk(p,dt)&&(p.leave||p.stay<0)){ if(p.leave){ p.e.remove(); march.splice(march.indexOf(p),1); continue; } delete p.out_; walkIn(p); }
+    const c=Math.cos(p.a||0); if(Math.abs(c)>.2) p.e.classList.toggle('back',c<0); p.e.classList.toggle('halt',CALM||held||p.halt>0); p.e.style.transform=`translate(${p.px}px,${p.py}px)`; p.e.style.zIndex=Math.max(0,p.py|0); p.e.style.pointerEvents=home<PRO0?'':'none'; } }
 function proStep(dt){
   const box=$('pros'), want=proWant(), far=marchWant();
   box.style.display=$('march').style.display=state==='play'?'':'none';
@@ -109,7 +111,7 @@ function addBull(c){ if(!isTalk(c)) return; const old=bullLevel(); bull=clamp(bu
 // the bar is full: nobody believes anything any more. One life, everything that was still being said is over
 function updateBull(){ if(!bullFell) return true; bullFell=false; vetoes--; if(vetoes>0) freshLife(); for(let i=running.length-1;i>=0;i--) if(isTalk(running[i].card)){ running[i].card.run=null; running.splice(i,1); }
   if(vetoes>0){ if(!sim){ stopCard('bull'); return true; } say('Bullshit level exceeded.','Even you stopped believing it.',8); return true; }
-  vetoes=0; state='halt'; doneT=T; endCard('bull'); return false; }
+  vetoes=0; return lastLife('bull'); }
 function fadeBull(dt){ bull=Math.max(0,bull-CONF.propaganda.fades_per_second*dt); }
 // A bar is close to its end: the button that helps pulses in the colour of that bar. Never one that cannot be used now, and never one that would cost a life
 let helpAt=0; function helpers(){

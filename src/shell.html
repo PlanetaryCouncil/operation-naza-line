@@ -28,7 +28,7 @@ button.wait{color:var(--dim)}button.poor small:last-of-type,#weap button.last sm
 #moves.need button:not(.wait,.lock){border-color:var(--red)}
 #stat::before{filter:blur(16px);content:'';position:absolute;inset:-6px -70px -30px -28px;z-index:-1;background:linear-gradient(90deg,rgba(6,5,5,.86) 45%,transparent)}#stat{left:24px;top:80px;font-size:12px;color:var(--dim)}#clk b{display:block;font-size:34px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}#clk span{display:block;margin-top:3px}#clk.hot b{color:var(--red)}
 #toll{margin-top:16px;display:grid;gap:5px}#toll b{display:inline-block;min-width:44px;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
-.land{display:flex;gap:3px}.land i{flex:1;height:9px;background:rgba(255,255,255,.14);overflow:hidden}.land u{display:block;height:100%;width:0;background:#f2b90f}.land.big{width:min(420px,80vw);margin:22px auto 0}.land.big i{height:16px}
+.land{display:flex;gap:3px}.land i{flex:1;height:9px;background:rgba(255,255,255,.14);overflow:hidden}.land u{display:block;height:100%;width:0;background:#f2b90f}.land.big{width:min(420px,80vw);margin:22px auto 0}.land.big i{height:16px}#card .land u{display:block;margin:0;padding:0}
 
 #card .new{font-size:13px;color:var(--dim);line-height:1.6}#card .new b{color:var(--ink)}
 button.lock{color:rgba(243,239,233,.36);background:rgba(9,8,8,.55);border-style:dashed}button.lock kbd,button.lock small{color:inherit!important}button.lock:hover{border-color:var(--line)}
@@ -131,9 +131,9 @@ body.rage #ov{animation:swim 2.6s infinite ease-in-out}@keyframes swim{0%,100%{t
 #pros .pro:hover b,#pros .pro:focus-visible b{display:block;bottom:auto;top:30px;left:9px;pointer-events:none}
 #pros .pro:hover,#pros .pro:focus-visible{z-index:1}
 #march{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}#march .pro{left:0;top:0;bottom:auto;overflow:visible;pointer-events:auto;cursor:crosshair;background:none;border:0;padding:0}
-#march .pro:is(:hover,:focus-visible){z-index:9999!important;outline:none}#march .pro:is(:hover,:focus-visible) svg{filter:drop-shadow(1.6px 0 #ff392f) drop-shadow(-1.6px 0 #ff392f) drop-shadow(0 1.6px #ff392f) drop-shadow(0 -1.6px #ff392f)}
+#weap .got{animation:got 1.6s ease-out}@keyframes got{0%,45%{box-shadow:0 0 0 2px #f2b90f,0 0 20px #f2b90f}100%{box-shadow:0 0 0 0 transparent}}#march .pro::before{content:'';position:absolute;inset:-4px -7px}#march .pro:is(:hover,:focus-visible){z-index:9999!important;outline:none}#march .pro:is(:hover,:focus-visible) svg{filter:drop-shadow(1.6px 0 #ff392f) drop-shadow(-1.6px 0 #ff392f) drop-shadow(0 1.6px #ff392f) drop-shadow(0 -1.6px #ff392f)}
 #scope{position:fixed;inset:0;z-index:6;display:none;cursor:none;touch-action:none;overflow:hidden}#scope .lens{position:absolute;left:0;top:0;width:320px;height:320px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 9px #0a0a09,0 0 0 11px #3a3833,0 0 0 200vmax rgba(0,0,0,.42)}#scope canvas,#scope .folk,#scope .lens>svg{position:absolute;inset:0;width:100%;height:100%}#scope .folk>div{position:absolute;left:0;top:0;width:34px;height:58px;transform-origin:0 0}#scope .folk .gone{opacity:0;transition:opacity .25s}
-#scope .lens::after{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),radial-gradient(circle,transparent 52%,rgba(0,0,0,.72) 71%)}#scope .hair path{stroke:#0b0b0a;stroke-width:3.4;fill:none}#scope .hair .fine{stroke-width:1.3}#scope .dot{fill:#ff392f}#scope .lens.hit .hair{opacity:.25}#scope strong,#scope small{position:absolute;left:0;right:0;text-align:center;z-index:1;text-shadow:0 0 6px #000,0 2px 3px #000}#scope strong{top:112px;font-size:29px;line-height:1.15;padding:0 46px;color:#fff;text-transform:uppercase}#scope small{top:190px;font-size:14px;font-weight:700;color:#f2b90f}
+#scope .lens::after{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),radial-gradient(circle,transparent 52%,rgba(0,0,0,.72) 71%)}#scope .hair path{stroke:#0b0b0a;stroke-width:3.4;fill:none}#scope .hair .fine{stroke-width:1.3}#scope .dot{fill:#ff392f}#scope .eye circle{fill:none;stroke:#ff392f;stroke-width:7}#scope .eye .w{stroke:#fff;stroke-width:5}#scope .eye.on circle{stroke:#ffe14a;stroke-width:9}#scope .eye.on .w{stroke:#ff392f}#scope .lens.hit .eye{display:none}#scope .lens.hit .hair{opacity:.25}#scope strong,#scope small{position:absolute;left:0;right:0;text-align:center;z-index:1;text-shadow:0 0 6px #000,0 2px 3px #000}#scope strong{top:112px;font-size:29px;line-height:1.15;padding:0 46px;color:#fff;text-transform:uppercase}#scope small{top:190px;font-size:14px;font-weight:700;color:#f2b90f}
 #mH.low div,#mH.low i{animation:lowbar 1.7s infinite steps(1)}#mH.lowest div,#mH.lowest i{animation-duration:.85s}#mH.low i{animation-delay:-.23s}#mH.low div b,#mH.low div span{text-shadow:-1.5px 0 rgba(255,40,90,.8),1.5px 0 rgba(40,220,255,.8)}#mH.low i{box-shadow:-2px 0 rgba(255,40,90,.7),2px 0 rgba(40,220,255,.7)}@keyframes lowbar{0%,100%{translate:0 0;clip-path:none}8%{translate:-3px 1px}13%{translate:4px 0;clip-path:inset(0 -9px 45% -9px)}18%{translate:-2px -1px;clip-path:inset(40% -9px -4px -9px)}23%{translate:0 0;clip-path:none}52%{translate:2px 1px}57%{translate:-4px 0;clip-path:inset(25% -9px 25% -9px)}61%{translate:0 0;clip-path:none}84%{translate:3px -1px}88%{translate:0 0}}@media(prefers-reduced-motion:reduce){#mH.low div,#mH.low i{animation:none}}
 .pulse{border-color:var(--p)!important;animation:help 1.05s infinite ease-in-out}@keyframes help{0%,100%{box-shadow:0 0 0 0 var(--p)}50%{box-shadow:0 0 16px 4px var(--p),inset 0 0 14px -4px var(--p)}}@media(prefers-reduced-motion:reduce){.pulse{animation:none;box-shadow:0 0 10px 2px var(--p)}}
 #pros .pro:is(:hover,:focus-visible)::after{content:'';position:absolute;pointer-events:none;inset:4px -2px;border:2px solid #ff392f;border-radius:50%;filter:drop-shadow(0 0 1px #190400);background:linear-gradient(#ff392f 0 0) center/2px 100% no-repeat,linear-gradient(#ff392f 0 0) center/100% 2px no-repeat}
@@ -288,28 +288,27 @@ body.rage #ov{animation:swim 2.6s infinite ease-in-out}@keyframes swim{0%,100%{t
 #card .said_ #briefT{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:none;margin:0;text-align:center;font-size:2.7cqw;line-height:1.14;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 16px #000,0 0 30px #000}
 .listen{display:flex;align-items:center;gap:.6em;font-weight:700;color:#2b0617;background:#ff7db6;border:0;border-radius:4px;cursor:pointer}.listen>svg{flex:none;width:1.35em;height:1.35em;fill:currentColor}.listen .p{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.listen .q{display:none}
 .said_>.listen{position:relative;overflow:visible;flex:none;margin-top:calc(var(--band) + .3cqw);--tape:.25em;--face:#ff7db6;border:var(--tape) solid transparent;
- /* Clockwise marquee. Each strip extends one stripe pair past the edge. */
- --stripe:#15130f 0 .65em,#ffda16 .65em 1.3em;
- --across:repeating-linear-gradient(65deg,var(--stripe));
- --along:repeating-linear-gradient(155deg,var(--stripe));
- --period:1.43439em;
- --wide:calc(100% + var(--period)) var(--tape);
- --tall:var(--tape) calc(100% + var(--period));
- background:linear-gradient(var(--face),var(--face)) padding-box,
-  var(--across) 100% 0/var(--wide) no-repeat border-box,
-  var(--along) 100% 100%/var(--tall) no-repeat border-box,
-  var(--across) 0 100%/var(--wide) no-repeat border-box,
-  var(--along) 0 0/var(--tall) no-repeat border-box var(--face);
- animation:briefMarquee 1.65s linear infinite;
- padding:.15em .85em .15em .65em;font-size:max(13px,1.95cqw);line-height:1.2;box-shadow:0 4px 24px rgba(0,0,0,.5)}.said_>.listen>svg{height:1.2em}.said_>.listen:hover{--face:#ffa3cc}.start.on .listen .p{display:none}.start.on .listen .q{display:block}
+ background:var(--face);
+ padding:.15em .85em .15em .65em;font-size:max(13px,1.95cqw);line-height:1.2;box-shadow:0 4px 24px rgba(0,0,0,.5)}.said_>.listen>.spk{height:1.2em}
+/* the warning tape is one line that runs round the button, corners and all */
+.said_>.listen>.tape{position:absolute;inset:calc(var(--tape)*-.5);width:calc(100% + var(--tape));height:calc(100% + var(--tape));overflow:visible;fill:none;stroke:#15130f;stroke-width:var(--tape);pointer-events:none}.tape .y{stroke:#ffda16;stroke-dasharray:1 1;animation:briefMarquee 1.3s linear infinite}
+/* "Stop" stands in the room of the long text, so the button keeps its width */
+.said_>.listen>span:last-child{display:grid;justify-items:center}.said_>.listen>span:last-child::after{content:attr(data-w);height:0;overflow:hidden;visibility:hidden}
+.said_>.listen:hover{--face:#ffa3cc}.start.on .listen .p{display:none}.start.on .listen .q{display:block}
 @media(prefers-reduced-motion:no-preference){
- .start:not(.on) .said_>.listen:is(:hover,:focus-visible)>svg{animation:briefSpeaker 1.15s ease-in-out infinite}
+ .start:not(.on) .said_>.listen>.spk{animation:briefSpeaker .9s ease-in-out infinite}
 }
-@keyframes briefSpeaker{0%,100%{transform:scale(1)}45%{transform:scale(1.12)}}
-@keyframes briefMarquee{
- to{background-position:0 0,0 0,100% 0,100% 100%,0 100%}
-}
-@media(prefers-reduced-motion:reduce){.said_>.listen{animation:none}}
+@keyframes briefSpeaker{0%,100%{transform:scale(1)}45%{transform:scale(1.32)}}
+@keyframes briefMarquee{to{stroke-dashoffset:-2}}
+@media(prefers-reduced-motion:reduce){.tape .y{animation:none}}
+/* while his voice is on: the white rabbit with the sign, where the band was */
+.said_>.listen>.bunny{position:absolute;left:50%;translate:-50% 0;bottom:calc(100% + var(--tape) - 1px);height:var(--band);width:auto;max-width:98%;overflow:visible;pointer-events:none;visibility:hidden;opacity:0;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.start.on:not(.more) .said_>.listen>.bunny{visibility:visible;opacity:1;animation:bunnyIn 1.5s both}.bunny .hop{transform-origin:46px 110px;animation:bunnyBob 1.1s infinite ease-in-out}.bunny .ear{transform-box:view-box;transform-origin:44px 40px;animation:bunnyEar 2.3s infinite ease-in-out}.bunny .e2{transform-origin:58px 42px;animation-delay:-.9s}
+@keyframes bunnyIn{0%{opacity:0;transform:translate(46%,0)}15%{opacity:1}25%{transform:translate(34%,-7%)}37%{transform:translate(28%,0)}50%{transform:translate(20%,-7%)}62%{transform:translate(14%,0)}75%{transform:translate(7%,-6%)}87%,100%{transform:translate(0,0)}}
+@keyframes bunnyBob{50%{transform:scaleY(.95)}}@keyframes bunnyEar{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-9deg)}88%{transform:rotate(5deg)}}@media(prefers-reduced-motion:reduce){.bunny,.bunny *{animation:none!important}}
+/* the second film, square, whole, with its own subtitles. The button stands below it */
+#card .start #noV{position:absolute;top:0;left:50%;translate:-50% 0;width:auto;height:calc(100% - 4.4cqw);aspect-ratio:1;background:#000}.start.more #briefV{visibility:hidden}.start.more .said_{inset:auto 3% .3cqw}
+#noHere{margin:12px 0;background:#000}#noHere video{display:block;width:100%;max-width:440px;margin:auto;aspect-ratio:1}#noHere[hidden]{display:none}
 /* the flamingo mariachi band (src/band.js): it stands on the upper edge of the button and leaves while he speaks aloud */
 .band canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px #11081599)}.band.modelled svg{visibility:hidden;animation:none}.band.modelled svg *{animation:none}
 .band{position:absolute;left:1.5%;right:1.5%;bottom:calc(100% + var(--tape) - 1px);display:flex;pointer-events:none;transition:opacity .35s}
@@ -351,8 +350,8 @@ body.rage #ov{animation:swim 2.6s infinite ease-in-out}@keyframes swim{0%,100%{t
 #card .start .modes button:first-child{min-height:clamp(56px,7.4vh,74px);border-color:#2fd675;background:#2fd675;color:#05170c;font-size:13.5px;padding-right:56px}#card .start .modes button:first-child b{font-size:clamp(20px,2.5vh,25px);line-height:1.2;color:#05170c}#card .start .modes button:first-child::after{content:'';position:absolute;right:20px;top:50%;translate:0 -50%;border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#05170c}#card .start .modes button:first-child:hover{background:#5cf09a}
 .start>footer{grid-area:foot;position:relative;align-self:end}#card .start .fine{margin:0;max-width:none;font-size:12px!important;line-height:1.5;text-wrap:pretty}#card .start #goAbout{display:inline-block;padding:0;margin-top:3px}
 @media(max-width:819px){body.start #card{padding:0}#card .start{--film:56.25vw;position:relative;inset:auto;width:100%;min-height:100%;align-self:start;grid-template:"film" auto "say" auto "modes" auto "foot" 1fr/minmax(0,1fr);padding:0 18px 16px}#card .start .modes{margin-top:18px}.start>footer{padding-top:14px}}
-@media(max-width:699px){.start .film_{height:auto}.start video{height:var(--film)}.said_{--band:46px;position:static;padding:12px 14px 0}#card .said_ #briefT{flex:none;font-size:17px;min-height:3.6em}.said_>.listen{margin-top:calc(var(--band) + 8px);font-size:min(14.5px,3.85vw);white-space:nowrap}}
-#briefHere{margin:12px 0;background:#000}#briefHere video{display:block;width:100%;aspect-ratio:16/9}#briefHere #briefT{min-height:3.4em;padding:10px 14px;font-size:18px;line-height:1.3;color:#fff;text-align:center}#briefHere[hidden]{display:none}#briefAgain{display:inline-flex;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:699px){.start.more .said_{inset:auto}#card .start #noV{height:var(--film)}.start .film_{height:auto}.start video{height:var(--film)}.said_{--band:46px;position:static;padding:12px 14px 0}#card .said_ #briefT{flex:none;font-size:17px;min-height:3.6em}.said_>.listen{margin-top:calc(var(--band) + 8px);font-size:min(14.5px,3.85vw);white-space:nowrap}}
+#briefHere{margin:12px 0;background:#000}#briefHere video{display:block;width:100%;aspect-ratio:16/9}#briefHere #briefT{min-height:3.4em;padding:10px 14px;font-size:18px;line-height:1.3;color:#fff;text-align:center}#briefHere[hidden]{display:none}#briefAgain,#noAgain{display:inline-flex;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px}
 @media(max-height:780px) and (min-width:820px){#card .start{--film:min(51vh,56.25vw)}#card .start .how{line-height:1.34}#card .start .how span{margin-bottom:2px}}
 /* a bad signal: too much propaganda */
 #signal{position:absolute;left:calc(100% + 14px);top:0;width:184px;padding:6px 9px;border-color:#a77a45;color:var(--ink);background:#14110ef5;font-size:12px;line-height:1.25}
@@ -367,7 +366,7 @@ body.rage #ov{animation:swim 2.6s infinite ease-in-out}@keyframes swim{0%,100%{t
 #weap .gun{position:relative}.pwn{position:absolute;right:7px;bottom:3px;display:flex;flex-direction:column;font-size:8px;line-height:7px;text-align:right;opacity:0;letter-spacing:.02em}.pwn i{font-style:normal;color:#ff8f86}.pwn i+i{color:rgba(243,239,233,.8)}#weap .gun:not(.lock):hover .pwn,#weap .gun.on .pwn{opacity:1}#weap .gun .pw{margin-right:30px}
 /* text on a card and on the start page can be copied */
 #card,#card *{user-select:text;-webkit-user-select:text}#card button,#card button *,#card .go{user-select:none;-webkit-user-select:none}
-#card .stop.appeal{width:min(94vw,640px,calc((100dvh - 354px)*16/9));min-width:min(86vw,320px)}
+#card .stop.appeal{width:min(94vw,640px,calc((100dvh - 420px)*16/9));min-width:min(86vw,320px)}
 #card .appeal h2{font-size:clamp(22px,4.3vh,38px)}
 #card .appeal .lv{margin:8px auto 14px}
 #card .appeal .go{margin-top:12px;padding:9px 16px}
@@ -376,7 +375,8 @@ body.rage #ov{animation:swim 2.6s infinite ease-in-out}@keyframes swim{0%,100%{t
 .screening video{display:block;background:#000;width:100%;aspect-ratio:16/9}
 .screening footer{display:flex;align-items:center;text-align:left;gap:12px;padding:9px 12px;font-size:12px;border-top:1px solid #554528;background:linear-gradient(115deg,#272014,#13120f 60%)}
 .screening footer section{flex:1}
-.spiral{width:min(14vw,82px);fill:none;stroke:#625237;stroke-width:1}
+.spiral .petal{stroke:#ffb3d4;stroke-width:3.4;fill:#ff7db633;fill-opacity:calc(var(--part,0)*8 - var(--i));stroke-dasharray:1;stroke-dashoffset:clamp(0,1 - (var(--part,0)*8 - var(--i)),1)}.spiral .now{animation:bloom 2.4s infinite ease-in-out}@keyframes bloom{50%{filter:brightness(1.5)}}@media(prefers-reduced-motion:reduce){.spiral .now{animation:none}}
+.spiral{flex:none;width:min(24vw,176px);fill:none;stroke:#625237;stroke-width:1}
 .spiral g g{stroke:#998055;opacity:.45}
 .spiral .arc{stroke:#ffda79;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:var(--offset,1);vector-effect:non-scaling-stroke}
 .spiral .earned rect{fill:#745019}
@@ -416,7 +416,7 @@ body.phone.start #card .start{--film:min(28vw,52dvh)!important;grid-template:"fi
 <path fill="none" stroke="#cfe7ed" stroke-width="1.6" d="M9 21 12 18M22 21 25 18"/>
 </svg><span><strong></strong><small></small></span></button><div id="toll"><div><b id="tK">0</b>Casualties</div><div><b id="tM">0</b>First responders</div><div><b id="tJ">0</b>Journalists</div><div><b id="tW">0</b>Ran in time</div><div><b id="tD">0</b>Donkeys evacuated</div></div><div id="pt"></div><div id="mission"></div><div id="mkt"></div></div>
 <div class="hud" id="tray"></div><div class="hud" id="medals" role="dialog" aria-label="Achievements"></div>
-<div class="hud" id="tools"><button id="bA">About</button><button id="bP"></button><button id="bM" aria-label="Achievements"></button><button id="bE"></button><button id="bS"></button><button id="bX"><kbd>X</kbd>Developer</button><button id="bR" hidden>Send regrets <span></span><small>Free · support −2%</small></button></div>
+<div class="hud" id="tools"><button id="bA">About</button><button id="bP"></button><button id="bM" aria-label="Achievements"></button><button id="bE"></button><button id="bS"></button><button id="bX"><kbd>X</kbd>Developer</button><button id="bR" hidden>Send regrets<small>Free · support −2%</small></button></div>
 <div class="hud" id="cap"><b></b><span></span><div></div></div>
 <div class="hud" id="award" role="status"></div>
 <div class="hud" id="broke" role="alert"></div>
@@ -426,7 +426,7 @@ body.phone.start #card .start{--film:min(28vw,52dvh)!important;grid-template:"fi
   <img alt="Infant Taxidermy — Diplomatic Gift to Washington" src="data:image/png;base64,/*POSTER*/">
   <div><button type="button">Order a print</button><button type="button">Print</button><button type="button">Save</button></div>
 </figure></template>
-<div id="briefHome"><video id="briefV" playsinline muted preload="auto"></video><p id="briefT"></p></div>
+<div id="briefHome"><video id="briefV" playsinline muted preload="auto"></video><p id="briefT"></p><video id="noV" playsinline preload="auto"></video></div>
 <div id="about" role="dialog" aria-label="About"><button id="aboutX">Close</button><div>
 <h2>About the author</h2>
 <p>The author is not crazy. He just uses satire to help deal with the complexity of complicity.</p>
@@ -446,6 +446,8 @@ body.phone.start #card .start{--film:min(28vw,52dvh)!important;grid-template:"fi
 <h3>What is real</h3>
 <ul>
 <li><b>On record.</b> The briefing at the start is real. On 12 October 2023 a reporter asked President Isaac Herzog what Israel could do for two million civilians in Gaza. "It's an entire nation out there that is responsible" is part of the answer. The film shows 12 seconds of it, without a cut. The footage is from i24NEWS. The words of the game are not his. In the same answer Herzog said that Israel works "according to rules of international law". The International Court of Justice quoted both in its order of 26 January 2024, paragraph 52. <a href="https://www.icj-cij.org/node/203447" target="_blank" rel="noopener noreferrer">International Court of Justice</a>. Herzog says his words were twisted, and that innocent civilians are never targets. <a href="https://www.timesofisrael.com/a-blood-libel-herzog-says-icj-twisted-my-words-to-support-unfounded-contention/" target="_blank" rel="noopener noreferrer">The Times of Israel</a>. <button id="briefAgain" data-say="Watch it again">Watch it again</button><div id="briefHere" hidden></div></li>
+<li><b>On record.</b> The film after the briefing is real, too. On 9 October 2023 Yoav Gallant, then Israel's defence minister, announced "a complete siege" of Gaza: "no electricity, no food, no water, no fuel". He said: "We are fighting human animals". The film is from "No Comment" by euronews, 20 seconds, without a cut, with their subtitles. <a href="https://x.com/nocomment/status/1711676482265981371" target="_blank" rel="noopener noreferrer">No Comment</a>. The International Court of Justice quotes him in the same paragraph as Herzog. <a href="https://www.icj-cij.org/node/203447" target="_blank" rel="noopener noreferrer">International Court of Justice</a> <button id="noAgain">Watch it again</button><div id="noHere" hidden></div></li>
+<li><b>On record.</b> The sign of the white rabbit: the UN human rights office says that starving civilians as a method of warfare and punishing the Palestinian population collectively are both war crimes. <a href="https://news.un.org/en/story/2024/08/1153001" target="_blank" rel="noopener noreferrer">UN News</a>. Article 33 of the Fourth Geneva Convention forbids collective punishment. Israel says it acts within the law. The rabbit is invented.</li>
 <li><b>On record.</b> Israel's ambassador to the UN told Francesca Albanese: "You are a witch". She is the UN expert on human rights in the occupied Palestinian territory. <a href="https://www.middleeasteye.net/trending/israeli-un-envoy-calls-francesca-albanese-witch" target="_blank" rel="noopener noreferrer">Middle East Eye</a></li>
 <li><b>UN count.</b> At least 1,373 people were killed while trying to get food, from 27 May to 31 July 2025. Of these, 859 were near the private food sites and 514 were along convoy routes. <a href="https://www.un.org/unispal/document/ohchr-killings-of-palestinians-seeking-food-in-gaza-continue-as-starvation-deepens-press-release" target="_blank" rel="noopener noreferrer">UN human rights office</a></li>
 <li><b>Disputed.</b> On 29 February 2024 more than 100 people were killed around a convoy that brought flour to Gaza City. The health ministry, run by Hamas, said Israeli forces shot them. Israeli sources confirmed that soldiers opened fire, and said many people were run over by the trucks. <a href="https://www.npr.org/2024/02/29/1234906745/gaza-food-aid-convoy-israel-hamas" target="_blank" rel="noopener noreferrer">NPR</a> · <a href="https://www.aljazeera.com/news/2024/3/1/flour-massacre-how-gaza-food-killings-unfolded-and-israels-story-changed" target="_blank" rel="noopener noreferrer">Al Jazeera</a>. The convoys in this game, and what is said about them, are invented.</li>

@@ -14,7 +14,7 @@ const BLOCKS=(()=>{ const bar=ROOT.querySelector('#bar'), jit=(i,k)=>{ const x=M
   return p=>{
     if(bar.clientWidth!==w||bar.clientHeight!==h) lay();
     if(!B.length) return;
-    const n=Math.max(1,Math.round(p*B.length));
+    const n=Math.min(B.length,Math.max(1,Math.round(p*1.08*B.length))); // a little ahead of the number: they fall from the top of the screen, and the last one has to be down in time
     if(on<0||n<target){
       clearTimeout(timer); timer=0; on=0;
       B.forEach(b=>b.classList.remove('on'));

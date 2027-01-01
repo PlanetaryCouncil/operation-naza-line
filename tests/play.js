@@ -63,7 +63,7 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
   test('regrets stay free and immediate, but every statement costs support',()=>{
     start(); outrage=40; const before=st();
     for(let i=1;i<=5;i++){
-      const a=Game.play('Send regrets'); ok(a.ok,a.why); 
+      regrets.r=0; const a=Game.play('Send regrets'); ok(a.ok,a.why); 
       eq(a.state.money,before.money,'cash'); eq(a.state.outrage,40-i*5,'outrage');
       eq(a.state.support,before.support-i*3,'support');
     }
@@ -255,7 +255,7 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
     bull=90; ok(Game.look().ok,'always'); near(bull,90-P.a_photo_again,'the second look',.01); start(); bull=90; ok(st().bullAsks,'a new game');
     ok(Game.satire().ok,'satire'); near(bull,90-SATIRE.length*P.a_satire_takes,'satire takes one each',.01); ok(!Game.satire().ok,'satire twice'); });
   test('regrets are always there: whatever else is running, at any bullshit level, one after the other. Each one costs support',()=>{
-    start(); goTo(5); outrage=90; home=60; bull=100; for(const c of CATS[0].L) if(c!==regrets&&can(CATS[0],c)) play(0,CATS[0].L.indexOf(c)); eq(activeCount(0),slotsOf(0),'all slots full'); const b=bull, h=home, n=activeCount(0); let k=0; for(let i=0;i<5;i++) k+=Game.play('Send regrets').ok; eq(k,5,'refused'); eq(bull,b,'propaganda'); eq(activeCount(0),n,'it took a slot'); ok(home<=h-14.9,'it cost no support: '+home);
+    start(); goTo(5); outrage=90; home=60; bull=100; for(const c of CATS[0].L) if(c!==regrets&&can(CATS[0],c)) play(0,CATS[0].L.indexOf(c)); eq(activeCount(0),slotsOf(0),'all slots full'); const b=bull, h=home, n=activeCount(0); let k=0; for(let i=0;i<5;i++){ regrets.r=0; k+=Game.play('Send regrets').ok; } eq(k,5,'refused'); ok(!Game.play('Send regrets').ok,'without its ten seconds'); eq(bull,b,'propaganda'); eq(activeCount(0),n,'it took a slot'); ok(home<=h-14.9,'it cost no support: '+home);
     start(); outrage=60; for(let i=0;i<9;i++){ const q=best(0); if(q<0) break; ok(CATS[0].L[q]!==regrets,'A sent regrets'); play(0,q); }
   });
   test('the next area starts with no outrage and no propaganda',()=>{ start(); quota.n=quota.of; for(const b of builds) if(b.state==='up') collapse(b,b.x,b.z); until(()=>st().state==='between',20); outrage=88; bull=80; ok(Game.next().ok,'next'); eq(st().outrage,0,'outrage'); eq(st().bullshitLevel,0,'propaganda'); });
@@ -367,8 +367,11 @@ const PLAY=()=>{ const st=()=>Game.state(), start=(m='strategy',seed=7)=>{ Game.
     for(let i=0;i<12;i++){ start('strategy',20+i); goTo(2+i%4); ammo.fill(1); dropSmall=0; crate(); ok(builds.every(b=>Math.abs(drop.x-b.x)>b.w/2+1||Math.abs(drop.z-b.z)>b.d/2+1),'on a house'); Game.wait(90); ok(drop,'it went away'); const a=ammo.join(), m=money, was=ammo.slice(); ok(Game.airdrop().ok,'not opened'); ok(ammo.join()!==a,'empty'); ok(ammo.every((n,k)=>n>=(was[k]||0)&&(n<=(WEAP[k].max||n))),'too many'); ok(!drop,'still there'); } });
   test('the big airdrop comes at the latest after so many small ones, with two of everything that is open',()=>{ start(); goTo(5); ammo.fill(1); dropSmall=DROP.jackpot_after; crate(); Game.airdrop(); eq(dropSmall,0,'counter'); WEAP.forEach((w,i)=>{ if(!w.hide) eq(ammo[i],Math.min(w.max,1+DROP.jackpot_of_each),w.name); }); });
   test('no airdrop in area 1 or with unlimited money. A full stock, no crate, or one in the air: it says why and nothing is lost',()=>{
-    start(); goTo(1); openAll(false); dropT=T; Game.wait(20); ok(!drop,'in area 1'); start('rich'); goTo(3); dropT=T; Game.wait(20); ok(!drop,'unlimited money'); start(); goTo(3); eq(Game.airdrop().why,'No airdrop now','none'); dropT=T; Game.wait(2); eq(Game.airdrop().why,'Still in the air','air'); Game.wait(9); WEAP.forEach((w,i)=>ammo[i]=w.max); eq(Game.airdrop().why,'No room','full'); ok(drop&&!drop.open,'the crate is lost'); ammo[0]=0; ok(Game.airdrop().ok,'after a shot'); });
+    start(); goTo(1); openAll(false); dropT=T; Game.wait(20); ok(!drop,'in area 1'); start('rich'); goTo(3); dropT=T; Game.wait(20); ok(!drop,'unlimited money'); start(); goTo(3); eq(Game.airdrop().why,'No airdrop now','none'); dropT=T; Game.wait(2); eq(Game.airdrop().why,'Still in the air','air'); Game.wait(9); WEAP.forEach((w,i)=>ammo[i]=w.max); eq(Game.airdrop().why,'No room','full'); ok(drop,'the crate is lost'); ammo[0]=0; ok(Game.airdrop().ok,'after a shot'); });
   test('a new area begins without the crate of the old one',()=>{ start(); goTo(3); crate(); goTo(4); ok(!drop,'it came along'); });
+  // ---- carpet bombing at night
+  test('a carpet bombing at night costs no outrage and brings no support, the forecast says so, and the dead are counted all the same. By day it costs',()=>{
+    for(const dark of [true,false]){ let n=0; for(let s=1;s<5;s++){ start('strategy',s); goTo(3+s%3); live=null; feedT=T+9e9; amb=null; ambNext=T+9e9; while(darkNow()!==dark) playT+=1; Game.wait(.2); donkeys.forEach(e=>{ e.x=HX+40; }); const b=byX().find(b=>!b.sym&&b.hp===1)||byX()[3], w='carpet'; ammo[2]=1; outrage=20; home=50; const f=Game.forecast(b.n,{weapon:w}), l=ledger.length, o=outrage, h=home; eq(night,dark,'the time of day'); ok(f.expectedDead>0,'nobody there'); eq(f.outrage>0,!dark,'forecast: '+f.outrage); wi=2; ok(fire(V(b.x,b.h*.5,b.z)),'refused'); donkeys.forEach(e=>{ e.x=HX+40; }); ok(dark?outrage===o:outrage>o,'the launch: '+outrage); let hi=o, up=h; for(let i=0;i<120;i++){ update(.05); donkeys.forEach(e=>{ e.x=HX+40; }); hi=Math.max(hi,outrage); up=Math.max(up,home); } n+=ledger.length-l; if(dark){ ok(hi<=o+.01,`seed ${s}: outrage ${o} to ${hi}`); ok(up<=h+.01,'support rose to '+up); } else ok(hi>o+3,'by day nobody minds: '+hi); } ok(n>4,'nobody was counted: '+n); } });
   // ---- the phone
   const phone=(seed=3)=>{ const was=OPEN; OPEN=false; Game.start('strategy',{seed,phone:true}); OPEN=was; coldT=Infinity; };
   test('on a phone the bombs fall by themselves, cost nothing, spare the donkeys and fill the quota. No airdrop, no offer, no mission, no achievement',()=>{

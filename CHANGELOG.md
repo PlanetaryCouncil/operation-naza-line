@@ -2,6 +2,31 @@
 
 What was added, changed and fixed in Operation Naza Line, newest first. `RULES.md` has all the rules as they are now. `PROMPTS.md` has the author's messages. Every detail is in the Git history.
 
+## 1 January 2027: a white rabbit, night bombing, and the song on every last life
+**Added**
+- Carpet bombing at night: nobody sees it. No outrage, and no support either. The dead are counted and named all the same.
+- Marsita can always be played when the last life is gone, whatever cost it. Who listens goes on with the game. The flower grows petal by petal.
+- While he speaks aloud, a white rabbit holds up a sign: "Collective punishment is a war crime."
+- After the briefing with audio comes a second real film: Yoav Gallant, 9 October 2023, from "No Comment" by euronews, 20 seconds, uncut. Sources are in About.
+- The lighthouse and everything else in the blast turns red, like the houses.
+
+**Changed**
+- "Send regrets" has no limit any more. It is ready again after 10 seconds.
+- An airdrop shows everything that was in it at once: three kinds of weapon.
+- A protester you point at stops walking. A click raises the scope, which stays on the head, with a pulsating target.
+- The bullseye pulsates inside the FIRE circle, no longer beside it.
+- Falling buildings: pieces tip over the edge of a roof, turn when a corner catches a wall, and a tower breaks where it runs into its neighbour.
+- The barrier over the road stands still at the way into the area.
+- With one bulldozer the page says why each time the line moves, and a label stands at the machine.
+- The border of the pink button is one line, corners and all. Its loudspeaker pulses, and "Stop" keeps the width of the button.
+- The blocks of the loader fall from the top of the screen.
+
+**Fixed**
+- Protesters who walked over the picture could hardly be hit.
+- Rubble on a roof stayed in the air when that house fell, and hung over the edges of roofs.
+- A yellow dot under the areas still to come, on the card between two areas.
+- Labels in the scene could slide under the share prices.
+
 ## 31 December 2026: two versions become one
 **Added**
 - The flamingo band is in 3D and walks along the button, and the button has a turning yellow and black border.

@@ -21,7 +21,7 @@ You start with 3 lives. The run ends when they are gone. Every lost life is a fu
 - **Outrage overseas** reaches the limit (100%, in Low outrage 60%): one life.
 - **Support at home** reaches 0%: one life. It falls by itself, faster the calmer it is overseas, but never to 0 by waiting alone. Each person killed lifts it by 0.2%, each building by 0.2%. On air both count double. The poll does not ask who they were.
 - **Propaganda** reaches 100%: one life. Everything that was still being said stops working. The game never says so before: it is meant to be a surprise. From 67% a bull asks if you want to see some brutality of war (V): a real photograph or film, behind a warning. Looking at it takes 20% propaganda away. There are 3, each counts in full once in every area, after that 5%. They can be watched at any time. When the bar was full, the page offers them, too, but there they pay nothing. **U** opens the gallery of unhinged satire: all 5 warning signs. Each one takes 1% away, once in a game.
-- Below 26% support protesters walk all over the picture. The first click on one raises a scope, the second fires. A headshot gives 500 points, and points buy nothing.
+- Below 26% support protesters walk all over the picture. Whoever you point at stops. The first click raises a scope, the second fires. While the target in it is bright it is a headshot, and gives 500 points, and points buy nothing.
 - **BeeBee the donkey** is hurt: one life. He counts as hurt when he stands less than 1.5 m outside the circle of a strike, or when a tower falls on him. The free bombs from Iran fall at random, so they hurt him only within 1.5 m. A plane takes him to France. The other donkey stays, and a new one trots in. He is hurt, never killed. The game never says so before the first time: it is meant to be a surprise.
 
 ## Firing
@@ -65,7 +65,7 @@ What is special about each one:
 
 - **Missile**: One building. You choose the side and the height.
 - **Bombs**: From above. Hits every building around it, also from the street between them.
-- **Carpet bombing**: A long strip across the area. Turn the map to turn it. The whole run is one news story: many deaths cost less outrage than one by one.
+- **Carpet bombing**: A long strip across the area. Turn the map to turn it. At night nobody sees it: no outrage, and no support. The whole run is one news story: many deaths cost less outrage than one by one.
 - **White phosphorus**: A wide circle. It sets houses on fire: while they burn, any hit brings them down. 4 times, 12% of the people who are left in each house within 21 m. The aim counts them.
 - **Bunker buster**: Goes off under the ground. A whole block falls.
 - **Explosive robot**: Drives up to a building and takes the neighbours with it.
@@ -82,13 +82,13 @@ The makers keep 40% of the price of every bomb. It comes back as a donation or a
 White phosphorus sets every house in its circle on fire, for 25 seconds. While a house burns, whatever the fire is from, **any hit brings it down**. The fire of the phosphorus goes out by itself, and the house stays.
 
 ## The bullseye
-A ring runs in on a locked house, every 1.5 seconds. Fire while it touches the red: 1 more damage to that house, and nothing else changes. The label says what it would do ("On the red"). It shows only where it changes something. Never on ambulances, never on people in the open, and not with carpet bombs, the robot and the demolition team.
+The FIRE circle on a locked house fills from the middle, every 1.5 seconds. Fire while it is red to the rim: 1 more damage to that house, and nothing else changes. The label says what it would do ("On the red"). It shows only where it changes something. Never on ambulances, never on people in the open, and not with carpet bombs, the robot and the demolition team.
 
 ## The rampage
 Buildings that come down with less than 12 seconds between them. From the second one on each pays 100 points times its number in the row, at most times 10. A hit keeps the row going. It counts buildings, never people. Points buy nothing.
 
 ## Airdrops
-From area 2, not with unlimited money: a crate under a parachute, the first one after 25 seconds, the next one 70 seconds after you opened the last. Click it or press **P**. It looks like aid, and it is weapons: 2 × missile, or 1 × bombs, or 1 × white phosphorus, or 1 × controlled demolition. Now and then (7%, and at the latest after 8 small ones) it holds 2 of every weapon that is open. It is never empty, it waits, and nothing can hit it.
+From area 2, not with unlimited money: a crate under a parachute, the first one after 25 seconds, the next one 70 seconds after you opened the last. Click it or press **P**. It looks like aid, and it is weapons: 3 of these at once, as far as they are open: 3 × missile, 2 × bombs, 1 × carpet bombing, 1 × white phosphorus, 1 × bunker buster, 1 × explosive robot, 1 × controlled demolition, 1 × thermobaric bomb. Now and then (7%, and at the latest after 8 small ones) it holds 2 of every weapon that is open. It is never empty, it waits, and nothing can hit it.
 
 ## On a phone
 The game is made for a large screen. On a phone the bombs fall by themselves, every 6 seconds, and cost nothing. You only send the excuses. The three bars, the lives, the areas and the quota are the same, but outrage counts 0.65 times, because you cannot choose the strikes. Real footage and the old documents help against propaganda. Everything else is hidden. A tablet plays the whole game.
@@ -109,7 +109,7 @@ Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 se
 
 Every excuse and every story adds to **Propaganda**: 10, or the number that stands with it below. High propaganda distorts the picture. From area 1, release the old documents beside the bar to bring it down. The shortcut and the Story card share a cooldown, and need no free slot. It fades by 0.7 a second. From 33 it is Bullshit level 1, from 67 level 2: excuses and stories take 1.7 and 5 times as long.
 
-"Send regrets" needs no slot and no waiting, but there are only 5 in each area.
+"Send regrets" needs no slot and never runs out. It is ready again after 10 seconds.
 
 "It was the building." is said by itself, every time a building falls on an ambulance.
 
@@ -154,7 +154,7 @@ While a journalist or a crowd is on air, every strike in the whole area causes 2
 ## BeeBee the donkey
 BeeBee has a golden collar and stays in Gaza until the end. A friend walks beside him, each with a name and a colour of its own. A strike close by makes them run away from it. Any damage to either of them costs a life. Airlift the donkeys, once in each area: the friend flies to France, BeeBee stays, and the next friend trots in. Each rescued friend adds 1.2 million followers once BeeBee is an influencer. The more followers, the more outrage he takes away, at most double. A friend who was hurt is flown out too, but that brings no followers. When all five areas are flat, BeeBee takes the last seat.
 
-**Department of Second Chances.** The first time BeeBee himself costs you a life in a run, you can watch Marsita the Ultra’s *Is It Real Self Defence Force*. The game pauses. Earn up to 5 lives, even if you just lost your last one. Each interval grows by the golden ratio. With sound (×2), the intervals in seconds are 15, 24, 39, 64, 103. Muted playback takes 2 times as long. Pausing, seeking and hidden tabs earn nothing. You can keep listening or return to play with the lives already earned. Extra lives above the starting limit are gold. His friends do not get this appeal.
+**Department of Second Chances.** The first time BeeBee himself costs you a life in a run, and every time your last life is gone, you can watch Marsita the Ultra’s *Is It Real Self Defence Force*. The game pauses. Earn up to 5 lives, even if you just lost your last one. Each interval grows by the golden ratio. With sound (×2), the intervals in seconds are 15, 24, 39, 64, 103. Muted playback takes 2 times as long. Pausing, seeking and hidden tabs earn nothing. You can keep listening or return to play with the lives already earned. Extra lives above the starting limit are gold. His friends do not get this appeal.
 
 **BeeBee TV** shows Gaza as he sees it for 14 seconds. The card lifts support at home. It also comes by itself now and then, and then it changes nothing.
 
@@ -269,7 +269,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | The journalist was a terrorist with a camera. | 1 | free | −7.5 | 0 | propaganda +13, again after 44 s |
 | It was a tragic mishap. | 1 | free | −7.5 | −3 | propaganda +6, again after 44 s |
 | We knocked first. | 1 | free | −7.5 | 0 | propaganda +8, again after 44 s |
-| Send regrets | 1 | free | −5 | −3 |  |
+| Send regrets | 1 | free | −5 | −3 | again after 10 s |
 | “No innocents in Gaza.” | 1 | free | −7.5 | 0 | propaganda +10, again after 44 s |
 | “Everyone is a military target.” | 1 | free | −7.5 | 0 | propaganda +10, again after 44 s |
 | “Children grow up to be Arabs.” | 1 | free | −7.5 | 0 | propaganda +14, again after 44 s |
