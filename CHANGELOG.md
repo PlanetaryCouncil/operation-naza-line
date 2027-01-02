@@ -2,6 +2,31 @@
 
 What was added, changed and fixed in Operation Naza Line, newest first. `RULES.md` has all the rules as they are now. `PROMPTS.md` has the author's messages. Every detail is in the Git history.
 
+## 2 January 2027: the gate moves, and the neighbours clear the road
+**Added**
+- Treat the second driver (J, from area 3 on): $500K, and there are two bulldozers again for the rest of the game.
+- After a house has fallen some neighbours come out and clear the road with their hands. They can be hit like everybody else. Until they are done ambulances drive slowly there. About has the source: the real bulldozers were bombed.
+- A bad signal with split colours between the two films of the briefing. The second one ends before its logo.
+- Al-Shifa looks like a hospital: bands of windows, names in English and Arabic, an H and machines on the roofs.
+
+**Changed**
+- The gate travels with the yellow line.
+- Ambulances never go through the yellow blocks. They come from the other side or through the gate.
+- One bulldozer takes 1.3 times as long, not 1.6.
+- The bullseye: the red disc grows and shrinks, and in its centre the shot does twice the damage.
+- While the hospital is on air, five times the outrage counts only for the building with the camera. The rest of the area counts double.
+- The internet can be turned off at any time. Used again at once it only ends the broadcast.
+- The song goes on where you stopped it.
+- The white rabbit is in 3D. The sign has no flamingo.
+- All lives have one colour. The strip of areas fills up only when an area is finished.
+
+**Fixed**
+- Missiles flew through lower houses in front of a tower. They look for a free way now.
+- Half a tower could land on the roof of a house that was not hit.
+- The support bar jittered.
+- V and B had different margins.
+- "Stop" stood apart from its square, and pink showed behind the corners of the button.
+
 ## 1 January 2027: first use only
 
 - Each headline pauses play once per game. Skipping leaves it unread.

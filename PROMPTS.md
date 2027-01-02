@@ -2,6 +2,54 @@
 
 The author's messages, word for word, and what each one changed. Newest first. It starts on 25 December 2026. The changes themselves are in the Git history (`git log`).
 
+## 2 January 2027: the gate moves, and the neighbours clear the road
+
+With eight screenshots.
+
+> STOP icon to be next to STOP
+>
+> Curved button ----> do not show pink behind the corner
+>
+> Skip final credits in "no food no water" video.
+>
+> Add some glitch transition / RGB split between the videos
+>
+> We have 3D flamingos ----> white rabbit should be 3D as well ----> and no pink flamingo on the slogan... Just "collective punishment is a war crime"
+>
+> The bullseye... The red stuff inside the circle is pulsating... Smaller and bigger. On the central 2x damage.
+>
+> Szlaban tez sie musi przesuwac.
+>
+> Each life to have same colour.
+>
+> Do not show progress mid level. Just have an outline around the yellow block to indicate where are we.
+>
+> 1 bulldozer D9 takes tooo long....
+>
+> 5x live hospital ----> maybe 5x only the dude filming, rest of the area regular 2x
+>
+> Make hospital look more like hospital, less like housing.
+>
+> Physics and collision detectoin -----> aiming at a base of a tall building -----> but smaller building in front ----> tricky ----> maybe a different angle of approach of the rocket
+>
+> Bar of support should not be glitchy
+>
+> Same marging on the right... V and B at same margins / padding
+>
+> Song should start at the previous place that I've ended playing
+>
+> Allow me to turn off internet any time, do not say "too soon"
+>
+> Better collision detection of buildings.
+>
+> Rubble and roads... Make people clearnup the roads. Ambulance should not pass through the yellow line blocks but through the gate
+>
+> 1x bulldozer takes too long, need to have two... at least... option to heal the 2nd driver
+>
+> loads of little fixes, thank you bro
+
+All of it was done. Decided on the way: the treatment costs $500K once for the whole game. Turning off the internet again within 55 seconds ends the broadcast and nothing else, so it cannot be used as an endless card. The neighbours who clear a road are real people of the houses nearby, so they count like everybody.
+
 ## 1 January 2027: first use only
 
 > Okay, we have a seven, seven percent left, so maybe we can just merge quickly. I do not know exactly how to make it look, but yeah, whenever there is an excuse, you need to actually watch this excuse for the first time. First time you click an excuse, there's a comment. You hear this excuse for the first time. So see it

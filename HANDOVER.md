@@ -4,7 +4,14 @@ State on 25 December 2026. You take over Operation Naza Line (until 27 December:
 
 ## Latest checkpoint
 
-Newest, 1 January 2027, twenty-second round: details are in AGENTS.md and CHANGELOG.md.
+Newest, 2 January 2027, twenty-third round: about twenty small wishes of the author, all in CHANGELOG.md.
+- **`src/roads.js`** is new: the way of an ambulance (around the line or through the gate) and the neighbours who clear the road. The aim guesses with the same step that moves the ambulance, keep it that way.
+- **The gate travels with the line** (the day before it stood still: the author changed their mind). **One bulldozer** is less slow, and J pays for the second driver.
+- **Missiles** look for a free way (`wayIn`), **falling houses** lean to the free side or come straight down (`leanTo`), and debris next to a lower house falls between the two.
+- **Balance**: `careful` in the arena, strategy: 27 of 48 games won, 18 of 32 the round before. `masher` still loses in area 2.
+- What to watch in play: does anybody notice the neighbours? Is $500K for the driver worth it?
+
+The round before, 1 January 2027, twenty-second round: details are in AGENTS.md and CHANGELOG.md.
 - **Carpet bombing at night** costs no outrage and brings no support. **Regrets** are endless, every 10 seconds. **The crate** holds three kinds of weapon.
 - **Marsita** on every last life. **A white rabbit** and **a second real film** (euronews, Yoav Gallant) belong to "Listen to the briefing with audio".
 - **Falling buildings** touch houses with their real corners (`fall.js`).

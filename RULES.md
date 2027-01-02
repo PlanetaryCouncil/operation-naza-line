@@ -82,7 +82,7 @@ The makers keep 40% of the price of every bomb. It comes back as a donation or a
 White phosphorus sets every house in its circle on fire, for 25 seconds. While a house burns, whatever the fire is from, **any hit brings it down**. The fire of the phosphorus goes out by itself, and the house stays.
 
 ## The bullseye
-The FIRE circle on a locked house fills from the middle, every 1.5 seconds. Fire while it is red to the rim: 1 more damage to that house, and nothing else changes. The label says what it would do ("On the red"). It shows only where it changes something. Never on ambulances, never on people in the open, and not with carpet bombs, the robot and the demolition team.
+Inside the FIRE circle on a locked house a red disc grows and shrinks, every 1.5 seconds. Fire while it is a dot in the centre: 2 times the damage to that house, and nothing else changes. The label says what it would do ("In the centre"). The yellow ring shows only where it changes something. Never on ambulances, never on people in the open, and not with carpet bombs, the robot and the demolition team.
 
 ## The rampage
 Buildings that come down with less than 12 seconds between them. From the second one on each pays 100 points times its number in the row, at most times 10. A hit keeps the row going. It counts buildings, never people. Points buy nothing.
@@ -95,7 +95,8 @@ The game is made for a large screen. On a phone the bombs fall by themselves, ev
 
 ## The yellow line
 - Click it. It moves over the ground you have cleared, up to the first building that still stands. L does the same. The machines come for that and then park behind it, off the road.
-- From area 3 on there is one bulldozer instead of two, and the line takes 1.6 times as long. Its operator can no longer eat meat.
+- From area 3 on there is one bulldozer instead of two, and the line takes 1.3 times as long. Its operator can no longer eat meat. Treat the second driver (J) for $500K, once, and there are two again for the rest of the game.
+- It has a gate over the road in front of the houses, which travels with it.
 - What it passes becomes scrap: about $850K for 100 tonnes. Sell it in Money.
 - It never moves by itself. Only when an area is finished it is taken to the edge.
 
@@ -103,7 +104,7 @@ The game is made for a large screen. On a phone the bombs fall by themselves, ev
 No money comes by itself. It comes from the Money drawer, scrap and shares.
 
 ## Excuses, the story, money, diplomacy
-Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 seconds. An excuse works once in each area, a few work twice, and it keeps its place in the drawer. The blue squares in the corner show how often it still works. A blue ∞ means always.
+The first time you use each excuse or diplomatic action in a game, play pauses for a headline and a comment. Once confirmed, that card needs no further reading until a new game. After 2.5 seconds, confirm the card or skip it for no effect. The screenshots and links come from headlines.json. Each drawer runs up to 3 cards at once, Excuses up to 5. A card works over 10 seconds. An excuse works once in each area, a few work twice, and it keeps its place in the drawer. The blue squares in the corner show how often it still works. A blue ∞ means always.
 
 **Confusion**: with four excuses at the same time each of them takes away 30% more outrage, with five 50% more.
 
@@ -114,7 +115,7 @@ Every excuse and every story adds to **Propaganda**: 10, or the number that stan
 "It was the building." is said by itself, every time a building falls on an ambulance.
 
 ## Ambulances
-The quota for each area: none, 1, 2, 3, 4. They come to buildings that were hit and have wounded people.
+The quota for each area: none, 1, 2, 3, 4. They come to buildings that were hit and have wounded people. They never cross the yellow blocks: they come from the other side or through the gate. Where a house has fallen onto the road they drive 0.5 times as fast, until 4 neighbours have cleared it, which takes about 7 seconds. The neighbours count like everybody else.
 
 - **Aimed at**, with anything that comes from the air: outrage, and 30 seconds on air. The first one at a house is a double tap: 1,000 points. The next one at the same house is a triple tap: 2,000. After that: 5,000. Points buy nothing.
 - **A building falls on it**: no outrage for the ambulance. "It wasn't us. It was the building." The dead are counted and named all the same. 500 points.
@@ -149,7 +150,7 @@ Area 4 is one hospital in 6 buildings, with a courtyard full of tents and the ci
 - Nobody from the hospital or the tents sleeps by the sea at night.
 
 ## Live on television
-While a journalist or a crowd is on air, every strike in the whole area causes 2 times the outrage, not only a strike on them. If the hospital is broadcasting, 5 times. **Turn off the internet**, the button on the television, ends it at once, and for 24 seconds nobody can film.
+While a journalist or a crowd is on air, every strike in the whole area causes 2 times the outrage, not only a strike on them. If the hospital is broadcasting, the building with the camera counts 5 times. **Turn off the internet**, the button on the television, ends it at once, and for 24 seconds nobody can film. It works at any time. Used again within 55 seconds it does only that: no calm, no support, no half outrage.
 
 ## BeeBee the donkey
 BeeBee has a golden collar and stays in Gaza until the end. A friend walks beside him, each with a name and a colour of its own. A strike close by makes them run away from it. Any damage to either of them costs a life. Airlift the donkeys, once in each area: the friend flies to France, BeeBee stays, and the next friend trots in. Each rescued friend adds 1.2 million followers once BeeBee is an influencer. The more followers, the more outrage he takes away, at most double. A friend who was hurt is flown out too, but that brings no followers. When all five areas are flat, BeeBee takes the last seat.
@@ -386,7 +387,7 @@ Outrage and support in percent points, as measured at the start of a game with 5
 | Airlift the donkeys | 1 | $150K | −10 | −1 | half outrage for 20 s, again after 75 s |
 | Pay an anti-Hamas militia | 4 | $800K | −6 | −2 | half outrage for 28 s, again after 45 s |
 | Numbered map with a QR code | 4 | $50K | −6 | −2 | again after 40 s |
-| Turn off the internet | 2 | free | −3 | +1 | half outrage for 20 s, nobody can film for 24 s, again after 55 s |
+| Turn off the internet | 2 | free | −3 | +1 | half outrage for 20 s, nobody can film for 24 s |
 | Send in the bulldozers | 4 | $300K | +3 | +4 | again after 45 s |
 | Let four trucks in | 4 | $50K | −8 | −8 | again after 40 s |
 | Humanitarian zone | 4 | $100K | −8 | −4 | again after 55 s |
