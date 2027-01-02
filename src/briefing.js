@@ -3,7 +3,7 @@
 // build.py puts it into a shadow root at the top of the page, so that it shows while the rest still arrives.
 // The film is src/briefing.mp4, uncut from the first word to the last, its words are src/briefing.srt.
 // On the start page it runs silently, again and again, and his words appear one by one, each at the moment he says it. "Listen to the briefing with audio" plays it once from the first word, with his voice.
-// After his last word, still with sound, comes a second real film: Yoav Gallant three days earlier, src/no-comment.mp4, euronews "No Comment", uncut (noPlay). Nothing stands on it, no band and no rabbit. Then the start page is silent again.
+// After his last word, still with sound, comes a second real film: Yoav Gallant three days earlier, src/no-comment.mp4, euronews "No Comment", uncut up to the logo at its end (noPlay, NO_ENDS). From one film to the next the picture breaks up for a moment (glitchCut). Nothing stands on it, no band and no rabbit. Then the start page is silent again.
 // When each word of briefing.srt begins, in seconds, measured in the sound of the film. If the words in the file change, the time of a line is divided evenly
 const SPOKEN=[[.35,.56,.66,1.2,1.9,2.53,4,4.16,4.34],[5.55,5.69,5.85,6.23,6.37,6.76,7.9,8.5,8.88],[10.2,10.52,11.15,11.34,11.78,12.05]];
 const BRIEF_SAYS=/*BRIEF_SAYS*/, briefV=$('briefV'), briefT=$('briefT'); let briefOn=false, briefTold=-1, briefEnd=0, ticking=false;
@@ -13,11 +13,25 @@ const briefReady=()=>new Promise(done=>{ if(briefV.src) return done(); const raw
 // a film that has just been moved in the page is stopped once by the browser: then try again
 function briefPlay(no,again=2){ briefV.play().catch(e=>{ if(e.name==='AbortError'&&again) setTimeout(()=>{ if(briefV.paused&&(briefOn||startOpen())) briefPlay(no,again-1); },60); else if(no) no(); }); }
 // the second film: its own picture, its own subtitles. If it has not arrived yet, it is left out
-const noV=$('noV'); let noOn=false; const noReady=()=>{ if(noV.src) return true; const e=$('film-no-comment'), t=e&&(e.nextElementSibling||document.readyState!=='loading')?e.textContent.trim():''; if(!t) return false; const raw=atob(t), a=new Uint8Array(raw.length); for(let i=0;i<a.length;i++) a[i]=raw.charCodeAt(i); noV.src=URL.createObjectURL(new Blob([a],{type:'video/mp4'})); e.remove(); return true; };
+const noV=$('noV'); let noOn=false; const NO_ENDS=15.85; /* then only their logo follows: the start page leaves it out, About shows it */ const noReady=()=>{ if(noV.src) return true; const e=$('film-no-comment'), t=e&&(e.nextElementSibling||document.readyState!=='loading')?e.textContent.trim():''; if(!t) return false; const raw=atob(t), a=new Uint8Array(raw.length); for(let i=0;i<a.length;i++) a[i]=raw.charCodeAt(i); noV.src=URL.createObjectURL(new Blob([a],{type:'video/mp4'})); e.remove(); return true; };
 function noPlay(box){ if(!noReady()) return false; noOn=true; briefV.pause(); briefSay(-1); box.append(noV); $('card').querySelector('.start')?.classList.toggle('more',!about_); noV.controls=about_; noV.muted=false; noV.currentTime=0; noV.play().catch(e=>{ if(e.name!=='AbortError') briefStop(); }); return true; }
 function noStop(){ if(!noOn) return; noOn=false; noV.pause(); $('briefHome').append(noV); $('noHere').hidden=true; $('card').querySelector('.start')?.classList.remove('more'); }
-const briefNext=()=>{ if(!briefOn||!startOpen()||!noPlay($('card').querySelector('.film_'))) briefStop(); };
-noV.addEventListener('ended',()=>{ if(noOn&&!about_) briefStop(); });
+const briefNext=()=>{ if(!briefOn) return; glitchCut(()=>{ if(briefOn&&(!startOpen()||!noPlay($('card').querySelector('.film_')))) briefStop(); }); };
+const noEnd=()=>{ if(!noOn||about_||noV.paused&&!noV.ended||!noV.ended&&noV.currentTime<NO_ENDS) return; noV.pause(); glitchCut(()=>{ if(noOn&&!about_) briefStop(); }); };
+for(const e of ['ended','timeupdate']) noV.addEventListener(e,noEnd);
+// A bad signal between two films, for CUT seconds: the last picture of one, then the first of the next, with the colours apart and bands that slip. It never lies on a film while somebody speaks. With less movement asked for it is a plain cut
+const CUT=.7;
+function glitchCut(next){
+ const box=startOpen()&&$('card').querySelector('.film_'), film=()=>noOn?noV:briefV; if(!box||CALM||document.hidden) return next();
+ const r=box.getBoundingClientRect(), w=Math.max(2,Math.min(960,Math.round(r.width))), h=Math.max(2,Math.round(w*r.height/r.width)), mk_=()=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; return [c,c.getContext('2d')]; }, [c,x]=mk_(), [a,A]=mk_(), [t,K]=mk_();
+ const take_=()=>{ const v=film(); if(v.readyState<2) return; const q=v.getBoundingClientRect(), k=w/r.width; A.fillStyle='#000'; A.fillRect(0,0,w,h); A.drawImage(v,(q.left-r.left)*k,(q.top-r.top)*k,q.width*k,q.height*k); };
+ take_(); c.className='cutFx'; box.append(c); const t0=performance.now(); let over=false;
+ const go=()=>{ if(!c.isConnected) return; const u=(performance.now()-t0)/CUT/1000; if(u>=.5&&!over){ over=true; next(); } if(u>=1||!startOpen()){ c.remove(); if(!over) next(); return; }
+  if(over) take_(); const s=Math.sin(Math.PI*u), step=Math.floor(u*14), n=i=>{ const v=Math.sin((step*17+i)*91.7)*43758.5; return v-Math.floor(v)-.5; };
+  x.globalCompositeOperation='source-over'; x.fillStyle='#000'; x.fillRect(0,0,w,h); ['#f00','#0f0','#00f'].forEach((f,i)=>{ K.globalCompositeOperation='copy'; K.drawImage(a,0,0); K.globalCompositeOperation='multiply'; K.fillStyle=f; K.fillRect(0,0,w,h); x.globalCompositeOperation='lighter'; x.drawImage(t,(i-1)*s*w*.022+n(i)*s*w*.02,n(i+5)*s*h*.012); });
+  x.globalCompositeOperation='source-over'; for(let i=0;i<9;i++){ const y=Math.floor((n(i+10)+.5)*h), d=Math.max(2,Math.floor((n(i+30)+.5)*h*.11)); x.drawImage(c,0,y,w,d,n(i+50)*s*w*.24,y,w,d); }
+  requestAnimationFrame(go); }; go();
+}
 // silent, without words, from the start. Whoever asked their computer for less movement gets a still picture
 function briefLoop(){ noStop(); briefOn=false; clearTimeout(briefEnd); briefV.muted=true; briefV.loop=true; briefV.currentTime=0; if(CALM){ briefV.pause(); briefSay(5); } else briefPlay(); briefLook(); briefTick(); }
 function briefListen(){ noStop(); briefOn=true; clearTimeout(briefEnd); briefV.loop=false; briefV.muted=false; briefV.currentTime=0; briefPlay(briefStop); briefLook(); briefTick(); }

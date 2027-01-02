@@ -1,6 +1,6 @@
 // ---------- the flamingo mariachi band on the button "Listen to the briefing with audio" ----------
 // The author's idea: everything in the film is red and big, nobody saw the button. Five of them walk along its upper edge, never on his face or his words.
-// They make no sound. While he speaks aloud they are gone (.start.on), and a white rabbit stands there with a sign (BUNNY). Afterwards they come back. With less movement asked for they stand still.
+// They make no sound. While he speaks aloud they are gone (.start.on), and a white rabbit stands there with a sign (mountBunny). Afterwards they come back. With less movement asked for they stand still.
 const FLAMINGO=(play,wing='M34 60Q46 50 62 60Q54 74 38 70Z')=>`<svg viewBox="0 0 100 112" aria-hidden="true"><g class="dance" stroke="#3b0a22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
 <g fill="none" stroke-width="7">
 <path class="step" d="M42 74L40 92 43 109H53"/><path class="step" d="M42 74L40 92 43 109H53" stroke="#ff9cc8" stroke-width="3"/>
@@ -15,14 +15,15 @@ const BAND=[ // from left to right: trumpet, guitar, the singer with maracas, th
  FLAMINGO('<path d="M83 37L58 50 61 56 86 43 98 47 90 27Z" fill="#ffd23a"/>','M36 60Q50 46 68 52Q58 72 40 70Z'), FLAMINGO(GUITAR(.85),'M30 58Q38 52 48 60Q44 70 34 68Z'),
  FLAMINGO('<g class="shake"><path d="M24 58L14 40M66 62L84 50" fill="none" stroke-width="4"/><ellipse cx="11" cy="33" rx="8" ry="10" fill="#2fd675"/><ellipse cx="89" cy="47" rx="8" ry="9" fill="#ffd23a"/></g>'),
  FLAMINGO(GUITAR(1.05),'M30 58Q38 52 48 60Q44 70 34 68Z'), FLAMINGO('<g transform="translate(66 48) rotate(-14)"><path d="M-14 0C-14 -9 -4 -9 -1 -5C3 -9 11 -7 11 0C11 7 3 9 -1 5C-4 9 -14 9 -14 0Z" fill="#a8481c"/><path d="M10 0H27" stroke-width="5"/></g><path class="bow" d="M56 68L78 34" stroke="#fff3e4" stroke-width="3"/>')];
-// The author's answer to "It's an entire nation out there that is responsible". Where the flamingos were, a white rabbit holds up a sign with a flamingo on it. It is there only while his voice is on
-const BUNNY=`<svg class="bunny" viewBox="0 0 690 112" role="img" aria-label="A white rabbit with a sign: Collective punishment is a war crime"><g stroke="#2a1d24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+// The author's answer to "It's an entire nation out there that is responsible". Where the flamingos were, a white rabbit holds up a sign. It is there only while his voice is on.
+// He is modelled like the flamingos (mountBunny). This drawing stands in for him where there is no 3D
+const SIGN=['COLLECTIVE PUNISHMENT','IS A WAR CRIME'];
+const BUNNY=`<svg viewBox="0 0 690 112" aria-hidden="true"><g stroke="#2a1d24" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
 <path d="M150 78V110M640 78V110" stroke="#8a5a2c" stroke-width="8"/><rect x="104" y="3" width="582" height="86" rx="5" fill="#fff"/>
 <g class="hop"><path class="ear" d="M38 40C22 22 24 2 33 2C43 3 46 22 46 38Z" fill="#fff"/><path d="M36 30C31 20 31 10 34 9C38 11 40 22 40 32Z" fill="#ff9cc8" stroke="none"/><path class="ear e2" d="M54 38C54 18 62 1 70 4C78 8 70 30 62 42Z" fill="#fff"/><path d="M60 32C60 20 65 10 68 11C71 14 67 26 63 33Z" fill="#ff9cc8" stroke="none"/>
 <circle cx="18" cy="90" r="8" fill="#fff"/><ellipse cx="46" cy="87" rx="24" ry="21" fill="#fff"/><ellipse cx="34" cy="107" rx="13" ry="4.500" fill="#fff"/><ellipse cx="62" cy="107" rx="13" ry="4.500" fill="#fff"/><circle cx="52" cy="53" r="20" fill="#fff"/><circle cx="47" cy="50" r="3.200" fill="#2a1d24" stroke="none"/><circle cx="62" cy="50" r="3.200" fill="#2a1d24" stroke="none"/><path d="M53 57H59L56 60Z" fill="#ff5f9f" stroke="#ff5f9f" stroke-width="2"/><path d="M56 61V65M56 65Q52 68 49 65M56 65Q60 68 63 65" fill="none" stroke-width="2"/><path d="M42 59L28 56M42 62L29 65M69 59L83 56M69 62L82 65" stroke-width="1.300"/>
-<path d="M60 80Q84 74 108 66" stroke-width="15"/><path d="M60 80Q84 74 108 66" stroke="#fff" stroke-width="10" fill="none"/></g>
-<g transform="translate(118 8) scale(.68)" stroke-width="3"><path d="M42 74L40 92 43 109H53M52 74L65 85 54 97H62" fill="none" stroke-width="4"/><path d="M58 60C82 52 50 38 64 25" fill="none" stroke-width="14"/><ellipse cx="44" cy="63" rx="23" ry="15" fill="#ff7db6"/><path d="M58 60C82 52 50 38 64 25" fill="none" stroke="#ff7db6" stroke-width="8.500"/><path d="M73 20Q88 19 88 35L82 38Q79 29 71 30Z" fill="#17100c"/><circle cx="67" cy="24" r="9" fill="#ff7db6"/><path d="M34 60Q46 50 62 60Q54 74 38 70Z" fill="#ff4f9a"/></g></g>
-<g fill="#17100c" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-weight="800" font-size="38"><text x="198" y="42" textLength="474" lengthAdjust="spacingAndGlyphs">COLLECTIVE PUNISHMENT</text><text x="198" y="79" textLength="474" lengthAdjust="spacingAndGlyphs" fill="#d3120b">IS A WAR CRIME</text></g></svg>`;
+<path d="M60 80Q84 74 108 66" stroke-width="15"/><path d="M60 80Q84 74 108 66" stroke="#fff" stroke-width="10" fill="none"/></g></g>
+<g fill="#17100c" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-weight="800" font-size="38"><text x="122" y="42" textLength="546" lengthAdjust="spacingAndGlyphs">${SIGN[0]}</text><text x="395" y="79" text-anchor="middle" fill="#d3120b">${SIGN[1]}</text></g></svg>`;
 // Positions in the spare space between five body widths. Each row is one player.
 // Hold a note, start late, or take a shorter walk while a neighbour catches up.
 const bandRoutes=[
@@ -50,7 +51,7 @@ function bandPose(i,t,room){
          lift:Math.min(1,distance/24)*Math.sin(Math.PI*p)**.4};
 }
 const bandOn=()=>{
- queueMicrotask(()=>document.querySelectorAll('.listen .band:not([data-mounted])').forEach(mountBand));
+ queueMicrotask(()=>{ document.querySelectorAll('.listen .band:not([data-mounted])').forEach(mountBand); document.querySelectorAll('.listen .bunny:not([data-mounted])').forEach(mountBunny); });
  return `<span class="band" aria-hidden="true">${BAND.join('')}</span>`;
 };
 function mountBand(el){
@@ -164,6 +165,57 @@ function mountBand(el){
   }
   parts.count=count;parts.instanceMatrix.needsUpdate=true;parts.instanceColor.needsUpdate=true;
   renderer.render(scene,camera);el.classList.add('modelled');
+ }
+ draw(performance.now());
+}
+
+// The white rabbit, made of the same round pieces as the flamingos. He holds the sign by its post, breathes, blinks, and his ears turn. Local +Z faces the audience
+function mountBunny(el){
+ if(typeof THREE==='undefined') return;
+ el.dataset.mounted='1';
+ const T=THREE, canvas=document.createElement('canvas'), gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
+ if(!gl) return; // the drawing stays
+ const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true}), scene=new T.Scene(), camera=new T.OrthographicCamera(0,690,112,0,.1,800);
+ camera.position.z=400;
+ scene.add(new T.HemisphereLight(0xffffff,0x8d7f9c,1.75));
+ const key=new T.DirectionalLight(0xfff4e2,1.9); key.position.set(-3,5,5); scene.add(key);
+ const parts=new T.InstancedMesh(new T.SphereGeometry(1,20,14),new T.MeshStandardMaterial({roughness:.7}),80); parts.frustumCulled=false; scene.add(parts);
+ // the board: the words on the front, wood behind
+ const face=document.createElement('canvas'), x=face.getContext('2d'); face.width=2328; face.height=344;
+ x.fillStyle='#fffdf6'; x.fillRect(0,0,2328,344); x.strokeStyle='#2a1d24'; x.lineWidth=14; x.strokeRect(7,7,2314,330); x.textAlign='center'; x.textBaseline='middle';
+ SIGN.forEach((t,i)=>{ x.font="800 148px system-ui,-apple-system,'Segoe UI',Arial,sans-serif"; const k=Math.min(1.12,2200/x.measureText(t).width); x.save(); x.translate(1164,94+i*156); x.scale(k,1); x.fillStyle=i?'#d3120b':'#17100c'; x.fillText(t,0,6); x.restore(); });
+ const map=new T.CanvasTexture(face); map.colorSpace=T.SRGBColorSpace; map.anisotropy=8;
+ const wood=new T.MeshStandardMaterial({color:0x9a6a35,roughness:.9}), front=new T.MeshStandardMaterial({map,roughness:.9}), sign=new T.Group(), board=new T.Mesh(new T.BoxGeometry(582,86,7),[wood,wood,wood,wood,front,wood]);
+ const post=x_=>{ const m=new T.Mesh(new T.BoxGeometry(8,76,8),wood); m.position.set(x_,-28,-8); return m; };
+ sign.add(board,post(-246),post(246)); scene.add(sign);
+ const matrix=new T.Matrix4(), size=new T.Vector3(), up=new T.Vector3(0,1,0), tint=new T.Color(), none=new T.Quaternion();
+ let count=0; const put=(c,q,w,h,r,color)=>{ matrix.compose(c,q,size.set(w,h,r)); parts.setMatrixAt(count,matrix); parts.setColorAt(count++,tint.set(color)); };
+ function rabbit(t){
+  const fur=0xffffff, shade=0xf1ecf2, pink=0xff8fbd, dark=0x1d1420, breath=Math.sin(t*2.4)*.7, hop=Math.max(0,Math.sin(t*1.9))**6*2.5;
+  const turn=new T.Quaternion().setFromAxisAngle(up,.26+.16*Math.sin(t*.7)), head=new T.Quaternion().setFromAxisAngle(up,.1+.34*Math.sin(t*.9+.8));
+  const X=46, at=(q,x,y,z)=>new T.Vector3(x,y,z).applyQuaternion(q).add(new T.Vector3(X,hop,0)), ball=(q,x,y,z,w,h,r,c)=>put(at(q,x,y,z),q,w,h,r,c);
+  const rod=(A,B,w,d,c)=>{ const D=B.clone().sub(A), l=D.length(); put(A.clone().lerp(B,.5),new T.Quaternion().setFromUnitVectors(up,D.normalize()),w,l/2+w*.5,d,c); };
+  ball(turn,-17,16,-15,8,8,8,fur); // the tail
+  ball(turn,0,22,0,20,20+breath*.4,17,fur); ball(turn,0,22,6.500,13,15,13,shade); // body and belly
+  for(const s of [-1,1]){ ball(turn,s*14,13,2,9,11,13,fur); ball(turn,s*11,4,12,7.500,4,13,fur); ball(turn,s*11,3.400,23.500,4.200,2.300,2.400,pink); } // thighs, feet, the soles
+  const y=53+breath*.5, blink=(t%3.7)<.13?.15:1;
+  ball(head,0,y,4,17.500,16,15.500,fur); for(const s of [-1,1]){ ball(head,s*8,y-5.500,13,8,6.500,7,fur); ball(head,s*7.500,y+2.500,17.200,3.200,4.200*blink,2,dark); if(blink===1) ball(head,s*7.500+1,y+4,18.900,1,1.200,.7,0xffffff); ball(head,s*13.500,y-4,12.500,2.600,1.800,2,0xffc4dc); }
+  ball(head,0,y-2.500,20,2.600,1.900,2,0xff5f9f); ball(head,0,y-9.500,17.500,2.400,2.800,1.400,0xfffdf6); // nose and teeth
+  for(const s of [-1,1]){ const flick=Math.max(0,Math.sin(t*1.3+s*1.4))**12*.5, a=s*(.2+flick)+.05*Math.sin(t*2+s), b=at(head,s*6.500,y+13,1), m=at(head,s*6.500+Math.sin(a)*19,y+13+Math.cos(a)*19,0), e=at(head,s*6.500+Math.sin(a*1.5)*36,y+13+Math.cos(a*1.5)*36,2-flick*8); const f=new T.Vector3(0,0,3).applyQuaternion(head); rod(b,m,5.600,3.600,fur); rod(m,e,5.400,3.400,fur); rod(b.clone().lerp(m,.3).add(f),m.clone().add(f),3,1.600,pink); rod(m.clone().add(f),m.clone().lerp(e,.72).add(f),2.800,1.500,pink); }
+  const grip=new T.Vector3(108,34+hop*.3,16); rod(at(turn,13,33,10),grip.clone(),5.200,5.200,fur); put(grip,none,6.500,6,6,fur); rod(at(turn,-10,33,12),at(turn,2,27,21),4.800,4.800,fur); // one arm holds the sign, the other rests
+ }
+ el.append(canvas);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)'); let last=-100, time=0, width=0, still=false;
+ function draw(now){
+  if(!el.isConnected||gl.isContextLost()){ el.classList.remove('modelled'); canvas.remove(); map.dispose(); parts.geometry.dispose(); parts.material.dispose(); parts.dispose(); for(const m of sign.children) m.geometry.dispose(); wood.dispose(); front.dispose(); renderer.dispose(); return; }
+  requestAnimationFrame(draw);
+  if(now-last<32||width&&!el.closest('.start.on:not(.more)')) return; // the first picture is made before he is needed
+  const w=el.clientWidth, h=el.clientHeight; if(!w||!h) return;
+  if(width!==w){ width=w; still=false; const k=Math.max(2,devicePixelRatio||1); renderer.setSize(w*k,h*k,false); }
+  if(reduce.matches&&still) return; still=reduce.matches; if(!still) time+=Math.min(60,now-last)/1000; last=now;
+  count=0; rabbit(time); parts.count=count; parts.instanceMatrix.needsUpdate=true; parts.instanceColor.needsUpdate=true;
+  sign.position.set(395,66,0); sign.rotation.set(0,still?0:.05*Math.sin(time*.8),still?0:.006*Math.sin(time*1.7));
+  renderer.render(scene,camera); el.classList.add('modelled');
  }
  draw(performance.now());
 }
