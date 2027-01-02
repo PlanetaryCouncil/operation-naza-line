@@ -1,15 +1,19 @@
-// ---------- the yellow blocks do not walk. Two D9 lift them and carry them over, one after the other. From area 3 on only one is left: its operator can no longer eat meat ----------
+// ---------- the yellow blocks do not walk. Two D9 lift them and carry them over, one after the other. From area 3 on only one is left, because its operator can no longer eat meat, until somebody pays for a treatment ----------
 // The rules only know lineX: it goes from the old place to the new one in the time the machines need.
 // Which block is where follows from that time alone, so the picture can never disagree with the rules.
-let lineJob=null, lineB=[], loaders=[], driveOff=null;
-const LSTEP=5.6, CREW=2, crew=()=>zi+1>=CONF.bulldozers.one_from_area?1:CREW, mainCount=()=>CREW*Math.ceil((2*HZ-3.4)/LSTEP/CREW), seaward=()=>zone.open==='harbour'?1:3 /* in the harbour the rest would be water, and two machines would meet on the way around it */, lineCount=()=>mainCount()+seaward()+1;
+let dozHealed=false, lineJob=null, lineB=[], loaders=[], driveOff=null;
+const LSTEP=5.6, CREW=2, crew=()=>zi+1>=CONF.bulldozers.one_from_area&&!dozHealed?1:CREW, mainCount=()=>CREW*Math.ceil((2*HZ-3.4)/LSTEP/CREW), seaward=()=>zone.open==='harbour'?1:3 /* in the harbour the rest would be water, and two machines would meet on the way around it */, lineCount=()=>mainCount()+seaward()+1;
 // The line goes all the way across: three blocks towards the sea, until the fog takes them, then the houses, then the road, and one last block at the fence.
-// Over the road there are no blocks: the trucks need it. At the way in to the area stands a gate (gateFx). It goes up for trucks and for the machines, and it stays where it is: it does not travel with the line. Only the houses count for the time (mainCount).
+// Over the road there are no blocks: the trucks need it. There the line has a gate (gateFx). It goes up for trucks, ambulances and the machines, and it travels with the line, beside the last block: the author asked for both. Only the houses count for the time (mainCount).
 const blockZ=i=>{ i-=seaward(); return i<0?-HZ+2.4+i*LSTEP:i<mainCount()?-HZ+2.4+i*(2*HZ-4.8)/(mainCount()-1):HZ+15; };
 let gate=null; function mkGate(){ const B=new GB(), P=new GB(), G=new T3.Group(), y=[1.25,.86,.02], k=[.09,.08,.07]; for(let i=0;i<9;i++) B.box(1,0,0,-.75-i*1.42,.34,.42,1.42,i%2?k:y); B.box(1,0,-.1,.9,.8,.9,1.1,k); P.box(1,0,.75,0,.7,1.5,.7,y); const b=B.mesh([FAC[0],CON,PLAIN],0), p=P.mesh([FAC[0],CON,PLAIN],0); for(const m of [b,p]) m.castShadow=true; b.position.y=1.45; G.add(b,p); G.boom=b; G.up=0; return G; }
-function gateFx(dt){ if(!gate) return; const x=gate.x, near=t=>t&&Math.abs(t.x-x)<17, want=near(truck)||feeds.some(near)||loaders.some(m=>m.visible&&Math.abs(m.position.x-x)<8&&m.position.z>HZ+2)?1:0; gate.up+=clamp(want-gate.up,-dt*.9,dt*.9); const u=gate.up*gate.up*(3-2*gate.up); gate.boom.rotation.x=u*1.35; }
+function gateFx(dt){ if(!gate) return; const end=lineB.at(-1).position, x=gate.x=end.x, near=t=>t&&Math.abs(t.x-x)<17; gate.position.set(x,end.y,HZ+12.9); const want=end.y>.3||near(truck)||feeds.some(near)||amb&&onTheRoad(amb.z)&&Math.abs(amb.x-x)<34||loaders.some(m=>m.visible&&Math.abs(m.position.x-x)<8&&m.position.z>HZ+2)?1:0; gate.up+=clamp(want-gate.up,-dt*.9,dt*1.3); const u=gate.up*gate.up*(3-2*gate.up); gate.boom.rotation.x=u*1.35; }
 const carryTime=d=>Math.min(10.5,Math.ceil(mainCount()/CREW)*(1+d/60))*(crew()<CREW?CONF.bulldozers.one_takes:1);
 let dozTold=false; function dozNews(){ if(state!=='play'||dozTold) return; dozTold=true; say(...CONF.bulldozer_says.one_left,9); playSet(1,{id:'syndicate-the-bulldozer-story',n:'CNN: one bulldozer less'}); }
+// one bulldozer is slow. Whoever wants the second one back pays for its driver (J). It is an offer like the others, and nobody has to take it
+const canTreat=()=>state==='play'&&zi+1>=CONF.bulldozers.one_from_area&&!dozHealed;
+const HEAL=()=>`<button class="heal"><kbd>J</kbd>${CONF.bulldozer_says.offer[0]}<small>${CONF.bulldozer_says.offer[1]} ${usd(CONF.bulldozers.treatment)}</small></button>`;
+function treatDriver(){ if(!canTreat()){ nope('Nobody to treat',dozHealed?'Both drivers are at work.':'Both drivers still eat meat.'); return false; } const c=CONF.bulldozers.treatment; if(money<c){ noCash('The treatment',c); return false; } money-=c; spentS+=c; dozHealed=dozTold=true; sfx.ok(); say(...CONF.bulldozer_says.treated,7); return true; }
 function stepLine(dt){
   if(!lineJob&&lineX<lineT-1e-6) lineJob={a:lineX,b:lineT,t:0,d:carryTime(lineT-lineX)};
   const J=lineJob; if(!J) return; J.t+=dt; const u=Math.min(1,J.t/J.d); lineX=lerp(J.a,J.b,u); if(u>=1){ lineX=J.b; lineJob=null; }
@@ -19,7 +23,7 @@ const bumpAt=(x,z)=>{ let h=0; for(const b of builds) if(b.state!=='up'&&!b.tent
 function lineOff(){ for(const m of lineB){ root.remove(m); } if(lineB[0]) lineB[0].geometry.dispose(); lineB=[]; if(gate){ root.remove(gate); for(const m of gate.children) m.geometry.dispose(); gate=null; } for(const m of loaders) m.visible=false; loaders=[]; lineJob=driveOff=null; }
 function lineOn(){ lineOff(); const B=new GB(), y=[1.25,.86,.02]; B.box(1,0,.8,0,2,1.6,3.4,y); const g=B.mesh([FAC[0],CON,PLAIN],0);
   for(let i=0;i<lineCount();i++){ const m=i?new T3.Mesh(g.geometry,g.material):g; m.castShadow=m.receiveShadow=true; m.position.set(lineX+1.2,0,blockZ(i)); m.rotation.y=rr(-.06,.06); root.add(m); lineB.push(m); }
-  for(let c=0;c<crew();c++) loaders.push(take('dozer',mkDozer)); gate=mkGate(); gate.x=lineAt(-HX,HZ)+1.2; gate.position.set(gate.x,0,HZ+12.9); root.add(gate); lineFx(0); }
+  for(let c=0;c<crew();c++) loaders.push(take('dozer',mkDozer)); gate=mkGate(); root.add(gate); lineFx(0); }
 // After a delivery each D9 backs up a little and parks beside its last block. The one at the fence drives back over the road first (yard): trucks need the lane.
 const PARKED=3.6, yard=()=>blockZ(seaward()+mainCount()-1);
 // one round: back out of the row, swing over to the next block, lift it, carry it across, put it down (LIFT: how high). BLADE: from the middle of the machine to the middle of its block
@@ -46,7 +50,7 @@ function blockRuns(J){
   return loaders.map((_,c)=>work.slice(edge(c),edge(c+1)));
 }
 function lineFx(dt){
-  if(!lineB.length) return; gateFx(dt);
+  if(!lineB.length) return; if(!lineJob&&loaders.length<crew()) loaders.push(take('dozer',mkDozer)); // the second driver is back
   const J=lineJob, PARK=2;
   if(J){
     J.p??=newPaces(loaders.length);
@@ -86,6 +90,7 @@ function lineFx(dt){
       if(rnd()<dt*26) puffs(x-BLADE+1.4,4,zz+.4,rr(-1.5,0),rr(2,4),rr(-.5,.5),rr(1,2),.4,rr(1,1.8),[.1,.1,.1],.4,{k:.5}); if(rnd()<dt*26) puffs(x-(q>.42?.8:BLADE+2),.3,zz+rr(-2,2),rr(-3,0),rr(.2,1),rr(-1,1),rr(1,2),.6,rr(1.5,2.6),DUST,.3,{k:1}); }
     else { const t=driveOff.t-P.late*c, to=yard(); if(z>to){ const u=ss(.5,2.2,t); x=b-9*ss(0,.8,t)+(9-PARK)*ss(1.9,2.8,t); zz=lerp(z,to,u); turn_=-.95*Math.sin(Math.PI*u); } else x=b-PARK*ss(0,1.5,t); }
     const X_=x-BLADE, z0=zz; zz=around_(X_,z0); const veer=Math.atan2(around_(X_+1.5,z0)-around_(X_-1.5,z0),3), y0=bumpAt(X_-2,zz), y1=bumpAt(X_+2,zz); L.position.set(X_,(y0+y1)/2+(J?Math.abs(Math.sin(T*17+c))*.04:0),zz); L.blade.position.y=J?liftAt(q)/L.scale.y:0; L.rotation.set(-Math.atan2(y1-y0,4),Math.PI/2-turn_-veer+(J&&q>=.42?.05*Math.sin(T*2.3+P.z):0),0,'YXZ'); L.way=(L.way||0)+(L.x_===undefined?0:X_-L.x_); L.x_=X_; rollTracks(L,L.way); L.traverse(o=>{ o.frustumCulled=false; }); }
+  gateFx(dt);
 }
 
 // ---------- one click on the yellow line moves it as far as it can go. What it passes is yours to sell ----------

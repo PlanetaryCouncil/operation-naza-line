@@ -48,6 +48,8 @@ void main(){ ivec2 k=ivec2(gl_FragCoord.xy); vec4 P=texelFetch(tP,k,0),Q=texelFe
     if(kind==1&&below<.4&&s<.86){ go=true; v+=nr*ed*(.4+vi*.28*fract(s*5.1))+R*.5; w+=R*vec3(.7,.25,.7)*(.4+ed*(.5+vi*.08)); }
     if(abs(th)>.02&&f>=kb) for(int i=0;i<nN;i++) if(nh[i].x>0.){ vec2 e=abs(p.xz-nb[i].xy)-nb[i].zw; if(max(e.x,e.y)<min(size,1.)*.7&&p.y<nh[i].x+.5){ go=true; v=v*.45+R*(.6+.12*length(v)); w=w*.6+R*(.6+.1*length(v)); } }
     if(topple==1&&f>=kb&&age==0.){ go=true; v+=R*.8; w+=R*.35; }
+    // a lower house that still stands is right next to it: what breaks off goes down between the two and not onto its roof
+    if(go&&abs(th)<.3) for(int i=0;i<nN;i++) if(nh[i].x>0.&&nh[i].x<p.y+1.){ vec2 e=abs(p.xz-nb[i].xy)-nb[i].zw, t=abs(p.xz+normalize(v.xz+1e-4)*9.-nb[i].xy)-nb[i].zw; if(max(t.x,t.y)<1.5&&max(e.x,e.y)>0.) v.xz*=.12; }
     if(over>s*.45&&f>0||over>0.&&F==1){ go=true; v+=nr*ed*1.6*fract(s*3.7)+R*vec3(1.1,.6,1.1); w+=R*1.1; }
     for(int i=0;i<3;i++) if(im[i].w>0.){ vec3 d=p-im[i].xyz; float l=length(d*vec3(1.,.85,1.)); if(l<im[i].w*(.45+.55*fract(s*11.7))){ go=true; float u=1.15-l/im[i].w; v+=(normalize(d+.01)*.35+nr*(.35+.65*ed)+vec3(0.,.35,0.))*iv[i]*u*(.4+.9*fract(s*9.1)); w+=R*(1.5+iv[i]*.35*u); } }
     if(!go){ oP=vec4(p,0.); oQ=q; oV=vec4(v,0.); oO=vec4(w,0.); return; }
@@ -124,9 +126,12 @@ function warmUp(){ const b=[...builds,...(nxt?nxt.builds:[])].find(b=>!b.tent); 
   if(!b||!wake(b)) return; gpuStep(.001,true); render(); settleDown(b,true); b.kept=null; }
 
 // ---------- the storeys: momentum, one floor onto the next ----------
+// It leans towards the free side. Where houses stand all around it comes straight down: a house that the rules leave untouched must not get half a house onto its roof
+function leanTo(b,want){ const reach=b.h*1.1, free=a=>{ const dx=Math.cos(a),dz=Math.sin(a); return !builds.some(o=>{ if(o===b||o.state!=='up'||o.tent) return false; const X=Math.max(0,Math.abs(o.x-b.x)-(o.w+b.w)/2)*Math.sign(o.x-b.x), Z=Math.max(0,Math.abs(o.z-b.z)-(o.d+b.d)/2)*Math.sign(o.z-b.z), l=Math.hypot(X,Z); return l<reach&&(l<.01||(X*dx+Z*dz)/l>.55); }); };
+  for(const t of [0,.5,-.5,1,-1,1.57,-1.57]) if(free(want+t)) return [want+t,1]; return [want,0]; }
 function startFall(b,x,z,y,kind){ // which storey gives way first, and which way it leans
-  const F=b.fl, low=kind==='weak'||kind==='bunker'||kind==='fire'||kind==='demo', f0=low?0:y>0?clamp((y/FHT)|0,0,Math.max(0,F-2)):(rnd()*F*.4)|0, dx=x-b.x,dz=z-b.z,L=Math.hypot(dx/b.w,dz/b.d), a=L>.12?Math.atan2(dz,dx):rnd()*6.283;
-  b.S={F,f0,y:Array.from({length:F},(_,k)=>k*FHT),v:Array(F).fill(0),s:Array(F).fill(0),d:V(Math.cos(a),0,Math.sin(a)),th:0,om:kind==='weak'?.4:kind==='fire'||kind==='demo'?.004:.02+.05*Math.min(1,L*2)*rr(.6,1.4),kb:f0+1,t0:T+.1,n:0,over:0,overT:0};
+  const F=b.fl, low=kind==='weak'||kind==='bunker'||kind==='fire'||kind==='demo', f0=low?0:y>0?clamp((y/FHT)|0,0,Math.max(0,F-2)):(rnd()*F*.4)|0, dx=x-b.x,dz=z-b.z,L=Math.hypot(dx/b.w,dz/b.d), want=L>.12?Math.atan2(dz,dx):rnd()*6.283, [a,room]=kind==='weak'?[want,1]:leanTo(b,want);
+  b.S={F,f0,y:Array.from({length:F},(_,k)=>k*FHT),v:Array(F).fill(0),s:Array(F).fill(0),d:V(Math.cos(a),0,Math.sin(a)),th:0,om:kind==='weak'?.4:kind==='fire'||kind==='demo'?.004:!room?0:.02+.05*Math.min(1,L*2)*rr(.6,1.4),kb:f0+1,t0:T+.1,n:0,over:0,overT:0};
   // thrown over: it turns as one piece until it leans on its neighbour or is too far over to hold together
   if(kind==='weak'){ const k={nx:Math.round(Math.cos(a)),nz:Math.round(Math.sin(a))}, o=landsOn(b,k), gap=o?Math.abs(k.nx?o.x-b.x:o.z-b.z)-(k.nx?o.w+b.w:o.d+b.d)/2:b.h; b.S.tip=clamp(Math.atan2(gap+2.5,b.h*.7),.42,.95); }
   loosen(b); if(!wake(b)){ b.mesh.visible=false; b.pr=1; b.S.over=1; return; } b.g.till=T+30; if(F===1) land_(b); else b.S.s[f0]=1; }
@@ -145,7 +150,7 @@ function stepStoreys(b,dt){ const S=b.S; if(!S||S.over||T<S.t0) return; const F=
         else S.v[k+1]=S.v[k]; } }
     else { S.y[k+1]=S.y[k]+(S.s[k]===2?HC:FHT); S.v[k+1]=S.v[k]; } }
   if(!fall&&S.tip&&!S.fell){ fall=1; top=S.kb; }
-  if(fall){ S.kb=top; const n=F-top; if(n>=2){ S.om+=(GR*Math.sin(S.th)*1.5/(n*FHT)+.03*(S.om>.01))*dt; S.th+=S.om*dt; } if(S.th>(S.tip||.32)&&n>=3){ S.fell=1; for(let k=top;k<F;k++) S.s[k]=2; S.s[top-1]=2; } } // past the point of no return: the top comes off in one piece and breaks
+  if(fall){ S.kb=top; const n=F-top; if(n>=2&&S.om){ S.om+=(GR*Math.sin(S.th)*1.5/(n*FHT)+.03*(S.om>.01))*dt; S.th+=S.om*dt; } if(S.th>(S.tip||.32)&&n>=3){ S.fell=1; for(let k=top;k<F;k++) S.s[k]=2; S.s[top-1]=2; } } // past the point of no return: the top comes off in one piece and breaks
   else land_(b); b.pr=S.over?1:S.n/Math.max(1,F-1); }
 function stepPhysics(dt){ if(sim||dt<=0) return; for(const b of builds) if(b.flatT) flatTent(b);
   for(const r of rubble){ if(r.k>=1) continue; const k=r.b.pr||0; r.k=Math.min(1,r.k+(k-r.k)*(1-Math.exp(-5*dt))+(k>=1?.25*dt:0)); r.m.scale.y=Math.max(.01,r.k); }

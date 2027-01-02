@@ -40,11 +40,11 @@ function makeRubble(b,to){ const B=new GB(), w=b.w,d=b.d, top=Math.min(4.6,.9+b.
   const PT=(i,j)=>{ const u=(i/N*2-1)*1.22,v=(j/N*2-1)*1.22; return [b.x+u*w/2,hgt(u,v),b.z+v*d/2]; };
   for(let i=0;i<N;i++) for(let j=0;j<N;j++){ const A=PT(i,j),Q=PT(i,j+1),C=PT(i+1,j+1),D=PT(i+1,j), nx=(A[1]-D[1])/(w*.27),nzz=(A[1]-Q[1])/(d*.27),l=1/Math.hypot(nx,1,nzz), s=rr(.72,.95); B.quad(1,[...A,...Q,...C,...D],[nx*l,l,nzz*l],[i*.7,j*.7,i*.7,j*.7+.7,i*.7+.7,j*.7+.7,i*.7+.7,j*.7],dust.map(v=>v*s)); }
   const at=(e=1.2)=>{ const u=rr(-e,e),v=rr(-e,e); return [b.x+u*w/2,hgt(u,v),b.z+v*d/2]; };
-  for(let k=0;k<150;k++){ const [x,y,z]=at(k>105?1.6:1.2), s=k>105?rr(.25,.9):rr(.35,1.7), l=rr(.34,.92); B.box(1,x,y+s*.15,z,s*rr(.7,1.7),s*rr(.25,.8),s*rr(.7,1.5),[l,l*.96,l*.9],rnd()*3,rnd()*3,rnd()*3,s*.12); }
+  const loose=[]; for(let k=0;k<150;k++){ const [x,y,z]=at(k>105?1.6:1.2), q0=B.count, s=k>105?rr(.25,.9):rr(.35,1.7), l=rr(.34,.92); B.box(1,x,y+s*.15,z,s*rr(.7,1.7),s*rr(.25,.8),s*rr(.7,1.5),[l,l*.96,l*.9],rnd()*3,rnd()*3,rnd()*3,s*.12); if(k>105) loose.push([q0,B.count]); }
   for(let k=0;k<16;k++){ const [x,y,z]=at(1), l=rr(.55,.88); B.box(1,x,y+rr(.2,1.3),z,rr(2.2,5),.3,rr(1.8,4),[l,l*.98,l*.94],rr(-.85,.85),rnd()*3,rr(-.85,.85),.14); } // broken floors, standing at every angle
   for(let k=0;k<52;k++){ const [x,y,z]=at(); B.box(2,x,y+.6,z,.07,rr(1.2,3.6),.07,[.25,.15,.1],rr(-1.2,1.2),rnd()*3,rr(-1.2,1.2)); }
   for(let k=0;k<15;k++){ const [x,y,z]=at(); B.box(2,x,y+.32,z,rr(.6,1.9),rr(.05,.3),rr(.5,1.1),pick([[.6,.1,.09],[.13,.25,.48],[.8,.62,.2],[.78,.76,.72],[.2,.4,.33],[.75,.42,.48]]),rr(-.5,.5),rnd()*3,rr(-.5,.5)); }
-  const M=B.mesh([FAC[0],CON,PLAIN],0); if(to){ to.add(M); return; } decal(b.x,b.z,Math.max(w,d)*1.02); M.scale.y=.01; root.add(M); rubble.push({m:M,b,k:0}); }
+  const M=B.mesh([FAC[0],CON,PLAIN],0); if(to){ to.add(M); return; } decal(b.x,b.z,Math.max(w,d)*1.02); M.scale.y=.01; root.add(M); rubble.push({m:M,b,k:0,loose}); }
 
 // ---------- how a building comes down ----------
 const ledger=[]; let outrage=0,money=4,saved=0,displaced=0,spentW=0,spentS=0,given=0,claimed=0,frozenN=0,dtaps=0, lastHit=null;
@@ -187,20 +187,25 @@ const FWD=V(0,0,1), _d=V(); const aimMesh=(m,p,d)=>{ m.position.copy(p); m.quate
 // a missile: comes off its rail, wobbles, locks, then dives
 // The missile follows an ambulance that drives. Bombs are dropped where it will be.
 const CHASE={bomb:3.5,carpet:4.3,wp:4,bunker:4.9,thermo:4.4};
-function ambAt(t){ const a={...amb}; for(let s=0;s<t;s+=.05){ const v=(Math.abs(a.x)>HX+2?60:15)*.05; if(a.st==='in'){ a.x-=a.sd*v; if((a.x-a.tx)*a.sd<=0){ a.st='dig'; a.t=T+s; } } else if(a.st==='dig'){ if(T+s-a.t>7) a.st='out'; } else a.x+=a.sd*v; } return clamp(a.x,-HX,HX); }
+// It looks for a way that is free: first a little to the left or right, then steeper, at last almost straight down between two houses. Where it hits, and from which
+// side, stays what the player chose. Only the picture: the rules know nothing but the point and the time.
+const TURNS=[0,.35,-.35,.7,-.7,1.05,-1.05], STEEP=[0,.35,.7,1];
+function wayIn(tp,path){ if(sim) return path(0,0); const own=builds.find(b=>b.state==='up'&&Math.abs(tp.x-b.x)<b.w/2+1.2&&Math.abs(tp.z-b.z)<b.d/2+1.2), o=V(), L=builds.filter(b=>b.state==='up'&&!b.tent);
+  const hits=at=>{ let n=0; for(let i=1;i<=60;i++){ const a=i/60*.75; at(1-a,o); for(const b of L){ const m=b===own?-.4:.7; if(b===own&&a<.06) continue; if(o.y<b.h+(b===own?-.4:.8)&&Math.abs(o.x-b.x)<b.w/2+m&&Math.abs(o.z-b.z)<b.d/2+m) n++; } } return n; };
+  let best=null, least=1e9; for(const s of STEEP) for(const t of TURNS){ const at=path(t,s), n=hits(at); if(n<least){ least=n; best=at; } if(!n) return at; } return best; }
 function fireMissile(tp,done,chase,push){
   const rt=V(1,0,0).applyQuaternion(cam.quaternion).setY(0).normalize();
   const bk=V(0,0,1).applyQuaternion(cam.quaternion).setY(0).normalize();
   const rise=rr(112,124), side=(fireMissile.n=(fireMissile.n||0)+1)%2?1:-1;
   // A single high sweep into a steep descent. The guide samples this same path.
-  const at=(u,o=V())=>{
+  const at=wayIn(tp,(turn,steep)=>{ const co=Math.cos(turn),si=Math.sin(turn); return (u,o=V())=>{
     if(chase&&chase===amb&&!amb.under&&Math.abs(amb.x)<HX+2) tp.set(amb.x,1,amb.z);
     const a=1-u;
     // chosen side: it comes in low from there, along the way the building will fall
-    if(push) return o.set(tp.x-push.nx*a*(26+92*a),tp.y+a*(16+(rise-34)*a),tp.z-push.nz*a*(26+92*a));
-    return o.copy(tp).addScaledVector(rt,side*a*(32+116*a))
-      .addScaledVector(bk,a*(12-32*a)).setY(tp.y+a*(34+rise*u));
-  };
+    const far=a*(push?26+92*a:32+116*a), up=push?a*(16+(rise-34)*a):a*(34+rise*u), q=push?0:a*(12-32*a);
+    const k=lerp(1,118*a*a*a/Math.max(far,1e-4),steep), h=lerp(up,(rise-18)*(1-u*u*u),steep), x=(push?-push.nx*far:rt.x*side*far+bk.x*q)*k, z=(push?-push.nz*far:rt.z*side*far+bk.z*q)*k;
+    return o.set(tp.x+x*co-z*si,tp.y+h,tp.z+x*si+z*co);
+  }; });
   shots.push({id:impactId??fired,at,dur:1.95,ease:u=>u*(.82+.18*u),t0:T,
     m:sim?null:take('m',mkMissile),trail:1,last:at(0),tp,done});
   sfx.whoosh(1.7);
@@ -259,7 +264,7 @@ const targetAt=(x,z)=>builds.some(b=>b.state==='up'?Math.abs(x-b.x)<b.w/2+.6&&Ma
 const needsTarget=(w,pt,chase)=>w.id==='missile'&&!chase&&!targetAt(pt.x,pt.z);
 const NO_TARGET=['A missile needs a target','Point at a building. Bombs can also fall between buildings.'];
 const burnsAt=(w,b,pt)=>Math.hypot(b.x-pt.x,b.z-pt.z)<w.burn.reach, burnsDown=w=>1-(1-w.burn.share)**w.burn.n; // of the people in a house that still stands
-function fire(pt,chase=null,push=null,eye=false){ /* eye: a bullseye */ if(state!=='play') return false; if(chase&&chase===amb){ const q=ambAt(CHASE[WEAP[wi].id]||0); if(q) pt=V(q,1,amb.z); } const w=WEAP[wi], no=refuse(pt.x,pt.z), open=whereIs(pt.x,pt.z)!=='area'; if(no){ nope(...no); return false; } if(needsTarget(w,pt,chase)){ nope(...NO_TARGET); return false; } if(empty(wi)){ sfx.no(); noStock(wi); return false; } if(loadIn(wi)>0){ sfx.no(); noLoad(); return false; } if(w.zone>lvl()) return false; const tb=w.id==='robot'||w.id==='demo'?builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6):null; if((w.id==='robot'||w.id==='demo')&&!tb){ sfx.no(); nope('No building there',`${w.name}: point at a building.`); return false; }
+function fire(pt,chase=null,push=null,eye=false){ /* eye: a bullseye */ if(state!=='play') return false; if(chase&&chase===amb){ const q=ambAt(CHASE[WEAP[wi].id]||0); pt=V(q.x,1,q.z); } const w=WEAP[wi], no=refuse(pt.x,pt.z), open=whereIs(pt.x,pt.z)!=='area'; if(no){ nope(...no); return false; } if(needsTarget(w,pt,chase)){ nope(...NO_TARGET); return false; } if(empty(wi)){ sfx.no(); noStock(wi); return false; } if(loadIn(wi)>0){ sfx.no(); noLoad(); return false; } if(w.zone>lvl()) return false; const tb=w.id==='robot'||w.id==='demo'?builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6):null; if((w.id==='robot'||w.id==='demo')&&!tb){ sfx.no(); nope('No building there',`${w.name}: point at a building.`); return false; }
   mic+=w.cost*MIC; micAll+=w.cost*MIC; ammo[wi]--; loadT[wi]=T+w.rl; armsDone(w.id); pushAll(MAKERS[w.id]); const tg=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.6&&Math.abs(pt.z-b.z)<b.d/2+.6), pk=partOf(tg,pt.y), plus=partDmg(pk)+(eye?eyeMore(w,pk):0); const u=unseen(w); if(!u) outrage=Math.min(99.5,outrage+LAUNCH*(w.clean?CLEAN:1)*fatigue()*liveMul(tg)); const d=stripDir(); if(w.id==='bomb'||w.id==='bunker'){ const b=builds.find(b=>b.state==='up'&&Math.abs(pt.x-b.x)<b.w/2+.2&&Math.abs(pt.z-b.z)<b.d/2+.2); pt=impactPoint(w,pt,b); } fired++; if(w.id==='robot') fireRobot(tb,w); if(w.id==='demo') fireDemo(tb);
   if(!push||!tg||!canPush(w,tg,pt.y)) push=tg&&canPush(w,tg,pt.y)?awayFrom(tg,pt.x,pt.z):null; if(push) pt=pushPoint(tg,push,pt);
   if(w.id==='missile') fireMissile(pt=pt.clone(),()=>{ blast(pt.x,pt.y,pt.z,1.35); strikeAt(pt.x,pt.y,pt.z,w.r,w.dmg,'missile',tg,plus,undefined,push); },chase,push);

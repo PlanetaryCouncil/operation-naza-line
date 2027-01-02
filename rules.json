@@ -26,8 +26,9 @@
   "opening, loader_before_a_mode: how long the yellow blocks take to cross the screen after a mode was chosen. It stands still for a third of a second more.",
   "leftover_bombs: the free ones from the plane that comes back from Iran. They fall at random, so they reach less far than any other bomb. donkey_within: only this close to a donkey they hurt it, or one click would cost a life too often.",
   "beebee: the donkeys. There are always two, BeeBee and a friend, and any damage to one of them costs a life. BeeBee stays until the last area is finished, the friends fly out one after the other. donkeys: the friends, in the order in which they come. beebee_says: always two texts, {new} is the friend who has just come. followers_per_friend: millions of followers that each rescued friend adds. beyond_the_blast: so much further than the circle on the ground a strike still hurts him. runs_within: closer than this to the blast he runs away. side_by_side: how far apart the two walk. spared_after: for so long after one was hit nothing can hurt the other. plane_after_a_hit: so long until a plane comes for a friend who was hurt. next_friend_after: so long until the next friend comes after a plane. television_seconds: how long the special broadcast lasts, the card in The story. BeeBee TV itself is always on.",
-  "bulldozers: two push the yellow line, from one_from_area on only one is left. one_takes: so much longer it takes.",
+  "bulldozers: two push the yellow line, from one_from_area on only one is left. one_takes: so much longer it takes. treatment: what it costs, in millions, to treat the second driver. Then there are two again for the rest of the game.",
   "convoy_says: always two texts, what is said and the truth behind it.",
+  "roads: a house that falls lies on the road. first_after seconds later some neighbours (people) from houses within from_within come and clear it. It takes them takes seconds when all of them are there. When nobody came or they were hit, others try again_after. slows: how fast an ambulance drives over what is not cleared, 1 would be full speed.",
   "Want to know what a change does? python3 arena.py lets the computer players in agents/ play before and after it."
 ],
 
@@ -140,13 +141,23 @@
 },
 
 "bulldozers": {
-  "one_from_area": 3, "one_takes": 1.6
+  "one_from_area": 3, "one_takes": 1.3, "treatment": 0.5
 },
 
 "bulldozer_says": {
   "one_left":   ["Warning: one bulldozer less. The operator can no longer eat meat.", "A real driver told CNN about the blood that squirts out, and that he cannot sleep at night. The people under his tracks have no names in the article."],
   "line_moves": ["There is only one bulldozer. The operator of the other one can no longer eat meat.", "So the yellow line takes longer. The people on the wrong side of it are walking."],
-  "at_work":    ["One bulldozer instead of two", "The other operator can no longer eat meat."]
+  "at_work":    ["One bulldozer instead of two", "The other operator can no longer eat meat."],
+  "offer":      ["Treat the second driver", "Two bulldozers again."],
+  "treated":    ["The second driver is back at work. Two bulldozers again.", "He can eat meat again. Nobody treated the people under the tracks."]
+},
+
+"roads": {
+  "first_after": 11, "people": 4, "takes": 7, "from_within": 75, "again_after": 9, "slows": 0.5
+},
+
+"roads_say": {
+  "first": ["Unauthorised road works.", "Neighbours clear the way for the ambulance with their hands. Their bulldozers were bombed."]
 },
 
 "hospital": {
