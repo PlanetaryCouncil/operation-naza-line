@@ -5,7 +5,7 @@
   "Money is in millions of dollars. Time is in seconds. Outrage, support, propaganda and health are in percent. Distances are in metres.",
   "outrage, in an area: how closely the world is watching there. 1 is normal, 2 is twice the outrage for the same strike.",
   "area: 1 to 5, where something opens. id and goal: never change them, the code finds things by them. Everything else can change.",
-  "bullseye: the FIRE mark on the locked target pulses, once in \"every\" seconds. Whoever fires within \"window\" seconds of the right moment does this much more damage. rampage: each building that falls starts a clock that \"lasts\" so long. If the next one falls in time, it pays points.rampage times the length of the row, at most \"most\" times.",
+  "bullseye: the red inside the FIRE mark grows and shrinks, once in \"every\" seconds. Whoever fires within \"window\" seconds of the moment when it is a dot in the centre does so many \"times\" the damage. rampage: each building that falls starts a clock that \"lasts\" so long. If the next one falls in time, it pays points.rampage times the length of the row, at most \"most\" times.",
   "unseen_at_night: after dark this weapon costs no outrage and brings no support. fire_lasts: so long a house burns after white phosphorus. While it burns, any hit brings it down. airdrop: a crate with weapons, from \"first_after\" on, then \"every\" so many seconds after the last one was opened. kinds: so many different weapons are in it. small: how many of each. jackpot: how often it is the big one instead, and after \"jackpot_after\" small ones it always is.",
   "phone: on a phone the bombs fall by themselves, and the player only sends excuses. hits_an_ambulance: how often it aims at an ambulance that is there, while the quota is not filled. outrage: how much of the normal outrage counts there, because the player cannot choose the strikes.",
   "Shares of something are written as 0 to 1: 0.15 is 15%. blast: how far a weapon reaches. room: how many fit in stock. special: the hospital, the school and so on. The number says which house of the area it is: count from left to right, row by row, starting at the back. The first house is 1.",
@@ -177,7 +177,7 @@
   "wedding": 500, "domino": 500, "insider_trading": 500, "headshot": 500, "rampage": 100
 },
 
-"bullseye": { "damage": 1, "every": 1.5, "window": 0.24 },
+"bullseye": { "times": 2, "every": 1.5, "window": 0.24 },
 
 "rampage": { "lasts": 12, "most": 10 },
 "rampage_says": {

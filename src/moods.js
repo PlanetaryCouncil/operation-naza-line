@@ -115,10 +115,9 @@ function updateBull(){ if(!bullFell) return true; bullFell=false; vetoes--; if(v
 function fadeBull(dt){ bull=Math.max(0,bull-CONF.propaganda.fades_per_second*dt); }
 // A bar is close to its end: the button that helps pulses in the colour of that bar. Never one that cannot be used now, and never one that would cost a life
 let helpAt=0; function helpers(){
-  const H=new Map(), put=(e,c)=>{ if(e&&!H.has(e)) H.set(e,c); }, B=$('moves').children; if(state!=='play'){ $('mH').classList.remove('low','lowest'); return H; }
+  const H=new Map(), put=(e,c)=>{ if(e&&!H.has(e)) H.set(e,c); }, B=$('moves').children; if(state!=='play'){ return H; }
   const from=(order,by)=>{ let b=null,v=0; for(const i of order){ const C=CATS[i]; if(drawerShut(C)) continue; let q=0; for(const c of C.L) if(c!==netCard&&c!==flyCard&&c!==regrets&&can(C,c)&&!lastWord(c)) q=Math.max(q,by(c)); if(q>v*1.25){ v=q; b=B[i]; } } return b; };
   if(outrage>=mode.lim*CONF.outrage.button_pulses_from/100) put(from(bullLevel()>1?[3,0,1]:[0,3,1],worth)||(can(CATS[0],regrets)?regretButton:null),'#ff5a48');
-  $('mH').classList.toggle('low',home<SOFT); $('mH').classList.toggle('lowest',home<SOFT/2);
   if(home<SOFT) put(from([1,3,0],homeOf),'#77e3a6');
   if(bullLevel()>1&&can(CATS[signalCard.cat],signalCard)) put($('signal'),'#ffb45e');
   if(!mode.rich&&ammo.every(n=>n<1)&&money+1e-9<WEAP[0].cost) put(B[2],'#f2b90f');

@@ -34,7 +34,9 @@ function songSpiral(){
   return `<svg class="spiral" viewBox="-2 -2 ${w+4} 104" aria-hidden="true">${tiles.join('')}</svg>`;
 }
 
-let leaveSong=null;
+// Where the song stopped the last time, in this visit or an earlier one. It goes on there, and from the beginning once it was heard to the end
+let leaveSong=null, songAt=0; const SONG_AT='naza-song-at'; try{ songAt=+localStorage.getItem(SONG_AT)||0; }catch(e){}
+const songKeep=v=>{ if(!v.duration||v.error) return; songAt=v.ended||v.duration-v.currentTime<2?0:v.currentTime; try{ localStorage.setItem(SONG_AT,songAt.toFixed(1)); }catch(e){} };
 function offerSong(){
   const panel=$('card').querySelector('.stop'), go=panel.querySelector('.go'), lives=panel.querySelector('.lv');
   panel.classList.add('appeal');
@@ -84,7 +86,7 @@ function offerSong(){
   document.addEventListener('visibilitychange',progress,{signal:events.signal});
   leaveSong=()=>{
     leaveSong=null;
-    progress();
+    progress(); songKeep(video);
     events.abort();
     video.onerror=null;
     video.pause();
@@ -93,6 +95,8 @@ function offerSong(){
   };
   video.onerror=()=>{ status.textContent='Video unavailable'; counter.textContent=''; };
   function loadSong(){ video.src='data:video/mp4;base64,'+$('songMp4').textContent; }
+  video.addEventListener('loadedmetadata',()=>{ if(songAt>0&&songAt<video.duration-2) video.currentTime=songAt; },{once:true,signal:events.signal});
+  addEventListener('pagehide',()=>songKeep(video),{signal:events.signal});
   progress();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadSong,{once:true,signal:events.signal});
   else loadSong();

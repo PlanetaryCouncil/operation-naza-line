@@ -135,13 +135,15 @@ function castAt(x,y){ _nd.set(x/W*2-1,-(y/H)*2+1,.5).unproject(cam).sub(cam.posi
 let plan=null;
 // What a bomb on the ambulance does to the houses around it. It drives, so this is about the place where the bomb meets it. A missile hits nothing else
 const ambPlan=()=>{ const w=WEAP[wi]; return w.id==='missile'||!airborne(w)?null:planAt({pt:V(ambAt(CHASE[w.id]||0),1,amb.z),b:null}); };
-function planAt(a,more=0){
-  const w=WEAP[wi], target=a.b;
+function planAt(a,eye=false){
+  const w=WEAP[wi], target=a.b, more=eye?eyeMore(w,partOf(a.b,a.pt.y)):0;
   if(!target&&['demo','robot','missile'].includes(w.id)) return null;
   const push=target&&canPush(w,target,a.pt.y)?awayFrom(target,a.pt.x,a.pt.z):null;
   const pt=push?pushPoint(target,push,a.pt):impactPoint(w,a.pt,target), pk=partOf(target,a.pt.y);
   const drops=w.len?stripDrops(w,pt,stripDir()).filter(o=>!refuse(o.x,o.z)):[pt];
-  const set=[]; let heatN=0,dominoN=0,extra=0,n=0,kids=0,down=0,tons=0,sup=0,falls=[];
+  const set=[]; let heatN=0,hot=0,dominoN=0,extra=0,n=0,kids=0,down=0,tons=0,sup=0,falls=[];
+  // heatN: people whose death is an outrage. hot: what the building with the camera adds to that
+  const M=b=>liveMul(b)/liveMul()-1, hotter=(n,b)=>{ heatN+=n; hot+=n*M(b); };
   for(const b of builds){
     if(b.state!=='up'||(w.id==='demo'||w.id==='missile')&&b!==target) continue;
     let dm=0;
@@ -156,17 +158,17 @@ function planAt(a,more=0){
     if(fall){
       down++; tons+=tonsOf(b); sup+=CONF.support[b.tent?'row_of_tents_down':'building_down'];
       if(b===target&&push) falls=fallsOn(b,push);
-      if(b.sym) extra+=SYM[b.sym].heat;
+      if(b.sym) extra+=SYM[b.sym].heat*(1+M(b));
     }
-    heatN+=fall?L*.93:L*(w.burn?.6:.35);
+    hotter(fall?L*.93:L*(w.burn?.6:.35),b);
   }
   if(!set.length) return null;
-  if(w.burn) for(const b of builds) if(b.state==='up'&&!(set.includes(b)&&b._dm>=b.hp)&&burnsAt(w,b,pt)) heatN+=b.res.filter(p=>p.alive).length*burnsDown(w)*(set.includes(b)?.4:1); // the burning afterwards
+  if(w.burn) for(const b of builds) if(b.state==='up'&&!(set.includes(b)&&b._dm>=b.hp)&&burnsAt(w,b,pt)) hotter(b.res.filter(p=>p.alive).length*burnsDown(w)*(set.includes(b)?.4:1),b); // the burning afterwards
   const one=set.includes(target)?target:set[0];
   const amb_=ambulanceFate(target,set,drops,w,b=>b===target?push:null);
-  for(const o of falls) if(!set.includes(o)){ const L=o.res.filter(p=>p.alive).length*.93, k=CONF.outrage.building_knocked_down_by_another; heatN+=L*k; dominoN+=L*(1-k); } // everybody counts as dead, only part of it as outrage
+  for(const o of falls) if(!set.includes(o)){ const L=o.res.filter(p=>p.alive).length*.93, k=CONF.outrage.building_knocked_down_by_another; hotter(L*k,o); dominoN+=L*(1-k); } // everybody counts as dead, only part of it as outrage
   const under=new Set(target&&push&&target._dm>=target.hp&&set.includes(target)?[target,...falls].flatMap(b=>underIt(b,push)):[]), hitT=new Set(drops.flatMap(o=>trucksAt(o.x,o.z,w.r)));
-  const hitC=c=>inBlast(c,pt.x,pt.z,w), inQ=c=>hitC(c)||under.has(c), out=crowd.filter(hitC).length, fellOn=crowd.filter(c=>under.has(c)&&!hitC(c)).length, inQueue=crowd.filter(c=>c.kind==='aid'&&inQ(c)).length; { const k=CONF.outrage.building_knocked_down_by_another; heatN+=out+hitT.size*2+fellOn*k; dominoN+=fellOn*(1-k); } if(hitT.size&&!feedOff) extra+=FEED.outrage; const naza=Math.round(heatN+dominoN); if(w.id==='carpet') heatN=reported(heatN); return {naza,set,drops,n,kids,down,one,w,out,inQueue,trucks:hitT.size,donkeys:donkeysHit(drops,w,target&&push&&target._dm>=target.hp&&set.includes(target)?[target,...falls]:[],push),get donkey(){ return this.donkeys.length>0; },tons,pk,ambulance:amb_,unseen:unseen(w),sup:unseen(w)?0:(sup+(w.clean?0:naza*CONF.support.per_person_killed))*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:unseen(w)?0:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
+  const hitC=c=>inBlast(c,pt.x,pt.z,w), inQ=c=>hitC(c)||under.has(c), out=crowd.filter(hitC).length, fellOn=crowd.filter(c=>under.has(c)&&!hitC(c)).length, inQueue=crowd.filter(c=>c.kind==='aid'&&inQ(c)).length; { const k=CONF.outrage.building_knocked_down_by_another; heatN+=out+hitT.size*2+fellOn*k; dominoN+=fellOn*(1-k); } if(hitT.size&&!feedOff) extra+=FEED.outrage; const naza=Math.round(heatN+dominoN); if(w.id==='carpet'&&heatN){ hot*=reported(heatN)/heatN; heatN=reported(heatN); } heatN+=hot; return {naza,set,drops,n,kids,down,one,w,out,inQueue,trucks:hitT.size,donkeys:donkeysHit(drops,w,target&&push&&target._dm>=target.hp&&set.includes(target)?[target,...falls]:[],push),get donkey(){ return this.donkeys.length>0; },tons,pk,ambulance:amb_,unseen:unseen(w),sup:unseen(w)?0:(sup+(w.clean?0:naza*CONF.support.per_person_killed))*pollMul(),falls,push,wed:crowd.some(c=>c.kind==='wed'&&inBlast(c,a.pt.x,a.pt.z,w)),heat:unseen(w)?0:((heatN*HEAT*(T<dampT?.5:1)+extra)*liveMul()+LAUNCH*liveMul(target))*fatigue()*(w.clean?CLEAN:1),fire:pk===1?catches(one):null}; }
 
 // ---------- BeeBee the donkey. The code calls him eric, that was his first name ----------
 const eric={x:0,z:0,v:1,sent:false,flown:0,med:0,home:false,t:0,sc:-99,ht:-99,hit:null,who:null,m:null}, pal={x:0,z:0,v:1,side:1,fly:0,come:0,m:null}, donkeys=[eric,pal], leaving_={x:0,y:0,z:0,up:0,m:null}; const mkEric=(o={})=>body(B=>{ const c=o.coat||[.47,.42,.38],d=[.3,.26,.24],w=[.82,.79,.74]; B.box(2,0,1.35,0,.75,.8,1.75,c); B.box(2,0,1.8,1.05,.36,.85,.5,c,0,0,0); B.box(2,0,2.3,1.45,.36,.4,.85,c); B.box(2,0,2.2,1.86,.3,.3,.2,w); for(const a of [-1,1]){ B.box(2,a*.16,2.75,1.15,.11,.62,.16,d); for(const b of [-.65,.6]){ B.box(2,a*.24,.5,b,.2,1,.22,c); B.box(2,a*.24,.08,b,.22,.16,.26,d); } } B.box(2,0,1.4,-.98,.09,.8,.1,d); B.box(2,0,1.79,-.05,.8,.1,.9,o.saddle||[.6,.13,.1]); if(!o.coat) B.box(2,0,1.72,1.05,.5,.2,.64,[1.5,1.05,.16]); }); // the golden collar is BeeBee's
@@ -253,7 +255,7 @@ let open_=-1, flashUI='', lastTruth='', capT=0, played=0, vetoes=LIVES, voteT=60
 let ericF=0, ericU=0, ericDoc=0, postN=0; const pull=()=>1+Math.min(1,ericF*.12), fol=()=>ericF?`${ericF.toFixed(1)} million`:'40,000';
 // an excuse has one use in each area, some have two ("uses" in excuses.json)
 const usesLeft=c=>c.at===zi?Math.max(0,c.uses-c.hit):c.uses, spent=c=>c.once&&!usesLeft(c);
-let libN=0; const kOf=c=>(c.kf?c.kf():c.k)+(mode.clock?0:(c.sec||0)*.2), gift=c=>typeof c.m==='function'?c.m():Math.max(.3,Math.round(c.m*mode.inc*(1-outrage/170)*10)/10), worth=c=>kOf(c)*(c.once?CONF.propaganda.excuse_said_once:1)*(c.cat===3?1.35:1)*(c.e?pull():1)*(c.once||c.always?1:Math.pow(c.wear||CONF.propaganda.same_again,c.u));
+let libN=0; const tired=c=>!!c.again&&T<(c.fresh||0); /* used again too soon: the cameras go dark, nothing else */ const kOf=c=>(c.kf?c.kf():c.k)+(mode.clock?0:(c.sec||0)*.2), gift=c=>typeof c.m==='function'?c.m():Math.max(.3,Math.round(c.m*mode.inc*(1-outrage/170)*10)/10), worth=c=>tired(c)?0:kOf(c)*(c.once?CONF.propaganda.excuse_said_once:1)*(c.cat===3?1.35:1)*(c.e?pull():1)*(c.once||c.always?1:Math.pow(c.wear||CONF.propaganda.same_again,c.u));
 // Card effect and secondary consequences. The price and availability have their own row.
 function potency(c){
   const o=[], S=mode.clock?c.sec||0:0;
@@ -267,7 +269,7 @@ function potency(c){
   if(c.fx==='doz') o.push('−1 building');
   if(c.d) o.push(c.d());
   if(c.e&&ericF) o.push(`BeeBee ×${pull().toFixed(1)}`);
-  if(c.damp) o.push(`Half outrage for ${c.damp}s`);
+  if(c.damp&&!tired(c)) o.push(`Half outrage for ${c.damp}s`);
   if(S) o.push(`vote +${S}s`);
   if(c.dark) o.push(`nobody can film for ${c.dark} seconds`);
   if(c.u>1&&c.wear!==1) o.push(`heard ${c.u} times`);
@@ -295,7 +297,7 @@ const GET='<button><kbd>D</kbd>Get money</button>'; let brokeIf=null;
 function nope(h,p,more='',still=null){ sfx.no(); if(sim) return; const e=$('broke'), was=brokeT; e.innerHTML=`<b>${h}</b><span>${p}</span>${more}`; e.className='hud '+(h==='Not enough money'?'cash':''); const b=e.querySelector('button'); if(b) b.onclick=()=>{ brokeT=0; if(open_!==2) drawer(2); }; brokeIf=still; e.style.display='block'; brokeT=performance.now()+(more?4500:2600); if(was){ e.style.animation='none'; void e.offsetWidth; e.style.animation=''; } }
 const noCash=(n,c)=>nope('Not enough money',`${esc(bare(n))} costs ${usd(c)}. You have ${cashOnHand(money)}.`,open_===2?'':GET,()=>money<c), noLoad=()=>{ const w=WEAP[wi]; nope('Reloading',`${w.name}: ready in ${Math.max(1,Math.ceil(loadIn(wi)))} s. The other weapons do not have to wait.`,'',()=>loadIn(wi)>0); };
 // Ignore sub-frame rounding at the exact end of a reload.
-const cardWait=(C,c)=>Math.max(0,Math.ceil(Math.max(c.r,C.r)-T-1e-8));
+const cardWait=(C,c)=>Math.max(0,Math.ceil(Math.max(c.r,c===netCard?0:C.r)-T-1e-8)); // the internet can be turned off at any time
 // Support changes when the statement is issued. The original outrage
 // effect is spread over game time.
 const EXCUSE_TIME=CONF.game.card_seconds, running=[], slotsOf=ci=>ci===0?CONF.game.excuses_at_once:CONF.game.cards_at_once;
@@ -377,9 +379,9 @@ function applyCard(ci,C,c){
   if(!timedExcuse(c)){
     cool(cut); if(c.h) outrage=Math.min(99,outrage+c.h);
   }
-  homeAdd(hm,true); if(c.damp) dampT=Math.max(T,dampT)+c.damp; if(c.sec&&mode.clock) voteT+=c.sec; if(c.v) vetoes++; if(c.dark){ netT=T+c.dark; coverage.left=0; } if(c.fx==='gate'){ feedOff=false; feedT=T; } if(c.fx==='tv') beeShow(); if(c.fx!=='tv'||filmed()) playSet(ci,c);
+  homeAdd(hm,true); if(c.damp&&!tired(c)) dampT=Math.max(T,dampT)+c.damp; if(c.sec&&mode.clock) voteT+=c.sec; if(c.v) vetoes++; if(c.dark){ netT=T+c.dark; coverage.left=0; } if(c.fx==='gate'){ feedOff=false; feedT=T; } if(c.fx==='tv') beeShow(); if(c.fx!=='tv'||filmed()) playSet(ci,c);
   if(c.fx==='fly') leaving=flyers(.35); if(c.fx==='qr'||c.fx==='zone') leaving=flyers(.25,1); const t=typeof c.t==='function'?c.t():c.t; if(c.fx==='air') airdrop(); if(c.fx==='mil') militia(); if(c.fx==='eric') flyOut(); if(c.fx==='doz') bulldoze(); if(c.g) deliver(c.g);
-  c.u++; c.hit=c.at===zi?c.hit+1:1; c.at=zi; c.rt=c.once?runTime(c):c.cd*(bullOf(c)>0?bullSlow():1); c.r=T+c.rt; addBull(c); if(ci===0&&c.run) confused(); C.r=T+(c.gap??C.gap??0); played++; say(typeof c.s==='function'?c.s():c.s,c.recycled?'':t);
+  c.u++; c.hit=c.at===zi?c.hit+1:1; c.at=zi; c.rt=c.once?runTime(c):c.cd*(bullOf(c)>0?bullSlow():1); c.r=T+c.rt; if(c.again&&!tired(c)) c.fresh=T+c.again; addBull(c); if(ci===0&&c.run) confused(); if(c!==netCard) C.r=T+(c.gap??C.gap??0); played++; say(typeof c.s==='function'?c.s():c.s,c.recycled?'':t);
   if(!sim&&c===regrets){
     const drop=+(o0-outrage).toFixed(1);
     $('cap').children[1].textContent=(drop?'Outrage −'+drop+'%':'Outrage already at 0%')+' · Support −'+(-hm)+'%';
@@ -476,7 +478,8 @@ const SHOE=.36, TRACK=(()=>{ const P=[]; for(const [y,z,r] of [[.62,2.1,.52],[.6
   return [0,.25,.5,.75].map(f=>Array.from({length:n},(_,k)=>{ let d=(k+f)*all/n, i=0; while(d>len[i]) d-=len[i++]; const p=H[i], q=H[(i+1)%H.length], u=d/len[i]; return [lerp(p[1],q[1],u),lerp(p[0],q[0],u),Math.atan2(q[1]-p[1],q[0]-p[0])]; })); })();
 function rollTracks(m,way){ if(!m||!m.tracks) return; const k=((Math.floor(-way/(SHOE*1.25)*4)%4)+4)%4; m.tracks.forEach((t,i)=>{ t.visible=i===k; }); }
 const AMBULANCE=hit=>`<svg class="${hit?'hit':''}" viewBox="0 0 28 18" aria-hidden="true"><path d="M1.5 2.5h15v11h-15zM16.5 6h5.5l4.5 4v3.5h-10z"/><circle cx="7" cy="14" r="2.6"/><circle cx="21" cy="14" r="2.6"/><path class="x" d="M9 4.8v6M6 7.8h6"/></svg>`;
-const strip=()=>ZONES.map((z,i)=>`<i><u style="width:${clamp(held()-i,0,1)*100}%"></u></i>`).join('');
+// one block for each area: full when it is taken, an outline around the one you are in. Nothing in between
+const took=i=>i<zi||i===zi&&['clear','between','last','end'].includes(state), strip=()=>ZONES.map((z,i)=>`<i class="${i===zi&&!took(i)?'now':''}"><u style="width:${took(i)?100:0}%"></u></i>`).join('');
 // what opens with an area besides weapons and cards
 const OPEN_NAME={the_story:'the story',diplomacy:'diplomacy',on_the_ground:'orders on the ground',ambulances:'ambulances',shares:'share prices',journalists:'journalists',airdrops:'airdrops',convoy:'food convoys'};
 const newHere=a=>Object.keys(OPEN_NAME).filter(k=>CONF.opens_in_area[k]===a+1).map(k=>OPEN_NAME[k]);
@@ -490,7 +493,7 @@ let stopT=0, stopK=''; const STOP={
   loud:()=>['Too much outrage.',`Overseas outrage reached ${mode.lim}%. Fourteen Security Council members voted for a ceasefire. One permanent member vetoed it.`,
     'Please continue. Just make the Western world care less.',
     [`${slotsOf(0)} excuses can run at once. Diplomacy works at once (<kbd>F</kbd>).`,
-     'Outrage doubles while you are on air, and counts five times at the hospital. Hold your fire until it is over.'],
+     'Outrage doubles while you are on air, and counts five times where the hospital is filming. Hold your fire, or turn off the internet (<kbd>C</kbd>).'],
     'The ceasefire failed. The press office has been promoted.',FRESH],
   soft:()=>['You lost support at home.','Support at home fell to 0%. You were seen as too soft and lost your mandate. The new coalition is the old coalition, with one more general in it.','You do not have to be right. You only have to look harder.',['Support goes up when people die. The poll does not ask who they were.','Go easy on aid, regrets and ceasefires. They cost support.'],'Not too hard, either. Overseas they are watching.',FRESH],
   vote:()=>['Ceasefire vetoed.','Fourteen Security Council members voted for a ceasefire. One permanent member vetoed it.','The next vote is already planned.',['Work faster, or order a veto: open Diplomacy (<kbd>F</kbd>).'],'',`Go on. The next vote is in ${Math.ceil(voteT)} seconds`]};
@@ -587,7 +590,7 @@ const COLD=CONF.cold; let state='intro', expose=false, exT=0, doneT=0, coldT=0, 
 const floatT=(s,x,y,z)=>floats.push({s,x,y,z,t:T});
 const flat=()=>builds.length?builds.reduce((s,b)=>s+(b.state!=='up'?1:1-b.hp/b.hp0),0)/builds.length:0;
 const alive=()=>builds.reduce((s,b)=>s+b.res.filter(p=>p.alive).length+awayN(b)+awayQ(b),0);
-function startGame(){ pressDesk.reset(); phoneSet(sim?phoneAsked:isPhone()); songOffered=false; syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; openAll(!!mode.open); preT=-99; libN=bagN=0; offer=null; offerN=0; offerT=T+30; looked=photoN=heads=0; satSeen.clear(); DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; coldT=T+COLD.first_after*rr(1,2); night=false; nightTold=0; darkTold=false; eric.sent=false; eric.hit=null; eric.ht=-99; pal.fly=pal.come=0; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; eric.med=friendN=finT=0; eric.home=dozTold=false; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; missionsUp=0; ammo=stock0(); for(const C of [...CATS,{L:AUTO}]){ C.r=0; for(const c of C.L){ c.r=0; c.u=0; c.at=-1; c.run=null; } } confusedAt=1; blameN=0; blameT=-99; vetoes=LIVES; voteT=VOTE; if(phone_) money=9; playT=0; bullFell=false; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); dropReset(true); rampReset(true); hotTold=false; buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(...(phone_?CONF.phone_says.start:[mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Click a building twice.','People live here.']),8); autoT=T+PHONE.first_strike_after; }
+function startGame(){ pressDesk.reset(); phoneSet(sim?phoneAsked:isPhone()); songOffered=false; syncMode(mode); recordReset(); running.length=0; coverage.left=0; coverage.cause=''; if(!sim) proClear(); ledger.length=0; outrage=0; money=mode.money; peak=0; paused=false; devUsed=unlocked=false; warnT=ambNext=0; openAll(!!mode.open); preT=-99; libN=bagN=0; offer=null; offerN=0; offerT=T+30; looked=photoN=heads=0; satSeen.clear(); DEMO={}; marketReset(); home=HOME0; homeLost=pts=0; softTold=homeFell=false; quota={n:0,of:2,up:0}; coldT=T+COLD.first_after*rr(1,2); night=false; nightTold=0; darkTold=false; eric.sent=false; eric.hit=null; eric.ht=-99; pal.fly=pal.come=0; eric.flown=0; eric.t=0; eric.v=1; eric.sc=-99; ericF=ericU=ericDoc=postN=last=0; eric.med=friendN=finT=0; eric.home=dozTold=false; saved=displaced=spentW=spentS=given=claimed=frozenN=dtaps=fired=played=0; wi=0; missionsUp=0; ammo=stock0(); for(const C of [...CATS,{L:AUTO}]){ C.r=0; for(const c of C.L){ c.r=c.fresh=0; c.u=0; c.at=-1; c.run=null; } } confusedAt=1; blameN=0; blameT=-99; vetoes=LIVES; voteT=VOTE; if(phone_) money=9; playT=0; bullFell=false; bull=mic=micAll=scrap=sold=nSold=0; dampT=0; hinted=0; ambTold=false; expose=false; moved=[]; clearAir(); dropReset(true); rampReset(true); hotTold=false; buildZone(0); lineReset(); state='play'; $('black').style.opacity=0; card(null); uiWeap(); uiTools(); say(...(phone_?CONF.phone_says.start:[mode.clock?'Erase Gaza from existence before the world votes to stop you.':'Erase Gaza from existence. Click a building twice.','People live here.']),8); autoT=T+PHONE.first_strike_after; }
 function clearAir(){ voteAfter=null; dropReset(); rampReset(); for(const s of shots) if(s.m) s.m.visible=false; for(const j of jets) if(j.m) j.m.visible=false; for(const c of crates) c.m.visible=false; if(amb&&amb.m) amb.m.visible=false; if(truck&&truck.m) truck.m.visible=false; truck=null; said=null; saids=[]; brokeT=0; if(!sim) tvQ.length=0; open_=-1; if(!sim) uiTray(); shots=[]; jets=[]; pend=[]; crowd.length=0; for(const f of feeds) if(f.m) f.m.visible=false; feeds=[]; if(show){ ST.remove(show.s.G); show=null; } embers=[]; crates=[]; amb=null; P.length=0; DB.length=0; waves=[]; floats=[]; lastHit=null; pendingLock=null; mark=null; }
 function update(dt){
   if(pressDesk.busy) return;
@@ -692,14 +695,14 @@ function regretShortcut(){
   b.querySelector('small').innerHTML=wait?`Again in ${wait} s`:dots('away',-regrets.k)+' '+dots('home',support);
   b.title=[regretSays(grade-1).replace(/\.$/,''),'Free',`Outrage −${regrets.k}%`,`Support −${-homeOf(regrets)}%`,`Again after ${regrets.cd} s`].join('\n');
 }
-// ---------- the button on the television: turn off the internet while somebody is filming ----------
+// ---------- the button on the television: turn off the internet, at any time, also before anybody films ----------
 $('cut').onclick=()=>cutNet();
 function cutNet(){ return play(4,CATS[4].L.indexOf(netCard)); }
 function cutShortcut(){
-  const b=$('cut'), show_=filmed()&&state==='play'; if(b.hidden===show_) b.hidden=!show_; if(!show_) return;
-  const st=cardStatus(CATS[4],netCard), wait=cardWait(CATS[4],netCard), t=st==='locked'?`Area ${netCard.z+1}`:wait?wait+' s':'', k=st+t; if(b._k===k) return; b._k=k;
-  b.querySelector('em').textContent=t; b.classList.toggle('wait',st!=='ready');
-  b.title=[netCard.n,st==='locked'?`Opens in area ${netCard.z+1}`:wait?`Ready again in ${wait} s`:`Nobody can film for ${netCard.dark} s`].join('\n'); b.setAttribute('aria-label',b.title.replace('\n',', '));
+  const b=$('cut'), st=cardStatus(CATS[4],netCard), show_=state==='play'&&(filmed()||st!=='locked'); if(b.hidden===show_) b.hidden=!show_; if(!show_) return;
+  const off=Math.ceil(netT-T), t=st==='locked'?`Area ${netCard.z+1}`:off>0?off+' s':'', k=st+t+tired(netCard); if(b._k===k) return; b._k=k;
+  b.querySelector('em').textContent=t; b.classList.toggle('wait',st!=='ready'||off>0);
+  b.title=[netCard.n,st==='locked'?`Opens in area ${netCard.z+1}`:off>0?`Off for ${off} s. Again: ${netCard.dark} s from now`:`Nobody can film for ${netCard.dark} s`,...(st==='locked'||tired(netCard)?[]:[`Half outrage for ${netCard.damp} s`])].join('\n'); b.setAttribute('aria-label',b.title.replace(/\n/g,', '));
 }
 const ericCards=['make-eric-an-influencer','post-as-eric'].map(id=>CATS[1].L.findIndex(c=>c.id===id));
 // one button for the donkey: first the plane. When he is in France, his followers
@@ -720,13 +723,13 @@ function uiTick(){ regretShortcut(); ericShortcut(); cutShortcut(); nightShortcu
   { let go=0,gm=0,gh=0; if(state==='play'){ const c=hoverC; if(c&&c.z<=lvl()){ go=-(c.eff?0:Math.min(o,worth(c)))+(c.h||0); gm=c.m&&!(c.need&&c.need())?gift(c):-c.c; gh=homeOf(c); } else if(plan&&!$('tray').offsetHeight){ go=plan.heat; gh=plan.sup; gm=0; } } const G=(id,v,d,mx)=>{ const e=$(id).children[1].children[1], a=clamp(Math.min(v,v+d)/mx*100,0,100), w=clamp(Math.abs(d)/mx*100,0,100-a), k=a.toFixed(1)+w.toFixed(1)+(d>0); if(e._k!==k){ e._k=k; e.style.left=a+'%'; e.style.width=w+'%'; e.className=d>0?'up':'dn'; } }; G('mO',o,go,mode.lim); G('mM',money,gm,9); G('mH',home,gh,100);
     const on=state==='play'&&hoverC&&hoverC.z<=lvl()&&(go||gm||gh||isTalk(hoverC)); $('meters').classList.toggle('point',!!on); if(on) for(const [id,v] of [['mO',go],['mM',gm],['mH',gh],['prop',isTalk(hoverC)],['mF',0]]) $(id).toggleAttribute('data-hit',!!v); }
   $('cap').classList.toggle('lift',!!aim?.ambulance&&my>H*.66&&open_<0);
-  const coverageNote=hospitalLive()?'×5 LIVE':coverage.left?`×2 · ${Math.ceil(coverage.left-1e-8)}s`:onAir()?'×2 LIVE':T<netT?`offline · ${Math.ceil(netT-T)}s`:'';
+  const coverageNote=coverage.left&&!onAir()?`×2 · ${Math.ceil(coverage.left-1e-8)}s`:onAir()?'×2 LIVE':T<netT?`offline · ${Math.ceil(netT-T)}s`:'';
   if($('coverage').textContent!==coverageNote) $('coverage').textContent=coverageNote;
   set('mO',voteAfter!==null?'Vote pending':coverageNote?'Outrage':T<dampT?`Half heat, ${Math.ceil(dampT-T)}s`:'Outrage overseas',mode.lim<100?`${o}/${mode.lim}%`:o+'%',Math.min(100,o/mode.lim*100),o>mode.lim*.65); set('mH',onAir()?'Support ×2':expose?'Votes':'Support at home',Math.round(home)+'%',home,home<SOFT); set('mM','Money',mode.rich?'No limit':cashOnHand(money),clamp(money/9*100,0,100)); set('mF',expose?'Homes gone':'Flattened',f+'%',f); $('zone').textContent=zone.name+(mode.id==='strategy'?'':`. ${mode.n}`);
   for(const d of $('weap').children){ const b=d.firstChild; if(b.classList.contains('lock')) continue; const i=+b.dataset.i,w=WEAP[i], a=ammo[i]|0, k=loadIn(i)/w.rl, t=a+'/'+w.max, u=b.querySelector('u'); if(u._k!==t){ u._k=t; u.innerHTML=boxes(a,w.max); b.title=`${w.name}. ${a} in stock, room for ${w.max}.`; } b.classList.toggle('on',i===wi); b.classList.toggle('wait',k>0&&a>0); b.classList.toggle('poor',empty(i)); d.lastChild.classList.toggle('no',money+1e-9<w.cost||!shelf(i)); b.children[0].style.width=k>0?(1-k)*100+'%':'0'; }
   const M=$('moves').querySelectorAll('button'); uiBull(); if(M.length){ CATS.forEach((C,i)=>{ const k=clamp((C.r-T)/(C.gap||1),0,1), s=M[i].lastElementChild, a=activeCount(i), t=a?boxes(a,slotsOf(i))+(i===0&&confusion()>1?' '+moreText(confusion()):''):''; if(i===2) M[i].classList.toggle('broke',state==='play'&&!mode.rich&&ammo.every(n=>n<1)&&money+1e-9<WEAP[0].cost); if(s._k!==t){ s._k=t; s.innerHTML=t; } M[i].classList.toggle('wait',k>0); M[i].classList.toggle('on',open_===i); M[i].children[0].style.width=k>0?(1-k)*100+'%':'0'; }); $('moves').classList.toggle('need',o>55); } trayTick();
   { const S=$('stat'), put=(e,t)=>{ if(e.textContent!==t) e.textContent=t; }; put($('ck'),mode.clock?mmss(voteT):''); $('clk').classList.toggle('hot',!!mode.clock&&voteT<20&&state==='play'); put($('ckl'),mode.clock?'to the ceasefire vote':''); if($('lv')._lives!==vetoes){ $('lv').innerHTML=lifeMarks(); $('lv')._lives=vetoes; } $('lv').classList.toggle('last',vetoes===1); { const t=`${vetoes===1?'Last life':vetoes+' lives'}. Outrage at ${mode.lim}% or support at 0% takes one.`; if($('lv').title!==t) $('lv').title=t; } put($('tK'),String(expose?ledger.length:counted())); for(const [id,n] of [['tM',nMed()],['tJ',nPress()],['tW',displaced],['tD',outOf()]]){ put($(id),String(n)); $(id).parentNode.hidden=!n; } { const e=$('qt'), k=Math.min(quota.n,quota.of)+'/'+quota.of; if(e._k!==k){ e._k=k; e.innerHTML=Array.from({length:quota.of},(_,i)=>AMBULANCE(i<quota.n)).join(''); e.title=`Ambulance quota: ${k.replace('/',' of ')}`; e.setAttribute('aria-label',e.title); } }
-  put($('quotaHint'),allDown()&&quotaLeft()?'Fill the quota to advance.':''); $('qt').className=quotaLeft()?(allDown()?'now':'due'):''; put($('pt'),pts?`${pts.toLocaleString('en-US')} points`:''); const L=$('land').children, h=held(); ZONES.forEach((z,i)=>{ L[i].firstChild.style.width=clamp(h-i,0,1)*100+'%'; L[i].className=i===zi?'now':''; }); $('pau').style.display=paused&&state==='play'?'block':'none'; }
+  put($('quotaHint'),allDown()&&quotaLeft()?'Fill the quota to advance.':''); $('qt').className=quotaLeft()?(allDown()?'now':'due'):''; put($('pt'),pts?`${pts.toLocaleString('en-US')} points`:''); const L=$('land').children; ZONES.forEach((z,i)=>{ L[i].firstChild.style.width=took(i)?'100%':'0'; L[i].className=i===zi?'now':''; }); $('pau').style.display=paused&&state==='play'?'block':'none'; }
   saidTick(); uiPhone(); recordTick(); marketTick(); uiMarket(); uiMission(); if(brokeT&&(performance.now()>brokeT||state!=='play'||brokeIf&&!brokeIf())) brokeT=0; if(!brokeT&&$('broke').style.display==='block') $('broke').style.display='none'; uiOffer(); if(T>capT) $('cap').style.opacity=0; }
 const esc=s=>String(s).replace(/[&<]/g,c=>c==='&'?'&amp;':'&lt;'), nameRow=l=>`<div>${l.child?`<em>${esc(l.name)}, ${esc(l.ageStr)}</em>`:`${esc(l.name)}, ${esc(l.ageStr)}`} — ${esc(l.act)}</div>`;
 let scrollN=null;
@@ -826,7 +829,7 @@ function lockSays(){
   const p=plan; if(!p||!pendingLock) return []; const n=p.set.length, L=[], F=p.push&&p.one===pendingLock.b?fallsOn(p.one,p.push):[], left=p.one._need-1;
   if(p.donkey&&beeKnown) L.push([tooClose(),0,'#ff8f86']);
   if(p.w.id==='demo'||n===1) L.push([left<1?`${p.one.label} falls`:`${p.one.label}: ${left} more ${left===1?'hit':'hits'} after this`,0]); else L.push([`Hits ${n} buildings. ${p.down?`${p.down} ${p.down===1?'falls':'fall'}`:'None falls yet'}`,0]);
-  if(eyePlan){ L.push([`On the red: ${eyeLeft<1?'it falls':`${eyeLeft} more after this`}`,0,'#ffe14a']); if(beeKnown&&eyePlan.donkey&&!p.donkey) L.push(['But then it falls on BeeBee',0,'#ff8f86']); }
+  if(eyePlan){ L.push([`In the centre, ×${EYE.times}: ${eyeLeft<1?'it falls':`${eyeLeft} more after this`}`,0,'#ffe14a']); if(beeKnown&&eyePlan.donkey&&!p.donkey) L.push(['But then it falls on BeeBee',0,'#ff8f86']); }
   if(p.push) L.push([F.length>2?`Dominoes: ${F.length+1} buildings in a row`:F.length?`It ${left<1?'falls':'will fall'} on ${F.map(b=>low1(b.label)).join(', then ')}`:`It ${left<1?'falls':'will fall'} into the street`,0,F.length?'#f2b90f':undefined]);
   if(F.length&&!CONF.outrage.building_knocked_down_by_another) L.push(['Only the first one costs outrage',0]);
   { const q=thingsIn(p.drops,p.w).filter(q=>thingHits(q).length).sort((a,b)=>b.h-a.h)[0]; if(q&&p.w.id!=='demo') L.push([`${q.n||THING[q.k].n}: ${low1(thingSays(q))}`,0,'#ffb27a']); }
@@ -847,8 +850,8 @@ function drawLock(){
     const over=onFireMark(point,mx,my);
     panels.push([{lock:true,x:x-22,y:y-22,left:x-22,top:y-22,right:x+22,bottom:y+22},0]);
     g.save(); if(!drawEye(x,y,over)){ g.fillStyle=over?'#ff2418':'rgba(20,12,12,.92)'; g.strokeStyle=over?'#fff':'#ffac92'; g.lineWidth=2;
-    g.beginPath(); g.arc(x,y,over?21:18,0,Math.PI*2); g.fill(); g.stroke(); }
-    txt('FIRE',x,y+4,11,'#fff','center','700'); g.restore();
+    g.beginPath(); g.arc(x,y,over?21:18,0,Math.PI*2); g.fill(); g.stroke(); txt('FIRE',x,y+4,11,'#fff','center','700'); }
+    g.restore();
     { const S=lockSays(); if(S.length) label(S,x,y+(S.length>1?66:46),'center'); }
     return;
   }
@@ -885,7 +888,7 @@ function overlay(){ drawOverlay(); capGivesWay(); }
 // one line for each bar, in the colour of the bar
 const UNSEEN=()=>['Night: nobody sees it. No outrage, no support',0,'#9ab8f5'];
 const heatSays=h=>[`Outrage +${h>0?Math.max(1,Math.round(h)):0}%${outrage+h>=mode.lim?', over the limit':''}`,0,'#ff3b30'];
-function openAim(pt){ const w=WEAP[wi], n=crowd.filter(c=>inBlast(c,pt.x,pt.z,w)).length, t=trucksAt(pt.x,pt.z,w.r).length, h=unseen(w)?0:(((n+t*2)*HEAT*(T<dampT?.5:1)+(t&&!feedOff?FEED.outrage:0))*liveMul()+LAUNCH*coverageFactor())*fatigue()*(w.clean?CLEAN:1); return [['There is no building to hit',0,'rgba(243,239,233,.7)'],[`Naza: ${n+t*2} expected dead`,0,'#ff8f86'],heatSays(h)]; }
+function openAim(pt){ const w=WEAP[wi], n=crowd.filter(c=>inBlast(c,pt.x,pt.z,w)).length, t=trucksAt(pt.x,pt.z,w.r).length, h=unseen(w)?0:(((n+t*2)*HEAT*(T<dampT?.5:1)+(t&&!feedOff?FEED.outrage:0))*liveMul()+LAUNCH*liveMul())*fatigue()*(w.clean?CLEAN:1); return [['There is no building to hit',0,'rgba(243,239,233,.7)'],[`Naza: ${n+t*2} expected dead`,0,'#ff8f86'],heatSays(h)]; }
 function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H); const col=expose?'#ffc98a':'#ff3b30';
   if(zone&&zone.rain&&state!=='end'){ g.strokeStyle='rgba(200,215,235,.17)'; g.lineWidth=1; g.beginPath(); for(let i=0;i<170;i++){ const x=(i*97.3+T*90)%(W+60)-30, y=(i*181.7+T*(900+i%7*60))%(H+60)-30; g.moveTo(x,y); g.lineTo(x-3,y+17); } g.stroke(); }
   if(state==='last'){ if(last) drawAway((performance.now()-last)/1000); return; }
@@ -902,7 +905,7 @@ function drawOverlay(){ panelsNow(); g.setTransform(DPR,0,0,DPR,0,0); g.clearRec
     { const hurt=pendingLock&&plan?plan.set.includes(b)?b._dm:plan.falls.includes(b)?b.hp:0:0; lifeBar(q[0],barY,Math.max(24,b.hp0*9),b.hp0,alight(b)?1:Math.max(0,b.hp),barCol(b),hurt); heatCount(b,q[0]+Math.max(24,b.hp0*9)/2+7,barY); } if(b.sym&&(paused||S.has(b)||b.hp<b.hp0)) label([[b.label,0]],q[0],q[1]-42,'center'); }
     { const f=frontier(); if(f&&T>4){ const q=proj(f.x,f.h+1.4,f.z); q[1]=Math.max(q[1],W<1331?208:158); if(q[2]&&!lineCan()&&!markerCovered(q[0],q[1])){ g.fillStyle='#f2b90f'; g.beginPath(); g.moveTo(q[0]-8,q[1]-24); g.lineTo(q[0]+8,q[1]-24); g.lineTo(q[0],q[1]-11); g.fill(); } } }
     for(const b of builds) if(b.burn&&b.state==='up'){ const q=proj(b.x,b.h+2,b.z); if(q[2]) label([[expose?`On fire. ${b.res.filter(p=>p.alive).length} people are inside`:'On fire. Nobody aimed at it',0,'#ffb27a']],q[0],q[1]-60,'center'); }
-    if(live&&live.b.state==='up'){ const b=live.b,q=proj(b.x,b.h+4,b.z), on=onAir(); if(q[2]) label([[on?`● Live on TV: ×${b.hosp?CONF.outrage.hospital_on_television:CONF.outrage.on_television} in the whole area`:T<netT?'Journalist, no internet':'Journalist, filming',on?1:0,on?'#ff3b30':undefined]],q[0],q[1]-(b.sym?74:46),'center'); } }
+    if(live&&live.b.state==='up'){ const b=live.b,q=proj(b.x,b.h+4,b.z), on=onAir(); if(q[2]) label([[on?`● Live on TV: ×${CONF.outrage.on_television} in the whole area${b.hosp?`, ×${CONF.outrage.hospital_on_television} here`:''}`:T<netT?'Journalist, no internet':'Journalist, filming',on?1:0,on?'#ff3b30':undefined]],q[0],q[1]-(b.sym?74:46),'center'); } }
   // where it is going
   for(const s of shots){ g.strokeStyle=col; g.lineWidth=1.6; g.setLineDash([5,6]); g.globalAlpha=.85; g.beginPath(); let n=0; for(let k=0;k<=24;k++){ const u=lerp(s.u||0,1,k/24), p=s.at(u,_cp), q=proj(p.x,p.y,p.z); if(!q[2]) continue; n++?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]); } g.stroke(); g.setLineDash([]); const q=proj(s.tp.x,s.tp.y,s.tp.z), r=6+22*(1-clamp((T-s.t0)/s.dur,0,1)); g.beginPath(); g.arc(q[0],q[1],r,0,7); g.stroke(); g.globalAlpha=1; }
   if(amb&&state==='play'){ const q=proj(amb.x,4,amb.z), e=proj(eric.x,2.6,eric.z), up=Math.abs(e[0]-q[0])<170&&Math.abs(e[1]-q[1])<40; label([[expose?(amb.st==='dig'?'Paramedics, digging':'Ambulance'):quotaLeft()?`Ambulance. Quota: ${quota.n} of ${quota.of}`:'Ambulance. Quota filled',0,!expose&&quotaLeft()?'#f2b90f':undefined]],q[0],up?Math.min(q[1]-44,e[1]-86):q[1]-44,'center'); g.fillStyle=col; g.beginPath(); g.moveTo(q[0]-5,q[1]-9); g.lineTo(q[0]+5,q[1]-9); g.lineTo(q[0],q[1]-2); g.fill(); }
@@ -973,7 +976,7 @@ addEventListener('pointerup',e=>{
   if(point&&point[2]&&onFireMark(point,d.x,d.y)){
     if(!empty(wi)&&loadIn(wi)>0){ noLoad(); return; }
     const a=pendingLock, eye=eyeHit(a,d.t); pendingLock=null;
-    if(fire(a.pt,a.ambulance,null,eye?EYE.damage:0)){
+    if(fire(a.pt,a.ambulance,null,eye)){
       if(eye) eyeDone(a,point[0],point[1]);
       mark={id:fired,pt:a.pt,b:a.b,t:T,chase:a.ambulance};
       hinted=Math.max(hinted,1);
@@ -1002,7 +1005,7 @@ addEventListener('click',e=>{ if(e.detail>0) e.target.closest?.('button')?.blur(
 $('bE').title='What is true behind each statement, and the deaths that are not counted.';
 $('bE').onclick=toggleExpose; $('bS').onclick=toggleSound; $('bP').onclick=pauseToggle; $('bX').onclick=()=>devToggle(); let about_=false; function aboutShow(v){ about_=v; $('about').style.display=v?'block':'none'; trailer(v); if(v) $('about').scrollTop=0; briefAbout(v); } $('bA').onclick=()=>aboutShow(!about_); $('aboutX').onclick=()=>aboutShow(false);
 // The number of the weapon you already hold buys one more of it.
-addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(phone_&&state==='play'&&!['m','v','u',' ','escape','arrowleft','arrowright'].includes(k)) return; if(scope){ if(k==='escape') return closeScope(); if(k==='enter') return void scopeFire(); } if(look_&&satireKey(k)) return; if((about_||look_)&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey){ turn=null; turnOff=true; buy(e.code[5]-1); } else if(k>='1'&&k<='8'){ if(k-1!==wi||state!=='play'||mode.rich) pickWeap(k-1); else if(!e.repeat) buy(wi); } if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='v') lookAt(); if(k==='u') satire(); if(k==='escape'){ if(look_) lookAway(); else if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(medals_) medals(false); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='p'&&state==='play') openDrop(); if(k==='n') nightVision(); if(k==='h') medals(); if(k==='c'&&state==='play'){ if(filmed()) cutNet(); else nope('Nobody is filming','The internet can stay on.'); } const go={arrowleft:[1,0],arrowright:[-1,0],arrowup:[0,1],arrowdown:[0,-1]}[k]; if(go&&e.shiftKey){ if(state==='play') panBy(go[0]*120,go[1]*120); } else if(k==='arrowup'||k==='arrowdown') tiltTo(camPt+(k==='arrowup'?.12:-.12)); else if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
+addEventListener('keydown',e=>{ if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key.toLowerCase(); if(phone_&&state==='play'&&!['m','v','u',' ','escape','arrowleft','arrowright'].includes(k)) return; if(scope){ if(k==='escape') return closeScope(); if(k==='enter') return void scopeFire(); } if(look_&&satireKey(k)) return; if((about_||look_)&&k!=='escape'||state==='stop'&&!['m','escape','enter',' '].includes(k)) return; if(k==='m') toggleSound(); if(k==='t') toggleExpose(); if(/^Digit[1-8]$/.test(e.code)&&e.shiftKey){ turn=null; turnOff=true; buy(e.code[5]-1); } else if(k>='1'&&k<='8'){ if(k-1!==wi||state!=='play'||mode.rich) pickWeap(k-1); else if(!e.repeat) buy(wi); } if(k==='e') buy(wi); if(k==='x') devToggle(); const ci='asdfg'.indexOf(k); if(ci>=0) drawer(ci); if(k==='w') sendWarning(); if(k==='b') takeOffer(); if(k==='v') lookAt(); if(k==='u') satire(); if(k==='escape'){ if(look_) lookAway(); else if(about_) aboutShow(false); else if($('dev').style.display==='block') devToggle(); else if(medals_) medals(false); else if(open_>=0) shut(); else { pendingLock=null; mark=null; down=null; } } if(k==='l') moveLine(); if(k==='p'&&state==='play') openDrop(); if(k==='n') nightVision(); if(k==='h') medals(); if(k==='c'&&state==='play') cutNet(); const go={arrowleft:[1,0],arrowright:[-1,0],arrowup:[0,1],arrowdown:[0,-1]}[k]; if(go&&e.shiftKey){ if(state==='play') panBy(go[0]*120,go[1]*120); } else if(k==='arrowup'||k==='arrowdown') tiltTo(camPt+(k==='arrowup'?.12:-.12)); else if(k==='arrowleft'||k==='arrowright'){ const s=k==='arrowleft'?-1:1; if(open_>=0&&!$('tray').querySelector('nav').hidden) flip(s); else camAt+=.2*s; } if(k===' '&&state==='play'){ e.preventDefault(); if(!e.repeat) pauseToggle(); if(document.activeElement.blur) document.activeElement.blur(); } else if((k==='enter'||k===' ')&&document.activeElement.tagName!=='BUTTON'){ e.preventDefault(); advance(); } });
 addEventListener('resize',resize);
 
 // ---------- frame ----------

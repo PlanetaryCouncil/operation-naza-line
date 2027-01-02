@@ -3,7 +3,7 @@ import base64, html, json, pathlib, re, sys
 R=pathlib.Path(__file__).resolve().parent
 AREAS=5 # as many as LOOK in src/g1.js
 DRAWERS=['excuses','the_story','money','diplomacy','on_the_ground']
-TEXT={'id','name','needs','detail','why_not'}; MANY={'says','truth'}; NUMBER={'area','calms','angers','support','price','pays','wait','repeat','uses','extra_lives','half_outrage_seconds','no_camera_seconds','vote_seconds','propaganda'}
+TEXT={'id','name','needs','detail','why_not'}; MANY={'says','truth'}; NUMBER={'area','calms','angers','support','price','pays','wait','repeat','uses','extra_lives','half_outrage_seconds','no_camera_seconds','full_effect_again_after','vote_seconds','propaganda'}
 def read(name,raw):
     """Reads a file that is edited by hand, and says in plain words where it cannot be read."""
     if raw is None: raw=(R/name).read_text()
@@ -32,7 +32,7 @@ NUMBERS={'headlines':'seconds','opening':'loader_before_a_mode','opens_in_area':
  'support':'start too_soft_below protest_below level_when_calm level_when_loud falls_per_second rises_per_second per_person_killed building_down row_of_tents_down protester_shot protesters_everywhere','propaganda':'per_statement fades_per_second costs_a_life_at level_1_from level_1_slower level_2_from level_2_slower same_again excuse_said_once confusion_from_four confusion_from_five bull_asks_from a_photo_takes a_photo_again a_satire_takes','sniper':'zoom',
  'cold':'first_after at_least at_most most_in_a_game','money':'scrap_per_tonne makers_keep stake','falling':'damage_to_the_next_building debris_reach burns_at_least burns_at_most get_out_of_a_fire','leftover_bombs':'blast damage donkey_within','beebee':'beyond_the_blast runs_within side_by_side gap_changes_by spared_after plane_after_a_hit next_friend_after television_seconds followers_per_friend song_listening_seconds song_sound_multiplier song_max_lives','bulldozers':'one_from_area one_takes','hospital':'leave_after_a_warning can_walk carried_after_a_hit',
  'convoy':'first_after every stays trucks share_of_homes from_outside without_bakery scares_within outrage',
- 'points':'ambulance double_tap triple_tap quadruple_tap building_on_ambulance quota_filled wedding domino insider_trading headshot rampage','phone':'first_strike_after seconds_between_strikes hits_an_ambulance outrage','bullseye':'damage every window','rampage':'lasts most','airdrop':'first_after every falls kinds jackpot jackpot_after jackpot_of_each small'}
+ 'points':'ambulance double_tap triple_tap quadruple_tap building_on_ambulance quota_filled wedding domino insider_trading headshot rampage','phone':'first_strike_after seconds_between_strikes hits_an_ambulance outrage','bullseye':'times every window','rampage':'lasts most','airdrop':'first_after every falls kinds jackpot jackpot_after jackpot_of_each small'}
 WORDS={'phone_says':'button large_screen start tap','phosphorus_says':'burning','rampage_says':'over','night_says':'carpet','airdrop_says':'first jackpot','hospital_says':'warned nowhere carried searched','sniper_says':'first second third','convoy_says':'comes hungry struck fell_on_the_queue','beebee_says':'first_friend next_friend last_seat accomplished','bulldozer_says':'one_left line_moves at_work'} # each one is a pair: what is said, and the truth behind it
 SHARES=set(IDS['shares'].split())|{'ALL','US','UK'}
 def rules(raw=None):

@@ -31,7 +31,7 @@ function addSpecial(B,b,add){ const w=b.w,d=b.d,x=b.x,z=b.z,top=b.h,t=b.sym,F=b.
     add({x,y:2,z:z+d/2+.5,f:0},()=>{ for(let k=0;k<3;k++){ const q=.42*k; for(const s of [-1,1]) B.box(1,x+s*(1.95-q),1.6,z+d/2+.75-q*.5,.5,3.2,.5,C); for(let i=0;i<8;i++){ const u=i/7*Math.PI, r=1.95-q; B.box(1,x+r*Math.cos(u),3.2+r*.85*Math.sin(u),z+d/2+.75-q*.5,.5,.86,.5,C,0,0,u); } } B.box(2,x,1.6,z+d/2+.3,2.2,3.2,.16,[.24,.14,.08]); B.cyl(2,x,3.1,z+d/2+.24,1.1,1.1,.14,[.24,.14,.08],18,2); }); }
   if(t==='school'){ add({x,y:top+.9,z:z+d/2,f:F-1},()=>{ B.box(2,x,top+1,z+d/2+.1,w*.7,1.5,.2,[.12,.36,.62]); for(let k=0;k<7;k++) B.box(2,x-w*.27+k*w*.09,top+1,z+d/2+.24,w*.05,.8,.06,[.95,.94,.88]); }); add({x,y:1.4,z:z+d/2+.3,f:0},()=>{ const C=[[.85,.3,.2],[.95,.75,.2],[.25,.6,.4],[.2,.45,.75]]; for(let k=0;k<8;k++) B.box(2,x-w*.44+(k+.5)*w*.11,1,z+d/2+.3,w*.1,1.6,.08,C[k%4]); }); }
   if(t==='uni'){ add({x,y:top+2.4,z,f:F-1},()=>{ B.box(1,x,top+2.6,z,3.4,5.2,3.4,W1); B.cyl(2,x,top+5.2,z,2.7,.1,2.4,[.55,.25,.18],4); B.cyl(2,x,top+3.8,z+1.72,.95,.95,.06,[.95,.95,.92],14,1); B.box(2,x,top+4.1,z+1.84,.1,.65,.04,[.05,.05,.05]); }); } }
-function symLoss(b){ const S=SYM[b.sym]; if(!unseen_) outrage=Math.min(99.5,outrage+S.heat*(clean_?CLEAN:1)*fellShare(b)*fatigue()*liveMul()); if(b.sym==='water') thirst=true; if(b.sym==='parl') pushAll({CAT:6}); say(S.s,S.t,6); if(b.ward) wardLost(); }
+function symLoss(b){ const S=SYM[b.sym]; if(!unseen_) outrage=Math.min(99.5,outrage+S.heat*(clean_?CLEAN:1)*fellShare(b)*fatigue()*liveMul(b)); if(b.sym==='water') thirst=true; if(b.sym==='parl') pushAll({CAT:6}); say(S.s,S.t,6); if(b.ward) wardLost(); }
 
 // ---------- people outside: running away, running for flour ----------
 const CN=900, crowd=[]; const CM=[0,1].map(k=>{ const A=new GB(), S=new GB(), l=k?.26:-.26, sk=[.62,.45,.34];
@@ -100,14 +100,15 @@ function fireDemo(b){ b.wired=1; if(!sim) say('Engineers are wiring the building
 // ---------- live on television ----------
 const coverage={left:0,cause:''};
 function startCoverage(cause){ if(clean_&&!CLEAN||unseen_||T<netT) return; /* nobody films what is not there, and without the internet nobody sees it */ coverage.left=CONF.outrage.television_seconds; coverage.cause=cause; }
-const coverageFactor=()=>liveMul();
 let live=null, netT=-99;
 const onAir=()=>!!(live&&live.on&&T>netT&&live.b.state==='up');
 // a school, a wedding or an ambulance is in the news even when no journalist lives here: then the picture comes from above
 const filmed=()=>onAir()||coverage.left>0&&T>netT;
 const pollMul=()=>onAir()?2:1;
 const hospitalLive=()=>onAir()&&live.b.hosp;
-const liveMul=()=>(night?CONF.outrage.at_night:1)*(hospitalLive()?CONF.outrage.hospital_on_television:onAir()||coverage.left>0?CONF.outrage.on_television:1);
+// Everything in the area counts double while somebody films. Only the part of the hospital with the camera on its roof (b) counts five times.
+// onAirHit: that building is being hit right now. It may fall with this hit, and then its camera is gone before the last death is counted
+let onAirHit=null; const liveMul=b=>(night?CONF.outrage.at_night:1)*(b&&b.hosp&&(onAirHit===b||hospitalLive()&&live.b===b)?CONF.outrage.hospital_on_television:onAir()||coverage.left>0?CONF.outrage.on_television:1);
 function pickLive(on){ const L=builds.filter(b=>b.state==='up'&&!(live&&b===live.b)); if(!L.length){ live=null; return; } let b=L.find(b=>b.hosp)||L.find(b=>b.res.some(p=>p.press&&p.alive&&!p.trap))||pick(L), p=b.res.find(p=>p.press&&p.alive&&!p.trap); if(!p){ p=reporter(); p.ch=b.chunks[0]; p.x=b.x; p.y=1.2; p.z=b.z; b.res.push(p); b.total++; } p.act='journalist, live on air'; live={b,p,on,t:T+(on?16:9)}; }
 function liveReset(){ live=null; netT=-99; tvLost=null; if(isOpen('journalists')) pickLive(false); }
 let tvLost=null; function updateLive(){ if(!live){ return; } if(live.b.state!=='up'){ if(!live.gone){ live.gone=T; } else if(T-live.gone>4){ pickLive(true); if(live&&!sim) say('Somebody else has picked up the camera.','They knew what happened to the last one.'); } return; } if(T>live.t){ live.on=!live.on; live.t=T+(live.on?15:17); if(live.on&&!sim&&hinted<4) say(live.b.hosp?'The hospital is broadcasting live. All of the area is on air.':'Someone is filming live. All of the area is on air.',`${live.p.name}, ${live.p.ageStr}. On the roof of ${live.b.label.replace(/^The /,'the ')}.`); } }

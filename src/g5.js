@@ -4,7 +4,7 @@
 const HOME0=CONF.support.start, SOFT=CONF.support.too_soft_below; let home=HOME0, homeLost=0, softTold=false, homeFell=false;
 const homeTo=()=>lerp(CONF.support.level_when_calm,CONF.support.level_when_loud,Math.min(1,outrage/mode.lim)), homeAdd=(n,scaled=false)=>{ if(unseen_&&n>0) return; home=clamp(home+n*(scaled?1:pollMul()),0,100); if(home<=0) homeFell=true; };
 // any other story or diplomacy card costs a little support for the calm it buys
-const homeOf=c=>pollMul()*(c.hm??(c.cat===1||c.cat===3?-Math.round(Math.min(worth(c),outrage)*.4):0));
+const homeOf=c=>tired(c)?0:pollMul()*(c.hm??(c.cat===1||c.cat===3?-Math.round(Math.min(worth(c),outrage)*.4):0));
 function updateHome(dt){ home+=clamp((homeTo()-home)*.05,-CONF.support.falls_per_second,CONF.support.rises_per_second)*dt; if(home<SOFT&&!softTold){ softTold=true; say('At home they say you are too soft.','Many thousands of Israelis have marched for a ceasefire. This poll did not ask them.',7); } if(home>SOFT+12) softTold=false; if(home>0&&!homeFell) return true; homeFell=false; return mandate(); }
 function mandate(){ vetoes--; homeLost++; if(vetoes>0){ freshLife(); if(!sim){ stopCard('soft'); return true; } say('You are seen as too soft. You have lost your mandate.','The new coalition is the old coalition, with one more general in it.',8); return true; } vetoes=0; return lastLife('soft'); }
 

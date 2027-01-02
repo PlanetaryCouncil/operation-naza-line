@@ -10,7 +10,7 @@
   "price, pays: in millions of dollars. wait: seconds until it can be used again. repeat: how much of the effect is left each time you say it again (0.78 = 78%; 0.76 if left out).",
   "always, uses: only for excuses. An excuse can be said once in each area, with \"uses\": 2 twice (one blue square on the card for each). The ones with \"always\": true work every time, at full strength (a blue ∞). So wait and repeat mean nothing for the others. \"Send regrets\" can be sent again and again: only its wait counts.",
   "automatic: the game says it by itself when its moment comes. It is in no drawer.",
-  "half_outrage_seconds: for so long a strike costs half the outrage. no_camera_seconds: for so long nobody in the whole area can film or broadcast.",
+  "half_outrage_seconds: for so long a strike costs half the outrage. no_camera_seconds: for so long nobody in the whole area can film or broadcast. full_effect_again_after: used again sooner than this many seconds, a card does only that: no cameras, but no calm, no support and no half outrage.",
   "needs: shown while a condition is not met. The condition itself is in src/cards.js. detail: the small line on the card. why_not: the reason when a card does nothing.",
   "sends: weapons it gives. shares: effect on share prices in percent (US, UK, ALL or a company). A new card needs at least id, name, truth and area.",
   "The claims are satire of real talking points, not statements of fact."
@@ -860,7 +860,7 @@
     "name": "Turn off the internet",
     "says": "A technical fault.",
     "truth": "The fault began four minutes before the strikes.",
-    "area": 2, "calms": 3, "support": 1, "wait": 55,
+    "area": 2, "calms": 3, "support": 1, "wait": 0, "full_effect_again_after": 55,
     "half_outrage_seconds": 20, "no_camera_seconds": 24
   },
   {

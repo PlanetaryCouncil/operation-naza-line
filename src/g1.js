@@ -30,6 +30,7 @@ function facade(base,kind){ // 4 bays x 4 floors; the bottom row is shops and do
   x.fillStyle=base; x.fillRect(0,0,N,N); hx.fillStyle='#b4b4b4'; hx.fillRect(0,0,N,N); rx.fillStyle='#00f000'; rx.fillRect(0,0,N,N); ex.fillStyle='#000'; ex.fillRect(0,0,N,N);
   if(kind==='block'){ for(let y=0;y<N;y+=32) for(let q=-1;q<17;q++){ const ox=q*64+(y/32%2)*32, l=rr(-9,9); x.fillStyle=l>0?`rgba(255,250,235,${l/70})`:`rgba(40,30,20,${-l/70})`; x.fillRect(ox,y,63,31); hx.fillStyle='#7d7d7d'; hx.fillRect(ox,y,64,2); hx.fillRect(ox,y,2,32); x.fillStyle='rgba(50,40,30,.28)'; x.fillRect(ox,y,64,1.5); x.fillRect(ox,y,1.5,32); } }
   if(kind==='panel') for(let i=0;i<4;i++){ hx.fillStyle='#6a6a6a'; hx.fillRect(i*C-2,0,4,N); x.fillStyle='rgba(20,18,16,.35)'; x.fillRect(i*C-1,0,3,N); }
+  if(kind==='ward') wardFront(x,hx,rx,ex,C); else {
   const win=(a,b,w,k,lit,style)=>{ // recess, frame, glass, sill
     hx.fillStyle='#3a3a3a'; hx.fillRect(a,b,w,k); x.fillStyle='rgba(0,0,0,.4)'; x.fillRect(a-3,b-3,w+6,k+6);
     const gl=x.createLinearGradient(a,b,a+w*.4,b+k); gl.addColorStop(0,'#1a2227'); gl.addColorStop(.5,'#313d44'); gl.addColorStop(1,'#151a1d'); x.fillStyle=gl; x.fillRect(a,b,w,k); rx.fillStyle='#003800'; rx.fillRect(a,b,w,k);
@@ -48,8 +49,8 @@ function facade(base,kind){ // 4 bays x 4 floors; the bottom row is shops and do
   }
   for(let q=0;q<9;q++){ // plaster fallen away, block showing underneath
     const px=rnd()*N, py=rnd()*N, s=rr(14,46); x.fillStyle='rgba(118,106,94,.85)'; hx.fillStyle='#8e8e8e'; x.beginPath(); hx.beginPath(); for(let a=0;a<11;a++){ const an=a/11*6.283, d=s*rr(.55,1.15); x.lineTo(px+Math.cos(an)*d,py+Math.sin(an)*d*.7); hx.lineTo(px+Math.cos(an)*d,py+Math.sin(an)*d*.7); } x.fill(); hx.fill(); }
-  x.lineWidth=1.3; for(let q=0;q<16;q++){ let a=rnd()*N,b=rnd()*N; x.strokeStyle='rgba(30,22,16,.5)'; x.beginPath(); x.moveTo(a,b); for(let z=0;z<9;z++){ a+=rr(-12,12); b+=rr(4,20); x.lineTo(a,b); } x.stroke(); }
-  grain(c,(a,b)=>.66+.42*nz(a*.55,b*.55)+.16*(nz(a*3.1+90,b*3.1)-.5)-.12*ss(.5,.9,nz(a*1.7+200,b*.22+60)));
+  x.lineWidth=1.3; for(let q=0;q<16;q++){ let a=rnd()*N,b=rnd()*N; x.strokeStyle='rgba(30,22,16,.5)'; x.beginPath(); x.moveTo(a,b); for(let z=0;z<9;z++){ a+=rr(-12,12); b+=rr(4,20); x.lineTo(a,b); } x.stroke(); } }
+  grain(c,kind==='ward'?(a,b)=>.9+.14*nz(a*.55,b*.55):(a,b)=>.66+.42*nz(a*.55,b*.55)+.16*(nz(a*3.1+90,b*3.1)-.5)-.12*ss(.5,.9,nz(a*1.7+200,b*.22+60)));
   grain(h,(a,b)=>.9+.14*nz(a*3,b*3)); grain(r,(a,b)=>.86+.2*nz(a,b));
   return new T3.MeshStandardMaterial({map:tex(c,1),normalMap:tex(normalFrom(h,.022),0),roughnessMap:tex(r,0),emissiveMap:tex(e,1),emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:1,envMapIntensity:.9,side:T3.DoubleSide});
 }
@@ -171,7 +172,7 @@ function makeBuilding(z,lot,n){
     b.box=new T3.Box3(V(cx-7.5,0,cz-6.5),V(cx+7.5,2.6,cz+6.5));
   } else {
     const sym=z.sp&&z.sp[n], hosp=sym==='hosp', ward=WARDS.has(sym), school=sym==='school', bx=lot.bx, bz=ward?lot.bz:Math.max(3,lot.bz-(sym==='parl'||sym==='bakery'||rnd()<.35?1:0)), F=sym?SYM_FLOORS[sym]:z.fl[0]+(rnd()*(z.fl[1]-z.fl[0]+1)|0), FH=3.2, w=bx*3.5,d=bz*3.5;
-    Object.assign(b,{w,d,fl:F,h:F*FH,hp:hosp?5:sym==='parl'||sym==='water'||sym==='mosque'||sym==='church'?3:F<=2?1:F<=4?2:F<=6?3:F<=8?4:6,label:sym?SYM[sym].label:`Block ${n}`,sym,hosp,ward,school}); b.fac=FAC[sym?3:pick(z.fac)];
+    Object.assign(b,{w,d,fl:F,h:F*FH,hp:hosp?5:sym==='parl'||sym==='water'||sym==='mosque'||sym==='church'?3:F<=2?1:F<=4?2:F<=6?3:F<=8?4:6,label:sym?SYM[sym].label:`Block ${n}`,sym,hosp,ward,school}); b.fac=ward?WARD_FAC:FAC[sym?3:pick(z.fac)];
     const tint=ward||sym==='parl'?[1.12,1.12,1.12]:sym==='water'?[.82,.95,1.08]:sym==='bakery'?[1.14,.96,.8]:sym==='church'?[1.12,1,.8]:sym==='mosque'?[1.2,1.12,.96]:pick(z.paint||[[1,1,1],[1.05,.98,.9],[.9,.92,.95],[1.04,.94,.86],[.95,1,.94]]).map(v=>v*rr(.9,1.06)), x0=cx-w/2,z0=cz-d/2, split=n=>{ const o=[]; let a=0; while(a<n){ const s=Math.min(n-a,rnd()<.6?2:1); o.push([a,s]); a+=s; } return o; }, SX=split(bx),SZ=split(bz);
     const bal=new Set(); for(let q=0;q<bx;q++){ if(rnd()<.36) bal.add('f'+q); if(rnd()<.3) bal.add('b'+q); } for(let q=0;q<bz;q++){ if(rnd()<.26) bal.add('r'+q); if(rnd()<.26) bal.add('l'+q); } const paint=pick([[.95,.93,.9],[.75,.83,.86],[.93,.84,.72],[.8,.86,.76]]);
     for(let f=0;f<F;f++) for(const [ax,aw] of SX) for(const [az,ad] of SZ){ const y=f*FH, X=x0+(ax+aw/2)*3.5, Z=z0+(az+ad/2)*3.5, sw=aw*3.5, sd=ad*3.5, top=f===F-1;
@@ -205,7 +206,7 @@ function makeBuilding(z,lot,n){
   }
   const pop=b.tent?(rr(5,9)|0):SPECIAL_POP[b.sym]??Math.max(5,Math.round(b.fl*b.w*b.d/CONF.game.square_metres_per_person*(z.crowd??1)*rr(.7,1.2)));
   for(let k=0;k<pop;k++){ const c=pick(b.chunks), p=!b.tent&&(b.hosp?k<3:rnd()<.018)||b.tent&&rnd()<.02?reporter():person(rnd); if(b.school&&p.child&&p.age>5) p.act=pick(['doing homework','learning to count','reading aloud','writing a letter']); if(b.tent&&!p.press){ p.act=p.child?p.act.replace('upstairs','to the tent'):`living in this tent for ${2+(rnd()*20|0)} months`; } p.ch=c; p.x=c.x+rr(-1.4,1.4); p.y=b.tent?.9:c.f*3.2+1.2; p.z=c.z+rr(-1.4,1.4); b.res.push(p); }
-  b.total=pop; b.kids=b.res.filter(p=>p.child).length; b.hp0=b.hp; b.pcs=B.pcs.filter((q,i,L)=>q.s<(i+1<L.length?L[i+1].s:B.count)); b.mesh=B.mesh([b.fac||FAC[0],CON,PLAIN],n,true); b.p0=new Float32Array(B.p); b.n0=new Float32Array(B.n); return b;
+  b.total=pop; b.kids=b.res.filter(p=>p.child).length; b.hp0=b.hp; b.pcs=B.pcs.filter((q,i,L)=>q.s<(i+1<L.length?L[i+1].s:B.count)); b.mesh=B.mesh([b.fac||FAC[0],CON,PLAIN],n,true); b.p0=new Float32Array(B.p); b.n0=new Float32Array(B.n); if(b.ward&&!sim) wardBoards(b); return b;
 }
 function makeZone(i){ // builds an area without entering it
   const keep=[LOTS,MAIN,YARD,HX,HZ], z=ZONES[i], root=new T3.Group(), builds=[]; layout(z);
